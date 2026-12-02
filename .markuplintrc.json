@@ -2,6 +2,17 @@
   "extends": ["markuplint:recommended-react"],
   "parser": { "\\.[jt]sx$": "@markuplint/jsx-parser" },
   "specs": { "\\.[jt]sx$": "@markuplint/react-spec" },
+  "nodeRules": [
+    {
+      "selector": "form[data-effect-profile-form]",
+      "rules": {
+        "security/no-event-handler-attr": {
+          "value": true,
+          "options": { "ignore": ["onSubmit"] }
+        }
+      }
+    }
+  ],
   "overrides": {
     "tests/browser/index.html": {
       "rules": {

@@ -2207,21 +2207,27 @@ function Fixture() {
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing fixture root');
-const paletteLocale = new URLSearchParams(location.search).get('palette');
+const params = new URLSearchParams(location.search);
+const paletteLocale = params.get('palette');
+const effectForm = params.has('effect-form')
+  ? await import('./effect-form-fixture.js')
+  : null;
 createRoot(root).render(
-  new URLSearchParams(location.search).has('carousel') ? (
+  effectForm ? (
+    <effectForm.EffectFormFixture />
+  ) : params.has('carousel') ? (
     <CarouselPage />
-  ) : new URLSearchParams(location.search).has('scroll-area') ? (
+  ) : params.has('scroll-area') ? (
     <ScrollAreaFixture />
-  ) : new URLSearchParams(location.search).has('lism') ? (
+  ) : params.has('lism') ? (
     <LismFixture />
-  ) : new URLSearchParams(location.search).has('reader') ? (
+  ) : params.has('reader') ? (
     <LayoutFixture variants={false} />
   ) : paletteLocale ? (
     <PaletteFixture locale={paletteLocale} />
-  ) : new URLSearchParams(location.search).has('layout') ? (
+  ) : params.has('layout') ? (
     <LayoutFixture />
-  ) : new URLSearchParams(location.search).has('interaction') ? (
+  ) : params.has('interaction') ? (
     <InteractionFixture />
   ) : (
     <Fixture />
