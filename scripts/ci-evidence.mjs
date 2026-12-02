@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   mkdirSync,
@@ -11,13 +11,8 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { isDeepStrictEqual } from 'node:util';
-import {
-  browserJobNames,
-  evidenceGates,
-  requiredJobs,
-  selectScope,
-} from './ci-policy.mjs';
+import { isDeepStrictEqual, promisify } from 'node:util';
+import { browserJobNames, evidenceGates, inputGates } from './ci-policy.mjs';
 import { maxReuseAgeMs } from './verified-runs.mjs';
 
 const protocol = 1;
@@ -59,7 +54,7 @@ export function versionOnlyPackages(base) {
 }
 
 // Hash committed inputs, not generated output or a mutable runner filesystem.
-// Unknown paths and changes to CI policy invalidate every applicable gate.
+// Unknown paths invalidate every gate; CI orchestration invalidates none.
 export function fingerprints(sha = 'HEAD') {
   const entries = git('ls-tree', '-rz', sha)
     .split('\0')
@@ -82,11 +77,7 @@ export function fingerprintsForEntries(entries, readBlob) {
   );
   const result = { whole: hash([protocol, sorted]) };
   for (const gate of evidenceGates) {
-    const inputs = sorted.filter(
-      ({ path }) =>
-        requiredJobs(selectScope([path]))[gate] ||
-        (gate === 'browser' && path.startsWith('packages/cli/')),
-    );
+    const inputs = sorted.filter(({ path }) => inputGates(path).includes(gate));
     result[gate] = hash([
       protocol,
       gate,
@@ -168,13 +159,19 @@ export function validateRecord({
   )
     return null;
   validateIdentity(run, proof, repository);
-  // Authenticate the declared hashes against GitHub's authoritative run head.
-  // PRs whose tested merge tree differs from their head are conservatively
-  // ineligible. Forks and forged artifact hashes can never supply a pass.
-  if (!isDeepStrictEqual(sourceInputs, proof.fingerprints)) return null;
+  // Authenticate each declared hash against GitHub's authoritative run head.
+  // A PR merge tree can differ from its head; only gates whose inputs are
+  // identical in both are authenticated. Forks and forged hashes never pass.
+  const authenticated = ['whole', ...evidenceGates].filter(
+    (gate) => sourceInputs[gate] === proof.fingerprints[gate],
+  );
+  if (!authenticated.length) return null;
   validateJobResults(proof, jobs);
   return {
     ...proof,
+    authenticated,
+    // Superseded or manually cancelled runs say nothing about test results.
+    cancelledRun: run.conclusion === 'cancelled',
     successful:
       run.conclusion === 'success' && jobPassed(jobs, 'accessibility'),
     url: `https://github.com/${repository}/actions/runs/${run.id}`,
@@ -225,6 +222,7 @@ export function findWholeProof(inputs, records, now = Date.now()) {
   for (const record of records) {
     if (
       Date.parse(record.expiresAt) <= now ||
+      !record.authenticated.includes('whole') ||
       record.fingerprints.whole !== inputs.whole
     )
       continue;
@@ -238,6 +236,7 @@ export function releaseEvidence(gates, inputs, records, now = Date.now()) {
   const browser = gateProof('browser', inputs.browser, records, now);
   const sameTree = records.some(
     (record) =>
+      record.authenticated.includes('whole') &&
       record.fingerprints.whole === inputs.whole &&
       Date.parse(record.expiresAt) > now,
   );
@@ -283,12 +282,16 @@ function gateProof(gate, fingerprint, records, now) {
   for (const record of records) {
     if (
       Date.parse(record.expiresAt) <= now ||
+      !record.authenticated.includes(gate) ||
       record.fingerprints[gate] !== fingerprint
     )
       continue;
     const result = record.results[gate];
-    // A newer failed matching test invalidates an older green result.
-    if (['failure', 'cancelled', 'missing'].includes(result)) return false;
+    // A newer failed matching test invalidates an older green result. A job
+    // timeout is reported as cancelled, so only whole-run cancellation is ignored.
+    if (result === 'failure') return false;
+    if (['cancelled', 'missing'].includes(result) && !record.cancelledRun)
+      return false;
     if (result !== 'success' || !record.successful || !record.complete)
       continue;
     return record;
@@ -299,83 +302,147 @@ function api(path) {
   return JSON.parse(
     execFileSync('gh', ['api', path], {
       encoding: 'utf8',
-      maxBuffer: 8 * 1024 * 1024,
+      maxBuffer: 32 * 1024 * 1024,
     }),
   );
 }
 
-// Never reuse cached build directories. Only small, immutable run artifacts
-// are downloaded, with explicit origin, attempt, coverage and expiry checks.
-export function readEvidence(repository) {
-  const runs = api(
-    `repos/${repository}/actions/workflows/quality.yml/runs?status=completed&per_page=10`,
-  ).workflow_runs;
-  const hashes = new Map();
+// Every completed run whose evidence can still be unexpired, newest first.
+export function listRuns(repository, request = api, now = Date.now()) {
+  const since = new Date(now - maxReuseAgeMs).toISOString();
+  const runs = [];
+  for (let page = 1; ; page++) {
+    const { workflow_runs: batch } = request(
+      `repos/${repository}/actions/workflows/quality.yml/runs?status=completed&created=%3E%3D${since}&per_page=100&page=${page}`,
+    );
+    runs.push(...batch);
+    if (batch.length < 100) break;
+  }
   return runs
-    .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
     .filter(
       (run) =>
         String(run.id) !== process.env.GITHUB_RUN_ID &&
-        Date.now() - Date.parse(run.updated_at) <= maxReuseAgeMs,
+        now - Date.parse(run.updated_at) <= maxReuseAgeMs,
     )
-    .map((run) => withPullRequestTargets(run, repository, api))
-    .filter((run) => trustedRun(run, repository))
-    .map((run) => readRecord(run, repository, hashes))
+    .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+}
+
+// Never reuse cached build directories. Only small, immutable run artifacts
+// are downloaded, with explicit origin, attempt, coverage and expiry checks.
+// Network reads run concurrently; Git verification runs serially afterwards.
+export async function readEvidence(repository) {
+  const fetched = await mapLimit(listRuns(repository), 8, (run) =>
+    fetchRecord(run, repository),
+  );
+  const hashes = new Map();
+  return fetched
+    .filter(Boolean)
+    .map((item) => verifyRecord(item, repository, hashes))
     .filter(Boolean);
 }
 
-function readRecord(run, repository, hashes) {
-  const artifact = api(
-    `repos/${repository}/actions/runs/${run.id}/artifacts?per_page=100`,
+async function mapLimit(items, limit, task) {
+  const results = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await task(items[index]);
+    }
+  };
+  await Promise.all(Array.from({ length: limit }, worker));
+  return results;
+}
+
+const execFileAsync = promisify(execFile);
+async function apiAsync(path) {
+  const { stdout } = await execFileAsync('gh', ['api', path], {
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  return JSON.parse(stdout);
+}
+
+async function fetchRecord(original, repository) {
+  let run = original;
+  if (
+    run.event === 'pull_request' &&
+    !run.pull_requests?.length &&
+    run.head_repository?.full_name === repository &&
+    run.repository?.full_name === repository
+  ) {
+    const associated = await apiAsync(
+      `repos/${repository}/commits/${run.head_sha}/pulls?per_page=100`,
+    );
+    run = withPullRequestTargets(run, repository, () => associated);
+  }
+  if (!trustedRun(run, repository)) return null;
+  const artifact = (
+    await apiAsync(
+      `repos/${repository}/actions/runs/${run.id}/artifacts?per_page=100`,
+    )
   ).artifacts.find(
     (item) =>
       item.name === `ci-verification-${run.run_attempt}` && !item.expired,
   );
   if (!artifact) {
-    if (hasProtocol(run.head_sha))
-      throw new Error(`CI evidence missing from run ${run.id}.`);
+    console.log(`Run ${run.id}: no CI evidence artifact; ignored.`);
     return null;
   }
-  const proof = downloadProof(run, repository, artifact.name);
+  const [proof, { jobs }] = await Promise.all([
+    downloadProof(run, repository, artifact.name),
+    apiAsync(`repos/${repository}/actions/runs/${run.id}/jobs?per_page=100`),
+  ]);
+  return { run, proof, jobs };
+}
+
+// A record that cannot be authenticated neither supplies a pass nor
+// invalidates one. Download, API and forged-artifact errors still fail closed.
+function verifyRecord({ run, proof, jobs }, repository, hashes) {
   if (!hashes.has(run.head_sha))
-    hashes.set(run.head_sha, fingerprints(run.head_sha));
+    hashes.set(
+      run.head_sha,
+      availableCommit(run.head_sha) ? fingerprints(run.head_sha) : null,
+    );
+  if (!hashes.get(run.head_sha)) {
+    console.log(`Run ${run.id}: head ${run.head_sha} unavailable; ignored.`);
+    return null;
+  }
   return validateRecord({
     run,
     proof,
     repository,
     sourceInputs: hashes.get(run.head_sha),
-    jobs: api(`repos/${repository}/actions/runs/${run.id}/jobs?per_page=100`)
-      .jobs,
+    jobs,
   });
 }
 
-function hasProtocol(sha) {
-  // Legacy runs and unavailable commits are expected misses.
-  return (
-    spawnSync('git', ['cat-file', '-e', `${sha}:scripts/ci-evidence.mjs`], {
+// Deleted or squash-merged branch heads are usually still fetchable by SHA.
+function availableCommit(sha) {
+  const present = () =>
+    spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], {
       stdio: 'ignore',
-    }).status === 0
-  );
+    }).status === 0;
+  if (present()) return true;
+  spawnSync('git', ['fetch', '--quiet', '--no-tags', 'origin', sha], {
+    stdio: 'ignore',
+  });
+  return present();
 }
 
-function downloadProof(run, repository, artifactName) {
+async function downloadProof(run, repository, artifactName) {
   const directory = mkdtempSync(join(tmpdir(), 'utakata-ci-proof-'));
   try {
-    execFileSync(
-      'gh',
-      [
-        'run',
-        'download',
-        String(run.id),
-        '--repo',
-        repository,
-        '--name',
-        artifactName,
-        '--dir',
-        directory,
-      ],
-      { stdio: ['ignore', 'pipe', 'pipe'] },
-    );
+    await execFileAsync('gh', [
+      'run',
+      'download',
+      String(run.id),
+      '--repo',
+      repository,
+      '--name',
+      artifactName,
+      '--dir',
+      directory,
+    ]);
     const path = join(directory, 'ci-verification.json');
     if (statSync(path).size > 128 * 1024)
       throw new Error('CI evidence is too large.');

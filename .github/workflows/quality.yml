@@ -20,7 +20,7 @@ concurrency:
 jobs:
   scope:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     permissions:
       contents: read
       actions: read

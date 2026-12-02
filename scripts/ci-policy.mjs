@@ -84,6 +84,25 @@ function fileScope(file, versionOnly) {
   return matched.length ? matched.flatMap(([, names]) => names) : ['full'];
 }
 
+// Orchestration decides which gates run, not what a gate's commands test.
+// Each gate keeps its own workflow definition as an input.
+const gateWorkflows = {
+  '.github/workflows/quality.yml': ['checks', 'unit', 'build', 'docs'],
+  '.github/workflows/browser.yml': ['browser'],
+};
+const orchestration =
+  /^\.github\/workflows\/|^scripts\/(ci-(scope|policy|evidence|gate)|verified-runs|prior-verification)\./;
+
+export function inputGates(path) {
+  if (Object.hasOwn(gateWorkflows, path)) return gateWorkflows[path];
+  if (orchestration.test(path)) return [];
+  const jobs = requiredJobs(selectScope([path]));
+  return evidenceGates.filter(
+    (gate) =>
+      jobs[gate] || (gate === 'browser' && path.startsWith('packages/cli/')),
+  );
+}
+
 export function requiredJobs(scope) {
   return {
     checks: scope.checks,

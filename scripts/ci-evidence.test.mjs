@@ -15,6 +15,7 @@ import {
   findWholeProof,
   fingerprints,
   fingerprintsForEntries,
+  listRuns,
   releaseEvidence,
   selectEvidence,
   trustedRun,
@@ -116,8 +117,25 @@ test('forks, non-main targets, untrusted events and forged input hashes cannot s
     { status: 'in_progress' },
   ])
     assert.equal(trustedRun({ ...run, ...change }, repository), false);
+  const forged = record({
+    sourceInputs: { ...inputs, browser: 'f'.repeat(64) },
+  });
+  assert.equal(forged.authenticated.includes('browser'), false);
   assert.equal(
-    record({ sourceInputs: { ...inputs, browser: 'f'.repeat(64) } }),
+    selectEvidence(
+      needed,
+      { ...inputs, browser: 'f'.repeat(64) },
+      [forged],
+      now,
+    ).browser,
+    undefined,
+  );
+  assert.equal(
+    record({
+      sourceInputs: Object.fromEntries(
+        Object.keys(inputs).map((gate) => [gate, 'f'.repeat(64)]),
+      ),
+    }),
     null,
   );
   for (const change of [
@@ -208,6 +226,82 @@ test('expiry and newer matching failures invalidate older green results', () => 
   assert.equal(findWholeProof(inputs, [old], now + maxReuseAgeMs), undefined);
 });
 
+test('a PR record whose merge tree differs from its head authenticates only unchanged gates', () => {
+  // main moved under the PR: the tested merge tree changed checks and docs.
+  const head = { ...inputs, whole: 'e'.repeat(64), checks: 'e'.repeat(64) };
+  const behind = record({
+    sourceInputs: { ...head, docs: 'd'.repeat(64) },
+  });
+  assert.deepEqual(behind.authenticated, ['unit', 'build', 'browser']);
+  assert.deepEqual(Object.keys(selectEvidence(needed, inputs, [behind], now)), [
+    'unit',
+    'build',
+    'browser',
+  ]);
+  assert.equal(findWholeProof(inputs, [behind], now), undefined);
+  assert.deepEqual(
+    Object.keys(releaseEvidence(['checks', 'browser'], inputs, [behind], now)),
+    ['browser'],
+  );
+});
+
+test('superseded runs never invalidate green results, but failures and job timeouts do', () => {
+  const old = record();
+  const cancelled = (conclusion, result) =>
+    record({
+      run: { ...run, id: 13, conclusion },
+      proof: {
+        ...proof,
+        runId: 13,
+        results: { ...results, browser: result },
+      },
+    });
+  for (const result of ['cancelled', 'missing'])
+    assert.equal(
+      selectEvidence(needed, inputs, [cancelled('cancelled', result), old], now)
+        .browser.runId,
+      12,
+    );
+  // A job timeout reports cancelled while the run itself fails.
+  for (const [conclusion, result] of [
+    ['failure', 'cancelled'],
+    ['failure', 'missing'],
+    ['cancelled', 'failure'],
+  ])
+    assert.equal(
+      selectEvidence(needed, inputs, [cancelled(conclusion, result), old], now)
+        .browser,
+      undefined,
+      `${conclusion}/${result}`,
+    );
+});
+
+test('run lookup pages through every completed run inside the reuse window', () => {
+  const requests = [];
+  const make = (id, age) => ({
+    id,
+    updated_at: new Date(now - age).toISOString(),
+  });
+  const pages = [
+    Array.from({ length: 100 }, (_, i) => make(i + 1, 1000 + i)),
+    [make(101, 5000), make(102, maxReuseAgeMs + 1)],
+  ];
+  const runs = listRuns(
+    repository,
+    (path) => {
+      requests.push(path);
+      return { workflow_runs: pages[requests.length - 1] };
+    },
+    now,
+  );
+  assert.equal(requests.length, 2);
+  assert.match(requests[0], /created=%3E%3D2026-10-28T00:00:00\.000Z/);
+  assert.match(requests[1], /per_page=100&page=2$/);
+  assert.equal(runs.length, 101);
+  assert.equal(runs[0].id, 1);
+  assert.equal(runs.at(-1).id, 101);
+});
+
 test('re-exported results never extend the original evidence lifetime or turn skipped jobs into passes', () => {
   const origin = record();
   const reuse = selectEvidence(needed, inputs, [origin], now);
@@ -231,7 +325,10 @@ test('re-exported results never extend the original evidence lifetime or turn sk
     selectEvidence(
       needed,
       inputs,
-      [{ ...exported, successful: true }, origin],
+      [
+        { ...exported, authenticated: origin.authenticated, successful: true },
+        origin,
+      ],
       now,
     ),
     reuse,
@@ -341,15 +438,37 @@ test('gate fingerprints retain dependencies, tests, policy, modes and deleted fi
   assert.notEqual(original.checks, documentation.checks);
   for (const gate of ['unit', 'build', 'docs', 'browser'])
     assert.equal(original[gate], documentation[gate]);
-  for (const path of [
-    'packages/react/src/components/Button.tsx',
-    '.github/workflows/actions.lock',
-  ]) {
-    const changed = calculate(
+  const changed = (path) =>
+    calculate(
       base.map((item) => (item.path === path ? { ...item, oid: 'new' } : item)),
     );
+  const button = changed('packages/react/src/components/Button.tsx');
+  for (const gate of evidenceGates)
+    assert.notEqual(original[gate], button[gate], gate);
+  // CI orchestration selects gates; it never changes what a gate tested.
+  // Each gate's own workflow definition remains one of its inputs.
+  for (const [path, affected] of [
+    ['.github/workflows/actions.lock', []],
+    ['.github/workflows/release.yml', []],
+    ['scripts/ci-evidence.mjs', []],
+    ['scripts/ci-scope.test.mjs', []],
+    ['.github/workflows/quality.yml', ['checks', 'unit', 'build', 'docs']],
+    ['.github/workflows/browser.yml', ['browser']],
+  ]) {
+    const entries = [...base, entry(path)];
+    const before = calculate(entries);
+    const after = calculate(
+      entries.map((item) =>
+        item.path === path ? { ...item, oid: 'new' } : item,
+      ),
+    );
+    assert.notEqual(before.whole, after.whole, path);
     for (const gate of evidenceGates)
-      assert.notEqual(original[gate], changed[gate], `${path}: ${gate}`);
+      assert.equal(
+        before[gate] !== after[gate],
+        affected.includes(gate),
+        `${path}: ${gate}`,
+      );
   }
   assert.notEqual(
     original.browser,

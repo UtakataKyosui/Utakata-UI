@@ -71,7 +71,7 @@ if (
       decisions = releaseEvidence(
         gates,
         fingerprints(),
-        readEvidence(process.env.GITHUB_REPOSITORY),
+        await readEvidence(process.env.GITHUB_REPOSITORY),
       );
       const remaining = gates.filter((gate) => !decisions[gate]);
       if (remaining.length)
