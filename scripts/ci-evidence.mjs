@@ -169,6 +169,7 @@ export function validateRecord({
   return {
     ...proof,
     authenticated,
+    browserJobs: browserJobResults(proof, jobs),
     // A first attempt cancelled by a newer push or manually says nothing about
     // test results. A cancelled rerun still carries its earlier failures.
     supersededRun: run.conclusion === 'cancelled' && run.run_attempt === 1,
@@ -210,12 +211,45 @@ function validateJobResults(proof, jobs) {
     )
       throw new Error('Invalid CI evidence result.');
     if (result !== 'success') continue;
-    const names = gate === 'browser' ? browserJobNames : [jobName(gate)];
+    const names =
+      gate === 'browser' ? plannedBrowserJobs(proof) : [jobName(gate)];
     if (!names.every((name) => jobPassed(jobs, name)))
       throw new Error(
         'CI artifact claims a missing or incomplete passing job.',
       );
   }
+}
+
+// Browser jobs this run was expected to execute. Records without a plan ran
+// the whole matrix whenever the browser workflow ran.
+function plannedBrowserJobs(proof) {
+  if (proof.browserPlan === undefined)
+    return proof.results.browser === 'skipped' ? [] : browserJobNames;
+  if (
+    !Array.isArray(proof.browserPlan) ||
+    !proof.browserPlan.every((name) => browserJobNames.includes(name))
+  )
+    throw new Error('Invalid CI browser plan.');
+  return proof.browserPlan;
+}
+
+// Each browser job's outcome comes from GitHub's job list, not the artifact.
+// A job that ran always counts; the plan only decides whether absence is a
+// missing result or a job this run deliberately did not execute.
+function browserJobResults(proof, jobs) {
+  const planned = plannedBrowserJobs(proof);
+  return Object.fromEntries(
+    browserJobNames.map((name) => {
+      const job = jobs.find((item) => item.name === name);
+      const outcome = {
+        success: 'success',
+        failure: 'failure',
+        timed_out: 'failure',
+        cancelled: 'cancelled',
+      }[job?.conclusion];
+      return [name, outcome ?? (planned.includes(name) ? 'missing' : 'absent')];
+    }),
+  );
 }
 
 export function findWholeProof(inputs, records, now = Date.now()) {
@@ -233,7 +267,7 @@ export function findWholeProof(inputs, records, now = Date.now()) {
 export function releaseEvidence(gates, inputs, records, now = Date.now()) {
   const decisions = {};
   const whole = findWholeProof(inputs, records, now);
-  const browser = gateProof('browser', inputs.browser, records, now);
+  const browser = browserProof(inputs.browser, records, now);
   const sameTree = records.some(
     (record) =>
       record.fingerprints.whole === inputs.whole &&
@@ -263,7 +297,10 @@ export function selectEvidence(required, inputs, records, now = Date.now()) {
   const reuse = {};
   for (const gate of evidenceGates) {
     if (!required[gate]) continue;
-    const record = gateProof(gate, inputs[gate], records, now);
+    const record =
+      gate === 'browser'
+        ? browserProof(inputs.browser, records, now)
+        : gateProof(gate, inputs[gate], records, now);
     if (record)
       reuse[gate] = {
         runId: record.runId,
@@ -299,6 +336,36 @@ function gateProof(gate, fingerprint, records, now) {
     )
       continue;
     return record;
+  }
+}
+
+// Each browser job may come from a different run, including a run whose other
+// jobs failed. A newer failure or timeout of that job invalidates its pass.
+// The returned record carries the earliest expiry of all the proofs used.
+function browserProof(fingerprint, records, now) {
+  const proofs = browserJobNames.map((name) =>
+    browserJobProof(name, fingerprint, records, now),
+  );
+  if (proofs.includes(false)) return false;
+  if (proofs.includes(undefined)) return undefined;
+  return proofs.reduce((first, item) =>
+    Date.parse(item.expiresAt) < Date.parse(first.expiresAt) ? item : first,
+  );
+}
+
+function browserJobProof(name, fingerprint, records, now) {
+  for (const record of records) {
+    if (
+      Date.parse(record.expiresAt) <= now ||
+      record.fingerprints.browser !== fingerprint
+    )
+      continue;
+    const result = record.browserJobs[name];
+    if (result === 'failure') return false;
+    if (['cancelled', 'missing'].includes(result) && !record.supersededRun)
+      return false;
+    if (result === 'success' && record.authenticated.includes('browser'))
+      return record;
   }
 }
 

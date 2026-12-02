@@ -84,6 +84,11 @@ const record = (overrides = {}) =>
     ...overrides,
   });
 const needed = Object.fromEntries(evidenceGates.map((gate) => [gate, true]));
+// GitHub's job list where one browser job ended differently (or is absent).
+const withBrowserJob = (conclusion, name = browserJobNames[0]) =>
+  jobs
+    .filter((job) => job.name !== name)
+    .concat(conclusion === undefined ? [] : [{ name, conclusion }]);
 
 test('same-repository PR results reuse independent gates and the same tested tree after merge', () => {
   const source = record();
@@ -193,8 +198,13 @@ test('every matrix job must actually pass; skipped, missing and cancelled work i
       );
     }
   }
+  // Browser jobs always run their full suites; only the incremental gates
+  // depend on an unexpired baseline.
   const incomplete = record({ proof: { ...proof, complete: false } });
-  assert.deepEqual(selectEvidence(needed, inputs, [incomplete], now), {});
+  assert.deepEqual(
+    Object.keys(selectEvidence(needed, inputs, [incomplete], now)),
+    ['browser'],
+  );
   assert.equal(findWholeProof(inputs, [incomplete], now), undefined);
 });
 
@@ -209,6 +219,7 @@ test('expiry and newer matching failures invalidate older green results', () => 
   const failed = record({
     run: { ...run, conclusion: 'failure' },
     proof: { ...proof, results: { ...results, browser: 'failure' } },
+    jobs: withBrowserJob('failure'),
   });
   assert.equal(
     selectEvidence(needed, inputs, [failed, old], now).browser,
@@ -254,6 +265,7 @@ test('unauthenticated failure claims still invalidate older green results', () =
       runId: 13,
       results: { ...results, browser: 'failure' },
     },
+    jobs: withBrowserJob('failure'),
     // main moved under the PR, so no declared hash matches its head.
     sourceInputs: Object.fromEntries(
       Object.keys(inputs).map((gate) => [gate, 'f'.repeat(64)]),
@@ -281,6 +293,9 @@ test('superseded runs never invalidate green results, but failures and job timeo
         attempt,
         results: { ...results, browser: result },
       },
+      jobs: withBrowserJob(
+        { failure: 'failure', cancelled: 'cancelled' }[result],
+      ),
     });
   for (const result of ['cancelled', 'missing'])
     assert.equal(
@@ -306,6 +321,95 @@ test('superseded runs never invalidate green results, but failures and job timeo
       undefined,
       `${conclusion}/${result}/${attempt}`,
     );
+});
+
+test('browser jobs are proven one by one, even from failed or partial runs', () => {
+  const failedName = browserJobNames.at(-1);
+  // Run 13 failed one browser job; its other seven passes remain evidence.
+  const failedRun = record({
+    run: { ...run, id: 13, conclusion: 'failure' },
+    proof: {
+      ...proof,
+      runId: 13,
+      expiresAt: new Date(now + maxReuseAgeMs - 4000).toISOString(),
+      results: { ...results, browser: 'failure' },
+    },
+    jobs: withBrowserJob('failure', failedName),
+  });
+  assert.equal(failedRun.browserJobs[failedName], 'failure');
+  assert.equal(
+    selectEvidence(needed, inputs, [failedRun], now).browser,
+    undefined,
+  );
+  assert.equal(
+    releaseEvidence(['browser'], inputs, [failedRun], now).browser.decision,
+    'run',
+  );
+  // Run 14 executed only that job, and it passed. A partial plan never throws.
+  const rerun = record({
+    run: { ...run, id: 14 },
+    proof: { ...proof, runId: 14, browserPlan: [failedName] },
+    jobs: jobs.filter(
+      (job) => !browserJobNames.includes(job.name) || job.name === failedName,
+    ),
+  });
+  assert.equal(rerun.browserJobs[browserJobNames[0]], 'absent');
+  const combined = selectEvidence(needed, inputs, [rerun, failedRun], now);
+  // The combined proof expires with its earliest source.
+  assert.equal(combined.browser.runId, 13);
+  assert.equal(combined.browser.expiresAt, failedRun.expiresAt);
+  assert.equal(
+    releaseEvidence(['browser'], inputs, [rerun, failedRun], now).browser
+      .decision,
+    'reuse',
+  );
+  // Release never skips browser checks unless all eight jobs are proven.
+  assert.equal(
+    releaseEvidence(['browser'], inputs, [rerun], now).browser,
+    undefined,
+  );
+  assert.equal(selectEvidence(needed, inputs, [rerun], now).browser, undefined);
+});
+
+test('a browser plan cannot hide executed failures or name unknown jobs', () => {
+  const name = browserJobNames[0];
+  for (const conclusion of ['failure', 'timed_out']) {
+    const hidden = record({
+      run: { ...run, id: 13, conclusion: 'failure' },
+      proof: {
+        ...proof,
+        runId: 13,
+        results: { ...results, browser: 'failure' },
+        browserPlan: browserJobNames.slice(1),
+      },
+      jobs: withBrowserJob(conclusion, name),
+    });
+    assert.equal(hidden.browserJobs[name], 'failure');
+    assert.equal(
+      selectEvidence(needed, inputs, [hidden, record()], now).browser,
+      undefined,
+    );
+  }
+  // A planned job that never ran is missing and invalidates older passes.
+  const vanished = record({
+    run: { ...run, id: 13, conclusion: 'failure' },
+    proof: { ...proof, runId: 13, results: { ...results, browser: 'failure' } },
+    jobs: withBrowserJob(undefined, name),
+  });
+  assert.equal(vanished.browserJobs[name], 'missing');
+  assert.equal(
+    selectEvidence(needed, inputs, [vanished, record()], now).browser,
+    undefined,
+  );
+  for (const browserPlan of [['browser (unknown)'], 'all', [name, 7]])
+    assert.throws(() => record({ proof: { ...proof, browserPlan } }));
+  // A success claim must match every planned job's real conclusion.
+  assert.throws(() =>
+    record({
+      proof: { ...proof, browserPlan: [name] },
+      jobs: withBrowserJob(undefined, name),
+    }),
+  );
 });
 
 test('run lookup pages through every completed run inside the reuse window', () => {
@@ -358,7 +462,12 @@ test('re-exported results never extend the original evidence lifetime or turn sk
       needed,
       inputs,
       [
-        { ...exported, authenticated: origin.authenticated, successful: true },
+        {
+          ...exported,
+          authenticated: origin.authenticated,
+          browserJobs: {},
+          successful: true,
+        },
         origin,
       ],
       now,
