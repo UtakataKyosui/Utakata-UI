@@ -29,12 +29,15 @@ untrusted events, forged hashes, unavailable artifacts, incomplete matrices and
 expired evidence cannot provide a pass. Artifact hashes are recomputed per gate
 against GitHub's run head. When a PR's tested merge tree differs from its head,
 only gates whose hashes match the head are authenticated; `whole` evidence then
-does not apply. A run without an evidence artifact, or whose head commit cannot
-be fetched, is ignored: it neither supplies a pass nor invalidates one. Artifact
-download, API or identity errors run the gates. A newer failed matching gate
-invalidates an older green result. A job timeout reports `cancelled`, so a
-`cancelled` or `missing` gate also invalidates, except in a run whose overall
-conclusion is `cancelled` (superseded by a newer push or cancelled manually).
+does not apply. Only an authenticated gate can supply a pass. A run without an
+evidence artifact, or whose head commit cannot be fetched, is ignored: it
+neither supplies a pass nor invalidates one. Artifact download, API or identity
+errors run the gates. A newer failed gate with a matching declared hash
+invalidates an older green result, even when unauthenticated. A job timeout
+reports `cancelled`, so a `cancelled` or `missing` gate also invalidates, except
+in a first attempt whose overall conclusion is `cancelled` (superseded by a
+newer push or cancelled manually). A cancelled rerun still invalidates, because
+its record carries the earlier attempt's failures.
 Failed or unverified required work still blocks the aggregate. The summary
 links the original run and attempt.
 

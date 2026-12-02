@@ -130,14 +130,14 @@ test('forks, non-main targets, untrusted events and forged input hashes cannot s
     ).browser,
     undefined,
   );
-  assert.equal(
-    record({
-      sourceInputs: Object.fromEntries(
-        Object.keys(inputs).map((gate) => [gate, 'f'.repeat(64)]),
-      ),
-    }),
-    null,
-  );
+  const unauthenticated = record({
+    sourceInputs: Object.fromEntries(
+      Object.keys(inputs).map((gate) => [gate, 'f'.repeat(64)]),
+    ),
+  });
+  assert.deepEqual(unauthenticated.authenticated, []);
+  assert.deepEqual(selectEvidence(needed, inputs, [unauthenticated], now), {});
+  assert.equal(findWholeProof(inputs, [unauthenticated], now), undefined);
   for (const change of [
     { runId: 99 },
     { attempt: 2 },
@@ -239,20 +239,46 @@ test('a PR record whose merge tree differs from its head authenticates only unch
     'browser',
   ]);
   assert.equal(findWholeProof(inputs, [behind], now), undefined);
-  assert.deepEqual(
-    Object.keys(releaseEvidence(['checks', 'browser'], inputs, [behind], now)),
-    ['browser'],
+  const release = releaseEvidence(['checks', 'browser'], inputs, [behind], now);
+  assert.equal(release.browser.decision, 'reuse');
+  // An unauthenticated record for the same tree blocks the ancestor fallback.
+  assert.deepEqual(release.checks, { decision: 'run' });
+});
+
+test('unauthenticated failure claims still invalidate older green results', () => {
+  const old = record();
+  const failed = record({
+    run: { ...run, id: 13, conclusion: 'failure' },
+    proof: {
+      ...proof,
+      runId: 13,
+      results: { ...results, browser: 'failure' },
+    },
+    // main moved under the PR, so no declared hash matches its head.
+    sourceInputs: Object.fromEntries(
+      Object.keys(inputs).map((gate) => [gate, 'f'.repeat(64)]),
+    ),
+  });
+  assert.deepEqual(failed.authenticated, []);
+  assert.equal(
+    selectEvidence(needed, inputs, [failed, old], now).browser,
+    undefined,
+  );
+  assert.equal(
+    selectEvidence(needed, inputs, [failed, old], now).unit.runId,
+    12,
   );
 });
 
 test('superseded runs never invalidate green results, but failures and job timeouts do', () => {
   const old = record();
-  const cancelled = (conclusion, result) =>
+  const cancelled = (conclusion, result, attempt = 1) =>
     record({
-      run: { ...run, id: 13, conclusion },
+      run: { ...run, id: 13, conclusion, run_attempt: attempt },
       proof: {
         ...proof,
         runId: 13,
+        attempt,
         results: { ...results, browser: result },
       },
     });
@@ -262,17 +288,23 @@ test('superseded runs never invalidate green results, but failures and job timeo
         .browser.runId,
       12,
     );
-  // A job timeout reports cancelled while the run itself fails.
-  for (const [conclusion, result] of [
-    ['failure', 'cancelled'],
-    ['failure', 'missing'],
-    ['cancelled', 'failure'],
+  // A job timeout reports cancelled while the run itself fails. A cancelled
+  // rerun may hide its first attempt's failures, so it still invalidates.
+  for (const [conclusion, result, attempt] of [
+    ['failure', 'cancelled', 1],
+    ['failure', 'missing', 1],
+    ['cancelled', 'failure', 1],
+    ['cancelled', 'cancelled', 2],
   ])
     assert.equal(
-      selectEvidence(needed, inputs, [cancelled(conclusion, result), old], now)
-        .browser,
+      selectEvidence(
+        needed,
+        inputs,
+        [cancelled(conclusion, result, attempt), old],
+        now,
+      ).browser,
       undefined,
-      `${conclusion}/${result}`,
+      `${conclusion}/${result}/${attempt}`,
     );
 });
 

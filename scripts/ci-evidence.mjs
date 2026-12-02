@@ -165,13 +165,13 @@ export function validateRecord({
   const authenticated = ['whole', ...evidenceGates].filter(
     (gate) => sourceInputs[gate] === proof.fingerprints[gate],
   );
-  if (!authenticated.length) return null;
   validateJobResults(proof, jobs);
   return {
     ...proof,
     authenticated,
-    // Superseded or manually cancelled runs say nothing about test results.
-    cancelledRun: run.conclusion === 'cancelled',
+    // A first attempt cancelled by a newer push or manually says nothing about
+    // test results. A cancelled rerun still carries its earlier failures.
+    supersededRun: run.conclusion === 'cancelled' && run.run_attempt === 1,
     successful:
       run.conclusion === 'success' && jobPassed(jobs, 'accessibility'),
     url: `https://github.com/${repository}/actions/runs/${run.id}`,
@@ -222,11 +222,11 @@ export function findWholeProof(inputs, records, now = Date.now()) {
   for (const record of records) {
     if (
       Date.parse(record.expiresAt) <= now ||
-      !record.authenticated.includes('whole') ||
       record.fingerprints.whole !== inputs.whole
     )
       continue;
-    return record.successful && record.complete ? record : undefined;
+    if (!record.successful || !record.complete) return undefined;
+    if (record.authenticated.includes('whole')) return record;
   }
 }
 
@@ -236,7 +236,6 @@ export function releaseEvidence(gates, inputs, records, now = Date.now()) {
   const browser = gateProof('browser', inputs.browser, records, now);
   const sameTree = records.some(
     (record) =>
-      record.authenticated.includes('whole') &&
       record.fingerprints.whole === inputs.whole &&
       Date.parse(record.expiresAt) > now,
   );
@@ -282,17 +281,22 @@ function gateProof(gate, fingerprint, records, now) {
   for (const record of records) {
     if (
       Date.parse(record.expiresAt) <= now ||
-      !record.authenticated.includes(gate) ||
       record.fingerprints[gate] !== fingerprint
     )
       continue;
     const result = record.results[gate];
-    // A newer failed matching test invalidates an older green result. A job
-    // timeout is reported as cancelled, so only whole-run cancellation is ignored.
+    // A newer failed matching test invalidates an older green result, even
+    // unauthenticated: a forged failure can only cause a rerun. A job timeout
+    // is reported as cancelled; only superseded first attempts are ignored.
     if (result === 'failure') return false;
-    if (['cancelled', 'missing'].includes(result) && !record.cancelledRun)
+    if (['cancelled', 'missing'].includes(result) && !record.supersededRun)
       return false;
-    if (result !== 'success' || !record.successful || !record.complete)
+    if (
+      result !== 'success' ||
+      !record.authenticated.includes(gate) ||
+      !record.successful ||
+      !record.complete
+    )
       continue;
     return record;
   }
