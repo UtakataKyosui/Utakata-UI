@@ -12,7 +12,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual, promisify } from 'node:util';
-import { browserJobNames, evidenceGates, inputGates } from './ci-policy.mjs';
+import {
+  browserJobNames,
+  browserJobs,
+  evidenceGates,
+  inputGates,
+} from './ci-policy.mjs';
 import { maxReuseAgeMs } from './verified-runs.mjs';
 
 const protocol = 1;
@@ -293,23 +298,31 @@ export function releaseEvidence(gates, inputs, records, now = Date.now()) {
   return decisions;
 }
 
+// Browser jobs are reused one by one under `browser:<job id>` keys.
 export function selectEvidence(required, inputs, records, now = Date.now()) {
   const reuse = {};
-  for (const gate of evidenceGates) {
-    if (!required[gate]) continue;
-    const record =
-      gate === 'browser'
-        ? browserProof(inputs.browser, records, now)
-        : gateProof(gate, inputs[gate], records, now);
+  const add = (key, record, fingerprint) => {
     if (record)
-      reuse[gate] = {
+      reuse[key] = {
         runId: record.runId,
         attempt: record.attempt,
         sha: record.sha,
-        fingerprint: inputs[gate],
+        fingerprint,
         expiresAt: record.expiresAt,
         url: record.url,
       };
+  };
+  for (const gate of evidenceGates) {
+    if (!required[gate]) continue;
+    if (gate !== 'browser')
+      add(gate, gateProof(gate, inputs[gate], records, now), inputs[gate]);
+    else
+      for (const job of browserJobs)
+        add(
+          `browser:${job.id}`,
+          browserJobProof(job.name, inputs.browser, records, now),
+          inputs.browser,
+        );
   }
   return reuse;
 }
@@ -551,6 +564,7 @@ export function buildEvidence({
       Math.min(...deadlines.filter(Number.isFinite)),
     ).toISOString(),
     fingerprints: inputs,
+    browserPlan: JSON.parse(scope.browser_plan ?? '[]'),
     results: Object.fromEntries(
       evidenceGates.map((gate) => [
         gate,

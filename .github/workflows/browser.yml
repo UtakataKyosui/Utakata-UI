@@ -5,6 +5,13 @@ on:
       cache_mode:
         type: string
         default: warm
+      # Quality passes only the jobs without reusable evidence.
+      browser_projects:
+        type: string
+        default: '["chromium-light","chromium-dark","firefox-light","firefox-dark","webkit-light","webkit-dark"]'
+      screen_readers:
+        type: string
+        default: '["voiceover-webkit","nvda-firefox"]'
   workflow_dispatch:
     inputs:
       cache_mode:
@@ -12,45 +19,22 @@ on:
         type: choice
         options: [warm, cold]
         default: cold
+      browser_projects:
+        type: string
+        default: '["chromium-light","chromium-dark","firefox-light","firefox-dark","webkit-light","webkit-dark"]'
+      screen_readers:
+        type: string
+        default: '["voiceover-webkit","nvda-firefox"]'
 permissions:
   contents: read
 jobs:
   browser:
     name: browser (${{ matrix.project }})
+    if: inputs.browser_projects != '[]'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {
-              project: chromium-light,
-              browser: chromium,
-              config: playwright.config.ts,
-            }
-          - {
-              project: chromium-dark,
-              browser: chromium,
-              config: playwright.config.ts,
-            }
-          - {
-              project: firefox-light,
-              browser: firefox,
-              config: playwright.cross-browser.config.ts,
-            }
-          - {
-              project: firefox-dark,
-              browser: firefox,
-              config: playwright.cross-browser.config.ts,
-            }
-          - {
-              project: webkit-light,
-              browser: webkit,
-              config: playwright.cross-browser.config.ts,
-            }
-          - {
-              project: webkit-dark,
-              browser: webkit,
-              config: playwright.cross-browser.config.ts,
-            }
+        project: ${{ fromJSON(inputs.browser_projects) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     container:
@@ -61,6 +45,8 @@ jobs:
         shell: bash
     env:
       CI: "true"
+      BROWSER: ${{ startsWith(matrix.project, 'chromium') && 'chromium' || startsWith(matrix.project, 'firefox') && 'firefox' || 'webkit' }}
+      PLAYWRIGHT_CONFIG: ${{ startsWith(matrix.project, 'chromium') && 'playwright.config.ts' || 'playwright.cross-browser.config.ts' }}
     steps:
       - name: Start wall-clock budget
         id: budget
@@ -88,7 +74,7 @@ jobs:
           fi
       - name: Download selected browser into the cold directory
         if: inputs.cache_mode == 'cold'
-        run: pnpm exec playwright install --only-shell ${{ matrix.browser }}
+        run: pnpm exec playwright install --only-shell "$BROWSER"
       - name: Rendered accessibility and keyboard behavior
         id: browser-tests
         env:
@@ -101,7 +87,7 @@ jobs:
           tests_started=$(date +%s)
           echo "- Checkout through test setup: $(( tests_started - STARTED ))s" >> "$GITHUB_STEP_SUMMARY"
           trap 'echo "- Playwright run: $(( $(date +%s) - tests_started ))s" >> "$GITHUB_STEP_SUMMARY"' EXIT
-          pnpm test:a11y:browser --config=${{ matrix.config }} --project=${{ matrix.project }}
+          pnpm test:a11y:browser --config="$PLAYWRIGHT_CONFIG" --project=${{ matrix.project }}
       - name: Upload browser evidence
         if: always() && (steps.browser-tests.outcome == 'success' || steps.browser-tests.outcome == 'failure')
         uses: actions/upload-artifact@v4.6.2
@@ -125,13 +111,12 @@ jobs:
 
   screen-reader:
     name: screen-reader (${{ matrix.reader }})
+    if: inputs.screen_readers != '[]'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: macos-15, browser: webkit, reader: voiceover-webkit }
-          - { os: windows-2025, browser: firefox, reader: nvda-firefox }
-    runs-on: ${{ matrix.os }}
+        reader: ${{ fromJSON(inputs.screen_readers) }}
+    runs-on: ${{ matrix.reader == 'voiceover-webkit' && 'macos-15' || 'windows-2025' }}
     timeout-minutes: 15
     env:
       CI: "true"
@@ -146,7 +131,7 @@ jobs:
           node-version: "24.16.0"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install ${{ matrix.browser }}
+      - run: pnpm exec playwright install ${{ matrix.reader == 'voiceover-webkit' && 'webkit' || 'firefox' }}
       - name: Verify init package manager invocation on the runner OS
         run: node --test packages/cli/tests/dependencies.test.mjs
       # These commands configure only the disposable runner, never a developer Mac.

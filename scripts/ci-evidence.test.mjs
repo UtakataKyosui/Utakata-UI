@@ -27,6 +27,7 @@ import {
 import { gatesPassed } from './ci-gate.mjs';
 import {
   browserJobNames,
+  browserJobs,
   evidenceGates,
   requiredJobs,
   selectScope,
@@ -84,6 +85,19 @@ const record = (overrides = {}) =>
     ...overrides,
   });
 const needed = Object.fromEntries(evidenceGates.map((gate) => [gate, true]));
+const browserKeys = browserJobs.map((job) => `browser:${job.id}`);
+// Per-job browser reuse, folded into one `browser` entry when all eight jobs
+// are reused (the entry with the earliest expiry), as the gate-level tests expect.
+const select = (...args) => {
+  const reuse = { ...selectEvidence(...args) };
+  const browser = browserKeys.map((key) => reuse[key]);
+  for (const key of browserKeys) delete reuse[key];
+  if (browser.every(Boolean))
+    reuse.browser = browser.reduce((first, item) =>
+      Date.parse(item.expiresAt) < Date.parse(first.expiresAt) ? item : first,
+    );
+  return reuse;
+};
 // GitHub's job list where one browser job ended differently (or is absent).
 const withBrowserJob = (conclusion, name = browserJobNames[0]) =>
   jobs
@@ -93,7 +107,7 @@ const withBrowserJob = (conclusion, name = browserJobNames[0]) =>
 test('same-repository PR results reuse independent gates and the same tested tree after merge', () => {
   const source = record();
   assert.deepEqual(
-    Object.keys(selectEvidence(needed, inputs, [source], now)),
+    Object.keys(select(needed, inputs, [source], now)),
     evidenceGates,
   );
   assert.equal(findWholeProof(inputs, [source], now).runId, 12);
@@ -102,10 +116,12 @@ test('same-repository PR results reuse independent gates and the same tested tre
     ['checks', 'browser'],
   );
   const changed = { ...inputs, checks: 'f'.repeat(64), whole: 'f'.repeat(64) };
-  assert.deepEqual(
-    Object.keys(selectEvidence(needed, changed, [source], now)),
-    ['unit', 'build', 'docs', 'browser'],
-  );
+  assert.deepEqual(Object.keys(select(needed, changed, [source], now)), [
+    'unit',
+    'build',
+    'docs',
+    'browser',
+  ]);
   assert.equal(
     releaseEvidence(['checks', 'browser'], changed, [source], now).checks,
     undefined,
@@ -127,12 +143,8 @@ test('forks, non-main targets, untrusted events and forged input hashes cannot s
   });
   assert.equal(forged.authenticated.includes('browser'), false);
   assert.equal(
-    selectEvidence(
-      needed,
-      { ...inputs, browser: 'f'.repeat(64) },
-      [forged],
-      now,
-    ).browser,
+    select(needed, { ...inputs, browser: 'f'.repeat(64) }, [forged], now)
+      .browser,
     undefined,
   );
   const unauthenticated = record({
@@ -141,7 +153,7 @@ test('forks, non-main targets, untrusted events and forged input hashes cannot s
     ),
   });
   assert.deepEqual(unauthenticated.authenticated, []);
-  assert.deepEqual(selectEvidence(needed, inputs, [unauthenticated], now), {});
+  assert.deepEqual(select(needed, inputs, [unauthenticated], now), {});
   assert.equal(findWholeProof(inputs, [unauthenticated], now), undefined);
   for (const change of [
     { runId: 99 },
@@ -201,10 +213,9 @@ test('every matrix job must actually pass; skipped, missing and cancelled work i
   // Browser jobs always run their full suites; only the incremental gates
   // depend on an unexpired baseline.
   const incomplete = record({ proof: { ...proof, complete: false } });
-  assert.deepEqual(
-    Object.keys(selectEvidence(needed, inputs, [incomplete], now)),
-    ['browser'],
-  );
+  assert.deepEqual(Object.keys(select(needed, inputs, [incomplete], now)), [
+    'browser',
+  ]);
   assert.equal(findWholeProof(inputs, [incomplete], now), undefined);
 });
 
@@ -221,10 +232,7 @@ test('expiry and newer matching failures invalidate older green results', () => 
     proof: { ...proof, results: { ...results, browser: 'failure' } },
     jobs: withBrowserJob('failure'),
   });
-  assert.equal(
-    selectEvidence(needed, inputs, [failed, old], now).browser,
-    undefined,
-  );
+  assert.equal(select(needed, inputs, [failed, old], now).browser, undefined);
   assert.equal(findWholeProof(inputs, [failed, old], now), undefined);
   assert.equal(
     releaseEvidence(['browser'], inputs, [failed, old], now).browser.decision,
@@ -244,7 +252,7 @@ test('a PR record whose merge tree differs from its head authenticates only unch
     sourceInputs: { ...head, docs: 'd'.repeat(64) },
   });
   assert.deepEqual(behind.authenticated, ['unit', 'build', 'browser']);
-  assert.deepEqual(Object.keys(selectEvidence(needed, inputs, [behind], now)), [
+  assert.deepEqual(Object.keys(select(needed, inputs, [behind], now)), [
     'unit',
     'build',
     'browser',
@@ -272,14 +280,8 @@ test('unauthenticated failure claims still invalidate older green results', () =
     ),
   });
   assert.deepEqual(failed.authenticated, []);
-  assert.equal(
-    selectEvidence(needed, inputs, [failed, old], now).browser,
-    undefined,
-  );
-  assert.equal(
-    selectEvidence(needed, inputs, [failed, old], now).unit.runId,
-    12,
-  );
+  assert.equal(select(needed, inputs, [failed, old], now).browser, undefined);
+  assert.equal(select(needed, inputs, [failed, old], now).unit.runId, 12);
 });
 
 test('superseded runs never invalidate green results, but failures and job timeouts do', () => {
@@ -299,8 +301,8 @@ test('superseded runs never invalidate green results, but failures and job timeo
     });
   for (const result of ['cancelled', 'missing'])
     assert.equal(
-      selectEvidence(needed, inputs, [cancelled('cancelled', result), old], now)
-        .browser.runId,
+      select(needed, inputs, [cancelled('cancelled', result), old], now).browser
+        .runId,
       12,
     );
   // A job timeout reports cancelled while the run itself fails. A cancelled
@@ -312,12 +314,8 @@ test('superseded runs never invalidate green results, but failures and job timeo
     ['cancelled', 'cancelled', 2],
   ])
     assert.equal(
-      selectEvidence(
-        needed,
-        inputs,
-        [cancelled(conclusion, result, attempt), old],
-        now,
-      ).browser,
+      select(needed, inputs, [cancelled(conclusion, result, attempt), old], now)
+        .browser,
       undefined,
       `${conclusion}/${result}/${attempt}`,
     );
@@ -337,10 +335,7 @@ test('browser jobs are proven one by one, even from failed or partial runs', () 
     jobs: withBrowserJob('failure', failedName),
   });
   assert.equal(failedRun.browserJobs[failedName], 'failure');
-  assert.equal(
-    selectEvidence(needed, inputs, [failedRun], now).browser,
-    undefined,
-  );
+  assert.equal(select(needed, inputs, [failedRun], now).browser, undefined);
   assert.equal(
     releaseEvidence(['browser'], inputs, [failedRun], now).browser.decision,
     'run',
@@ -354,7 +349,7 @@ test('browser jobs are proven one by one, even from failed or partial runs', () 
     ),
   });
   assert.equal(rerun.browserJobs[browserJobNames[0]], 'absent');
-  const combined = selectEvidence(needed, inputs, [rerun, failedRun], now);
+  const combined = select(needed, inputs, [rerun, failedRun], now);
   // The combined proof expires with its earliest source.
   assert.equal(combined.browser.runId, 13);
   assert.equal(combined.browser.expiresAt, failedRun.expiresAt);
@@ -368,7 +363,7 @@ test('browser jobs are proven one by one, even from failed or partial runs', () 
     releaseEvidence(['browser'], inputs, [rerun], now).browser,
     undefined,
   );
-  assert.equal(selectEvidence(needed, inputs, [rerun], now).browser, undefined);
+  assert.equal(select(needed, inputs, [rerun], now).browser, undefined);
 });
 
 test('a browser plan cannot hide executed failures or name unknown jobs', () => {
@@ -386,7 +381,7 @@ test('a browser plan cannot hide executed failures or name unknown jobs', () => 
     });
     assert.equal(hidden.browserJobs[name], 'failure');
     assert.equal(
-      selectEvidence(needed, inputs, [hidden, record()], now).browser,
+      select(needed, inputs, [hidden, record()], now).browser,
       undefined,
     );
   }
@@ -398,7 +393,7 @@ test('a browser plan cannot hide executed failures or name unknown jobs', () => 
   });
   assert.equal(vanished.browserJobs[name], 'missing');
   assert.equal(
-    selectEvidence(needed, inputs, [vanished, record()], now).browser,
+    select(needed, inputs, [vanished, record()], now).browser,
     undefined,
   );
   for (const browserPlan of [['browser (unknown)'], 'all', [name, 7]])
@@ -457,6 +452,8 @@ test('re-exported results never extend the original evidence lifetime or turn sk
   });
   assert.equal(exported.expiresAt, origin.expiresAt);
   assert.equal(exported.results.browser, 'skipped');
+  // Nothing was planned, so the absent browser jobs prove nothing.
+  assert.deepEqual(exported.browserPlan, []);
   assert.deepEqual(
     selectEvidence(
       needed,
@@ -533,7 +530,8 @@ test('aggregate requires valid matching evidence for every reused skip, and neve
     ),
   });
   assert.equal(gatesPassed(fixture(), 'push'), true);
-  for (const gate of evidenceGates) {
+  // Every reused entry, including each browser job, is tampered with in turn.
+  for (const key of Object.keys(reuse)) {
     for (const change of [
       { fingerprint: 'f'.repeat(64) },
       { expiresAt: 'expired' },
@@ -544,10 +542,13 @@ test('aggregate requires valid matching evidence for every reused skip, and neve
       const state = fixture();
       state.scope.outputs.reuse = JSON.stringify({
         ...reuse,
-        [gate]: { ...reuse[gate], ...change },
+        [key]: { ...reuse[key], ...change },
       });
-      assert.equal(gatesPassed(state, 'push'), false);
+      assert.equal(gatesPassed(state, 'push'), false, key);
     }
+  }
+  assert.equal(Object.keys(reuse).length, 4 + browserJobNames.length);
+  for (const gate of evidenceGates) {
     const state = fixture();
     state[gate === 'browser' ? 'browser-accessibility' : gate].result =
       'failure';

@@ -3,7 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gatesPassed } from './ci-gate.mjs';
-import { selectScope } from './ci-scope.mjs';
+import { browserJobs } from './ci-policy.mjs';
+import { browserPlan, selectScope } from './ci-scope.mjs';
 
 test('Quality runs the complete dependency-free CI regression suite before scope selection', () => {
   const { scripts } = JSON.parse(
@@ -25,11 +26,14 @@ function fixture(required) {
   return {
     scope: {
       result: 'success',
-      outputs: Object.fromEntries(
-        ['checks', 'tests', 'cli', 'build', 'docs', 'browser', 'fallow'].map(
-          (key) => [key, String(required)],
+      outputs: {
+        ...Object.fromEntries(
+          ['checks', 'tests', 'cli', 'build', 'docs', 'browser', 'fallow'].map(
+            (key) => [key, String(required)],
+          ),
         ),
-      ),
+        ...browserPlan(required, {}),
+      },
     },
     ...Object.fromEntries(
       [
@@ -137,15 +141,35 @@ test('Quality and React release share the complete browser and screen reader gat
     /needs: \[version, prior, browser-accessibility, verify\]/,
   );
   assert.match(read('quality'), /run: node scripts\/ci-gate\.mjs/);
-  for (const browser of ['chromium', 'firefox', 'webkit']) {
-    for (const theme of ['light', 'dark'])
-      assert.ok(
-        read('browser')
-          .replace(/\s+/g, ' ')
-          .includes(
-            `project: ${browser}-${theme}, browser: ${browser}, config:`,
-          ),
+  // Both triggers default to the whole matrix, which must equal the policy's
+  // job list; Quality narrows it to the jobs without reusable evidence.
+  const browser = read('browser');
+  for (const [input, kind] of [
+    ['browser_projects', 'browser'],
+    ['screen_readers', 'screen-reader'],
+  ]) {
+    const defaults = [
+      ...browser.matchAll(
+        new RegExp(
+          `${input}:\\n\\s+type: string\\n\\s+default: '([^']+)'`,
+          'g',
+        ),
+      ),
+    ].map((match) => JSON.parse(match[1]));
+    assert.equal(defaults.length, 2, input);
+    for (const value of defaults)
+      assert.deepEqual(
+        value,
+        browserJobs.filter((job) => job.kind === kind).map((job) => job.id),
       );
+    assert.ok(browser.includes(`if: inputs.${input} != '[]'`), input);
+    assert.ok(browser.includes(`\${{ fromJSON(inputs.${input}) }}`), input);
+    assert.ok(
+      read('quality').includes(
+        `${input}: \${{ needs.scope.outputs.${input} }}`,
+      ),
+      input,
+    );
   }
   assert.match(read('browser'), /fail-fast: false/);
   assert.match(
@@ -281,8 +305,11 @@ test('screen reader jobs execute on real OS runners and retain output', () => {
     new URL('../.github/workflows/browser.yml', import.meta.url),
     'utf8',
   );
-  for (const reader of ['voiceover-webkit', 'nvda-firefox'])
-    assert.ok(workflow.includes(`reader: ${reader}`));
+  for (const [reader, os] of [
+    ['voiceover-webkit', 'macos-15'],
+    ['nvda-firefox', 'windows-2025'],
+  ])
+    assert.ok(workflow.includes(reader) && workflow.includes(os), reader);
   assert.match(workflow, /pnpm exec guidepup setup --ci/);
   assert.match(workflow, /pnpm exec guidepup install/);
   assert.match(workflow, /run: pnpm test:a11y:screen-reader/);
@@ -308,4 +335,121 @@ test('release workflows publish only changed package.json versions on main', () 
     assert.ok(workflow.includes(`utakata-ui-${target}-`));
     assert.ok(workflow.includes('needs.version.outputs.version'));
   }
+});
+
+test('browser jobs are each either executed or validly reused, and only failed ones rerun', () => {
+  const fingerprint = 'b'.repeat(64);
+  const proof = (extra = {}) => ({
+    runId: 12,
+    attempt: 1,
+    sha: 'a'.repeat(40),
+    fingerprint,
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    url: 'https://github.com/owner/project/actions/runs/12',
+    ...extra,
+  });
+  const failed = browserJobs.at(-1);
+  // The previous run failed only NVDA: every other job is reused.
+  const reuse = Object.fromEntries(
+    browserJobs
+      .filter((job) => job !== failed)
+      .map((job) => [`browser:${job.id}`, proof()]),
+  );
+  const plan = browserPlan(true, reuse);
+  assert.deepEqual(JSON.parse(plan.browser_plan), [failed.name]);
+  assert.equal(plan.browser_projects, '[]');
+  assert.equal(plan.screen_readers, JSON.stringify([failed.id]));
+  assert.deepEqual(browserPlan(false, {}), {
+    browser_plan: '[]',
+    browser_projects: '[]',
+    screen_readers: '[]',
+  });
+  const jobs = (overrides = {}) => {
+    const state = fixture(true);
+    Object.assign(state.scope.outputs, {
+      reuse: JSON.stringify(reuse),
+      fingerprints: JSON.stringify({ browser: fingerprint }),
+      ...plan,
+      ...overrides,
+    });
+    return state;
+  };
+  assert.equal(gatesPassed(jobs(), 'pull_request'), true);
+  const allReused = {
+    ...reuse,
+    [`browser:${failed.id}`]: proof(),
+  };
+  const skippedAll = jobs({
+    reuse: JSON.stringify(allReused),
+    ...browserPlan(true, allReused),
+  });
+  skippedAll['browser-accessibility'].result = 'skipped';
+  assert.equal(gatesPassed(skippedAll, 'pull_request'), true);
+  // Known-invalid plans and proofs never pass.
+  const without = { ...reuse };
+  delete without['browser:chromium-light'];
+  for (const [label, overrides, result] of [
+    ['seven reused, nothing planned', { browser_plan: '[]' }, 'skipped'],
+    ['one job neither reused nor planned', { reuse: JSON.stringify(without) }],
+    [
+      'overlap',
+      {
+        browser_plan: JSON.stringify([failed.name, browserJobs[0].name]),
+      },
+    ],
+    [
+      'unknown planned job',
+      { browser_plan: JSON.stringify([failed.name, 'browser (unknown)']) },
+    ],
+    [
+      'unknown reused job',
+      {
+        reuse: JSON.stringify({ ...reuse, 'browser:unknown': proof() }),
+      },
+    ],
+    [
+      'wrong fingerprint',
+      {
+        reuse: JSON.stringify({
+          ...reuse,
+          'browser:chromium-light': proof({ fingerprint: 'c'.repeat(64) }),
+        }),
+      },
+    ],
+    [
+      'expired',
+      {
+        reuse: JSON.stringify({
+          ...reuse,
+          'browser:chromium-light': proof({
+            expiresAt: new Date(Date.now() - 1).toISOString(),
+          }),
+        }),
+      },
+    ],
+    ['planned work skipped', {}, 'skipped'],
+    ['planned work failed', {}, 'failure'],
+    ['invalid plan', { browser_plan: '{}' }],
+    ['matrix drops a planned job', { screen_readers: '[]' }],
+    [
+      'matrix runs a job of the wrong kind',
+      {
+        browser_projects: JSON.stringify([failed.id]),
+        screen_readers: '[]',
+      },
+    ],
+    [
+      'matrix runs an unplanned job',
+      { browser_projects: JSON.stringify([browserJobs[0].id]) },
+    ],
+  ]) {
+    const state = jobs(overrides);
+    if (result) state['browser-accessibility'].result = result;
+    assert.equal(gatesPassed(state, 'pull_request'), false, label);
+  }
+  // Browser reuse is never accepted for a change that does not need it.
+  const irrelevant = jobs();
+  irrelevant.scope.outputs.browser = 'false';
+  irrelevant['browser-accessibility'].result = 'skipped';
+  assert.equal(gatesPassed(irrelevant, 'pull_request'), false);
 });

@@ -8,10 +8,27 @@ import {
   selectEvidence,
   versionOnlyPackages,
 } from './ci-evidence.mjs';
-import { requiredJobs, selectScope } from './ci-policy.mjs';
+import { browserJobs, requiredJobs, selectScope } from './ci-policy.mjs';
 import { lookupVerifiedBase } from './verified-runs.mjs';
 
 export { selectScope } from './ci-policy.mjs';
+
+// Browser jobs without reusable evidence, split into the reusable workflow's
+// two matrices. An empty matrix list skips that job definition.
+export function browserPlan(required, reuse) {
+  const planned = required
+    ? browserJobs.filter((job) => !reuse[`browser:${job.id}`])
+    : [];
+  const ids = (kind) =>
+    JSON.stringify(
+      planned.filter((job) => job.kind === kind).map((job) => job.id),
+    );
+  return {
+    browser_plan: JSON.stringify(planned.map((job) => job.name)),
+    browser_projects: ids('browser'),
+    screen_readers: ids('screen-reader'),
+  };
+}
 
 export function changedFiles(base) {
   return execFileSync(
@@ -75,10 +92,11 @@ if (
     event === 'workflow_dispatch'
       ? {}
       : selectEvidence(requiredJobs(scope), inputs, records);
+  const plan = browserPlan(requiredJobs(scope).browser, reuse);
   const run = Object.fromEntries(
     Object.entries(requiredJobs(scope)).map(([gate, needed]) => [
       `run_${gate}`,
-      needed && !reuse[gate],
+      gate === 'browser' ? plan.browser_plan !== '[]' : needed && !reuse[gate],
     ]),
   );
   const output = Object.entries({
@@ -87,6 +105,7 @@ if (
     base: scope.full ? '' : base,
     baseline_expires: baseline?.expiresAt ?? '',
     reuse: JSON.stringify(reuse),
+    ...plan,
     fingerprints: JSON.stringify(inputs),
   })
     .map(([key, value]) => `${key}=${value}`)
@@ -98,9 +117,14 @@ if (
     appendFileSync(
       process.env.GITHUB_STEP_SUMMARY,
       `### CI execution plan\n\n${Object.entries(requiredJobs(scope))
+        .flatMap(([gate, needed]) =>
+          gate === 'browser' && needed
+            ? browserJobs.map((job) => [job.name, `browser:${job.id}`, true])
+            : [[gate, gate, needed]],
+        )
         .map(
-          ([gate, needed]) =>
-            `- ${gate}: ${reuse[gate] ? `reused [run ${reuse[gate].runId}](${reuse[gate].url}), attempt ${reuse[gate].attempt}, identical committed inputs` : needed ? 'run' : 'unaffected by this change'}`,
+          ([label, key, needed]) =>
+            `- ${label}: ${reuse[key] ? `reused [run ${reuse[key].runId}](${reuse[key].url}), attempt ${reuse[key].attempt}, identical committed inputs` : needed ? 'run' : 'unaffected by this change'}`,
         )
         .join('\n')}\n`,
     );
