@@ -46,6 +46,15 @@ timed out invalidates older passes of that job; a job the run did not plan to
 execute neither proves nor invalidates anything. The browser gate is reused
 only when all eight jobs are proven, possibly by different runs, and the reuse
 expires with the earliest of those proofs.
+
+Quality reuses browser jobs one by one. Scope passes only the jobs without
+proof to `browser.yml` (`browser_projects` and `screen_readers`, whose defaults
+are the full matrix for Release and manual runs) and records the planned job
+names as `browser_plan` in the evidence. Because the called workflow reports a
+single result, the aggregate requires every job to be either planned or reused
+with a matching, unexpired proof, never both, and requires that result to be
+`success` when anything was planned and `skipped` otherwise. When only one job
+failed, the next run with the same inputs reruns only that job.
 Failed or unverified required work still blocks the aggregate. The summary
 links the original run and attempt.
 

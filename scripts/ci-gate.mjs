@@ -1,5 +1,14 @@
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { browserJobs } from './ci-policy.mjs';
+
+const reusableKeys = [
+  'checks',
+  'unit',
+  'build',
+  'docs',
+  ...browserJobs.map((job) => `browser:${job.id}`),
+];
 
 export function evaluateGates(jobs, event) {
   if (jobs.scope?.result !== 'success')
@@ -29,19 +38,18 @@ export function evaluateGates(jobs, event) {
   };
   let reuse;
   let fingerprints;
+  let plan;
   try {
-    ({ reuse, fingerprints } = parseEvidence(scope));
+    ({ reuse, fingerprints, plan } = parseEvidence(scope));
   } catch {
     return { passed: false, error: 'Invalid reused evidence.', gates: [] };
   }
   const gates = Object.entries(required).map(([job, needed]) =>
-    evaluateGate(job, needed, jobs, reuse, fingerprints),
+    job === 'browser-accessibility'
+      ? evaluateBrowser(needed, jobs, reuse, fingerprints.browser, plan)
+      : evaluateGate(job, needed, jobs, reuse, fingerprints),
   );
-  if (
-    Object.keys(reuse).some(
-      (key) => !['checks', 'unit', 'build', 'docs', 'browser'].includes(key),
-    )
-  )
+  if (Object.keys(reuse).some((key) => !reusableKeys.includes(key)))
     return { passed: false, error: 'Unknown reused gate.', gates };
   return { passed: gates.every((gate) => gate.passed), gates };
 }
@@ -49,21 +57,52 @@ export function evaluateGates(jobs, event) {
 function parseEvidence(scope) {
   const reuse = JSON.parse(scope.reuse ?? '{}');
   const fingerprints = JSON.parse(scope.fingerprints ?? '{}');
+  const plan = JSON.parse(scope.browser_plan ?? '[]');
   for (const value of [reuse, fingerprints]) {
     if (!value || Array.isArray(value) || typeof value !== 'object')
       throw new Error('Invalid evidence object.');
   }
-  return { reuse, fingerprints };
+  if (!Array.isArray(plan)) throw new Error('Invalid browser plan.');
+  return { reuse, fingerprints, plan };
 }
 
 function evaluateGate(job, required, jobs, reuse, fingerprints) {
-  const key = job === 'browser-accessibility' ? 'browser' : job;
-  const proof = reuse[key];
+  const proof = reuse[job];
   const result = jobs[job]?.result ?? 'missing';
   const passed = proof
-    ? required && result === 'skipped' && validReuse(proof, fingerprints[key])
+    ? required && result === 'skipped' && validReuse(proof, fingerprints[job])
     : result === (required ? 'success' : 'skipped');
   return { job, required, result, reused: proof, passed };
+}
+
+// The called workflow reports one result for all its jobs, so the plan is
+// checked here: every browser job is either executed or validly reused, never
+// both, and the workflow succeeds exactly when it had jobs to run.
+function evaluateBrowser(required, jobs, reuse, fingerprint, plan) {
+  const job = 'browser-accessibility';
+  const result = jobs[job]?.result ?? 'missing';
+  const reused = browserJobs.filter((item) => reuse[`browser:${item.id}`]);
+  const covered = browserJobs.every(
+    (item) => Boolean(reuse[`browser:${item.id}`]) !== plan.includes(item.name),
+  );
+  const passed = required
+    ? covered &&
+      plan.length + reused.length === browserJobs.length &&
+      reused.every((item) =>
+        validReuse(reuse[`browser:${item.id}`], fingerprint),
+      ) &&
+      result === (plan.length ? 'success' : 'skipped')
+    : !reused.length && !plan.length && result === 'skipped';
+  return {
+    job,
+    required,
+    result,
+    reusedJobs: reused.map((item) => ({
+      name: item.name,
+      ...reuse[`browser:${item.id}`],
+    })),
+    passed,
+  };
 }
 
 function validReuse(proof, fingerprint) {
@@ -92,9 +131,14 @@ if (
     JSON.parse(process.env.RESULTS),
     process.env.EVENT_NAME,
   );
-  const lines = report.gates.map(
-    ({ job, required, result, passed, reused }) =>
+  const lines = report.gates.flatMap(
+    ({ job, required, result, passed, reused, reusedJobs = [] }) => [
       `${job}: ${result}; ${reused ? `reused verified run ${reused.runId}, attempt ${reused.attempt}` : required ? 'required for this change' : 'not required for this change'}${passed ? '' : ' — gate failed'}`,
+      ...reusedJobs.map(
+        (item) =>
+          `${item.name}: reused verified run ${item.runId}, attempt ${item.attempt}`,
+      ),
+    ],
   );
   if (report.error) lines.unshift(report.error);
   console.log(lines.join('\n'));

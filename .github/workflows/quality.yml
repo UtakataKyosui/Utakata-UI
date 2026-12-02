@@ -39,6 +39,9 @@ jobs:
       full: ${{ steps.scope.outputs.full }}
       baseline_expires: ${{ steps.scope.outputs.baseline_expires }}
       reuse: ${{ steps.scope.outputs.reuse }}
+      browser_plan: ${{ steps.scope.outputs.browser_plan }}
+      browser_projects: ${{ steps.scope.outputs.browser_projects }}
+      screen_readers: ${{ steps.scope.outputs.screen_readers }}
       fingerprints: ${{ steps.scope.outputs.fingerprints }}
       run_checks: ${{ steps.scope.outputs.run_checks }}
       run_unit: ${{ steps.scope.outputs.run_unit }}
@@ -217,6 +220,8 @@ jobs:
     uses: ./.github/workflows/browser.yml
     with:
       cache_mode: ${{ github.event_name == 'workflow_dispatch' && inputs.browser_cache_mode || 'warm' }}
+      browser_projects: ${{ needs.scope.outputs.browser_projects }}
+      screen_readers: ${{ needs.scope.outputs.screen_readers }}
 
   fallow:
     needs: scope

@@ -48,16 +48,23 @@ const rules = [
 ];
 
 export const evidenceGates = ['checks', 'unit', 'build', 'docs', 'browser'];
-export const browserJobNames = [
+// The reusable browser workflow's matrix. Job names are what GitHub reports.
+export const browserJobs = [
   ...['chromium', 'firefox', 'webkit'].flatMap((engine) =>
-    ['light', 'dark'].map(
-      (theme) => `browser-accessibility / browser (${engine}-${theme})`,
-    ),
+    ['light', 'dark'].map((theme) => ({
+      id: `${engine}-${theme}`,
+      kind: 'browser',
+    })),
   ),
-  ...['voiceover-webkit', 'nvda-firefox'].map(
-    (reader) => `browser-accessibility / screen-reader (${reader})`,
-  ),
-];
+  ...['voiceover-webkit', 'nvda-firefox'].map((id) => ({
+    id,
+    kind: 'screen-reader',
+  })),
+].map((job) => ({
+  ...job,
+  name: `browser-accessibility / ${job.kind} (${job.id})`,
+}));
+export const browserJobNames = browserJobs.map((job) => job.name);
 
 export function selectScope(files, full = false, versionOnly = new Set()) {
   const scope = Object.fromEntries(flags.map((flag) => [flag, full]));
