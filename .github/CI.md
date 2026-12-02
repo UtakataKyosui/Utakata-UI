@@ -75,9 +75,11 @@ native children. A newer pnpm alone and cold caches did not fix this. CI uses
 Node 24.16; development engines are `^24.16.0 || >=26.3.0`.
 The separate build job caches npm's download cache
 for the isolated packed consumer test. No dist, node_modules or test results
-are reused as verification evidence. Browser downloads cache the headless shell
-by exact Playwright version, OS and architecture. OS libraries are installed
-on every browser job; the cache does not establish that they exist. Each browser job downloads only its selected engine (Chromium uses the headless shell). `browser.yml` runs Chromium, Firefox and WebKit light/dark as six independent matrix
+are reused as verification evidence. The Linux browser jobs use the official
+Playwright Ubuntu 24.04 image for browser executables and OS libraries. Update
+its version tag and SHA-256 digest together when changing the pinned Playwright
+dependency. In warm mode the job uses the browsers supplied by the image.
+`browser.yml` runs Chromium, Firefox and WebKit light/dark as six independent matrix
 jobs, with `fail-fast: false` to retain both sets of evidence. Each uses two
 workers and zero retries. Its six-minute suite timeout leaves time for setup
 and evidence upload within the ten-minute job limit. It was raised from five
@@ -86,8 +88,10 @@ hosted runners (PR #165 runs 43155608496 attempts 1 and 2, and PR #166 run
 43153536887) and left tests unrun, which the required checks treat as
 unverified. A suite that still exceeds the timeout fails; split the job rather
 than extending it again. The job records elapsed
-wall time (checkout through artifact upload) in the Actions summary and fails
-above 420 seconds, 70% of the limit. Six GitHub-hosted browser jobs on PR #85
+wall time (checkout through artifact upload), setup time, and test time in the
+Actions summary. It fails above 420 seconds for those steps. The ten-minute job
+limit also covers container setup. Use the **Initialize containers** step and
+full job duration when comparing image pull and end-to-end times. Six GitHub-hosted browser jobs on PR #85
 (runs 42650709777–42660430846, job start to completion) took 119–149 seconds;
 these runs were not separated by browser-cache hit or miss, so a cold-cache
 budget remains unmeasured.
@@ -150,12 +154,13 @@ and new files), environment/configuration and attachments. A changed source,
 environment or deleted/replaced attachment invalidates evidence. Source changes
 during a run fail it. Do not edit tracked source while gathering final evidence.
 
-Browser workflow dispatch accepts `cache_mode: cold` or `warm`. Cold uses a
-temporary empty pnpm store and browser directory and bypasses both cache
-restores. Both modes enforce the same 420-second wall budget and retain both
-theme artifacts. Quality's manual `browser_cache_mode` input also forwards the
-mode to the reusable browser workflow, allowing verification on the PR branch.
-Record run URLs and actual job durations before claiming cold/warm performance.
+Browser workflow dispatch accepts `cache_mode: cold` or `warm`. Cold installs
+packages into an empty pnpm store and downloads the selected browser into an
+empty directory. Both modes use the same image for OS libraries, enforce the
+420-second budget for checkout through evidence upload, and retain both theme
+artifacts. Quality's manual `browser_cache_mode` input also forwards the mode to
+the reusable browser workflow, allowing verification on the PR branch. Record
+run URLs, container setup times, and full job durations when comparing modes.
 
 `pnpm test:stability` repeats the entire unit suite ten times, retaining every
 JSON report and diagnostic log under `unit-stability-results/` (separate from

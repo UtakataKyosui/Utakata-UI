@@ -159,6 +159,28 @@ test('Quality and React release share the complete browser and screen reader gat
   );
 });
 
+test('Linux browser jobs use a pinned image matching the Playwright dependency', () => {
+  const { devDependencies } = JSON.parse(
+    readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+  );
+  const workflow = readFileSync(
+    new URL('../.github/workflows/browser.yml', import.meta.url),
+    'utf8',
+  );
+  const [linux, screenReader] = workflow.split('\n  screen-reader:\n');
+  const image = linux.match(
+    /image: mcr\.microsoft\.com\/playwright:v([\d.]+)-noble@sha256:[a-f0-9]{64}\n/,
+  );
+  assert.equal(image?.[1], devDependencies['@playwright/test']);
+  assert.doesNotMatch(linux, /install-deps|--with-deps/);
+  assert.match(linux, /PLAYWRIGHT_BROWSERS_PATH=\$RUNNER_TEMP\/cold-browsers/);
+  assert.match(
+    linux,
+    /if: inputs\.cache_mode == 'cold'\n\s+run: pnpm exec playwright install --only-shell/,
+  );
+  assert.doesNotMatch(screenReader, /container:/);
+});
+
 test('releases skip a verification job only when prior evidence was reused', () => {
   for (const [name, gates] of [
     ['release', ['checks', 'browser']],
