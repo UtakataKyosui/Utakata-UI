@@ -62,8 +62,30 @@ function parseEvidence(scope) {
     if (!value || Array.isArray(value) || typeof value !== 'object')
       throw new Error('Invalid evidence object.');
   }
-  if (!Array.isArray(plan)) throw new Error('Invalid browser plan.');
+  if (!Array.isArray(plan) || !matrixMatchesPlan(scope, plan))
+    throw new Error('Invalid browser plan.');
   return { reuse, fingerprints, plan };
+}
+
+// The matrices browser.yml received must contain exactly the planned jobs;
+// otherwise a planned job could be skipped while the workflow succeeds.
+function matrixMatchesPlan(scope, plan) {
+  const executed = [
+    ['browser', scope.browser_projects],
+    ['screen-reader', scope.screen_readers],
+  ].flatMap(([kind, value]) => {
+    const ids = JSON.parse(value ?? '[]');
+    if (!Array.isArray(ids)) throw new Error('Invalid browser matrix.');
+    return ids.map(
+      (id) =>
+        browserJobs.find((job) => job.kind === kind && job.id === id)?.name,
+    );
+  });
+  return (
+    executed.length === plan.length &&
+    new Set(executed).size === executed.length &&
+    executed.every((name) => name && plan.includes(name))
+  );
 }
 
 function evaluateGate(job, required, jobs, reuse, fingerprints) {

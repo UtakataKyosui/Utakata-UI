@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gatesPassed } from './ci-gate.mjs';
-import { browserJobNames, browserJobs } from './ci-policy.mjs';
+import { browserJobs } from './ci-policy.mjs';
 import { browserPlan, selectScope } from './ci-scope.mjs';
 
 test('Quality runs the complete dependency-free CI regression suite before scope selection', () => {
@@ -32,7 +32,7 @@ function fixture(required) {
             (key) => [key, String(required)],
           ),
         ),
-        browser_plan: JSON.stringify(required ? browserJobNames : []),
+        ...browserPlan(required, {}),
       },
     },
     ...Object.fromEntries(
@@ -430,6 +430,18 @@ test('browser jobs are each either executed or validly reused, and only failed o
     ['planned work skipped', {}, 'skipped'],
     ['planned work failed', {}, 'failure'],
     ['invalid plan', { browser_plan: '{}' }],
+    ['matrix drops a planned job', { screen_readers: '[]' }],
+    [
+      'matrix runs a job of the wrong kind',
+      {
+        browser_projects: JSON.stringify([failed.id]),
+        screen_readers: '[]',
+      },
+    ],
+    [
+      'matrix runs an unplanned job',
+      { browser_projects: JSON.stringify([browserJobs[0].id]) },
+    ],
   ]) {
     const state = jobs(overrides);
     if (result) state['browser-accessibility'].result = result;

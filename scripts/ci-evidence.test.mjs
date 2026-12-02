@@ -530,7 +530,8 @@ test('aggregate requires valid matching evidence for every reused skip, and neve
     ),
   });
   assert.equal(gatesPassed(fixture(), 'push'), true);
-  for (const gate of evidenceGates) {
+  // Every reused entry, including each browser job, is tampered with in turn.
+  for (const key of Object.keys(reuse)) {
     for (const change of [
       { fingerprint: 'f'.repeat(64) },
       { expiresAt: 'expired' },
@@ -541,10 +542,13 @@ test('aggregate requires valid matching evidence for every reused skip, and neve
       const state = fixture();
       state.scope.outputs.reuse = JSON.stringify({
         ...reuse,
-        [gate]: { ...reuse[gate], ...change },
+        [key]: { ...reuse[key], ...change },
       });
-      assert.equal(gatesPassed(state, 'push'), false);
+      assert.equal(gatesPassed(state, 'push'), false, key);
     }
+  }
+  assert.equal(Object.keys(reuse).length, 4 + browserJobNames.length);
+  for (const gate of evidenceGates) {
     const state = fixture();
     state[gate === 'browser' ? 'browser-accessibility' : gate].result =
       'failure';
