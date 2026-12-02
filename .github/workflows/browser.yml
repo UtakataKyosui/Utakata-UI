@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       cache_mode:
-        description: Cold bypasses both pnpm store and browser download caches
+        description: Cold uses an empty pnpm store and downloads the selected browser into an empty directory
         type: choice
         options: [warm, cold]
         default: cold
@@ -53,6 +53,12 @@ jobs:
             }
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+      options: --ipc=host
+    defaults:
+      run:
+        shell: bash
     env:
       CI: "true"
     steps:
@@ -80,26 +86,22 @@ jobs:
           else
             pnpm install --frozen-lockfile
           fi
-      - name: Select exact browser cache version
-        id: playwright
-        run: echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
-      - name: Cache selected browser
-        if: inputs.cache_mode != 'cold'
-        id: browsers
-        uses: actions/cache@v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-ubuntu24-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-${{ matrix.browser }}-v2
-      - name: Install OS dependencies (not cached)
-        run: pnpm exec playwright install-deps ${{ matrix.browser }}
-      - name: Download selected browser
-        if: steps.browsers.outputs.cache-hit != 'true'
+      - name: Download selected browser into the cold directory
+        if: inputs.cache_mode == 'cold'
         run: pnpm exec playwright install --only-shell ${{ matrix.browser }}
       - name: Rendered accessibility and keyboard behavior
         id: browser-tests
         env:
           CI_BROWSER_PROJECT: ${{ matrix.project }}
-        run: pnpm test:a11y:browser --config=${{ matrix.config }} --project=${{ matrix.project }}
+          STARTED: ${{ steps.budget.outputs.started }}
+        run: |
+          # GitHub mounts HOME and the checkout with the host runner's UID.
+          export HOME=/root
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          tests_started=$(date +%s)
+          echo "- Checkout through test setup: $(( tests_started - STARTED ))s" >> "$GITHUB_STEP_SUMMARY"
+          trap 'echo "- Playwright run: $(( $(date +%s) - tests_started ))s" >> "$GITHUB_STEP_SUMMARY"' EXIT
+          pnpm test:a11y:browser --config=${{ matrix.config }} --project=${{ matrix.project }}
       - name: Upload browser evidence
         if: always() && (steps.browser-tests.outcome == 'success' || steps.browser-tests.outcome == 'failure')
         uses: actions/upload-artifact@v4.6.2
@@ -118,7 +120,7 @@ jobs:
           CACHE_MODE: ${{ inputs.cache_mode }}
         run: |
           elapsed=$(( $(date +%s) - STARTED ))
-          echo "### $PROJECT browser job ($CACHE_MODE cache): ${elapsed}s / 420s budget (10 minute job limit)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- $PROJECT steps ($CACHE_MODE): ${elapsed}s / 420s from checkout through evidence upload. See Initialize containers for image setup." >> "$GITHUB_STEP_SUMMARY"
           test "$elapsed" -le 420
 
   screen-reader:

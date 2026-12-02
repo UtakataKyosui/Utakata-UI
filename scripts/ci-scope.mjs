@@ -52,7 +52,11 @@ if (
   let baseline;
   if (event !== 'workflow_dispatch') {
     try {
-      records = readEvidence(process.env.GITHUB_REPOSITORY);
+      records = await readEvidence(process.env.GITHUB_REPOSITORY);
+      for (const record of records)
+        console.log(
+          `Evidence run ${record.runId}: authenticated ${record.authenticated.join(', ')}`,
+        );
       if (base) baseline = findWholeProof(fingerprints(base), records);
     } catch (error) {
       console.log(`CI evidence lookup failed; run gates: ${error.message}`);

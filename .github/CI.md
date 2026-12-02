@@ -4,22 +4,43 @@ Quality always starts on PR updates and main pushes so the required
 `accessibility` check always reports. Scope selection first runs the dependency-free
 CI regression suite. No required check is hidden behind workflow path filters.
 
-Each gate hashes its committed inputs, including dependency pins, CI policy,
-verification code, file paths/modes and deleted files. The small
+Each gate hashes its committed inputs, including dependency pins, verification
+code, file paths/modes and deleted files. CI orchestration is not a gate input:
+workflow files, `actions.lock` and the scope/evidence/gate/release-reuse scripts
+decide which gates run, not what a gate tests. Each gate keeps its own job
+definition as an input (`quality.yml` for checks/unit/build/docs, `browser.yml`
+for browser). The `whole` hash still covers every file. The small
 `ci-verification-<attempt>` artifact records the tested tree, run, attempt,
-results and expiration. A later PR update or merge can reuse a successful gate
-with identical inputs; main does not repeat tests just because its commit SHA
-is a merge commit. Releases can reuse complete Quality evidence for the exact
-tested tree and the actual eight-job browser evidence for identical browser
-inputs. Every newly published archive is still built, packed and tested.
+results and expiration. A later run on any same-repository PR or branch targeting
+main reuses a gate whose inputs match a successful record; main does not repeat
+tests just because its commit SHA is a merge commit. Releases can reuse complete
+Quality evidence for the exact tested tree and the actual eight-job browser
+evidence for identical browser inputs. Every newly published archive is still
+built, packed and tested.
+
+Scope reads every completed Quality run created within the 14-day reuse window
+(all pages, not only recent runs). Artifacts, job lists and PR associations are
+fetched concurrently; each run's head commit is then fingerprinted locally and
+fetched by SHA when its branch was deleted. The scope log lists which gates each
+record authenticated. On PR #208 (run 46909973687), reading eight runs took
+the whole scope job 25 seconds of its five-minute limit.
 
 Only completed runs from this repository, targeting main, are eligible. Forks,
 untrusted events, forged hashes, unavailable artifacts, incomplete matrices and
-expired evidence cannot provide a pass. Artifact hashes are recomputed against
-GitHub's run head. A PR whose tested merge tree differs from its head is
-conservatively ineligible. A newer failed matching gate invalidates an older
-green result. Lookup errors run the gates; failed or unverified required work
-still blocks the aggregate. The summary links the original run and attempt.
+expired evidence cannot provide a pass. Artifact hashes are recomputed per gate
+against GitHub's run head. When a PR's tested merge tree differs from its head,
+only gates whose hashes match the head are authenticated; `whole` evidence then
+does not apply. Only an authenticated gate can supply a pass. A run without an
+evidence artifact, or whose head commit cannot be fetched, is ignored: it
+neither supplies a pass nor invalidates one. Artifact download, API or identity
+errors run the gates. A newer failed gate with a matching declared hash
+invalidates an older green result, even when unauthenticated. A job timeout
+reports `cancelled`, so a `cancelled` or `missing` gate also invalidates, except
+in a first attempt whose overall conclusion is `cancelled` (superseded by a
+newer push or cancelled manually). A cancelled rerun still invalidates, because
+its record carries the earlier attempt's failures.
+Failed or unverified required work still blocks the aggregate. The summary
+links the original run and attempt.
 
 Incremental runs inherit only a complete, unexpired tested baseline. An unknown
 baseline runs all gates. Inherited evidence keeps the earliest original expiry;
@@ -27,7 +48,8 @@ re-exporting does not extend its 14-day lifetime. Manual Quality runs and releas
 `full_verification` bypass reuse. Fallow remains a fresh PR diff audit.
 
 To verify reuse on a PR, wait for a passing Quality run with a
-`ci-verification-<attempt>` artifact, then push an edit limited to this CI guide.
+`ci-verification-<attempt>` artifact, then push an edit limited to this CI guide
+(or, across PRs, open another PR with only such an edit).
 In the next run's **CI execution plan**, confirm that the changed documentation
 is checked and that any reused unit, build, docs, or browser gate links to the
 earlier run and attempt. The aggregate `accessibility` check must still pass.
@@ -75,9 +97,11 @@ native children. A newer pnpm alone and cold caches did not fix this. CI uses
 Node 24.16; development engines are `^24.16.0 || >=26.3.0`.
 The separate build job caches npm's download cache
 for the isolated packed consumer test. No dist, node_modules or test results
-are reused as verification evidence. Browser downloads cache the headless shell
-by exact Playwright version, OS and architecture. OS libraries are installed
-on every browser job; the cache does not establish that they exist. Each browser job downloads only its selected engine (Chromium uses the headless shell). `browser.yml` runs Chromium, Firefox and WebKit light/dark as six independent matrix
+are reused as verification evidence. The Linux browser jobs use the official
+Playwright Ubuntu 24.04 image for browser executables and OS libraries. Update
+its version tag and SHA-256 digest together when changing the pinned Playwright
+dependency. In warm mode the job uses the browsers supplied by the image.
+`browser.yml` runs Chromium, Firefox and WebKit light/dark as six independent matrix
 jobs, with `fail-fast: false` to retain both sets of evidence. Each uses two
 workers and zero retries. Its six-minute suite timeout leaves time for setup
 and evidence upload within the ten-minute job limit. It was raised from five
@@ -86,8 +110,10 @@ hosted runners (PR #165 runs 43155608496 attempts 1 and 2, and PR #166 run
 43153536887) and left tests unrun, which the required checks treat as
 unverified. A suite that still exceeds the timeout fails; split the job rather
 than extending it again. The job records elapsed
-wall time (checkout through artifact upload) in the Actions summary and fails
-above 420 seconds, 70% of the limit. Six GitHub-hosted browser jobs on PR #85
+wall time (checkout through artifact upload), setup time, and test time in the
+Actions summary. It fails above 420 seconds for those steps. The ten-minute job
+limit also covers container setup. Use the **Initialize containers** step and
+full job duration when comparing image pull and end-to-end times. Six GitHub-hosted browser jobs on PR #85
 (runs 42650709777–42660430846, job start to completion) took 119–149 seconds;
 these runs were not separated by browser-cache hit or miss, so a cold-cache
 budget remains unmeasured.
@@ -150,12 +176,13 @@ and new files), environment/configuration and attachments. A changed source,
 environment or deleted/replaced attachment invalidates evidence. Source changes
 during a run fail it. Do not edit tracked source while gathering final evidence.
 
-Browser workflow dispatch accepts `cache_mode: cold` or `warm`. Cold uses a
-temporary empty pnpm store and browser directory and bypasses both cache
-restores. Both modes enforce the same 420-second wall budget and retain both
-theme artifacts. Quality's manual `browser_cache_mode` input also forwards the
-mode to the reusable browser workflow, allowing verification on the PR branch.
-Record run URLs and actual job durations before claiming cold/warm performance.
+Browser workflow dispatch accepts `cache_mode: cold` or `warm`. Cold installs
+packages into an empty pnpm store and downloads the selected browser into an
+empty directory. Both modes use the same image for OS libraries, enforce the
+420-second budget for checkout through evidence upload, and retain both theme
+artifacts. Quality's manual `browser_cache_mode` input also forwards the mode to
+the reusable browser workflow, allowing verification on the PR branch. Record
+run URLs, container setup times, and full job durations when comparing modes.
 
 `pnpm test:stability` repeats the entire unit suite ten times, retaining every
 JSON report and diagnostic log under `unit-stability-results/` (separate from
