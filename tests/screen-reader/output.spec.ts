@@ -1,10 +1,39 @@
 import { release, version } from 'node:os';
-import { screenReader as nativeReader } from '@guidepup/guidepup';
+import {
+  NVDAKeyCodeCommands,
+  screenReader as nativeReader,
+  nvda,
+} from '@guidepup/guidepup';
 import {
   type ScreenReaderPlaywright,
   screenReaderTest as test,
 } from '@guidepup/playwright';
-import { expect, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
+
+// Where the page and the reader are when keyboard navigation goes wrong.
+async function readerState(page: Page, reader: ScreenReaderPlaywright) {
+  const phrases = (await reader.spokenPhraseLog()).slice(-5);
+  const focus = await page.evaluate(() => {
+    const node = document.activeElement;
+    return {
+      documentFocused: document.hasFocus(),
+      activeElement: node
+        ? `${node.tagName.toLowerCase()} ${node.getAttribute('aria-label') ?? node.textContent?.trim().slice(0, 40) ?? ''}`
+        : null,
+    };
+  });
+  let windowTitle: string | undefined;
+  if (reader.name === nvda.name) {
+    await nvda.perform(NVDAKeyCodeCommands.reportTitle);
+    windowTitle = await nvda.lastSpokenPhrase();
+  }
+  return JSON.stringify({
+    pageTitle: await page.title(),
+    windowTitle,
+    ...focus,
+    lastPhrases: phrases,
+  });
+}
 
 async function tabToControl(reader: ScreenReaderPlaywright, target: Locator) {
   for (let count = 0; count < 32; count++) {
@@ -13,7 +42,7 @@ async function tabToControl(reader: ScreenReaderPlaywright, target: Locator) {
       return;
   }
   throw new Error(
-    'Reader keyboard did not reach the target control within 32 Tab presses.',
+    `Reader keyboard did not reach the target control within 32 Tab presses: ${await readerState(target.page(), reader)}`,
   );
 }
 
@@ -28,6 +57,16 @@ test.beforeEach(async ({ page, screenReader }) => {
   // Bringing a tab to front does not select it in the OS screen reader.
   // The official integration activates the browser and enters web content.
   await screenReader.navigateToWebContent();
+  // NVDA's navigation ends with Ctrl+Home on the page, which reads the
+  // fixture heading. Anything else (for example "blank") means the reader is
+  // outside the fixture and Tab never reaches it; fail before the test runs.
+  if (screenReader.name === nvda.name) {
+    const phrase = await screenReader.lastSpokenPhrase();
+    if (!phrase.includes('Layout contract'))
+      throw new Error(
+        `NVDA did not enter the fixture page after navigation: ${await readerState(page, screenReader)}`,
+      );
+  }
 });
 
 test.afterEach(async ({ browser, page, screenReader }) => {
