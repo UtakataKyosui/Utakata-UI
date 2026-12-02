@@ -95,6 +95,9 @@ jobs:
           CI_BROWSER_PROJECT: ${{ matrix.project }}
           STARTED: ${{ steps.budget.outputs.started }}
         run: |
+          # GitHub mounts HOME and the checkout with the host runner's UID.
+          export HOME=/root
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           tests_started=$(date +%s)
           echo "- Checkout through test setup: $(( tests_started - STARTED ))s" >> "$GITHUB_STEP_SUMMARY"
           trap 'echo "- Playwright run: $(( $(date +%s) - tests_started ))s" >> "$GITHUB_STEP_SUMMARY"' EXIT

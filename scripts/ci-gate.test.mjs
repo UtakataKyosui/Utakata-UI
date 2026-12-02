@@ -178,6 +178,10 @@ test('Linux browser jobs use a pinned image matching the Playwright dependency',
     linux,
     /if: inputs\.cache_mode == 'cold'\n\s+run: pnpm exec playwright install --only-shell/,
   );
+  assert.match(
+    linux,
+    /export HOME=\/root\n\s+git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/,
+  );
   assert.doesNotMatch(screenReader, /container:/);
 });
 
