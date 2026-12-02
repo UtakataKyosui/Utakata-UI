@@ -22,7 +22,8 @@ Scope reads every completed Quality run created within the 14-day reuse window
 (all pages, not only recent runs). Artifacts, job lists and PR associations are
 fetched concurrently; each run's head commit is then fingerprinted locally and
 fetched by SHA when its branch was deleted. The scope log lists which gates each
-record authenticated.
+record authenticated. On PR #208 (run 46909973687), reading eight runs took
+the whole scope job 25 seconds of its five-minute limit.
 
 Only completed runs from this repository, targeting main, are eligible. Forks,
 untrusted events, forged hashes, unavailable artifacts, incomplete matrices and
