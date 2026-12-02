@@ -39,6 +39,13 @@ reports `cancelled`, so a `cancelled` or `missing` gate also invalidates, except
 in a first attempt whose overall conclusion is `cancelled` (superseded by a
 newer push or cancelled manually). A cancelled rerun still invalidates, because
 its record carries the earlier attempt's failures.
+Browser evidence is proven per matrix job. Each job's outcome comes from
+GitHub's job list for that run, not from the artifact, so one run can prove the
+jobs that passed even when another job failed. A job that ran and failed or
+timed out invalidates older passes of that job; a job the run did not plan to
+execute neither proves nor invalidates anything. The browser gate is reused
+only when all eight jobs are proven, possibly by different runs, and the reuse
+expires with the earliest of those proofs.
 Failed or unverified required work still blocks the aggregate. The summary
 links the original run and attempt.
 
@@ -313,7 +320,7 @@ The same reusable workflow runs Guidepup in serial on each disposable macos-15
 (VoiceOver + headed WebKit) and windows-2025 (NVDA + headed Firefox) runner.
 Setup and asset installation use the exact dev dependencies in pnpm-lock.yaml.
 These jobs are required by Quality and React release through the existing
-browser-accessibility aggregate. Prior evidence must include all eight jobs;
+browser-accessibility aggregate. Prior evidence must prove all eight jobs;
 older Chromium-only evidence cannot skip this gate. There is no continue-on-error.
 Output tests retain the actual reader transcript, reader/browser/OS versions,
 commit and source fingerprint. WebKit is not Safari; no iOS or comprehension
