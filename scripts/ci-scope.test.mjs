@@ -64,6 +64,9 @@ test('docs and unit fixtures only run their relevant gates', () => {
   assert.equal(docs.docs, true);
   assert.equal(docs.react, false);
   assert.equal(docs.browser, false);
+  const recipe = selectScope(['packages/docs/recipes/effect/recipes.tsx']);
+  assert.equal(recipe.docs, true);
+  assert.equal(recipe.browser, true);
   const unit = selectScope(['packages/react/src/tests/diagnostics.test.tsx']);
   assert.equal(unit.tests, true);
   assert.equal(unit.react, false);

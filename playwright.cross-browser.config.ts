@@ -29,6 +29,7 @@ export default defineConfig({
   testIgnore: [],
   testMatch: [
     '**/cross-browser.spec.ts',
+    '**/effect-recipes.spec.ts',
     '**/layout.spec.ts',
     '**/lism.spec.ts',
   ],

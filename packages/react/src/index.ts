@@ -18,6 +18,7 @@ export type {
 export { Accordion } from './components/Accordion.js';
 export type {
   AlertDescriptionProps,
+  AlertFeedbackProps,
   AlertRootProps,
   AlertTitleProps,
 } from './components/Alert.js';
@@ -302,4 +303,6 @@ export {
   formatQualityReport,
   qualityRules,
 } from './metadata/quality.js';
+export type { RequestState, RequestViews } from './request.js';
+export { matchRequest } from './request.js';
 export type { LismProps, LismStyleProps, WithLismProps } from './styling.js';

@@ -18,14 +18,10 @@ export default function AlertExample() {
       <Button variant="outline" onClick={() => setFailed(true)}>
         Try saving
       </Button>
-      <div role="alert">
-        {failed && (
-          <Alert.Root variant="destructive">
-            <Alert.Title>Error: could not save</Alert.Title>
-            <Alert.Description>Wait a moment and try again.</Alert.Description>
-          </Alert.Root>
-        )}
-      </div>
+      <Alert.Feedback
+        variant="destructive"
+        message={failed ? 'Could not save. Wait a moment and try again.' : null}
+      />
     </Stack>
   );
 }

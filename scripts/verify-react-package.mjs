@@ -35,6 +35,15 @@ try {
     'vite@8.3.5',
   ]);
   const packageDirectory = join(directory, 'node_modules/@utakata-ui/react');
+  const installedPackages = JSON.parse(
+    readFileSync(join(directory, 'package-lock.json'), 'utf8'),
+  ).packages;
+  assert.ok(
+    Object.keys(installedPackages).every(
+      (path) => !/(?:^|\/)node_modules\/effect$/.test(path),
+    ),
+    'The packed React package must install without Effect',
+  );
   const metadata = JSON.parse(
     readFileSync(join(packageDirectory, 'package.json'), 'utf8'),
   );
@@ -68,7 +77,7 @@ try {
   writeFileSync(
     join(directory, 'consumer.tsx'),
     `import type { ComponentProps } from 'react';
-import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
+import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 export const view = <><Button>Save</Button><Field.Root><Field.Label>Email</Field.Label><Field.Control /></Field.Root><Dialog.Root><Dialog.Trigger>Open</Dialog.Trigger></Dialog.Root></>;
 export const manifest = componentManifest;
@@ -77,6 +86,11 @@ export const lismView = <Card.Root p={{ base: '1rem', md: '2rem' }}><Field.Root 
 export const aspectFrame = <Frame ar={{ base: '1/1', md: '16/9' }} w="100%"><img alt="Chart" src="chart.png" /></Frame>;
 // @ts-expect-error Lism's alternative ref is not part of the shipped Box composition contract.
 export const aspectFrameBadRef = <Skeleton forwardedRef={() => {}} ar="16/9" />;
+export const requestState: import('@utakata-ui/react').RequestState<readonly string[], 'Unavailable'> = { status: 'rejected', reason: 'Unavailable' };
+export const requestViews: import('@utakata-ui/react').RequestViews<readonly string[], 'Unavailable', string> = { idle: () => '', pending: () => 'Searching…', success: (cities) => String(cities.length), rejected: (reason) => reason, failed: () => 'Failed', cancelled: () => 'Cancelled' };
+export const requestMessage: string = matchRequest(requestState, requestViews);
+// @ts-expect-error Every request state needs a view.
+export const requestViewsMissing: import('@utakata-ui/react').RequestViews<readonly string[], 'Unavailable', string> = { idle: () => '', pending: () => '', success: () => '', rejected: () => '', failed: () => '' };
 export const lismTypes: import('@utakata-ui/react').LismStyleProps = { g: '1rem', layout: 'flex' };
 export const upstreamLismType: import('@utakata-ui/react').LismProps = { p: '1rem' };
 export const mergedLismType: import('@utakata-ui/react').WithLismProps<{ required: true }> = { required: true, p: '1rem' };
@@ -261,6 +275,15 @@ type AlertRootProps = ComponentProps<typeof Alert.Root>;
 export const alertProps: AlertRootProps = { variant: 'destructive', role: 'alert' };
 export const alert = <Alert.Root {...alertProps}><Alert.Title>Could not save</Alert.Title><Alert.Description>Try again.</Alert.Description></Alert.Root>;
 export const staticAlert = <Alert.Root><Alert.Title>Notice</Alert.Title></Alert.Root>;
+export const feedbackProps: import('@utakata-ui/react').AlertFeedbackProps = { message: 'Could not save', variant: 'destructive' };
+export const alertFeedback = <Alert.Feedback {...feedbackProps} />;
+export const emptyAlertFeedback = <Alert.Feedback message={null} role="alert" />;
+// @ts-expect-error Feedback messages must be text in shipped declarations.
+export const nonTextFeedback = <Alert.Feedback message={<button>Retry</button>} />;
+// @ts-expect-error Feedback has no children in shipped declarations.
+export const feedbackChildren = <Alert.Feedback><button>Retry</button></Alert.Feedback>;
+// @ts-expect-error Feedback accepts status and alert roles in shipped declarations.
+export const feedbackRole = <Alert.Feedback role="region" />;
 // @ts-expect-error Only live-region roles are supported on Alert.Root in shipped declarations.
 export const alertRegionRole: AlertRootProps = { role: 'region' };
 // @ts-expect-error Alert variants are limited to the manifest in shipped declarations.

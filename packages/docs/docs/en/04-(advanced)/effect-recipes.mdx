@@ -1,0 +1,82 @@
+---
+title: Save and search with Effect
+description: Run Effect from a React form or search field, report progress, and cancel requests
+---
+
+These examples run on `effect@4.2.0`. The verified version range for this recipe is `=4.2.0`. Run `pnpm add effect@4.2.0` in the app that uses Effect, and follow the usual Utakata UI setup for components and styles.
+
+## Save a profile [#save]
+
+<Component path="en/effect-save" />
+
+Enter a display name and press Enter or select **Save**. Try `admin` for a typed validation failure or `offline` for an unexpected defect. Use `slow` to give yourself time to cancel and resubmit. The example simulates saving without persisting data.
+
+- `Field.Label` names the control. `Field.Error` and `Field.Root`'s `invalid` prop associate the typed error with the field. The input is preserved on failure.
+- Keep `Alert.Feedback` mounted near the submit button. Update its `message` for progress, success, failure, and cancellation. The live region stays mounted while empty, and the error appears as soon as the result arrives.
+- Check for an active request synchronously inside the submit handler. Pair that guard with disabling the submit button while the save runs.
+
+### Show the result of an Effect
+
+The `Button` with `type="submit"` and the Enter key both run the same Effect through the form's `onSubmit` handler. The app supplies `run`, which returns the save result or an expected failure via `Effect.fail`. Use `Effect.match` to turn either result into state for the view.
+
+```ts
+const feedback = saveProfile(displayName).pipe(
+  Effect.match({
+    onSuccess: () => ({ status: 'success' as const }),
+    onFailure: (error) => ({ status: 'rejected' as const, reason: error._tag }),
+  }),
+)
+```
+
+The recipe selects a message from the error's `reason` and shows `ReservedName` in `Field.Error` and the status element. `Effect.catchCause` handles defects and interruption. The dialog closes when the current submission succeeds.
+
+### Choose what to show from the result
+
+The recipe converts the Effect result into a `RequestState` from `@utakata-ui/react`: a success becomes `success`, an `Effect.fail` becomes `rejected`, a defect becomes `failed` and an interruption becomes `cancelled`. `matchRequest` takes one view per state, so the component declares what each result shows in one place. A missing state is a type error. See [Show request results](/en/request-state) for the API.
+
+```tsx
+const view = matchRequest(state, {
+  idle: () => ({ message: '', variant: 'default', cities: [] }),
+  pending: () => ({ message: 'Searching…', variant: 'default', cities: [] }),
+  success: (cities) => ({ message: `${cities.length} matching cities.`, variant: 'default', cities }),
+  rejected: (reason) => ({ message: errors[reason], variant: 'destructive', cities: [] }),
+  failed: () => ({ message: 'Something went wrong. Try again.', variant: 'destructive', cities: [] }),
+  cancelled: () => ({ message: 'Search cancelled.', variant: 'default', cities: [] }),
+})
+
+<Alert.Feedback message={view.message} variant={view.variant} />
+{view.cities.length > 0 && <ul>{view.cities.map((city) => <li key={city}>{city}</li>)}</ul>}
+```
+
+Keep `Alert.Feedback` mounted and pass the selected text into it. Returning a different `Alert.Feedback` per state recreates the live region, and screen readers may miss the update. The recipe defines these views once with `views(locale, operation)` and shares them between the save form and the search.
+
+## Edit in a dialog [#edit]
+
+<Component path="en/effect-save-dialog" />
+
+Select **Edit profile** to open the dialog. If saving fails, the dialog stays open with the input and error intact. When saving succeeds, the dialog closes and focus returns to **Edit profile**. A status element outside the dialog keeps the result available after closing. Selecting **Close** or pressing Escape interrupts the request and discards any late response from that dialog session.
+
+## Search for a city [#search]
+
+<Component path="en/effect-search" />
+
+Type `ky` to find Kyoto. Use `blocked` to trigger a typed search failure. `flaky` fails on the first attempt; select **Retry search** to run the same query again without retyping it. Type `slow` followed by `ky` to see the newer search take precedence. Select **Cancel search** to interrupt a request. Clearing the input clears the results.
+
+Keep focus on the input while the results update and report progress and result counts with `Alert.Feedback`. **Retry search** stays rendered and is only enabled after a failure that may succeed when repeated, so focus stays on the button while the retry runs and after it succeeds. A retry goes through the same cancellation and stale-response checks as typing. With a real service, consider debouncing or a minimum query length to manage request and announcement frequency.
+
+## Provide your app's service [#service]
+
+The [service and error handling source](https://github.com/UtakataKyosui/Utakata-UI/blob/main/packages/docs/recipes/effect/operations.ts) defines the dependency with `Context.Service` and supplies an implementation with a `Layer`. The [React source](https://github.com/UtakataKyosui/Utakata-UI/blob/main/packages/docs/recipes/effect/recipes.tsx) accepts an Effect through `run`, with dependencies already provided by the app. Typed failures tell users how to recover, and defects show a generic retry message.
+
+Classify each error tag once by how users recover from it:
+
+```ts
+const recovery = {
+  ReservedName: 'field',      // associate with the input via Field.Error
+  SearchUnavailable: 'retry', // keep the input and offer a retry
+} as const satisfies Record<DemoError['_tag'], 'field' | 'retry'>
+```
+
+`isFieldError(state)` drives `Field.Root invalid` and `Field.Error`, and `canRetry(state)` enables the retry button. Adding an error tag to the service fails typechecking until it is classified and given a message.
+
+Give each run its own `AbortController`. On cancellation, a new query, or unmount, clear the reference to the current request before interrupting it. Update the UI only if the completing request still matches that reference. Pass the `AbortSignal` to your HTTP client to propagate cancellation to the transport. Servers may already have processed a cancelled save, so enforce idempotency on the server where needed.

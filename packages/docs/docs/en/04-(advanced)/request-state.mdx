@@ -1,0 +1,61 @@
+---
+title: Show request results
+description: Choose what to render for each state of a save, search or other request with matchRequest
+---
+
+`matchRequest` selects what to render from the state of an asynchronous request. It works with `fetch`, Promises or any other async code and has no runtime dependencies.
+
+```tsx
+import { Alert, matchRequest, type RequestState } from '@utakata-ui/react'
+
+type SearchError = 'Unavailable' | 'RateLimited'
+
+function SearchStatus({ state }: { state: RequestState<string[], SearchError> }) {
+  const view = matchRequest(state, {
+    idle: () => ({ message: null, variant: 'default' }),
+    pending: () => ({ message: 'Searching…', variant: 'default' }),
+    success: (cities) => ({ message: `${cities.length} matching cities.`, variant: 'default' }),
+    rejected: (reason) => ({ message: errors[reason], variant: 'destructive' }),
+    failed: () => ({ message: 'Something went wrong. Try again.', variant: 'destructive' }),
+    cancelled: () => ({ message: 'Search cancelled.', variant: 'default' }),
+  } as const)
+
+  return <Alert.Feedback message={view.message} variant={view.variant} />
+}
+```
+
+## States [#states]
+
+| `status` | Meaning | Data passed to the view |
+| --- | --- | --- |
+| `idle` | No request has started, or the input was cleared | none |
+| `pending` | A request is running | none |
+| `success` | The request returned a value | `value` |
+| `rejected` | An expected failure the user can act on, such as a reserved name | `reason` |
+| `failed` | An unexpected failure, such as a network error | none |
+| `cancelled` | The app stopped the request | none |
+
+`RequestViews` requires a view for every state, so a missing view is a type error. Give `rejected` a typed `reason`, such as a union of error codes, so each reason can map to a message that explains how to fix it.
+
+## Update the state [#update]
+
+Your app owns the request and sets the state. A typical flow sets `pending` before the request, then `success`, `rejected` or `failed` from the result. When a newer request or cancellation replaces the current one, abort it with an `AbortController` and ignore its late result.
+
+```ts
+setState({ status: 'pending' })
+try {
+  const response = await fetch(`/api/cities?q=${encodeURIComponent(query)}`, { signal })
+  if (response.status === 503) setState({ status: 'rejected', reason: 'Unavailable' })
+  else setState({ status: 'success', value: await response.json() })
+} catch (error) {
+  setState(signal.aborted ? { status: 'cancelled' } : { status: 'failed' })
+}
+```
+
+## Accessibility [#accessibility]
+
+- Keep one `Alert.Feedback` mounted and pass the selected message into it. Returning a different `Alert.Feedback` for each state recreates its live region, and screen readers may not announce the update.
+- Return data such as text, variant and results from the views, not focus changes. Leave focus where the user is working.
+- Associate errors that the user fixes in a field with that field using `Field.Error`, in addition to the status message.
+
+See [Effect recipes](/en/effect-recipes) for complete save and search examples, including retry and cancellation.

@@ -33,6 +33,36 @@ export const alertChecks: Record<string, QualityCheck> = {
     expect(screen.getByRole('status')).toHaveTextContent('Draft saved');
     expect(document.activeElement).toBe(document.body);
   },
+  'alert.feedback': async () => {
+    function fixture(message: string | null) {
+      return (
+        <>
+          <button type="button">Try saving</button>
+          <Alert.Feedback message={message} variant="destructive" />
+          <Alert.Feedback role="alert" />
+        </>
+      );
+    }
+    const { container, rerender } = render(fixture(null));
+    const button = screen.getByRole('button');
+    button.focus();
+    const region = screen.getByRole('status');
+    expect(region).toHaveAttribute('aria-atomic', 'true');
+    expect(screen.getByRole('alert')).toHaveAttribute('aria-atomic', 'true');
+    expect(region).toBeEmptyDOMElement();
+
+    rerender(fixture('Could not save. Try again.'));
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.firstElementChild).toHaveClass('ui-alert--destructive');
+    expect(region).toHaveTextContent('Could not save. Try again.');
+    expect(button).toHaveFocus();
+    expect((await audit(container)).violations).toEqual([]);
+
+    rerender(fixture('   '));
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region).toBeEmptyDOMElement();
+    expect(button).toHaveFocus();
+  },
   'alert.text-meaning': async () => {
     const { container } = render(
       <Alert.Root variant="destructive">
