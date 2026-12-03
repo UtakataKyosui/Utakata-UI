@@ -32,10 +32,10 @@ The recipe selects a message from the error's `reason` and shows `ReservedName` 
 
 ### Choose what to show from the result
 
-The request state is a union of `idle`, `pending`, `success`, `rejected`, `failed` and `cancelled`. `match` takes one view per state, so the component declares what each result shows in one place. A missing state is a type error.
+The recipe converts the Effect result into a `RequestState` from `@utakata-ui/react`: a success becomes `success`, an `Effect.fail` becomes `rejected`, a defect becomes `failed` and an interruption becomes `cancelled`. `matchRequest` takes one view per state, so the component declares what each result shows in one place. A missing state is a type error. See [Show request results](/en/request-state) for the API.
 
 ```tsx
-const view = match(state, {
+const view = matchRequest(state, {
   idle: () => ({ message: '', variant: 'default', cities: [] }),
   pending: () => ({ message: 'Searching…', variant: 'default', cities: [] }),
   success: (cities) => ({ message: `${cities.length} matching cities.`, variant: 'default', cities }),

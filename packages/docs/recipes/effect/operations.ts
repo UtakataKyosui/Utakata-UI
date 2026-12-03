@@ -1,3 +1,4 @@
+import type { RequestState, RequestViews } from '@utakata-ui/react';
 import { Cause, Context, Effect, Layer } from 'effect';
 
 export type Operation = 'save' | 'search';
@@ -12,11 +13,11 @@ export const recovery = {
   ReservedName: 'field',
   SearchUnavailable: 'retry',
 } as const satisfies Record<DemoError['_tag'], 'field' | 'retry'>;
-export type Outcome =
-  | { readonly status: 'success'; readonly value: readonly string[] }
-  | { readonly status: 'rejected'; readonly reason: DemoError['_tag'] }
-  | { readonly status: 'failed' }
-  | { readonly status: 'cancelled' };
+export type ViewState = RequestState<readonly string[], DemoError['_tag']>;
+export type Outcome = Exclude<
+  ViewState,
+  { readonly status: 'idle' | 'pending' }
+>;
 
 const Directory = Context.Service<{
   readonly execute: (
@@ -93,40 +94,6 @@ export function runRequest(run: Run, operation: Operation, input: string) {
       }),
     ),
   );
-}
-
-export type ViewState = Outcome | { readonly status: 'idle' | 'pending' };
-
-/** What to show for each request state. Every state needs a view. */
-export type Views<R> = {
-  readonly idle: () => R;
-  readonly pending: () => R;
-  readonly success: (value: readonly string[]) => R;
-  readonly rejected: (reason: DemoError['_tag']) => R;
-  readonly failed: () => R;
-  readonly cancelled: () => R;
-};
-
-/** Selects the view for the current state of a request. */
-export function match<R>(state: ViewState, views: Views<R>): R {
-  switch (state.status) {
-    case 'idle':
-      return views.idle();
-    case 'pending':
-      return views.pending();
-    case 'success':
-      return views.success(state.value);
-    case 'rejected':
-      return views.rejected(state.reason);
-    case 'failed':
-      return views.failed();
-    case 'cancelled':
-      return views.cancelled();
-    default: {
-      const unhandled: never = state;
-      return unhandled;
-    }
-  }
 }
 
 /** True when repeating the same request may succeed. */
@@ -214,7 +181,10 @@ export type Display = {
 };
 
 /** Views that turn each request state into the text and results to render. */
-export function views(locale: Locale, operation: Operation): Views<Display> {
+export function views(
+  locale: Locale,
+  operation: Operation,
+): RequestViews<readonly string[], DemoError['_tag'], Display> {
   const copy = labels[locale];
   const show = (
     message: string,

@@ -32,10 +32,10 @@ const feedback = saveProfile(displayName).pipe(
 
 ### 結果に応じて表示を選ぶ
 
-要求の状態は `idle`、`pending`、`success`、`rejected`、`failed`、`cancelled` の和型です。`match` に状態ごとのビューを渡すと、結果ごとに何を表示するかを部品の中の一か所に書けます。ビューの書き漏れは型エラーになります。
+レシピは Effect の結果を `@utakata-ui/react` の `RequestState` に変換します。成功は `success`、`Effect.fail` は `rejected`、障害は `failed`、中断は `cancelled` になります。`matchRequest` に状態ごとのビューを渡すと、結果ごとに何を表示するかを部品の中の一か所に書けます。ビューの書き漏れは型エラーになります。API は[要求の結果を表示する](/request-state)を参照してください。
 
 ```tsx
-const view = match(state, {
+const view = matchRequest(state, {
   idle: () => ({ message: '', variant: 'default', cities: [] }),
   pending: () => ({ message: '検索中…', variant: 'default', cities: [] }),
   success: (cities) => ({ message: `${cities.length} 件の都市が見つかりました。`, variant: 'default', cities }),

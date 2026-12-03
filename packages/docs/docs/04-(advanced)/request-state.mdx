@@ -1,0 +1,61 @@
+---
+title: 要求の結果を表示する
+description: matchRequest で、保存や検索などの要求の状態ごとに表示する内容を選ぶ
+---
+
+`matchRequest` は、非同期の要求の状態から表示する内容を選びます。`fetch`、Promise など任意の非同期処理で使えます。実行時の依存はありません。
+
+```tsx
+import { Alert, matchRequest, type RequestState } from '@utakata-ui/react'
+
+type SearchError = 'Unavailable' | 'RateLimited'
+
+function SearchStatus({ state }: { state: RequestState<string[], SearchError> }) {
+  const view = matchRequest(state, {
+    idle: () => ({ message: null, variant: 'default' }),
+    pending: () => ({ message: '検索中…', variant: 'default' }),
+    success: (cities) => ({ message: `${cities.length} 件の都市が見つかりました。`, variant: 'default' }),
+    rejected: (reason) => ({ message: errors[reason], variant: 'destructive' }),
+    failed: () => ({ message: '予期しない問題が発生しました。もう一度お試しください。', variant: 'destructive' }),
+    cancelled: () => ({ message: '検索をキャンセルしました。', variant: 'default' }),
+  } as const)
+
+  return <Alert.Feedback message={view.message} variant={view.variant} />
+}
+```
+
+## 状態 [#states]
+
+| `status` | 意味 | ビューに渡すデータ |
+| --- | --- | --- |
+| `idle` | 要求を開始していない、または入力を消去した | なし |
+| `pending` | 要求を実行中 | なし |
+| `success` | 要求が値を返した | `value` |
+| `rejected` | 予約済みの名前など、利用者が対処できる想定内の失敗 | `reason` |
+| `failed` | 通信エラーなど、予期しない失敗 | なし |
+| `cancelled` | アプリが要求を中断した | なし |
+
+`RequestViews` はすべての状態にビューを求めるため、書き漏れは型エラーになります。`rejected` の `reason` にはエラーコードの和型などの型を付けると、理由ごとに直し方を案内する文言を対応付けられます。
+
+## 状態を更新する [#update]
+
+要求を実行し、状態を設定するのはアプリです。一般的には、要求の前に `pending` を設定し、結果に応じて `success`、`rejected`、`failed` を設定します。新しい要求やキャンセルで現在の要求を置き換えるときは、`AbortController` で中断し、遅れて届いた結果は無視します。
+
+```ts
+setState({ status: 'pending' })
+try {
+  const response = await fetch(`/api/cities?q=${encodeURIComponent(query)}`, { signal })
+  if (response.status === 503) setState({ status: 'rejected', reason: 'Unavailable' })
+  else setState({ status: 'success', value: await response.json() })
+} catch (error) {
+  setState(signal.aborted ? { status: 'cancelled' } : { status: 'failed' })
+}
+```
+
+## アクセシビリティ [#accessibility]
+
+- `Alert.Feedback` は 1 つを描画したままにし、選んだ文言を渡します。状態ごとに別の `Alert.Feedback` を返すとライブリージョンが作り直され、スクリーンリーダーが更新を読み上げないことがあります。
+- ビューからは文言、variant、結果などのデータを返し、フォーカスは移動しません。利用者が操作している場所にフォーカスを残します。
+- 入力欄で直すエラーは、ステータスの文言に加えて `Field.Error` で入力欄に関連付けます。
+
+再試行やキャンセルを含む保存・検索の例は [Effect のレシピ](/effect-recipes)を参照してください。

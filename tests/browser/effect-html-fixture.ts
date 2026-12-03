@@ -5,12 +5,12 @@ import {
   canRetry,
   isFieldError,
   labels,
-  match,
   type Operation,
   type Run,
   runRequest,
   views,
 } from '../../packages/docs/recipes/effect/operations.js';
+import { matchRequest } from '../../packages/react/src/index.js';
 
 const Result = Schema.Union([
   Schema.Struct({
@@ -124,7 +124,7 @@ export function htmlRecipe(
       },
     },
     view: (h, { value, result }) => {
-      const display = match(result, views('en', operation));
+      const display = matchRequest(result, views('en', operation));
       const pending = result.status === 'pending';
       const rejected = operation === 'save' && isFieldError(result);
       const field = h.div(

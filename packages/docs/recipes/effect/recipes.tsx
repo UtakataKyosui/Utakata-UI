@@ -1,4 +1,11 @@
-import { Alert, Button, Dialog, Field, Stack } from '@utakata-ui/react';
+import {
+  Alert,
+  Button,
+  Dialog,
+  Field,
+  matchRequest,
+  Stack,
+} from '@utakata-ui/react';
 import { Effect, Exit } from 'effect';
 import {
   type FormEvent,
@@ -13,7 +20,6 @@ import {
   isFieldError,
   type Locale,
   labels,
-  match,
   type Operation,
   type Run,
   request,
@@ -104,7 +110,7 @@ export function SaveRecipe({
   const { state, start, cancel, clearFeedback } = useRequest('save', run);
   const saving = state.status === 'pending';
   const invalidName = isFieldError(state);
-  const view = match(state, views(locale, 'save'));
+  const view = matchRequest(state, views(locale, 'save'));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -208,7 +214,7 @@ export function SearchRecipe({
 }) {
   const copy = labels[locale].search;
   const { state, start, cancel, retry } = useRequest('search', run);
-  const view = match(state, views(locale, 'search'));
+  const view = matchRequest(state, views(locale, 'search'));
 
   return (
     <Stack style={{ gap: '0.75rem', maxWidth: '28rem' }}>
