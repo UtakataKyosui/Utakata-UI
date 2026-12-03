@@ -35,6 +35,15 @@ try {
     'vite@8.3.5',
   ]);
   const packageDirectory = join(directory, 'node_modules/@utakata-ui/react');
+  const installedPackages = JSON.parse(
+    readFileSync(join(directory, 'package-lock.json'), 'utf8'),
+  ).packages;
+  assert.ok(
+    Object.keys(installedPackages).every(
+      (path) => !/(?:^|\/)node_modules\/effect$/.test(path),
+    ),
+    'The packed React package must install without Effect',
+  );
   const metadata = JSON.parse(
     readFileSync(join(packageDirectory, 'package.json'), 'utf8'),
   );

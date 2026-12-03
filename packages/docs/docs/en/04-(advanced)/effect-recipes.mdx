@@ -1,0 +1,36 @@
+---
+title: Save and search with Effect
+description: Run Effect from a React form or search field, report progress, and cancel requests
+---
+
+These examples run on `effect@4.2.0`. The verified version range for this recipe is `=4.2.0`. Run `pnpm add effect@4.2.0` in the app that uses Effect, and follow the usual Utakata UI setup for components and styles.
+
+## Save a profile [#save]
+
+<Component path="en/effect-save" />
+
+Enter a display name and press Enter or select **Save**. Try `admin` for a typed validation failure or `offline` for an unexpected defect. Use `slow` to give yourself time to cancel and resubmit. The example simulates saving without persisting data.
+
+- `Field.Label` names the control. `Field.Error` and `Field.Root`'s `invalid` prop associate the typed error with the field. The input is preserved on failure.
+- Keep the `role="status"` element mounted and update its text for progress, success, failure, and cancellation.
+- Check for an active request synchronously inside the submit handler. Pair that guard with disabling the submit button while the save runs.
+
+## Edit in a dialog [#edit]
+
+<Component path="en/effect-save-dialog" />
+
+Select **Edit profile** to open the dialog. If saving fails, the dialog stays open with the input and error intact. When saving succeeds, the dialog closes and focus returns to **Edit profile**. A status element outside the dialog keeps the result available after closing. Selecting **Close** or pressing Escape interrupts the request and discards any late response from that dialog session.
+
+## Search for a city [#search]
+
+<Component path="en/effect-search" />
+
+Type `ky` to find Kyoto. Use `blocked` to trigger a typed search failure. Type `slow` followed by `ky` to see the newer search take precedence. Select **Cancel search** to interrupt a request. Clearing the input clears the results.
+
+Keep focus on the input while the results update and report progress and result counts in a separate status element. With a real service, consider debouncing or a minimum query length to manage request and announcement frequency.
+
+## Provide your app's service [#service]
+
+The [service and error handling source](https://github.com/UtakataKyosui/Utakata-UI/blob/main/packages/docs/recipes/effect/operations.ts) defines the dependency with `Context.Service` and supplies an implementation with a `Layer`. The [React source](https://github.com/UtakataKyosui/Utakata-UI/blob/main/packages/docs/recipes/effect/recipes.tsx) accepts an Effect through `run`, with dependencies already provided by the app. Typed failures tell users how to recover, and defects show a generic retry message.
+
+Give each run its own `AbortController`. On cancellation, a new query, or unmount, clear the reference to the current request before interrupting it. Update the UI only if the completing request still matches that reference. Pass the `AbortSignal` to your HTTP client to propagate cancellation to the transport. Servers may already have processed a cancelled save, so enforce idempotency on the server where needed.

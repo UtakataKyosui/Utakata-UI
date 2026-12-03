@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { lazy, StrictMode, Suspense, useId, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Accordion,
@@ -2208,8 +2208,22 @@ function Fixture() {
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing fixture root');
 const paletteLocale = new URLSearchParams(location.search).get('palette');
+const effectRuntime = new URLSearchParams(location.search).get(
+  'effect-recipes',
+);
+const EffectRecipes = lazy(() =>
+  import('./effect-recipes-fixture.js').then(({ EffectRecipesFixture }) => ({
+    default: EffectRecipesFixture,
+  })),
+);
 createRoot(root).render(
-  new URLSearchParams(location.search).has('carousel') ? (
+  effectRuntime ? (
+    <StrictMode>
+      <Suspense>
+        <EffectRecipes runtime={effectRuntime} />
+      </Suspense>
+    </StrictMode>
+  ) : new URLSearchParams(location.search).has('carousel') ? (
     <CarouselPage />
   ) : new URLSearchParams(location.search).has('scroll-area') ? (
     <ScrollAreaFixture />

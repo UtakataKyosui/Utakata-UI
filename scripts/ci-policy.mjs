@@ -34,6 +34,7 @@ const rules = [
   [/^packages\/docs\//, ['docs']],
   [/^packages\/docs\/.*\.[jt]sx?$/, ['types', 'fallow']],
   [/^packages\/docs\/.*\.tsx$/, ['markup']],
+  [/^packages\/docs\/recipes\/effect\//, ['browser']],
   [
     /^tests\/(browser|screen-reader)\/|^playwright(?:\.(?:cross-browser|screen-reader))?\.config\.ts$|^scripts\/required-browser-checks\.mjs$/,
     ['browser', 'types', 'fallow'],

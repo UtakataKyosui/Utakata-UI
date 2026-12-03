@@ -1,0 +1,163 @@
+import { Effect, Schema } from 'effect';
+import { Command, UiSchema } from 'effect/ui';
+import { Html } from 'effect/ui/html';
+import {
+  labels,
+  type Operation,
+  type Run,
+  statusText,
+} from '../../packages/docs/recipes/effect/operations.js';
+
+const Result = Schema.Struct({
+  status: Schema.Literals(['success', 'rejected', 'failed', 'cancelled']),
+  cities: Schema.Array(Schema.String),
+});
+const Model = Schema.Struct({
+  value: Schema.String,
+  requestId: Schema.Number,
+  result: Schema.Struct({
+    status: Schema.Literals([
+      'idle',
+      'pending',
+      'success',
+      'rejected',
+      'failed',
+      'cancelled',
+    ]),
+    cities: Schema.Array(Schema.String),
+  }),
+});
+const idle = { status: 'idle', cities: [] } as const;
+const Message = UiSchema.TaggedEnum({
+  Changed: { value: Schema.String },
+  Submitted: {},
+  Cancelled: {},
+  Completed: { requestId: Schema.Number, result: Result },
+});
+
+export function htmlRecipe(
+  operation: Operation,
+  run: Run,
+  id: string,
+  onSaved?: () => void,
+) {
+  const copy = labels.en;
+  const Execute = Command.make(
+    'Execute',
+    {
+      args: { value: Schema.String, requestId: Schema.Number },
+      mode: 'switch',
+    },
+    ({ value, requestId }) =>
+      Effect.map(run(operation, value), (result) =>
+        Message.Completed({ requestId, result }),
+      ),
+  );
+  const NotifySaved = Command.make('NotifySaved', {}, () =>
+    Effect.sync(() => onSaved?.()),
+  );
+
+  return Html.component({
+    name: operation === 'save' ? 'SaveProfile' : 'SearchCities',
+    model: Model,
+    message: Message,
+  }).make({
+    init: () => ({ value: '', requestId: 0, result: idle }),
+    update: {
+      Changed: ($, { value }) => {
+        if (operation === 'save') {
+          return $.model.result.status === 'pending'
+            ? $.model
+            : $.evolve({ value, result: idle });
+        }
+        const requestId = $.model.requestId + 1;
+        const input = value.trim();
+        if (!input) {
+          return $.evolve({ value, requestId, result: idle }).run(
+            Command.interrupt(Execute),
+          );
+        }
+        return $.evolve({
+          value,
+          requestId,
+          result: { status: 'pending', cities: [] },
+        }).run(Execute.make({ value: input, requestId }));
+      },
+      Submitted($) {
+        const value = $.model.value.trim();
+        if (!value || $.model.result.status === 'pending') return $.model;
+        const requestId = $.model.requestId + 1;
+        return $.evolve({
+          requestId,
+          result: { status: 'pending', cities: [] },
+        }).run(Execute.make({ value, requestId }));
+      },
+      Cancelled($) {
+        return $.model.result.status !== 'pending'
+          ? $.model
+          : $.evolve({
+              requestId: $.model.requestId + 1,
+              result: { status: 'cancelled', cities: [] },
+            }).run(Command.interrupt(Execute));
+      },
+      Completed: ($, { requestId, result }) => {
+        if (requestId !== $.model.requestId) return $.model;
+        const updated = $.evolve({ result });
+        return operation === 'save' && result.status === 'success' && onSaved
+          ? updated.run(NotifySaved.make().pipe(Command.asNoop))
+          : updated;
+      },
+    },
+    view: (h, { value, result }) => {
+      const pending = result.status === 'pending';
+      const rejected = operation === 'save' && result.status === 'rejected';
+      const field = h.div(
+        h.label.attr('for', id).children(copy[operation].label),
+        h.input
+          .attr('id', id)
+          .attr('type', operation === 'search' ? 'search' : 'text')
+          .attr('required', operation === 'save' ? '' : undefined)
+          .attr('readonly', operation === 'save' && pending ? '' : undefined)
+          .attr('aria-invalid', rejected ? 'true' : undefined)
+          .attr(
+            'aria-describedby',
+            rejected ? `${id}-hint ${id}-error` : `${id}-hint`,
+          )
+          .value(value)
+          .on('input', ({ value }) => Message.Changed({ value })),
+        h.p.attr('id', `${id}-hint`).children(copy[operation].hint),
+        rejected
+          ? h.p.attr('id', `${id}-error`).children(copy.save.rejected)
+          : null,
+      );
+      const cancel = h.button
+        .attr('type', 'button')
+        .attr('aria-disabled', pending ? undefined : 'true')
+        .on('click', Message.Cancelled())
+        .children(copy[operation].cancel);
+      const status = h.p
+        .attr('role', 'status')
+        .children(statusText('en', operation, result));
+      return operation === 'save'
+        ? h.form
+            .on('submit', Message.Submitted(), { preventDefault: 'always' })
+            .children(
+              field,
+              h.button
+                .attr('type', 'submit')
+                .attr('aria-disabled', pending ? 'true' : undefined)
+                .children(copy.save.submit),
+              cancel,
+              status,
+            )
+        : h.div(
+            field,
+            cancel,
+            status,
+            result.cities.length
+              ? h.ul(...result.cities.map((city) => h.li(city)))
+              : null,
+          );
+    },
+  });
+}

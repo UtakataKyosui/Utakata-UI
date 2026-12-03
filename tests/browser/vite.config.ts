@@ -3,6 +3,13 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
+  resolve: {
+    alias: {
+      '@utakata-ui/react': fileURLToPath(
+        new URL('../../packages/react/src/index.ts', import.meta.url),
+      ),
+    },
+  },
   build: {
     outDir: '../../test-results/browser-fixture',
     emptyOutDir: true,
