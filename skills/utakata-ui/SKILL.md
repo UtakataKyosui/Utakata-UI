@@ -6,7 +6,7 @@ description: Build accessible React interfaces using the verified Utakata-UI com
 
 # Utakata-UI implementation guide
 
-Before writing UI, inspect `packages/react/src/metadata/manifest.ts` or use Blume MCP's `get_page` tool for `/en/components/<slug>` (Japanese: `/components/<slug>`). Use `search_docs` to find the component. Treat the manifest as the authority for supported component names, variants, defaults, composition, and accessibility requirements. The hosted docs follow the deployed version; inspect the installed `@utakata-ui/react/manifest` when working with another version. Do not invent props or substitute components that are not exported by `packages/react/src/index.ts`.
+Before writing UI, inspect `packages/react/src/metadata/manifest.ts` or use Blume MCP's `get_page` tool for `/en/components/<slug>` (Japanese: `/components/<slug>`). Use `search_docs` to find the component. Treat the manifest as the authority for supported component names, variants, defaults, composition, and accessibility requirements. The hosted docs follow the deployed version; inspect the installed `@utakata-ui/react/manifest` when working with another version. Do not invent props or substitute components that are not exported by `packages/react/src/index.ts`. In an application outside this repository, run `npx -y @utakata-ui/cli info --json --cwd <app>` first to learn whether it uses the npm package or copied source and which version actually resolved; treat the hosted docs/MCP as supplementary when `references.public.versionMatch` is `unknown`.
 
 ## Component usage
 
