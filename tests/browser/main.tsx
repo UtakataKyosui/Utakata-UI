@@ -25,6 +25,7 @@ import {
   DropdownMenu,
   Field,
   HoverCard,
+  IconButton,
   Input,
   InputGroup,
   InputOTP,
@@ -1969,6 +1970,28 @@ function Fixture() {
           </svg>
         </Button>
         <Button disabled>Unavailable</Button>
+      </section>
+      <section aria-label="IconButton states">
+        {componentManifest.components.IconButton.variants.flatMap((variant) =>
+          componentManifest.components.IconButton.sizes.map((size) => (
+            <IconButton
+              key={`${variant}-${size}`}
+              variant={variant}
+              size={size}
+              label={`icon ${variant} ${size}`}
+              icon={
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                >
+                  <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" />
+                </svg>
+              }
+            />
+          )),
+        )}
       </section>
       <Field.Root>
         <Field.Label>Email</Field.Label>

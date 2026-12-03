@@ -19,6 +19,7 @@ import { drawerManifest } from './components/Drawer.js';
 import { dropdownMenuManifest } from './components/DropdownMenu.js';
 import { emptyManifest } from './components/Empty.js';
 import { hoverCardManifest } from './components/HoverCard.js';
+import { iconButtonManifest } from './components/IconButton.js';
 import { inputManifest } from './components/Input.js';
 import { inputGroupManifest } from './components/InputGroup.js';
 import { inputOTPManifest } from './components/InputOTP.js';
@@ -173,6 +174,7 @@ const manifest = {
       accessibility:
         'Base UI manages modal focus, dismissal, and dialog semantics; provide a Title and an optional useful Description. Development diagnostics warn about missing name sources and dangling label/description references.',
     },
+    IconButton: iconButtonManifest,
     Item: itemManifest,
     Kbd: kbdManifest,
     ScrollArea: scrollAreaManifest,

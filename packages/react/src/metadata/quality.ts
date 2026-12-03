@@ -18,6 +18,7 @@ import { datePickerQualityRules } from './components/DatePicker.js';
 import { drawerQualityRules } from './components/Drawer.js';
 import { dropdownMenuQualityRules } from './components/DropdownMenu.js';
 import { hoverCardQualityRules } from './components/HoverCard.js';
+import { iconButtonQualityRules } from './components/IconButton.js';
 import { inputQualityRules } from './components/Input.js';
 import { inputGroupQualityRules } from './components/InputGroup.js';
 import { inputOTPQualityRules } from './components/InputOTP.js';
@@ -137,6 +138,7 @@ export const qualityRules = {
         'Record browser, assistive technology and findings before release.',
     },
   ],
+  IconButton: iconButtonQualityRules,
   Item: itemQualityRules,
   Kbd: kbdQualityRules,
   ScrollArea: scrollAreaQualityRules,

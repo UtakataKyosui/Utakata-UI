@@ -43,6 +43,17 @@ test('[baseline.rendered-axe] [theme.rendered-contrast] all button variants/size
       ).toBeVisible();
     }
   }
+  // IconButton names come from the required `label`, in every variant and size.
+  for (const variant of componentManifest.components.IconButton.variants) {
+    for (const size of componentManifest.components.IconButton.sizes) {
+      await expect(
+        page.getByRole('button', {
+          name: `icon ${variant} ${size}`,
+          exact: true,
+        }),
+      ).toBeVisible();
+    }
+  }
   await expect(
     page.getByRole('textbox', { name: 'Email' }),
   ).toHaveAccessibleDescription('Enter your contact email.');

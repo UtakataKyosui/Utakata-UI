@@ -71,6 +71,12 @@ A regular button with text has a name without extra ARIA attributes. An icon-onl
 </Button>
 ```
 
+For icon-only actions you can also use `IconButton`, which requires an `icon` and a string `label`. The types reject `children`, `aria-label` and `aria-labelledby`, and the icon is hidden from assistive technology. Types cannot check that the `label` text describes the action.
+
+```tsx
+<IconButton icon={<CloseIcon />} label="Close" variant="ghost" />;
+```
+
 Combine Field with `Field.Label` and Dialog with `Dialog.Title`, and add descriptions when needed. Button, Field.Control, Dialog.Popup and other controls that need a name (form controls, triggers, popups and so on) report a missing name source or a broken `aria-labelledby` / `aria-describedby` reference with an `[Utakata-UI a11y]` warning during development. Dynamic label changes are checked again, and repeated identical warnings are suppressed. Warnings never stop the page.
 
 The diagnostics are a helper that checks common name sources; they are not a complete accessible name computation. Check complex references, CSS generated content and actual assistive technology output with axe and real devices. String types do not guarantee that a name is non-blank or well worded. Icon-only content without `iconOnly` cannot be detected by types either, so it needs a DOM check.

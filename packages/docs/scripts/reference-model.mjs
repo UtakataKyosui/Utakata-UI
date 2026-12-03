@@ -8,6 +8,7 @@ export const categories = [
     title: { ja: 'アクション', en: 'Actions' },
     components: [
       'Button',
+      'IconButton',
       'ButtonGroup',
       'Toggle',
       'ToggleGroup',
