@@ -15,7 +15,8 @@
     "src/*.mjs",
     "dist",
     "A11Y.md",
-    "example.json"
+    "example.json",
+    "info.schema.json"
   ],
   "repository": {
     "type": "git",
