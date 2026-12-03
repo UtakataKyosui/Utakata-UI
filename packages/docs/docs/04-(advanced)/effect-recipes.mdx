@@ -71,7 +71,7 @@ const view = matchRequest(state, {
 エラーのタグごとに、利用者が回復する方法を一か所で分類します。
 
 ```ts
-export const recovery = {
+const recovery = {
   ReservedName: 'field',      // Field.Error で入力欄に関連付ける
   SearchUnavailable: 'retry', // 入力を保持して再試行を提示する
 } as const satisfies Record<DemoError['_tag'], 'field' | 'retry'>

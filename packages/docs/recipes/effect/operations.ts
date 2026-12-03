@@ -9,15 +9,12 @@ type DemoError = { readonly _tag: 'ReservedName' | 'SearchUnavailable' };
  * associated with the input; `retry` errors keep the input and offer a retry.
  * A new error tag fails typechecking until it is classified here.
  */
-export const recovery = {
+const recovery = {
   ReservedName: 'field',
   SearchUnavailable: 'retry',
 } as const satisfies Record<DemoError['_tag'], 'field' | 'retry'>;
 export type ViewState = RequestState<readonly string[], DemoError['_tag']>;
-export type Outcome = Exclude<
-  ViewState,
-  { readonly status: 'idle' | 'pending' }
->;
+type Outcome = Exclude<ViewState, { readonly status: 'idle' | 'pending' }>;
 
 const Directory = Context.Service<{
   readonly execute: (
@@ -25,6 +22,35 @@ const Directory = Context.Service<{
     input: string,
   ) => Effect.Effect<readonly string[], DemoError>;
 }>('EffectRecipes/Directory');
+
+const typedFailures: Record<Operation, Record<string, DemoError['_tag']>> = {
+  save: { admin: 'ReservedName' },
+  search: { blocked: 'SearchUnavailable' },
+};
+
+function failure(operation: Operation, input: string, attempt: number) {
+  const key = input.toLowerCase();
+  // `flaky` fails every other attempt so the retry path can be tried.
+  const tag =
+    typedFailures[operation][key] ??
+    (operation === 'search' && key === 'flaky' && attempt % 2 === 1
+      ? 'SearchUnavailable'
+      : undefined);
+  if (tag) return Effect.fail<DemoError>({ _tag: tag });
+  if (key === 'offline') {
+    return Effect.die(new Error('Simulated service defect'));
+  }
+  return undefined;
+}
+
+function results(operation: Operation, input: string): readonly string[] {
+  if (operation === 'save') return [];
+  if (input === 'slow') return ['Oslo'];
+  if (input.toLowerCase() === 'flaky') return ['Kyoto', 'Tokyo'];
+  return ['Kyoto', 'Oslo', 'Seoul', 'Tokyo'].filter((city) =>
+    city.toLowerCase().startsWith(input.toLowerCase()),
+  );
+}
 
 export function demoDirectory(
   wait: (input: string) => Effect.Effect<void> = (input) =>
@@ -39,29 +65,9 @@ export function demoDirectory(
           yield* wait(input);
           const attempt = (attempts.get(input) ?? 0) + 1;
           attempts.set(input, attempt);
-          if (operation === 'save' && input.toLowerCase() === 'admin') {
-            return yield* Effect.fail<DemoError>({ _tag: 'ReservedName' });
-          }
-          if (operation === 'search' && input.toLowerCase() === 'blocked') {
-            return yield* Effect.fail<DemoError>({ _tag: 'SearchUnavailable' });
-          }
-          // Fails every other attempt so the retry path can be tried.
-          if (
-            operation === 'search' &&
-            input.toLowerCase() === 'flaky' &&
-            attempt % 2 === 1
-          ) {
-            return yield* Effect.fail<DemoError>({ _tag: 'SearchUnavailable' });
-          }
-          if (input.toLowerCase() === 'offline') {
-            return yield* Effect.die(new Error('Simulated service defect'));
-          }
-          if (operation === 'save') return [];
-          if (input === 'slow') return ['Oslo'];
-          if (input.toLowerCase() === 'flaky') return ['Kyoto', 'Tokyo'];
-          return ['Kyoto', 'Oslo', 'Seoul', 'Tokyo'].filter((city) =>
-            city.toLowerCase().startsWith(input.toLowerCase()),
-          );
+          const failed = failure(operation, input, attempt);
+          if (failed) return yield* failed;
+          return results(operation, input);
         }),
     }),
   );

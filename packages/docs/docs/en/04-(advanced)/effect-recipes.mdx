@@ -71,7 +71,7 @@ The [service and error handling source](https://github.com/UtakataKyosui/Utakata
 Classify each error tag once by how users recover from it:
 
 ```ts
-export const recovery = {
+const recovery = {
   ReservedName: 'field',      // associate with the input via Field.Error
   SearchUnavailable: 'retry', // keep the input and offer a retry
 } as const satisfies Record<DemoError['_tag'], 'field' | 'retry'>
