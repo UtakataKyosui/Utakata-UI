@@ -49,8 +49,11 @@ Button's `size` and `variant` defaults are checked this way.
    existing comment without a reason. Note anything unclear in the PR.
 4. A person reviews the diff and the claims. AI output is not adopted as-is.
 5. Remove the documented exports from `scripts/public-api-jsdoc-baseline.json`
-   (the list may only shrink; a test fails when it is stale), then run
+   and run
    `pnpm exec vitest run packages/react/src/tests/public-api-jsdoc.test.tsx`.
+   The test rejects both stale entries and additions compared with the PR base
+   (the merge base with `origin/main` when running locally). Checkouts without
+   that base use the initial exception list. Keep the initial list fixed.
 6. After `pnpm build`, run `node scripts/verify-jsdoc-dist.mjs`. It packs the
    package, reads hover documentation from the packed declarations without
    source aliases, and type-checks `@example` blocks (plus a known-invalid control).
