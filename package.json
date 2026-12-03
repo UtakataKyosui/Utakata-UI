@@ -8,7 +8,7 @@
   },
   "scripts": {
     "prepare": "vp config --hooks --no-agent",
-    "check": "pnpm test:agents && pnpm test:ci && pnpm lint && pnpm lint:markup && pnpm typecheck && pnpm test && pnpm test:cli && pnpm build && pnpm check:fallow",
+    "check": "pnpm test:agents && pnpm test:ci && pnpm lint && pnpm lint:markup && pnpm typecheck && pnpm test && pnpm test:cli && pnpm build && pnpm check:jsdoc && pnpm check:fallow",
     "test:cli": "pnpm --filter @utakata-ui/cli test",
     "check:fallow": "fallow audit --changed-since origin/main",
     "dev": "pnpm --filter @utakata-ui/react build && pnpm --filter @utakata-ui/docs dev",
@@ -25,7 +25,8 @@
     "test": "vitest run",
     "test:a11y": "vitest run packages/react/src/tests/accessibility.test.tsx",
     "test:agents": "node --test scripts/agent-hooks.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:jsdoc": "node scripts/verify-jsdoc-dist.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

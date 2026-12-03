@@ -77,6 +77,33 @@ const Description = withLism(
   }),
 );
 
+/**
+ * A modal dialog composed from Base UI Dialog parts.
+ *
+ * @remarks
+ * Compose `Dialog.Root` with a `Dialog.Trigger` and a `Dialog.Portal` containing
+ * `Dialog.Backdrop` and `Dialog.Popup`. Include a `Dialog.Title` in the popup:
+ * it provides the dialog's accessible name, and development diagnostics warn
+ * when `Dialog.Popup` has no name source. Open state, focus management and
+ * Escape dismissal come from Base UI, so do not add a second implementation.
+ * `Root` and `Portal` are the Base UI parts as-is; the other parts accept Lism
+ * styling props. The component does not decide the dialog's content or what a
+ * confirmation means; those remain the consumer's responsibility.
+ *
+ * @example
+ * ```tsx
+ * <Dialog.Root>
+ *   <Dialog.Trigger>Open</Dialog.Trigger>
+ *   <Dialog.Portal>
+ *     <Dialog.Backdrop />
+ *     <Dialog.Popup>
+ *       <Dialog.Title>Settings</Dialog.Title>
+ *       <Dialog.Close>Close</Dialog.Close>
+ *     </Dialog.Popup>
+ *   </Dialog.Portal>
+ * </Dialog.Root>
+ * ```
+ */
 export const Dialog = {
   Root: BaseDialog.Root,
   Trigger: withLism(BaseDialog.Trigger),
