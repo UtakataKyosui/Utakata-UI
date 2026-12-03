@@ -17,3 +17,4 @@ packages/docs/site/generated/
 .claude/settings.local.json
 .claude/*.local.md
 .codex/*.local.*
+packages/docs/public/version.json

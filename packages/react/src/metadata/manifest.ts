@@ -49,11 +49,13 @@ import { toggleManifest } from './components/Toggle.js';
 import { toggleGroupManifest } from './components/ToggleGroup.js';
 import { tooltipManifest } from './components/Tooltip.js';
 import { qualityRules } from './quality.js';
+import { packageName, packageVersion } from './release.js';
 import { withVerificationStates } from './verification.js';
 
 const manifest = {
   version: 1,
   framework: 'Utakata-UI',
+  package: { name: packageName, version: packageVersion },
   styling: {
     propsType: 'LismStyleProps',
     responsive:
