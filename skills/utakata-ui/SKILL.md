@@ -6,7 +6,15 @@ description: Build accessible React interfaces using the verified Utakata-UI com
 
 # Utakata-UI implementation guide
 
-Before writing UI, inspect `packages/react/src/metadata/manifest.ts` or use Blume MCP's `get_page` tool for `/en/components/<slug>` (Japanese: `/components/<slug>`). Use `search_docs` to find the component. Treat the manifest as the authority for supported component names, variants, defaults, composition, and accessibility requirements. The hosted docs follow the deployed version; inspect the installed `@utakata-ui/react/manifest` when working with another version. Do not invent props or substitute components that are not exported by `packages/react/src/index.ts`. In an application outside this repository, run `npx -y @utakata-ui/cli info --json --cwd <app>` first to learn whether it uses the npm package or copied source and which version actually resolved; treat the hosted docs/MCP as supplementary when `references.public.versionMatch` is `unknown`.
+Applies to `@utakata-ui/react` 1.x. This Skill gives the decision procedure; the installed package and the published docs hold the version-specific API. If the installed major version is not 1, do not rely on the usage notes below without checking the installed types and manifest.
+
+## Decide what to read first
+
+1. Find out how the application uses Utakata-UI. If the installed `@utakata-ui/cli` provides `info`, run `npx @utakata-ui/cli info --json --cwd <app directory>`. Otherwise read the app's `package.json`, lockfile, `utakata.json` (copied source) and actual imports. Do not install the npm package next to copied source just to investigate.
+2. npm package: read the installed `@utakata-ui/react/manifest` and the type declarations (`node_modules/@utakata-ui/react/dist/index.d.ts`). Copied source: read the local files under the directory named in `utakata.json`; if their origin version or local changes are unknown, say so.
+3. Use the published docs and MCP as supplementary references. For the official site and its MCP, read [the documentation build version](https://utakata-ui.dev/version.json). Confirm that `name` is `@utakata-ui/react` and compare `version` with the resolved installed package version. For a different docs or MCP deployment, use the version published by that same deployment. If either version is unavailable or the copied source has unknown provenance, report the match as unknown. If versions differ or the match is unknown, verify any example against the local types, manifest or copied source before using it. Use `get_page` for `/en/components/<slug>` (Japanese: `/components/<slug>`) and `search_docs` to find a component. If the docs or MCP cannot be reached, continue with local references.
+4. Do not invent props, exports or components. Use only what the installed package exports or the copied source defines. Do not add redundant ARIA attributes or a second state/focus system.
+5. Run the application's own type-check, build and test scripts (look them up in its `package.json`; do not assume the library's own development scripts exist there). Report real-browser, screen reader and theme checks you did not perform as unverified.
 
 ## Component usage
 
@@ -76,4 +84,4 @@ Before writing UI, inspect `packages/react/src/metadata/manifest.ts` or use Blum
 
 ## Verification
 
-Prefer native HTML semantics. Check keyboard operation, visible focus, labels, descriptions, reduced-motion behavior, and dark theme contrast. Run `pnpm test`, `pnpm typecheck`, and `pnpm lint`; automated axe checks supplement rather than replace manual accessibility review.
+Prefer native HTML semantics. Check keyboard operation, visible focus, labels, descriptions, reduced-motion behavior, and dark theme contrast. Run the type-check, lint and test scripts that the application defines; automated axe checks supplement rather than replace manual accessibility review.
