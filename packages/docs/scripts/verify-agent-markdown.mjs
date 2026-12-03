@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { componentManifest } from '@utakata-ui/react/manifest';
+import { recipeFile, recipes, recipesFor } from './recipes.mjs';
 import {
   isProse,
   partRows,
@@ -43,7 +45,25 @@ function verifyProps(markdown, component, name, localize) {
   }
 }
 
+// Every recipe published for the component must reach Markdown (and so MCP
+// get_page) with its title, executable code and the consumer responsibilities.
+function verifyRecipes(markdown, name, locale) {
+  for (const recipe of recipesFor(name)) {
+    const context = `${name}.recipe.${recipe.id}`;
+    requireText(markdown, `### ${recipe.title[locale]}`, `${context}.title`);
+    requireText(markdown, recipe.description[locale], `${context}.description`);
+    requireText(
+      markdown,
+      readFileSync(recipeFile(locale, recipe.id), 'utf8').trim(),
+      `${context}.code`,
+    );
+    for (const item of recipe.responsibilities[locale])
+      requireText(markdown, item, `${context}.responsibility`);
+  }
+}
+
 export function verifyPage(markdown, component, name, locale, dictionary = {}) {
+  verifyRecipes(markdown, name, locale);
   const localize = (value) =>
     locale === 'ja' && isProse(value) ? translate(dictionary, value) : value;
   assert.doesNotMatch(
@@ -68,7 +88,19 @@ export function verifyPage(markdown, component, name, locale, dictionary = {}) {
   );
 }
 
+// llms.txt must lead agents to every locale page that carries examples.
+async function verifyLlmsLinks(root) {
+  const llms = await readFile(new URL('llms.txt', root), 'utf8');
+  for (const name of new Set(recipes.flatMap((recipe) => recipe.components)))
+    for (const prefix of ['', '/en'])
+      assert.ok(
+        llms.includes(`](${prefix}/components/${slugOf(name)})`),
+        `llms.txt does not link ${prefix}/components/${slugOf(name)}`,
+      );
+}
+
 export async function verifyAgentMarkdown(root) {
+  await verifyLlmsLinks(root);
   let count = 0;
   for (const locale of ['ja', 'en']) {
     const prefix = locale === 'en' ? 'en/' : '';

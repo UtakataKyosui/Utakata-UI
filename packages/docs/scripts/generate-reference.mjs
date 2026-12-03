@@ -13,6 +13,12 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { componentManifest } from '@utakata-ui/react/manifest';
 import {
+  auditRecipes,
+  loadRecipeCode,
+  recipePath,
+  recipesFor,
+} from './recipes.mjs';
+import {
   auditDictionary,
   categories,
   exportsByFile,
@@ -42,6 +48,8 @@ const text = {
     importNote:
       'スタイルはアプリのエントリーで `@utakata-ui/react/styles.css` を 1 度だけ読み込みます。詳しくは[導入方法](/getting-started)を参照してください。',
     usage: '使い方',
+    examples: '使用例',
+    responsibilities: '利用者の責任',
     props: 'Props',
     lism: 'Lism の共通 Props',
     lismNote:
@@ -68,6 +76,8 @@ const text = {
     importNote:
       'Import `@utakata-ui/react/styles.css` once in the application entry. See [Installation](/en/getting-started) for details.',
     usage: 'Usage',
+    examples: 'Examples',
+    responsibilities: 'Your responsibilities',
     props: 'Props',
     lism: 'Shared Lism Props',
     lismNote:
@@ -206,6 +216,7 @@ function componentPage({
   localize,
   exportNames,
   example,
+  recipeCode,
 }) {
   const t = text[locale];
   const slug = slugOf(name);
@@ -250,6 +261,29 @@ ${example}
 \`\`\`
 `,
   ];
+  const recipeList = recipesFor(name);
+  if (recipeList.length) {
+    sections.push(`## ${t.examples} [#examples]
+
+${recipeList
+  .map(
+    (recipe) => `### ${recipe.title[locale]} [#example-${recipe.id}]
+
+${recipe.description[locale]}
+
+<Component path="${recipePath(locale, recipe.id)}" />
+
+\`\`\`tsx
+${recipeCode[`${locale}/${recipe.id}`]}
+\`\`\`
+
+**${t.responsibilities}**
+
+${recipe.responsibilities[locale].map((item) => `- ${item}`).join('\n')}
+`,
+  )
+  .join('\n')}`);
+  }
   sections.push(`## ${t.lism} [#lism]
 
 ${t.lismNote}
@@ -385,6 +419,14 @@ async function generate() {
     await readFile(new URL('packages/react/src/index.ts', repoRoot), 'utf8'),
   );
   const examples = await formatExamples();
+  const recipeCode = await loadRecipeCode();
+  const recipeProblems = auditRecipes(Object.keys(manifest.components));
+  if (recipeProblems.length) {
+    console.error(
+      `Recipe metadata is inconsistent:\n${recipeProblems.join('\n')}`,
+    );
+    process.exit(1);
+  }
 
   // Output of the previous single-page generator.
   await rm(new URL('docs/components.md', docsRoot), { force: true });
@@ -427,6 +469,7 @@ async function generate() {
             localize: localizer(locale, dictionaries[name]),
             exportNames: exportNames.get(name) ?? [name],
             example: examples[name],
+            recipeCode,
           }),
         );
       }
