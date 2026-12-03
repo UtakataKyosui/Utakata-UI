@@ -8,15 +8,18 @@ import {
   useState,
 } from 'react';
 import {
+  canRetry,
   demoDirectory,
+  isFieldError,
   type Locale,
   labels,
+  match,
   type Operation,
   type Run,
   request,
   runRequest,
-  statusText,
   type ViewState,
+  views,
 } from './operations.js';
 
 const directory = demoDirectory();
@@ -26,6 +29,7 @@ const runDemo: Run = (operation, input) =>
 function useRequest(operation: Operation, run: Run) {
   const [state, setState] = useState<ViewState>({ status: 'idle' });
   const pending = useRef<AbortController | null>(null);
+  const lastInput = useRef('');
 
   const interrupt = useCallback(() => {
     const current = pending.current;
@@ -40,6 +44,7 @@ function useRequest(operation: Operation, run: Run) {
 
     interrupt();
     const input = value.trim();
+    lastInput.current = input;
     if (!input) {
       setState({ status: 'idle' });
       return;
@@ -71,10 +76,17 @@ function useRequest(operation: Operation, run: Run) {
     setState({ status: 'cancelled' });
   }
 
+  // Repeats the last request with the same cancellation and ownership checks.
+  function retry() {
+    if (!canRetry(state) || !lastInput.current) return;
+    return start(lastInput.current);
+  }
+
   return {
     state,
     start,
     cancel,
+    retry,
     clearFeedback: () => setState({ status: 'idle' }),
   };
 }
@@ -91,8 +103,8 @@ export function SaveRecipe({
   const copy = labels[locale].save;
   const { state, start, cancel, clearFeedback } = useRequest('save', run);
   const saving = state.status === 'pending';
-  const invalidName =
-    state.status === 'rejected' && state.reason === 'ReservedName';
+  const invalidName = isFieldError(state);
+  const view = match(state, views(locale, 'save'));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -134,14 +146,7 @@ export function SaveRecipe({
       >
         {copy.cancel}
       </Button>
-      <Alert.Feedback
-        message={statusText(locale, 'save', state)}
-        variant={
-          state.status === 'rejected' || state.status === 'failed'
-            ? 'destructive'
-            : 'default'
-        }
-      />
+      <Alert.Feedback message={view.message} variant={view.variant} />
     </form>
   );
 }
@@ -202,7 +207,8 @@ export function SearchRecipe({
   run?: Run;
 }) {
   const copy = labels[locale].search;
-  const { state, start, cancel } = useRequest('search', run);
+  const { state, start, cancel, retry } = useRequest('search', run);
+  const view = match(state, views(locale, 'search'));
 
   return (
     <Stack style={{ gap: '0.75rem', maxWidth: '28rem' }}>
@@ -222,10 +228,18 @@ export function SearchRecipe({
       >
         {copy.cancel}
       </Button>
-      <p role="status">{statusText(locale, 'search', state)}</p>
-      {state.status === 'success' && state.cities.length > 0 && (
+      <Button
+        type="button"
+        disabled={!canRetry(state)}
+        focusableWhenDisabled
+        onClick={() => void retry()}
+      >
+        {copy.retry}
+      </Button>
+      <Alert.Feedback message={view.message} variant={view.variant} />
+      {view.cities.length > 0 && (
         <ul>
-          {state.cities.map((city) => (
+          {view.cities.map((city) => (
             <li key={city}>{city}</li>
           ))}
         </ul>

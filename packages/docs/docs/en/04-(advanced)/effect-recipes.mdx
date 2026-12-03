@@ -30,6 +30,26 @@ const feedback = saveProfile(displayName).pipe(
 
 The recipe selects a message from the error's `reason` and shows `ReservedName` in `Field.Error` and the status element. `Effect.catchCause` handles defects and interruption. The dialog closes when the current submission succeeds.
 
+### Choose what to show from the result
+
+The request state is a union of `idle`, `pending`, `success`, `rejected`, `failed` and `cancelled`. `match` takes one view per state, so the component declares what each result shows in one place. A missing state is a type error.
+
+```tsx
+const view = match(state, {
+  idle: () => ({ message: '', variant: 'default', cities: [] }),
+  pending: () => ({ message: 'Searching…', variant: 'default', cities: [] }),
+  success: (cities) => ({ message: `${cities.length} matching cities.`, variant: 'default', cities }),
+  rejected: (reason) => ({ message: errors[reason], variant: 'destructive', cities: [] }),
+  failed: () => ({ message: 'Something went wrong. Try again.', variant: 'destructive', cities: [] }),
+  cancelled: () => ({ message: 'Search cancelled.', variant: 'default', cities: [] }),
+})
+
+<Alert.Feedback message={view.message} variant={view.variant} />
+{view.cities.length > 0 && <ul>{view.cities.map((city) => <li key={city}>{city}</li>)}</ul>}
+```
+
+Keep `Alert.Feedback` mounted and pass the selected text into it. Returning a different `Alert.Feedback` per state recreates the live region, and screen readers may miss the update. The recipe defines these views once with `views(locale, operation)` and shares them between the save form and the search.
+
 ## Edit in a dialog [#edit]
 
 <Component path="en/effect-save-dialog" />
@@ -40,12 +60,23 @@ Select **Edit profile** to open the dialog. If saving fails, the dialog stays op
 
 <Component path="en/effect-search" />
 
-Type `ky` to find Kyoto. Use `blocked` to trigger a typed search failure. Type `slow` followed by `ky` to see the newer search take precedence. Select **Cancel search** to interrupt a request. Clearing the input clears the results.
+Type `ky` to find Kyoto. Use `blocked` to trigger a typed search failure. `flaky` fails on the first attempt; select **Retry search** to run the same query again without retyping it. Type `slow` followed by `ky` to see the newer search take precedence. Select **Cancel search** to interrupt a request. Clearing the input clears the results.
 
-Keep focus on the input while the results update and report progress and result counts in a separate status element. With a real service, consider debouncing or a minimum query length to manage request and announcement frequency.
+Keep focus on the input while the results update and report progress and result counts with `Alert.Feedback`. **Retry search** stays rendered and is only enabled after a failure that may succeed when repeated, so focus stays on the button while the retry runs and after it succeeds. A retry goes through the same cancellation and stale-response checks as typing. With a real service, consider debouncing or a minimum query length to manage request and announcement frequency.
 
 ## Provide your app's service [#service]
 
 The [service and error handling source](https://github.com/UtakataKyosui/Utakata-UI/blob/main/packages/docs/recipes/effect/operations.ts) defines the dependency with `Context.Service` and supplies an implementation with a `Layer`. The [React source](https://github.com/UtakataKyosui/Utakata-UI/blob/main/packages/docs/recipes/effect/recipes.tsx) accepts an Effect through `run`, with dependencies already provided by the app. Typed failures tell users how to recover, and defects show a generic retry message.
+
+Classify each error tag once by how users recover from it:
+
+```ts
+export const recovery = {
+  ReservedName: 'field',      // associate with the input via Field.Error
+  SearchUnavailable: 'retry', // keep the input and offer a retry
+} as const satisfies Record<DemoError['_tag'], 'field' | 'retry'>
+```
+
+`isFieldError(state)` drives `Field.Root invalid` and `Field.Error`, and `canRetry(state)` enables the retry button. Adding an error tag to the service fails typechecking until it is classified and given a message.
 
 Give each run its own `AbortController`. On cancellation, a new query, or unmount, clear the reference to the current request before interrupting it. Update the UI only if the completing request still matches that reference. Pass the `AbortSignal` to your HTTP client to propagate cancellation to the transport. Servers may already have processed a cancelled save, so enforce idempotency on the server where needed.

@@ -87,7 +87,7 @@ for (const runtime of ['react', 'html']) {
 
       await input.fill('blocked');
       await expect(status).toHaveText(
-        'Search unavailable. Change the query or try again.',
+        'Search unavailable. Change the query or retry.',
       );
       await input.fill('slow');
       await expect(active).toHaveText('1');
@@ -107,6 +107,39 @@ for (const runtime of ['react', 'html']) {
         .click();
       await expect(responses).toHaveText('ky, slow, blocked, slow, slow');
       await expect(status).toBeEmpty();
+    });
+
+    test('retries a failed search with the same query and keeps focus', async ({
+      page,
+    }) => {
+      const search = page.getByRole('region', { name: 'Search cities' });
+      const input = search.getByLabel('City name');
+      const status = search.getByRole('status');
+      const retry = search.getByRole('button', { name: 'Retry search' });
+      const started = page.getByTestId('started');
+      await status.evaluate((node) =>
+        node.setAttribute('data-existing-region', ''),
+      );
+      await expect(retry).toHaveAttribute('aria-disabled', 'true');
+      await input.fill('flaky');
+      await expect(status).toHaveText(
+        'Search unavailable. Change the query or retry.',
+      );
+      await expect(started).toHaveText('1');
+      await expect(retry).not.toHaveAttribute('aria-disabled', 'true');
+      await retry.focus();
+      await retry.press('Enter');
+      await expect(status).toHaveText('2 matching cities.');
+      await expect(search.getByText('Tokyo', { exact: true })).toBeVisible();
+      await expect(started).toHaveText('2');
+      await expect(input).toHaveValue('flaky');
+      await expect(retry).toBeFocused();
+      await expect(retry).toHaveAttribute('aria-disabled', 'true');
+      await retry.press('Enter');
+      await retry.click({ force: true });
+      await expect(started).toHaveText('2');
+      await expect(status).toHaveText('2 matching cities.');
+      await expect(status).toHaveAttribute('data-existing-region', '');
     });
 
     test('keeps Dialog focus and interrupts its work when closed', async ({

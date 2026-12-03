@@ -30,6 +30,26 @@ const feedback = saveProfile(displayName).pipe(
 
 レシピでは、`reason` に対応する文言を選び、`ReservedName` を `Field.Error` とステータスに表示します。予期しない障害と中断は `Effect.catchCause` で扱います。ダイアログを閉じる処理は、現在の送信が成功したときにだけ実行します。
 
+### 結果に応じて表示を選ぶ
+
+要求の状態は `idle`、`pending`、`success`、`rejected`、`failed`、`cancelled` の和型です。`match` に状態ごとのビューを渡すと、結果ごとに何を表示するかを部品の中の一か所に書けます。ビューの書き漏れは型エラーになります。
+
+```tsx
+const view = match(state, {
+  idle: () => ({ message: '', variant: 'default', cities: [] }),
+  pending: () => ({ message: '検索中…', variant: 'default', cities: [] }),
+  success: (cities) => ({ message: `${cities.length} 件の都市が見つかりました。`, variant: 'default', cities }),
+  rejected: (reason) => ({ message: errors[reason], variant: 'destructive', cities: [] }),
+  failed: () => ({ message: '予期しない問題が発生しました。もう一度お試しください。', variant: 'destructive', cities: [] }),
+  cancelled: () => ({ message: '検索をキャンセルしました。', variant: 'default', cities: [] }),
+})
+
+<Alert.Feedback message={view.message} variant={view.variant} />
+{view.cities.length > 0 && <ul>{view.cities.map((city) => <li key={city}>{city}</li>)}</ul>}
+```
+
+`Alert.Feedback` は描画したままにし、選んだ文言を渡します。状態ごとに別の `Alert.Feedback` を返すとライブリージョンが作り直され、スクリーンリーダーが更新を読み上げないことがあります。レシピではこのビューを `views(locale, operation)` で一度定義し、保存フォームと検索で共有しています。
+
 ## ダイアログで編集する [#edit]
 
 <Component path="effect-save-dialog" />
@@ -40,12 +60,23 @@ const feedback = saveProfile(displayName).pipe(
 
 <Component path="effect-search" />
 
-`ky` を入力すると Kyoto が見つかります。`blocked` は型付きの検索エラーです。`slow` に続けて `ky` を入力すると、後の検索結果だけが表示されます。「検索をキャンセル」で処理を中断できます。入力が空になると結果を消去します。
+`ky` を入力すると Kyoto が見つかります。`blocked` は型付きの検索エラーです。`flaky` は初回だけ失敗します。「検索を再試行」を選ぶと、検索語を入力し直さずに同じ条件で再実行できます。`slow` に続けて `ky` を入力すると、後の検索結果だけが表示されます。「検索をキャンセル」で処理を中断できます。入力が空になると結果を消去します。
 
-検索欄のフォーカスを維持し、進行状況と件数を別のステータス要素で伝えます。実サービスに接続するときは、必要に応じてデバウンスや最小文字数を設け、リクエストの頻度と通知の頻度を調整してください。
+検索欄のフォーカスを維持し、進行状況と件数を `Alert.Feedback` で伝えます。「検索を再試行」は常に描画し、再実行で成功しうる失敗の後だけ有効にします。そのため、再試行中も成功後もフォーカスはボタンに残ります。再試行も、入力による検索と同じキャンセルと古い応答の破棄を通ります。実サービスに接続するときは、必要に応じてデバウンスや最小文字数を設け、リクエストの頻度と通知の頻度を調整してください。
 
 ## アプリのサービスを接続する [#service]
 
 [サービスとエラー処理のソース](https://github.com/UtakataKyosui/Utakata-UI/blob/main/packages/docs/recipes/effect/operations.ts)で、`Context.Service` による依存の型と、`Layer` による実装の提供を確認できます。[React 側のソース](https://github.com/UtakataKyosui/Utakata-UI/blob/main/packages/docs/recipes/effect/recipes.tsx)の `run` には、アプリが依存を提供した Effect を渡します。型付きの失敗は修正方法を案内し、障害には一般的な再試行案内を表示します。
+
+エラーのタグごとに、利用者が回復する方法を一か所で分類します。
+
+```ts
+export const recovery = {
+  ReservedName: 'field',      // Field.Error で入力欄に関連付ける
+  SearchUnavailable: 'retry', // 入力を保持して再試行を提示する
+} as const satisfies Record<DemoError['_tag'], 'field' | 'retry'>
+```
+
+`isFieldError(state)` が `Field.Root` の `invalid` と `Field.Error` を、`canRetry(state)` が再試行ボタンの有効化を決めます。サービスにエラーのタグを追加すると、分類と文言を加えるまで型チェックが失敗します。
 
 各実行には独立した `AbortController` を割り当てます。キャンセル、検索語の変更、アンマウントでは、先に現在の要求への参照を外してから中断します。完了通知は現在の要求と一致した場合だけ表示します。通信にも中断を伝えるには、サービス側で `AbortSignal` を HTTP クライアントに渡してください。サーバーがすでに処理した保存は取り消せないため、実運用で必要な重複防止はサーバーでも行います。

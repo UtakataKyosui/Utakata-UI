@@ -2,17 +2,20 @@ import { Effect, Schema } from 'effect';
 import { Command, UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import {
+  canRetry,
+  isFieldError,
   labels,
+  match,
   type Operation,
   type Run,
   runRequest,
-  statusText,
+  views,
 } from '../../packages/docs/recipes/effect/operations.js';
 
 const Result = Schema.Union([
   Schema.Struct({
     status: Schema.Literal('success'),
-    cities: Schema.Array(Schema.String),
+    value: Schema.Array(Schema.String),
   }),
   Schema.Struct({
     status: Schema.Literal('rejected'),
@@ -34,6 +37,7 @@ const Message = UiSchema.TaggedEnum({
   Changed: { value: Schema.String },
   Submitted: {},
   Cancelled: {},
+  Retried: {},
   Completed: { requestId: Schema.Number, result: Result },
 });
 
@@ -102,6 +106,15 @@ export function htmlRecipe(
               result: { status: 'cancelled' },
             }).run(Command.interrupt(Execute));
       },
+      Retried($) {
+        const value = $.model.value.trim();
+        if (!value || !canRetry($.model.result)) return $.model;
+        const requestId = $.model.requestId + 1;
+        return $.evolve({
+          requestId,
+          result: { status: 'pending' },
+        }).run(Execute.make({ value, requestId }));
+      },
       Completed: ($, { requestId, result }) => {
         if (requestId !== $.model.requestId) return $.model;
         const updated = $.evolve({ result });
@@ -111,11 +124,9 @@ export function htmlRecipe(
       },
     },
     view: (h, { value, result }) => {
+      const display = match(result, views('en', operation));
       const pending = result.status === 'pending';
-      const rejected =
-        operation === 'save' &&
-        result.status === 'rejected' &&
-        result.reason === 'ReservedName';
+      const rejected = operation === 'save' && isFieldError(result);
       const field = h.div(
         h.label.attr('for', id).children(copy[operation].label),
         h.input
@@ -140,9 +151,7 @@ export function htmlRecipe(
         .attr('aria-disabled', pending ? undefined : 'true')
         .on('click', Message.Cancelled())
         .children(copy[operation].cancel);
-      const status = h.p
-        .attr('role', 'status')
-        .children(statusText('en', operation, result));
+      const status = h.p.attr('role', 'status').children(display.message);
       return operation === 'save'
         ? h.form
             .on('submit', Message.Submitted(), { preventDefault: 'always' })
@@ -158,9 +167,14 @@ export function htmlRecipe(
         : h.div(
             field,
             cancel,
+            h.button
+              .attr('type', 'button')
+              .attr('aria-disabled', canRetry(result) ? undefined : 'true')
+              .on('click', Message.Retried())
+              .children(copy.search.retry),
             status,
-            result.status === 'success' && result.cities.length
-              ? h.ul(...result.cities.map((city) => h.li(city)))
+            display.cities.length
+              ? h.ul(...display.cities.map((city) => h.li(city)))
               : null,
           );
     },
