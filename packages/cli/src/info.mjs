@@ -300,8 +300,7 @@ async function findSymlink(root, directory) {
   return { exists: true };
 }
 
-async function listComponentFiles(directory) {
-  const components = join(directory, 'components');
+async function listComponentFiles(components) {
   try {
     const entries = await readdir(components, { withFileTypes: true });
     return entries
@@ -319,7 +318,16 @@ function sourceWarning(message, nextAction) {
 }
 
 async function scanSource(root, directory, source, diagnostics) {
-  const { exists, symlink } = await findSymlink(root, directory);
+  const components = join(directory, 'components');
+  const { exists, symlink: directorySymlink } = await findSymlink(
+    root,
+    directory,
+  );
+  const symlink =
+    directorySymlink ??
+    (exists && (await statIfPresent(components, lstat))?.isSymbolicLink()
+      ? components
+      : undefined);
   if (symlink) {
     source.directoryStatus = 'unscanned';
     diagnostics.push(
@@ -330,7 +338,7 @@ async function scanSource(root, directory, source, diagnostics) {
     );
     return;
   }
-  source.files = exists ? await listComponentFiles(directory) : [];
+  source.files = exists ? await listComponentFiles(components) : [];
   source.directoryStatus = exists
     ? source.files.length
       ? 'present'
@@ -355,7 +363,22 @@ async function scanSource(root, directory, source, diagnostics) {
 async function inspectSource(root, diagnostics) {
   const source = emptySource(join(root, configName));
   const directory = await readSourceConfig(root, source, diagnostics);
-  if (directory) await scanSource(root, directory, source, diagnostics);
+  if (directory) {
+    try {
+      await scanSource(root, directory, source, diagnostics);
+    } catch (error) {
+      source.directoryStatus = 'unscanned';
+      diagnostics.push(
+        diagnostic(
+          'PROJECT_UNREADABLE',
+          'error',
+          'source',
+          `Cannot scan ${directory}: ${error.code ?? error.message}`,
+          'Check the source directory permissions and run info again.',
+        ),
+      );
+    }
+  }
   return source;
 }
 

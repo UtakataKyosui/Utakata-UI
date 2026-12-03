@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+  chmod,
   mkdir,
   mkdtemp,
   readdir,
@@ -96,6 +97,62 @@ function info(args, options) {
 }
 
 const codes = (report) => report.diagnostics.map((item) => item.code);
+
+test(
+  'an unreadable components directory preserves npm data in a partial report',
+  {
+    skip: process.platform === 'win32' || process.getuid?.() === 0,
+  },
+  async () =>
+    temp(async (root) => {
+      const cwd = await app(root, 'app', { '@utakata-ui/react': '^1.0.0' });
+      await installPackage(cwd);
+      await installSource(cwd);
+      const components = join(cwd, 'src/components/utakata/components');
+      await chmod(components, 0o000);
+      try {
+        const { code, report } = info(['--cwd', cwd]);
+        assert.equal(code, 1);
+        assert.equal(report.status, 'partial');
+        assert.equal(report.mode, 'npm');
+        assert.equal(report.npm.resolvedVersion, '1.1.0');
+        assert.ok(report.references.npm);
+        assert.equal(report.source.configStatus, 'valid');
+        assert.equal(report.source.directoryStatus, 'unscanned');
+        assert.deepEqual(report.source.files, []);
+        assert.ok(
+          report.diagnostics.some(
+            ({ code, source, severity }) =>
+              code === 'PROJECT_UNREADABLE' &&
+              source === 'source' &&
+              severity === 'error',
+          ),
+        );
+      } finally {
+        await chmod(components, 0o700);
+      }
+    }),
+);
+
+test('a symlinked components child is not scanned', async () =>
+  temp(async (root) => {
+    const cwd = await app(root);
+    await installSource(cwd, { files: [] });
+    const components = join(cwd, 'src/components/utakata/components');
+    const outside = join(root, 'outside');
+    await mkdir(outside);
+    await writeFile(join(outside, 'External.tsx'), 'export {};');
+    await rm(components, { recursive: true });
+    await symlink(outside, components, 'dir');
+
+    const { code, report } = info(['--cwd', cwd]);
+    assert.equal(code, 0);
+    assert.equal(report.mode, 'unknown');
+    assert.equal(report.source.directoryStatus, 'unscanned');
+    assert.deepEqual(report.source.files, []);
+    assert.equal(report.references.source, null);
+    assert.ok(codes(report).includes('SOURCE_MISSING'));
+  }));
 
 async function snapshot(dir) {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
