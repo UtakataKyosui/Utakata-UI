@@ -55,6 +55,8 @@ const text = {
     avoid: '避けること',
     required: '必須',
     none: 'なし',
+    target: ({ name, version, formatVersion, commit }) =>
+      `> 対象版: \`${name}\` ${version}（manifest 形式 ${formatVersion}${commit ? `、生成元コミット \`${commit}\`` : ''}）。インストール済みの版が異なる場合は、インストール済みの \`${name}/manifest\` と型定義を優先してください。この版の仕様が公開されていない場合は、この版を公開したリリースのコミットのソースを参照してください。`,
   },
   en: {
     group: 'Components',
@@ -81,6 +83,8 @@ const text = {
     avoid: 'Avoid',
     required: 'Required',
     none: 'None',
+    target: ({ name, version, formatVersion, commit }) =>
+      `> Target version: \`${name}\` ${version} (manifest format ${formatVersion}${commit ? `, source commit \`${commit}\`` : ''}). If your installed version differs, prefer the installed \`${name}/manifest\` and type declarations. If this version's documentation is not published, read the source at the commit of the release that published it.`,
   },
 };
 
@@ -133,6 +137,31 @@ function prose(value) {
         : segment.replace(/[{}<>]/g, (character) => `\\${character}`),
     )
     .join('');
+}
+
+function sourceCommit() {
+  const fromEnvironment =
+    process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA;
+  if (/^[0-9a-f]{40}$/.test(fromEnvironment ?? ''))
+    return fromEnvironment.slice(0, 12);
+  try {
+    return execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
+      cwd: fileURLToPath(repoRoot),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+export function releaseInfo(commit = sourceCommit()) {
+  return {
+    name: manifest.package.name,
+    version: manifest.package.version,
+    formatVersion: manifest.version,
+    commit,
+  };
 }
 
 function frontmatterString(value) {
@@ -206,6 +235,7 @@ function componentPage({
   localize,
   exportNames,
   example,
+  release,
 }) {
   const t = text[locale];
   const slug = slugOf(name);
@@ -228,6 +258,8 @@ function componentPage({
 title: ${name}
 description: ${frontmatterString(description)}
 ---
+
+${t.target(release)}
 
 ## ${t.preview} [#preview]
 
@@ -279,7 +311,7 @@ ${component.avoid.map((item) => `- ${prose(localize(item))}`).join('\n')}
   return sections.join('\n');
 }
 
-function indexPage(locale, dictionaries) {
+function indexPage(locale, dictionaries, release) {
   const t = text[locale];
   const prefix = locale === 'ja' ? '' : `/${locale}`;
   const groups = categories.map((category) => {
@@ -302,6 +334,8 @@ description: ${frontmatterString(t.indexDescription)}
 ---
 
 ${t.indexIntro}
+
+${t.target(release)}
 
 ${groups.join('\n')}`;
 }
@@ -385,6 +419,13 @@ async function generate() {
     await readFile(new URL('packages/react/src/index.ts', repoRoot), 'utf8'),
   );
   const examples = await formatExamples();
+  const release = releaseInfo();
+  // Served at /version.json so the same build can be checked over HTTP.
+  await mkdir(new URL('public/', docsRoot), { recursive: true });
+  await writeFile(
+    new URL('public/version.json', docsRoot),
+    `${JSON.stringify(release, null, 2)}\n`,
+  );
 
   // Output of the previous single-page generator.
   await rm(new URL('docs/components.md', docsRoot), { force: true });
@@ -396,7 +437,7 @@ async function generate() {
     await resetDirectory(directory);
     await writeFile(
       new URL('index.mdx', directory),
-      indexPage(locale, dictionaries),
+      indexPage(locale, dictionaries, release),
     );
     await writeFile(
       new URL('meta.ts', directory),
@@ -427,6 +468,7 @@ async function generate() {
             localize: localizer(locale, dictionaries[name]),
             exportNames: exportNames.get(name) ?? [name],
             example: examples[name],
+            release,
           }),
         );
       }

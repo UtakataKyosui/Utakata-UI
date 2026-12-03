@@ -32,6 +32,25 @@ The Japanese page is `/components/button`.
 
 The hosted site describes the deployed version. When using another UI version, also inspect the installed `@utakata-ui/react/manifest` and type declarations. MCP does not inspect copied and edited implementations or verification results for custom themes. Its tools only read specifications; they do not rewrite files or install packages.
 
+## Check which version a page describes [#spec-version]
+
+Every component page (the same in HTML, Markdown and the MCP `get_page` tool) opens with the package version, the manifest format version and the source commit it was generated from. The same data is served at `/version.json`.
+
+```json
+{
+  "name": "@utakata-ui/react",
+  "version": "1.1.0",
+  "formatVersion": 1,
+  "commit": "<12-character commit>"
+}
+```
+
+- If `version` differs from the version you installed, prefer the installed `@utakata-ui/react/manifest` and type declarations over the hosted docs.
+- The hosted site serves only the latest specification. For an earlier version, read the source at the commit of the release that published it.
+- When a page cannot be fetched or a search finds nothing, do not guess an API; check the installed types and manifest.
+- The manifest carries `package.name` and `package.version`. The existing `version` (format version) and `framework` are unchanged; these fields are additive.
+
+
 ## Read Markdown [#markdown]
 
 Append `.md` to a page URL to read Markdown with custom components converted to text. The `.mdx` variant preserves the original component markup. Requests with `Accept: text/markdown` also receive Markdown. MCP's `get_page` and page resources use the same conversion.
