@@ -91,4 +91,23 @@ const FieldError = withLism(
   ),
 );
 
+/**
+ * A form field composed from Base UI Field parts.
+ *
+ * @remarks
+ * `Field.Root` contains a visible `Field.Label`, a `Field.Control` and optional
+ * `Field.Description` or `Field.Error`. Associate every control with a visible
+ * `Field.Label`; placeholder text is not a label. Development diagnostics warn
+ * when `Field.Control` has no name source. Validation timing, error messages and
+ * their translation are the consumer's responsibility.
+ *
+ * @example
+ * ```tsx
+ * <Field.Root>
+ *   <Field.Label>Email</Field.Label>
+ *   <Field.Control type="email" />
+ *   <Field.Description>We only use it for receipts.</Field.Description>
+ * </Field.Root>
+ * ```
+ */
 export const Field = { Root, Label, Control, Description, Error: FieldError };

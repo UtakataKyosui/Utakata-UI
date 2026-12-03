@@ -233,8 +233,10 @@ export const componentManifest = {
   components: withVerificationStates(manifest.components),
 } as const;
 
+/** Visual style names accepted by Button's `variant` prop; derived from the manifest. */
 export type ButtonVariant =
   (typeof componentManifest.components.Button.variants)[number];
+/** Size names accepted by Button's `size` prop; derived from the manifest. */
 export type ButtonSize =
   (typeof componentManifest.components.Button.sizes)[number];
 export type KbdSize = (typeof componentManifest.components.Kbd.sizes)[number];

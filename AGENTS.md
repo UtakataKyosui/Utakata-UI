@@ -16,6 +16,15 @@ When changing public components, update `index.ts`, `manifest.ts`, relevant
 quality rules, tests and documentation together. TypeScript source imports use
 `.js` extensions. Do not edit generated `dist`, `.blume` or generated component pages.
 
+## Public API JSDoc
+
+Every own public export of `@utakata-ui/react` (components, public parts,
+types, functions, own Props; not upstream Lism CSS/Base UI re-exports) needs a
+`/** ... */` comment on its declaration, added or updated in the same PR as the
+API change. Follow [JSDOC-GUIDE.md](JSDOC-GUIDE.md) for content, tags, sources
+of truth and the agent workflow. `scripts/public-api-jsdoc-baseline.json` lists
+exports not yet documented; it may only shrink.
+
 ## Public documentation
 
 Write public pages for people building applications with Utakata-UI. Include setup, API behavior, examples, accessibility guidance, and limitations that affect their applications. Keep maintainer decisions, Issue tracking, CI details, and test evidence in GitHub or repository maintenance documents.
