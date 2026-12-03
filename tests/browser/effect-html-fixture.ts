@@ -5,29 +5,31 @@ import {
   labels,
   type Operation,
   type Run,
+  runRequest,
   statusText,
 } from '../../packages/docs/recipes/effect/operations.js';
 
-const Result = Schema.Struct({
-  status: Schema.Literals(['success', 'rejected', 'failed', 'cancelled']),
-  cities: Schema.Array(Schema.String),
-});
+const Result = Schema.Union([
+  Schema.Struct({
+    status: Schema.Literal('success'),
+    cities: Schema.Array(Schema.String),
+  }),
+  Schema.Struct({
+    status: Schema.Literal('rejected'),
+    reason: Schema.Literals(['ReservedName', 'SearchUnavailable']),
+  }),
+  Schema.Struct({ status: Schema.Literal('failed') }),
+  Schema.Struct({ status: Schema.Literal('cancelled') }),
+]);
 const Model = Schema.Struct({
   value: Schema.String,
   requestId: Schema.Number,
-  result: Schema.Struct({
-    status: Schema.Literals([
-      'idle',
-      'pending',
-      'success',
-      'rejected',
-      'failed',
-      'cancelled',
-    ]),
-    cities: Schema.Array(Schema.String),
-  }),
+  result: Schema.Union([
+    Result,
+    Schema.Struct({ status: Schema.Literals(['idle', 'pending']) }),
+  ]),
 });
-const idle = { status: 'idle', cities: [] } as const;
+const idle = { status: 'idle' } as const;
 const Message = UiSchema.TaggedEnum({
   Changed: { value: Schema.String },
   Submitted: {},
@@ -49,7 +51,7 @@ export function htmlRecipe(
       mode: 'switch',
     },
     ({ value, requestId }) =>
-      Effect.map(run(operation, value), (result) =>
+      Effect.map(runRequest(run, operation, value), (result) =>
         Message.Completed({ requestId, result }),
       ),
   );
@@ -80,7 +82,7 @@ export function htmlRecipe(
         return $.evolve({
           value,
           requestId,
-          result: { status: 'pending', cities: [] },
+          result: { status: 'pending' },
         }).run(Execute.make({ value: input, requestId }));
       },
       Submitted($) {
@@ -89,7 +91,7 @@ export function htmlRecipe(
         const requestId = $.model.requestId + 1;
         return $.evolve({
           requestId,
-          result: { status: 'pending', cities: [] },
+          result: { status: 'pending' },
         }).run(Execute.make({ value, requestId }));
       },
       Cancelled($) {
@@ -97,7 +99,7 @@ export function htmlRecipe(
           ? $.model
           : $.evolve({
               requestId: $.model.requestId + 1,
-              result: { status: 'cancelled', cities: [] },
+              result: { status: 'cancelled' },
             }).run(Command.interrupt(Execute));
       },
       Completed: ($, { requestId, result }) => {
@@ -110,7 +112,10 @@ export function htmlRecipe(
     },
     view: (h, { value, result }) => {
       const pending = result.status === 'pending';
-      const rejected = operation === 'save' && result.status === 'rejected';
+      const rejected =
+        operation === 'save' &&
+        result.status === 'rejected' &&
+        result.reason === 'ReservedName';
       const field = h.div(
         h.label.attr('for', id).children(copy[operation].label),
         h.input
@@ -127,7 +132,7 @@ export function htmlRecipe(
           .on('input', ({ value }) => Message.Changed({ value })),
         h.p.attr('id', `${id}-hint`).children(copy[operation].hint),
         rejected
-          ? h.p.attr('id', `${id}-error`).children(copy.save.rejected)
+          ? h.p.attr('id', `${id}-error`).children(copy.errors.ReservedName)
           : null,
       );
       const cancel = h.button
@@ -154,7 +159,7 @@ export function htmlRecipe(
             field,
             cancel,
             status,
-            result.cities.length
+            result.status === 'success' && result.cities.length
               ? h.ul(...result.cities.map((city) => h.li(city)))
               : null,
           );

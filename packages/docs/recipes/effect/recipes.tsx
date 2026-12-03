@@ -1,5 +1,5 @@
 import { Button, Dialog, Field, Stack } from '@utakata-ui/react';
-import { Effect } from 'effect';
+import { Effect, Exit } from 'effect';
 import {
   type FormEvent,
   useCallback,
@@ -14,6 +14,7 @@ import {
   type Operation,
   type Run,
   request,
+  runRequest,
   statusText,
   type ViewState,
 } from './operations.js';
@@ -23,7 +24,7 @@ const runDemo: Run = (operation, input) =>
   request(operation, input).pipe(Effect.provide(directory));
 
 function useRequest(operation: Operation, run: Run) {
-  const [state, setState] = useState<ViewState>({ status: 'idle', cities: [] });
+  const [state, setState] = useState<ViewState>({ status: 'idle' });
   const pending = useRef<AbortController | null>(null);
 
   const interrupt = useCallback(() => {
@@ -40,20 +41,26 @@ function useRequest(operation: Operation, run: Run) {
     interrupt();
     const input = value.trim();
     if (!input) {
-      setState({ status: 'idle', cities: [] });
+      setState({ status: 'idle' });
       return;
     }
 
     const controller = new AbortController();
     pending.current = controller;
-    setState({ status: 'pending', cities: [] });
+    setState({ status: 'pending' });
 
-    const outcome = await Effect.runPromise(run(operation, input), {
-      signal: controller.signal,
-    }).catch(() => ({ status: 'failed' as const, cities: [] }));
+    const exit = await Effect.runPromiseExit(
+      runRequest(run, operation, input),
+      {
+        signal: controller.signal,
+      },
+    );
     // Revoking ownership before abort also handles transports that finish late.
     if (pending.current !== controller) return;
     pending.current = null;
+    const outcome = Exit.isSuccess(exit)
+      ? exit.value
+      : { status: 'failed' as const };
     setState(outcome);
     return outcome;
   }
@@ -61,14 +68,14 @@ function useRequest(operation: Operation, run: Run) {
   function cancel() {
     if (!pending.current) return;
     interrupt();
-    setState({ status: 'cancelled', cities: [] });
+    setState({ status: 'cancelled' });
   }
 
   return {
     state,
     start,
     cancel,
-    clearFeedback: () => setState({ status: 'idle', cities: [] }),
+    clearFeedback: () => setState({ status: 'idle' }),
   };
 }
 
@@ -84,7 +91,8 @@ export function SaveRecipe({
   const copy = labels[locale].save;
   const { state, start, cancel, clearFeedback } = useRequest('save', run);
   const saving = state.status === 'pending';
-  const rejected = state.status === 'rejected';
+  const invalidName =
+    state.status === 'rejected' && state.reason === 'ReservedName';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,7 +108,7 @@ export function SaveRecipe({
       style={{ display: 'grid', gap: '0.75rem', maxWidth: '28rem' }}
       onSubmit={submit}
     >
-      <Field.Root name="displayName" invalid={rejected}>
+      <Field.Root name="displayName" invalid={invalidName}>
         <Field.Label>{copy.label}</Field.Label>
         <Field.Control
           required
@@ -111,7 +119,9 @@ export function SaveRecipe({
           }}
         />
         <Field.Description>{copy.hint}</Field.Description>
-        <Field.Error match={rejected}>{copy.rejected}</Field.Error>
+        <Field.Error match={invalidName}>
+          {labels[locale].errors.ReservedName}
+        </Field.Error>
       </Field.Root>
       <Button type="submit" disabled={saving} focusableWhenDisabled>
         {copy.submit}

@@ -1,12 +1,12 @@
-import { Cause, Context, Effect, Exit, Layer } from 'effect';
+import { Cause, Context, Effect, Layer } from 'effect';
 
 export type Operation = 'save' | 'search';
-export type Outcome = {
-  readonly status: 'success' | 'rejected' | 'failed' | 'cancelled';
-  readonly cities: readonly string[];
-};
-
 type DemoError = { readonly _tag: 'ReservedName' | 'SearchUnavailable' };
+export type Outcome =
+  | { readonly status: 'success'; readonly cities: readonly string[] }
+  | { readonly status: 'rejected'; readonly reason: DemoError['_tag'] }
+  | { readonly status: 'failed' }
+  | { readonly status: 'cancelled' };
 
 const Directory = Context.Service<{
   readonly execute: (
@@ -47,30 +47,33 @@ export function demoDirectory(
 export function request(operation: Operation, input: string) {
   return Effect.gen(function* () {
     const directory = yield* Directory;
-    const exit = yield* Effect.exit(directory.execute(operation, input));
-    if (Exit.isSuccess(exit)) {
-      return { status: 'success', cities: exit.value } satisfies Outcome;
-    }
-    if (Cause.hasInterruptsOnly(exit.cause)) {
-      return { status: 'cancelled', cities: [] } satisfies Outcome;
-    }
-    const expected = exit.cause.reasons.every(Cause.isFailReason);
-    return {
-      status: expected ? 'rejected' : 'failed',
-      cities: [],
-    } satisfies Outcome;
+    return yield* directory.execute(operation, input);
   });
 }
 
 export type Run = (
   operation: Operation,
   input: string,
-) => Effect.Effect<Outcome>;
+) => Effect.Effect<readonly string[], DemoError>;
 
-export type ViewState = {
-  readonly status: 'idle' | 'pending' | Outcome['status'];
-  readonly cities: readonly string[];
-};
+export function runRequest(run: Run, operation: Operation, input: string) {
+  return Effect.suspend(() => run(operation, input)).pipe(
+    Effect.match({
+      onSuccess: (cities): Outcome => ({ status: 'success', cities }),
+      onFailure: (error): Outcome => ({
+        status: 'rejected',
+        reason: error._tag,
+      }),
+    }),
+    Effect.catchCause((cause) =>
+      Effect.succeed<Outcome>({
+        status: Cause.hasInterruptsOnly(cause) ? 'cancelled' : 'failed',
+      }),
+    ),
+  );
+}
+
+export type ViewState = Outcome | { readonly status: 'idle' | 'pending' };
 
 export const labels = {
   en: {
@@ -84,7 +87,6 @@ export const labels = {
       cancel: 'Cancel save',
       pending: 'Saving profile…',
       success: 'Profile saved.',
-      rejected: 'That name is reserved. Enter a different name.',
       cancelled: 'Save cancelled.',
     },
     search: {
@@ -95,8 +97,11 @@ export const labels = {
       pending: 'Searching…',
       success: (count: number) =>
         count === 1 ? '1 matching city.' : `${count} matching cities.`,
-      rejected: 'Search unavailable. Change the query or try again.',
       cancelled: 'Search cancelled.',
+    },
+    errors: {
+      ReservedName: 'That name is reserved. Enter a different name.',
+      SearchUnavailable: 'Search unavailable. Change the query or try again.',
     },
     failed: 'Something went wrong. Try again.',
   },
@@ -111,7 +116,6 @@ export const labels = {
       cancel: '保存をキャンセル',
       pending: 'プロフィールを保存中…',
       success: 'プロフィールを保存しました。',
-      rejected: 'この名前は予約済みです。別の名前を入力してください。',
       cancelled: '保存をキャンセルしました。',
     },
     search: {
@@ -121,9 +125,12 @@ export const labels = {
       cancel: '検索をキャンセル',
       pending: '検索中…',
       success: (count: number) => `${count} 件の都市が見つかりました。`,
-      rejected:
-        '検索できませんでした。検索語を変更するか、もう一度お試しください。',
       cancelled: '検索をキャンセルしました。',
+    },
+    errors: {
+      ReservedName: 'この名前は予約済みです。別の名前を入力してください。',
+      SearchUnavailable:
+        '検索できませんでした。検索語を変更するか、もう一度お試しください。',
     },
     failed: '予期しない問題が発生しました。もう一度お試しください。',
   },
@@ -146,6 +153,8 @@ export function statusText(
         : copy.search.success(state.cities.length);
     case 'failed':
       return copy.failed;
+    case 'rejected':
+      return copy.errors[state.reason];
     default:
       return copy[operation][state.status];
   }

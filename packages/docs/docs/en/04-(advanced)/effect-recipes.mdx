@@ -15,6 +15,21 @@ Enter a display name and press Enter or select **Save**. Try `admin` for a typed
 - Keep the `role="status"` element mounted and update its text for progress, success, failure, and cancellation.
 - Check for an active request synchronously inside the submit handler. Pair that guard with disabling the submit button while the save runs.
 
+### Show the result of an Effect
+
+The `Button` with `type="submit"` and the Enter key both run the same Effect through the form's `onSubmit` handler. The app supplies `run`, which returns the save result or an expected failure via `Effect.fail`. Use `Effect.match` to turn either result into state for the view.
+
+```ts
+const feedback = saveProfile(displayName).pipe(
+  Effect.match({
+    onSuccess: () => ({ status: 'success' as const }),
+    onFailure: (error) => ({ status: 'rejected' as const, reason: error._tag }),
+  }),
+)
+```
+
+The recipe selects a message from the error's `reason` and shows `ReservedName` in `Field.Error` and the status element. `Effect.catchCause` handles defects and interruption. The dialog closes when the current submission succeeds.
+
 ## Edit in a dialog [#edit]
 
 <Component path="en/effect-save-dialog" />

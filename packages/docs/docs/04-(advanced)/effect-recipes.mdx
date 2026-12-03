@@ -15,6 +15,21 @@ description: React のフォームと検索欄から Effect を実行し、状�
 - `role="status"` の要素を常に描画し、進行中、成功、失敗、キャンセルの文言だけを更新します。
 - 送信ハンドラー内で実行中の要求を同期的に確認します。処理中にボタンを無効化する表示と合わせて、連続送信を防ぎます。
 
+### Effect の結果を表示につなぐ
+
+`Button` の `type="submit"` と Enter キーは、どちらもフォームの `onSubmit` から同じ Effect を実行します。アプリ側の `run` では、保存の成功値を返し、修正可能な失敗を `Effect.fail` で返します。`Effect.match` で両方を表示用の状態に変換できます。
+
+```ts
+const feedback = saveProfile(displayName).pipe(
+  Effect.match({
+    onSuccess: () => ({ status: 'success' as const }),
+    onFailure: (error) => ({ status: 'rejected' as const, reason: error._tag }),
+  }),
+)
+```
+
+レシピでは、`reason` に対応する文言を選び、`ReservedName` を `Field.Error` とステータスに表示します。予期しない障害と中断は `Effect.catchCause` で扱います。ダイアログを閉じる処理は、現在の送信が成功したときにだけ実行します。
+
 ## ダイアログで編集する [#edit]
 
 <Component path="effect-save-dialog" />

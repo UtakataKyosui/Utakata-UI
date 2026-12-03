@@ -39,12 +39,14 @@ for (const runtime of ['react', 'html']) {
       );
 
       await name.fill('Alex');
-      await name.press('Enter');
+      await save.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(status).toHaveText('Profile saved.');
 
       await name.fill('offline');
-      await name.press('Enter');
+      await save.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(status).toHaveText('Something went wrong. Try again.');
+      await expect(name).not.toHaveAttribute('aria-invalid', 'true');
+      await expect(name).toHaveValue('offline');
     });
 
     test('discards reversed search responses and releases work on remount', async ({
