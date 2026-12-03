@@ -1,4 +1,4 @@
-import { Button, Dialog, Field, Stack } from '@utakata-ui/react';
+import { Alert, Button, Dialog, Field, Stack } from '@utakata-ui/react';
 import { Effect, Exit } from 'effect';
 import {
   type FormEvent,
@@ -134,7 +134,14 @@ export function SaveRecipe({
       >
         {copy.cancel}
       </Button>
-      <p role="status">{statusText(locale, 'save', state)}</p>
+      <Alert.Feedback
+        message={statusText(locale, 'save', state)}
+        variant={
+          state.status === 'rejected' || state.status === 'failed'
+            ? 'destructive'
+            : 'default'
+        }
+      />
     </form>
   );
 }

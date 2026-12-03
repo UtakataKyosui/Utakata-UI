@@ -18,6 +18,7 @@ export type {
 export { Accordion } from './components/Accordion.js';
 export type {
   AlertDescriptionProps,
+  AlertFeedbackProps,
   AlertRootProps,
   AlertTitleProps,
 } from './components/Alert.js';

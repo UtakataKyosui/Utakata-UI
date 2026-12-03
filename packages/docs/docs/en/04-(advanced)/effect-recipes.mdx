@@ -12,7 +12,7 @@ These examples run on `effect@4.2.0`. The verified version range for this recipe
 Enter a display name and press Enter or select **Save**. Try `admin` for a typed validation failure or `offline` for an unexpected defect. Use `slow` to give yourself time to cancel and resubmit. The example simulates saving without persisting data.
 
 - `Field.Label` names the control. `Field.Error` and `Field.Root`'s `invalid` prop associate the typed error with the field. The input is preserved on failure.
-- Keep the `role="status"` element mounted and update its text for progress, success, failure, and cancellation.
+- Keep `Alert.Feedback` mounted near the submit button. Update its `message` for progress, success, failure, and cancellation. The live region stays mounted while empty, and the error appears as soon as the result arrives.
 - Check for an active request synchronously inside the submit handler. Pair that guard with disabling the submit button while the save runs.
 
 ### Show the result of an Effect

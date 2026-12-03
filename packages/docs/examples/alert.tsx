@@ -18,16 +18,14 @@ export default function AlertExample() {
       <Button variant="outline" onClick={() => setFailed(true)}>
         保存を試す
       </Button>
-      <div role="alert">
-        {failed && (
-          <Alert.Root variant="destructive">
-            <Alert.Title>エラー：保存できませんでした</Alert.Title>
-            <Alert.Description>
-              時間をおいて再試行してください。
-            </Alert.Description>
-          </Alert.Root>
-        )}
-      </div>
+      <Alert.Feedback
+        variant="destructive"
+        message={
+          failed
+            ? '保存できませんでした。時間をおいて再試行してください。'
+            : null
+        }
+      />
     </Stack>
   );
 }

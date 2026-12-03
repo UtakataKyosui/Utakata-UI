@@ -270,6 +270,15 @@ type AlertRootProps = ComponentProps<typeof Alert.Root>;
 export const alertProps: AlertRootProps = { variant: 'destructive', role: 'alert' };
 export const alert = <Alert.Root {...alertProps}><Alert.Title>Could not save</Alert.Title><Alert.Description>Try again.</Alert.Description></Alert.Root>;
 export const staticAlert = <Alert.Root><Alert.Title>Notice</Alert.Title></Alert.Root>;
+export const feedbackProps: import('@utakata-ui/react').AlertFeedbackProps = { message: 'Could not save', variant: 'destructive' };
+export const alertFeedback = <Alert.Feedback {...feedbackProps} />;
+export const emptyAlertFeedback = <Alert.Feedback message={null} role="alert" />;
+// @ts-expect-error Feedback messages must be text in shipped declarations.
+export const nonTextFeedback = <Alert.Feedback message={<button>Retry</button>} />;
+// @ts-expect-error Feedback has no children in shipped declarations.
+export const feedbackChildren = <Alert.Feedback><button>Retry</button></Alert.Feedback>;
+// @ts-expect-error Feedback accepts status and alert roles in shipped declarations.
+export const feedbackRole = <Alert.Feedback role="region" />;
 // @ts-expect-error Only live-region roles are supported on Alert.Root in shipped declarations.
 export const alertRegionRole: AlertRootProps = { role: 'region' };
 // @ts-expect-error Alert variants are limited to the manifest in shipped declarations.

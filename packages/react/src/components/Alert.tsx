@@ -23,6 +23,17 @@ export type AlertTitleProps = WithLismProps<
 
 export type AlertDescriptionProps = WithLismProps<AlertTitleProps>;
 
+export type AlertFeedbackProps = WithLismProps<
+  Pick<ComponentPropsWithoutRef<'div'>, 'className' | 'id' | 'style'> & {
+    /** Pass the current message, or null to clear the visible feedback. */
+    message?: string | null;
+    variant?: AlertVariant;
+    /** Defaults to polite updates. Use "alert" for urgent interruptions. */
+    role?: 'status' | 'alert';
+    children?: never;
+  }
+>;
+
 const Root = withLism(
   forwardRef<HTMLDivElement, AlertRootProps>(function AlertRoot(
     { className, variant = 'default', ...props },
@@ -68,5 +79,29 @@ const Description = withLism(
   }),
 );
 
-/** An in-page message. Variant changes appearance only, never role or focus. */
-export const Alert = { Root, Title, Description };
+const Feedback = withLism(
+  forwardRef<HTMLDivElement, AlertFeedbackProps>(function AlertFeedback(
+    { className, id, style, message, variant = 'default', role = 'status' },
+    ref,
+  ) {
+    return (
+      <div
+        ref={ref}
+        id={id}
+        className={className}
+        style={style}
+        role={role}
+        aria-atomic="true"
+      >
+        {message?.trim() ? (
+          <Root variant={variant}>
+            <Description>{message}</Description>
+          </Root>
+        ) : null}
+      </div>
+    );
+  }),
+);
+
+/** In-page messages. Use Feedback for changes to the result of an action. */
+export const Alert = { Root, Title, Description, Feedback };

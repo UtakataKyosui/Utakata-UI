@@ -12,6 +12,9 @@ for (const runtime of ['react', 'html']) {
       const save = page.getByRole('region', { name: 'Save profile' });
       const name = save.getByLabel('Display name');
       const status = save.getByRole('status');
+      await status.evaluate((node) =>
+        node.setAttribute('data-existing-region', ''),
+      );
       const metrics = page.getByTestId('started');
       await name.fill('slow');
       await name.press('Enter');
@@ -43,8 +46,15 @@ for (const runtime of ['react', 'html']) {
       await expect(status).toHaveText('Profile saved.');
 
       await name.fill('offline');
-      await save.getByRole('button', { name: 'Save', exact: true }).click();
+      const submit = save.getByRole('button', { name: 'Save', exact: true });
+      await submit.press('Enter');
       await expect(status).toHaveText('Something went wrong. Try again.');
+      await expect(status).toBeVisible();
+      await expect(status).toHaveAttribute('data-existing-region', '');
+      await expect(submit).toBeFocused();
+      if (runtime === 'react') {
+        await expect(status.locator('.ui-alert--destructive')).toBeVisible();
+      }
       await expect(name).not.toHaveAttribute('aria-invalid', 'true');
       await expect(name).toHaveValue('offline');
     });

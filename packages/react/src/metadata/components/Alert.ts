@@ -4,11 +4,20 @@ export const alertQualityRules = [
   {
     id: 'alert.role',
     requirement:
-      'Alert adds no live-region role by default, keeps a consumer-specified role="alert" or role="status", and variant never changes role or focus.',
+      'Alert.Root adds no live-region role by default, keeps a consumer-specified role="alert" or role="status", and variant never changes role or focus.',
     verification: 'automated',
     severity: 'error',
     remediation:
       'Leave role unset for static messages; set role="alert" only for urgent dynamic messages and role="status" for non-urgent updates.',
+  },
+  {
+    id: 'alert.feedback',
+    requirement:
+      'Alert.Feedback keeps the same atomic live region mounted when the message changes or clears. It shows non-empty messages immediately and leaves focus where it is.',
+    verification: 'automated',
+    severity: 'error',
+    remediation:
+      'Mount Alert.Feedback before a submission and update message in place. Use its default status role for ordinary failures and alert for urgent updates.',
   },
   {
     id: 'alert.text-meaning',
@@ -43,11 +52,12 @@ export const alertManifest = {
   qualityRules: alertQualityRules,
   description:
     'An in-page message with a title, description and optional decorative icon.',
-  parts: ['Root', 'Title', 'Description'],
+  parts: ['Root', 'Title', 'Description', 'Feedback'],
   partProps: {
     Root: 'native div props + variant; role limited to "alert" | "status"',
     Title: 'native div props',
     Description: 'native div props',
+    Feedback: 'message (string | null), variant, role, id, className and style',
   },
   props: {
     variant: { type: 'default | destructive', default: 'default' },
@@ -56,15 +66,14 @@ export const alertManifest = {
   defaults: { variant: 'default' },
   variants: ['default', 'destructive'],
   composition:
-    'Alert.Root contains an optional leading svg icon with aria-hidden="true", Alert.Title and Alert.Description; both text parts are optional. Alert.Title is a div so it fits any heading outline; place a Heading inside it when the message needs a heading. Alert is for content within the page; use Toast for transient notifications. No dismissal or auto-hide.',
+    'Alert.Root contains an optional leading svg icon with aria-hidden="true", Alert.Title and Alert.Description; both text parts are optional. Alert.Title is a div so it fits any heading outline; place a Heading inside it when the message needs a heading. Alert.Feedback is standalone. Mount it before an action and update its message as soon as the result is known. It has no dismissal or auto-hide. Keep field validation errors associated with their controls using Field.Error.',
   avoid: [
     'Do not add role="alert" to static content present on page load.',
     'Do not signal an error with the destructive color or icon alone; state it in the Title.',
   ],
-  example:
-    '<Alert.Root variant="destructive" role="alert"><Alert.Title>保存できませんでした</Alert.Title><Alert.Description>時間をおいて再試行してください。</Alert.Description></Alert.Root>',
+  example: '<Alert.Feedback variant="destructive" message={saveError} />',
   accessibility:
-    'No role by default, so static messages are read in document order without live announcement. Consumers opt into role="alert" (assertive) or role="status" (polite) for messages inserted dynamically. Variant only changes appearance; focus is never moved.',
+    'Alert.Root has no role by default. Alert.Feedback keeps an atomic live region mounted with role="status" by default. Set role="alert" only for urgent updates. Variant only changes appearance; focus is never moved.',
 } as const;
 
 export type AlertVariant = (typeof alertManifest.variants)[number];
