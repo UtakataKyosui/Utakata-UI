@@ -35,6 +35,8 @@ export const coverage = {
     selector: '.ui-icon-button',
     states: {
       enabled: 'baseline.rendered-axe',
+      keyboard: 'icon-button.focus-visible',
+      forcedColors: 'icon-button.forced-colors-focus',
     },
   },
   Field: {

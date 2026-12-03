@@ -29,13 +29,37 @@ export const iconButtonQualityRules = [
       'Keep the Base UI button as the rendered element and do not add tabIndex or key handlers.',
   },
   {
-    id: 'icon-button.rendering',
+    id: 'icon-button.target-size',
     requirement:
-      'In a real browser the target size, focus ring, forced-colors outline and 200% zoom of every variant and size are checked in each supported theme, including the icon contrast against its background.',
+      'Every enabled variant and size has a hit target at least 24 by 24 CSS pixels in the built-in light and dark themes.',
+    verification: 'browser',
+    severity: 'error',
+    remediation: 'Keep the square button large enough and free of overlaps.',
+  },
+  {
+    id: 'icon-button.focus-visible',
+    requirement:
+      'Every enabled variant and size shows a focus ring on Tab focus in the built-in light and dark themes.',
+    verification: 'browser',
+    severity: 'error',
+    remediation: 'Preserve the button focus-visible ring.',
+  },
+  {
+    id: 'icon-button.forced-colors-focus',
+    requirement:
+      'Every enabled variant and size shows a solid focus outline of at least 2 CSS pixels in forced-colors emulation.',
+    verification: 'browser',
+    severity: 'error',
+    remediation: 'Preserve the button outline in forced colors.',
+  },
+  {
+    id: 'icon-button.manual-rendering',
+    requirement:
+      'Verify icon contrast, focus indicator visibility, actual 200% browser zoom and appearance in operating system forced-color modes.',
     verification: 'manual',
     severity: 'warning',
     remediation:
-      'Inspect the rendered IconButton in a real browser, theme and zoom; leave unverified until performed.',
+      'Check the rendered icon and focus indicator in supported themes and on the target platforms at actual browser zoom.',
   },
 ] as const satisfies readonly QualityRule[];
 
