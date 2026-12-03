@@ -43,6 +43,17 @@ test('[baseline.rendered-axe] [theme.rendered-contrast] all button variants/size
       ).toBeVisible();
     }
   }
+  // IconButton names come from the required `label`, in every variant and size.
+  for (const variant of componentManifest.components.IconButton.variants) {
+    for (const size of componentManifest.components.IconButton.sizes) {
+      await expect(
+        page.getByRole('button', {
+          name: `icon ${variant} ${size}`,
+          exact: true,
+        }),
+      ).toBeVisible();
+    }
+  }
   await expect(
     page.getByRole('textbox', { name: 'Email' }),
   ).toHaveAccessibleDescription('Enter your contact email.');
@@ -130,6 +141,108 @@ async function forcedOutline(locator: ReturnType<Page['locator']>) {
       width: Number.parseFloat(style.outlineWidth),
       shadow: style.boxShadow,
     };
+  });
+}
+
+function iconButtons(page: Page) {
+  const region = page.getByRole('region', { name: 'IconButton states' });
+  const { variants, sizes } = componentManifest.components.IconButton;
+  return variants.flatMap((variant) =>
+    sizes.map((size) => {
+      const name = `icon ${variant} ${size}`;
+      return {
+        name,
+        button: region.getByRole('button', { name, exact: true }),
+      };
+    }),
+  );
+}
+
+async function verifyIconButtonTargets(page: Page) {
+  const measurements = [];
+  for (const { name, button } of iconButtons(page)) {
+    await button.scrollIntoViewIfNeeded();
+    const target = await button.evaluate((node) => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      // Sample the center and the four edges of the minimum target.
+      const points = [
+        [0, 0],
+        [-11.5, 0],
+        [11.5, 0],
+        [0, -11.5],
+        [0, 11.5],
+      ];
+      const hits = points.map(([dx = 0, dy = 0]) =>
+        node.contains(
+          document.elementFromPoint(x + width / 2 + dx, y + height / 2 + dy),
+        ),
+      );
+      return { width, height, hits };
+    });
+    expect(target.width, `${name} target width`).toBeGreaterThanOrEqual(24);
+    expect(target.height, `${name} target height`).toBeGreaterThanOrEqual(24);
+    expect(target.hits, `${name} target hit test`).toEqual(Array(5).fill(true));
+    measurements.push({ name, ...target });
+  }
+  return measurements;
+}
+
+async function verifyIconButtonFocus(page: Page, forcedColors: boolean) {
+  await page.emulateMedia({ forcedColors: forcedColors ? 'active' : 'none' });
+  await page.getByRole('button', { name: 'Close notification' }).focus();
+  const measurements = [];
+  for (const { name, button } of iconButtons(page)) {
+    await page.keyboard.press('Tab');
+    const outline = await forcedOutline(button);
+    if (forcedColors) {
+      expect(outline.style, `${name} forced-colors outline`).toBe('solid');
+      expect(
+        outline.width,
+        `${name} forced-colors outline width`,
+      ).toBeGreaterThanOrEqual(2);
+    } else {
+      expect(outline.shadow, `${name} standard focus ring`).not.toBe('none');
+    }
+    measurements.push({ name, ...outline });
+  }
+  return measurements;
+}
+
+const iconButtonChecks = [
+  {
+    id: 'icon-button.target-size',
+    check: verifyIconButtonTargets,
+    invalid:
+      '.ui-icon-button { width: 16px !important; min-width: 16px !important; }',
+    failure: /icon solid sm target width/,
+  },
+  {
+    id: 'icon-button.focus-visible',
+    check: (page: Page) => verifyIconButtonFocus(page, false),
+    invalid: '.ui-icon-button:focus-visible { box-shadow: none !important; }',
+    failure: /icon solid sm standard focus ring/,
+  },
+  {
+    id: 'icon-button.forced-colors-focus',
+    check: (page: Page) => verifyIconButtonFocus(page, true),
+    invalid:
+      '@media (forced-colors: active) { .ui-icon-button:focus-visible { outline: none !important; } }',
+    failure: /icon solid sm forced-colors outline/,
+  },
+];
+
+for (const { id, check, invalid, failure } of iconButtonChecks) {
+  test(`[${id}] verifies every enabled variant and size`, async ({ page }) => {
+    const measurements = await check(page);
+    await test.info().attach(id, {
+      body: JSON.stringify(measurements),
+      contentType: 'application/json',
+    });
+  });
+
+  test(`IconButton rejects a broken ${id} fixture`, async ({ page }) => {
+    await page.addStyleTag({ content: invalid });
+    await expect(check(page)).rejects.toThrow(failure);
   });
 }
 

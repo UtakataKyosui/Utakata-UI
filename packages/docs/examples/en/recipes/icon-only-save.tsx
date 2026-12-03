@@ -1,4 +1,4 @@
-import { Button, Flex, Stack } from '@utakata-ui/react';
+import { Button, Flex, IconButton, Stack } from '@utakata-ui/react';
 import { useState } from 'react';
 
 // Deterministic stand-in for your save request.
@@ -17,18 +17,17 @@ export default function IconOnlySaveExample() {
   return (
     <Stack g="1rem">
       <Flex g="0.75rem" ai="center">
-        <Button
-          iconOnly
-          square
+        <IconButton
+          label="Save"
+          icon={
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+              <path d="M2 2h9l3 3v9H2z" fill="none" stroke="currentColor" />
+            </svg>
+          }
           variant="outline"
-          aria-label="Save"
           disabled={status === 'saving'}
           onClick={onSave}
-        >
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
-            <path d="M2 2h9l3 3v9H2z" fill="none" stroke="currentColor" />
-          </svg>
-        </Button>
+        />
         <Button disabled={status === 'saving'} onClick={onSave}>
           {status === 'saving' ? 'Saving…' : 'Save'}
         </Button>

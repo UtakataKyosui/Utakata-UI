@@ -129,6 +129,8 @@ export type {
   HoverCardTriggerProps,
 } from './components/HoverCard.js';
 export { HoverCard } from './components/HoverCard.js';
+export type { IconButtonProps } from './components/IconButton.js';
+export { IconButton } from './components/IconButton.js';
 export type { InputProps } from './components/Input.js';
 export { Input } from './components/Input.js';
 export type {

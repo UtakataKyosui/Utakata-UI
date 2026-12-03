@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 export const recipes = [
   {
     id: 'icon-only-save',
-    components: ['Button'],
+    components: ['Button', 'IconButton'],
     title: { ja: 'アイコンだけの保存ボタン', en: 'Icon-only save button' },
     description: {
       ja: 'アイコンだけの保存ボタンに名前を付け、保存中は二重送信を防いで結果を伝える例です。',
@@ -14,12 +14,12 @@ export const recipes = [
     },
     responsibilities: {
       ja: [
-        '`iconOnly` のボタンには `aria-label` か `aria-labelledby` で名前を付けます。アイコン自体は `aria-hidden` にします。',
+        '`IconButton` の `label` に操作の名前を指定します。`icon` の装飾画像はコンポーネントが支援技術から隠します。文字付きの `Button` には見える文言で名前を付けます。',
         '保存リクエスト、失敗時の通知、成功文言の翻訳はアプリが用意します。この例のモックは常に成功します。',
         '保存中に `disabled` にするとフォーカスを失うことがあります。キーボード利用者に結果が伝わるよう、`role="status"` の領域で通知します。',
       ],
       en: [
-        'Give an `iconOnly` button a name with `aria-label` or `aria-labelledby`, and mark the icon itself `aria-hidden`.',
+        'Name the action with `IconButton`’s `label`. The component hides the decorative `icon` from assistive technology. The visible text names the `Button`.',
         'Your app provides the save request, failure handling and translated messages. The mock here always succeeds.',
         'Disabling the button while saving can drop focus. Announce the result in a `role="status"` region so keyboard users hear it.',
       ],
