@@ -32,6 +32,17 @@ MCP 専用の npm パッケージをインストールする必要はありま�
 
 公開サイトはデプロイされた版の仕様を提供します。別バージョンの UI を使う場合は、インストール済みの `@utakata-ui/react/manifest` と型定義も確認してください。コピーして編集した実装や独自テーマの検証結果は読み取りません。MCP ツールは仕様の参照用で、ファイルの書き換えやインストールは行いません。
 
+## 利用先の版と参照順を確認する [#installed-version]
+
+公開サイトの版と、アプリで実際に使っている版は一致しない場合があります。AI エージェントは次の順に参照してください。
+
+1. `npx -y @utakata-ui/cli info --json --cwd <アプリのディレクトリ>` で、導入方式（`npm` / `source` / `mixed` / `none` / `unknown`）、実際に解決した版、manifest と型の場所を取得します。読み取り専用で、ネットワーク接続・依存の導入・ファイルの書き込みは行いません。利用先のコードや manifest も実行しません。
+2. npm 版は、インストール済みの `@utakata-ui/react/manifest` と型定義を読みます。コピー版は `utakata.json` が指すローカルのソースを読みます。併用している場合は、画面ごとの import に合わせて判断します。
+3. 公開 MCP とドキュメントは補助として使います。`info` は公開サイトの版を検証しないため、`references.public.versionMatch` は常に `unknown` です。ローカルにない API を公開ドキュメントだけを根拠に使わないでください。
+
+`info` の出力は `schemaVersion: 1` で、`diagnostics` の `code` は安定した識別子です。依存の宣言のみ・未導入・壊れた `utakata.json`・manifest のない旧版も JSON で返し、終了コードは 0（調査完了）、1（一部または全部の調査に失敗）、2（引数の誤り）です。コピー版の来歴やローカル変更は記録されていないため、`originVersion` と `revision` は `null`、`localChanges` は `unknown` になります。出力には絶対パスが含まれるため、公開する場合は加工してください。出力形式は `@utakata-ui/cli` に同梱の `info.schema.json` で確認できます。
+
+
 ## Markdown で読む [#markdown]
 
 各ページの URL に `.md` を付けると、カスタムコンポーネントを変換した Markdown を取得できます。`.mdx` では元のコンポーネント記法を保持します。`Accept: text/markdown` ヘッダーでも Markdown を取得できます。MCP の `get_page` とページリソースも同じ変換を使います。

@@ -381,6 +381,18 @@ async function generate() {
     process.exit(1);
   }
 
+  if (!manifest.package) {
+    // Generate version metadata for builds whose manifest predates it.
+    const { name, version } = JSON.parse(
+      await readFile(new URL('packages/react/package.json', repoRoot), 'utf8'),
+    );
+    await mkdir(new URL('public/', docsRoot), { recursive: true });
+    await writeFile(
+      new URL('public/version.json', docsRoot),
+      `${JSON.stringify({ name, version, formatVersion: manifest.version }, null, 2)}\n`,
+    );
+  }
+
   const exportNames = exportsByFile(
     await readFile(new URL('packages/react/src/index.ts', repoRoot), 'utf8'),
   );

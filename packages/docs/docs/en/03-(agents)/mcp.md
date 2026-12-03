@@ -32,6 +32,17 @@ The Japanese page is `/components/button`.
 
 The hosted site describes the deployed version. When using another UI version, also inspect the installed `@utakata-ui/react/manifest` and type declarations. MCP does not inspect copied and edited implementations or verification results for custom themes. Its tools only read specifications; they do not rewrite files or install packages.
 
+## Check the version your app uses [#installed-version]
+
+The hosted site and the version your app runs can differ. AI agents should read in this order:
+
+1. Run `npx -y @utakata-ui/cli info --json --cwd <app directory>` to get the installation mode (`npm`, `source`, `mixed`, `none` or `unknown`), the actually resolved version, and the manifest and type locations. It is read-only: it does not use the network, install dependencies or write files, and it never executes your app's code or manifest.
+2. For the npm package, read the installed `@utakata-ui/react/manifest` and type declarations. For copied source, read the local files that `utakata.json` points to. When both exist, decide per import on each screen.
+3. Use the hosted MCP and documentation as supplementary references. `info` does not verify the hosted site's version, so `references.public.versionMatch` is always `unknown`. Do not use an API that is absent locally on the strength of the hosted docs alone.
+
+The output uses `schemaVersion: 1` and `diagnostics[].code` values are stable identifiers. Declared-only dependencies, missing installs, broken `utakata.json` and older versions without a manifest are all returned as JSON. Exit codes are 0 (inspection completed), 1 (inspection partly or fully failed) and 2 (invalid arguments). Copied source records no origin or local-change data, so `originVersion` and `revision` are `null` and `localChanges` is `unknown`. The output contains absolute paths; sanitize it before publishing. The format is described by `info.schema.json`, shipped with `@utakata-ui/cli`.
+
+
 ## Read Markdown [#markdown]
 
 Append `.md` to a page URL to read Markdown with custom components converted to text. The `.mdx` variant preserves the original component markup. Requests with `Accept: text/markdown` also receive Markdown. MCP's `get_page` and page resources use the same conversion.
