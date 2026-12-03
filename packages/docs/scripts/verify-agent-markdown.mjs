@@ -88,15 +88,18 @@ export function verifyPage(markdown, component, name, locale, dictionary = {}) {
   );
 }
 
-// llms.txt must lead agents to every locale page that carries examples.
+// llms.txt must lead agents to every locale page that carries examples. Links
+// are relative locally and absolute (with the deployment origin) on hosted builds.
 async function verifyLlmsLinks(root) {
   const llms = await readFile(new URL('llms.txt', root), 'utf8');
   for (const name of new Set(recipes.flatMap((recipe) => recipe.components)))
-    for (const prefix of ['', '/en'])
+    for (const prefix of ['', '/en']) {
+      const path = `${prefix}/components/${slugOf(name)}`;
       assert.ok(
-        llms.includes(`](${prefix}/components/${slugOf(name)})`),
-        `llms.txt does not link ${prefix}/components/${slugOf(name)}`,
+        new RegExp(`\\]\\((?:https?://[^/)\\s]+)?${path}\\)`).test(llms),
+        `llms.txt does not link ${path}`,
       );
+    }
 }
 
 export async function verifyAgentMarkdown(root) {
