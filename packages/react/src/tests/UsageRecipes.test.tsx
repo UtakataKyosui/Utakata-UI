@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { type ComponentType, useState } from 'react';
+import { type ComponentType, useLayoutEffect, useRef, useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import EnConfirm from '../../../docs/examples/en/recipes/confirm-before-delete.js';
 import EnField from '../../../docs/examples/en/recipes/field-validation-errors.js';
@@ -71,7 +71,10 @@ async function expectCancelKeepsTheFile(
   await waitFor(() =>
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(),
   );
-  expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  expect(
+    screen.getByRole('status'),
+    `Cancelling must leave the deletion status empty (${t.deleted})`,
+  ).toBeEmptyDOMElement();
   await waitFor(() => expect(trigger).toHaveFocus());
 }
 
@@ -140,14 +143,22 @@ describe.each(['ja', 'en'] as const)('usage recipes (%s)', (locale) => {
 function BrokenConfirm() {
   const [open, setOpen] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (open) cancel.current?.focus();
+    else if (deleted) trigger.current?.focus();
+  }, [open, deleted]);
+
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)}>
+      <button ref={trigger} type="button" onClick={() => setOpen(true)}>
         {text.en.trigger}
       </button>
       {open ? (
         <div role="alertdialog" aria-label="Delete">
           <button
+            ref={cancel}
             type="button"
             onClick={() => {
               setDeleted(true);
@@ -167,6 +178,7 @@ describe('known-invalid control', () => {
   it('the cancel check fails for a dialog whose Cancel deletes the file', async () => {
     await expect(
       expectCancelKeepsTheFile(BrokenConfirm, text.en),
-    ).rejects.toThrow();
+    ).rejects.toThrow('Cancelling must leave the deletion status empty');
+    expect(screen.getByRole('status')).toHaveTextContent(text.en.deleted);
   });
 });
