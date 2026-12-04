@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { componentManifest } from '../../packages/react/src/metadata/manifest.js';
 import {
   evaluateQuality,
