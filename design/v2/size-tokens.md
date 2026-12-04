@@ -5,7 +5,7 @@
 | 層 | 候補 | 公開範囲 |
 | --- | --- | --- |
 | プリミティブ | 色パレット、余白 `0.25/0.5/0.75/1rem`、文字 `0.875/1/1.125rem`、角丸 `0.25/0.5rem` | ライブラリ内部。テーマは意味を持つ次層を調整する |
-| セマンティック | 現行 `--ui-color-*`（surface、text、border、primary、on-primary、danger 等）、`--ui-focus-ring`、`--ui-radius`、`--ui-control-min-sm/md/lg` | v2 のテーマ候補。既存の色・フォーカス・角丸は名前を維持する。control-min は `max(24px, 2rem)` / `max(24px, 2.75rem)` / `max(24px, 3rem)` |
+| セマンティック | 現行 `--ui-color-*`（surface、text、border、primary、on-primary、danger 等）、`--ui-focus-ring`、`--ui-radius-control`、`--ui-control-min-sm/md/lg` | v2 のテーマ候補。既存の色・フォーカス・角丸は名前を維持する。control-min は `max(24px, 2rem)` / `max(24px, 2.75rem)` / `max(24px, 3rem)` |
 | コンポーネント | `--_ui-control-min`、`--_ui-control-padding-inline`、`--_ui-control-gap` | 部品内の寸法解決用。公開テーマ変数を参照する |
 
 | 意図 | 候補と既定 | v1 互換と制約 |
