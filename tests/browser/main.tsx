@@ -68,6 +68,7 @@ import { LayoutFixture } from './layout-fixture.js';
 import { LismFixture } from './lism-fixture.js';
 import { PaletteFixture } from './palette-fixture.js';
 import { ScrollAreaFixture } from './scroll-area-fixture.js';
+import { V2ReferenceFixture } from './v2-reference-fixture.js';
 
 function cancelResetRef(form: HTMLFormElement | null) {
   if (!form) return;
@@ -2246,6 +2247,8 @@ createRoot(root).render(
         <EffectRecipes runtime={effectRuntime} />
       </Suspense>
     </StrictMode>
+  ) : new URLSearchParams(location.search).has('v2-reference') ? (
+    <V2ReferenceFixture />
   ) : new URLSearchParams(location.search).has('carousel') ? (
     <CarouselPage />
   ) : new URLSearchParams(location.search).has('scroll-area') ? (
