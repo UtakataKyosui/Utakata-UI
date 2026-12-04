@@ -246,7 +246,7 @@ for (const { id, check, invalid, failure } of iconButtonChecks) {
   });
 }
 
-async function verifyForcedFocusOutlines(page: Page, forced = true) {
+async function verifyFocusOutlines(page: Page, forced: boolean) {
   await page.emulateMedia({ forcedColors: forced ? 'active' : 'none' });
   // Forced colors suppress box shadows, so each focus target needs an outline.
   const button = page.getByRole('button', { name: 'solid sm', exact: true });
@@ -287,19 +287,26 @@ async function verifyForcedFocusOutlines(page: Page, forced = true) {
   });
 }
 
-test('[baseline.forced-colors] [theme.focus-visibility] Button, Field control and Dialog descendants keep a focus outline in forced colors', async ({
+test('[theme.focus-visibility] standard themes keep a keyboard focus ring', async ({
   page,
 }) => {
-  await verifyForcedFocusOutlines(page, false);
-  await verifyForcedFocusOutlines(page);
+  await verifyFocusOutlines(page, false);
 });
 
-test('forced-colors focus detector rejects a removed Button outline', async ({
+test('[baseline.forced-colors] [theme.forced-colors-focus] forced colors keep a keyboard focus outline', async ({
   page,
 }) => {
-  await page.addStyleTag({
-    content:
-      '.ui-button:focus-visible { outline: none !important; box-shadow: none !important; }',
-  });
-  await expect(verifyForcedFocusOutlines(page)).rejects.toThrow();
+  await verifyFocusOutlines(page, true);
 });
+
+for (const forced of [false, true]) {
+  test(`focus detector rejects a removed Button outline (forced colors: ${forced})`, async ({
+    page,
+  }) => {
+    await page.addStyleTag({
+      content:
+        '.ui-button:focus-visible { outline: none !important; box-shadow: none !important; }',
+    });
+    await expect(verifyFocusOutlines(page, forced)).rejects.toThrow();
+  });
+}
