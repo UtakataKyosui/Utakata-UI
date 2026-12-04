@@ -4,6 +4,19 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { digest, sourceFingerprint } from './evidence-contract.mjs';
 
+function missingRuleChecks({ projects, requiredIds }, records) {
+  const covered = new Set(
+    records.flatMap(({ project, rules }) =>
+      rules.map((rule) => JSON.stringify([project, rule])),
+    ),
+  );
+  return projects.flatMap((project) =>
+    requiredIds
+      .filter((rule) => !covered.has(JSON.stringify([project, rule])))
+      .map((rule) => `${project}: ${rule}`),
+  );
+}
+
 // Evidence is valid only for this commit and this rule/environment contract.
 export function validateEvidence(
   evidence,
@@ -18,7 +31,11 @@ export function validateEvidence(
     typeof source === 'string' &&
     typeof environment === 'string' &&
     digest(JSON.stringify(evidence.environment)) === environment &&
-    evidence.schemaVersion === 1 &&
+    evidence.schemaVersion === 2 &&
+    Array.isArray(evidence.requirements?.requiredIds) &&
+    Array.isArray(evidence.requirements?.projects) &&
+    digest(JSON.stringify(evidence.requirements)) === contract &&
+    evidence.requireAttachments === evidence.requirements.requireAttachments &&
     evidence.status === 'passed' &&
     evidence.missing?.length === 0 &&
     evidence.axeFailures?.length === 0 &&
@@ -26,6 +43,11 @@ export function validateEvidence(
     evidence.records.length > 0 &&
     evidence.records.every(
       (record) =>
+        evidence.requirements.projects.includes(record.project) &&
+        Array.isArray(record.rules) &&
+        record.rules.every((rule) =>
+          evidence.requirements.requiredIds.includes(rule),
+        ) &&
         record.status === 'passed' &&
         Array.isArray(record.attempts) &&
         record.attempts.length > 0 &&
@@ -45,7 +67,8 @@ export function validateEvidence(
               }
             }),
         ),
-    )
+    ) &&
+    missingRuleChecks(evidence.requirements, evidence.records).length === 0
   );
 }
 
@@ -69,17 +92,20 @@ export default class RequiredBrowserChecks {
     this.config = config;
     this.source = sourceFingerprint();
     this.tests = suite.allTests();
-    this.missing = this.projects.flatMap((project) =>
-      this.requiredIds
-        .filter(
-          (id) =>
-            !this.tests.some(
-              (test) =>
-                test.title.includes(`[${id}]`) &&
-                test.titlePath().includes(project),
-            ),
-        )
-        .map((id) => `${project}: ${id}`),
+    this.rulesByTest = new Map(
+      this.tests.map((test) => [
+        test,
+        {
+          project: test.parent.project()?.name,
+          rules: this.requiredIds.filter((id) =>
+            test.title.includes(`[${id}]`),
+          ),
+        },
+      ]),
+    );
+    this.missing = missingRuleChecks(
+      { projects: this.projects, requiredIds: this.requiredIds },
+      [...this.rulesByTest.values()],
     );
   }
 
@@ -134,11 +160,11 @@ export default class RequiredBrowserChecks {
           (result) =>
             result.status !== 'passed' ||
             (this.requireAttachments &&
-              this.requiredIds.some((id) => test.title.includes(`[${id}]`)) &&
+              this.rulesByTest.get(test).rules.length > 0 &&
               !this.attachments.get(result)?.length),
         ),
     );
-    const failed =
+    let failed =
       !this.tests?.length ||
       unverified?.length ||
       this.missing?.length ||
@@ -149,19 +175,17 @@ export default class RequiredBrowserChecks {
       const commit =
         process.env.GITHUB_SHA ||
         execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-      const contract = createHash('sha256')
-        .update(
-          JSON.stringify({
-            requiredIds: this.requiredIds,
-            projects: this.projects,
-            manualRules: this.manualRules,
-            coverage: this.coverage,
-            requireAttachments: this.requireAttachments,
-          }),
-        )
-        .digest('hex');
+      const requirements = {
+        requiredIds: this.requiredIds,
+        projects: this.projects,
+        manualRules: this.manualRules,
+        coverage: this.coverage,
+        requireAttachments: this.requireAttachments,
+      };
+      const contract = digest(JSON.stringify(requirements));
       const evidence = {
-        schemaVersion: 1,
+        schemaVersion: 2,
+        requirements,
         commit,
         sourceDirty:
           execFileSync('git', ['status', '--porcelain'], {
@@ -188,9 +212,7 @@ export default class RequiredBrowserChecks {
         records: this.tests.map((test) => ({
           title: test.titlePath(),
           location: test.location,
-          rules: this.requiredIds.filter((id) =>
-            test.title.includes(`[${id}]`),
-          ),
+          ...this.rulesByTest.get(test),
           cases: Object.entries(this.coverage).flatMap(([component, entry]) =>
             Object.entries(entry.states)
               .filter(([, id]) => test.title.includes(`[${id}]`))
@@ -222,8 +244,6 @@ export default class RequiredBrowserChecks {
         })),
       };
       evidence.environmentHash = digest(JSON.stringify(evidence.environment));
-      mkdirSync(dirname(this.outputFile), { recursive: true });
-      writeFileSync(this.outputFile, `${JSON.stringify(evidence, null, 2)}\n`);
       if (
         !failed &&
         !validateEvidence(evidence, {
@@ -232,8 +252,12 @@ export default class RequiredBrowserChecks {
           source: evidence.source,
           environment: evidence.environmentHash,
         })
-      )
-        return { status: 'failed' };
+      ) {
+        evidence.status = 'failed';
+        failed = true;
+      }
+      mkdirSync(dirname(this.outputFile), { recursive: true });
+      writeFileSync(this.outputFile, `${JSON.stringify(evidence, null, 2)}\n`);
     }
     if (failed) {
       console.error(

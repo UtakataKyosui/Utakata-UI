@@ -24,7 +24,8 @@ function run(tests) {
 
 const fixture = (project, status = 'passed') => ({
   title: '[input.visual-theme] visual properties',
-  titlePath: () => [project],
+  titlePath: () => ['', project, 'fixture.spec.ts'],
+  parent: { project: () => ({ name: project }) },
   expectedStatus: 'passed',
   results: [{ status }],
 });
@@ -234,6 +235,66 @@ test('a required passing test without retained attachments is unverified', () =>
     assert.deepEqual(reporter.onEnd({ status: 'passed' }), {
       status: 'failed',
     });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('saved evidence must retain every required rule in every required project', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'utakata-rule-evidence-'));
+  try {
+    const outputFile = join(directory, 'evidence.json');
+    const reporter = new RequiredBrowserChecks({
+      requireAttachments: false,
+      requiredIds: ['input.visual-theme', 'input.keyboard'],
+      outputFile,
+    });
+    const cases = ['chromium-light', 'chromium-dark'].flatMap((project) => [
+      fixture(project),
+      { ...fixture(project), title: '[input.keyboard] keyboard properties' },
+    ]);
+    reporter.onBegin({}, { allTests: () => cases });
+    assert.equal(reporter.onEnd({ status: 'passed' }), undefined);
+    const evidence = JSON.parse(readFileSync(outputFile, 'utf8'));
+    const expected = {
+      commit: evidence.commit,
+      contract: evidence.contract,
+      source: evidence.source,
+      environment: evidence.environmentHash,
+    };
+    assert.equal(validateEvidence(evidence, expected), true);
+    assert.equal(
+      validateEvidence(
+        { ...evidence, records: evidence.records.slice(0, -1) },
+        expected,
+      ),
+      false,
+    );
+    const [first, second, third, last] = evidence.records;
+    for (const changed of [
+      { ...last, project: second.project },
+      { ...last, rules: [] },
+      { ...last, rules: third.rules },
+    ]) {
+      assert.equal(
+        validateEvidence(
+          { ...evidence, records: [first, second, third, changed] },
+          expected,
+        ),
+        false,
+      );
+    }
+    const changedContract = {
+      ...evidence.requirements,
+      projects: ['chromium-light'],
+    };
+    assert.equal(
+      validateEvidence(
+        { ...evidence, requirements: changedContract },
+        expected,
+      ),
+      false,
+    );
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
