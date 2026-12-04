@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import type { ComponentProps } from 'react';
+import type { candidateControls } from './v2-candidate-controls.js';
 
 test('the CSS candidate uses the available width and preserves control targets', async ({
   page,
@@ -86,3 +88,23 @@ test('long names wrap in a right-to-left result row', async ({ page }) => {
     320,
   );
 });
+
+type ButtonProps = ComponentProps<typeof candidateControls.Button>;
+type IconProps = ComponentProps<typeof candidateControls.IconButton>;
+type ControlProps = ComponentProps<typeof candidateControls.Control>;
+
+const button: ButtonProps = { size: 'sm', width: 'fill' };
+const icon: IconProps = { label: 'Edit member', icon: '✎', size: 'md' };
+const control: ControlProps = { controlSize: 'lg', defaultValue: 'Akari' };
+void [button, icon, control];
+
+// @ts-expect-error A numeric width is outside the candidate Button contract.
+const numericWidth: ButtonProps = { width: 320 };
+const legacyWidth = { w: '20rem' };
+// @ts-expect-error A spread cannot reintroduce an arbitrary Lism width.
+const conflictingWidth: ButtonProps = { ...legacyWidth, width: 'fill' };
+// @ts-expect-error An icon-only action requires an accessible label.
+const unnamedIcon: IconProps = { icon: '✎' };
+// @ts-expect-error The candidate exposes controlSize for semantic sizing.
+const fieldHtmlSize: ControlProps = { size: 30 };
+void [numericWidth, conflictingWidth, unnamedIcon, fieldHtmlSize];
