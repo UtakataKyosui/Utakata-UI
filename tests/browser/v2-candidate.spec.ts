@@ -42,7 +42,10 @@ test('the CSS candidate uses the available width and preserves control targets',
   await expect
     .poll(async () => (await icon.boundingBox())?.x)
     .toEqual((await name.boundingBox())?.x);
-  await search.evaluate((element) => (element.style.containerType = 'normal'));
+  await search.evaluate((element) => {
+    element.style.removeProperty('inline-size');
+    element.style.containerType = 'normal';
+  });
   await expect
     .poll(async () => (await icon.boundingBox())?.x)
     .toEqual((await name.boundingBox())?.x);
