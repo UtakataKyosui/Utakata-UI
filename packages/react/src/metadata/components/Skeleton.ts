@@ -4,7 +4,7 @@ export const skeletonQualityRules = [
   {
     id: 'skeleton.hidden',
     requirement:
-      'Every Skeleton is hidden from assistive technology and adds no status role, live region or tabindex, so multiple placeholders cause no repeated announcements.',
+      'A Skeleton is hidden from assistive technology, has no tab stop and stays non-editable inside an editable parent. Announce loading separately.',
     verification: 'automated',
     severity: 'error',
     remediation:
@@ -50,7 +50,7 @@ export const skeletonManifest = {
   composition:
     'Size it with style, className or --ui-skeleton-width / --ui-skeleton-height. Always aria-hidden. Put aria-busy on the loading region and one role="status" text nearby; Skeleton does not fetch data or swap in content. Use Spinner for an indeterminate process without a known layout.',
   avoid: [
-    'Do not give Skeleton a role, name or tabindex.',
+    'Keep Skeleton decorative. It rejects tabIndex, contentEditable and injected HTML.',
     'Do not use Skeleton as the only loading information; provide a status text.',
   ],
   example:
