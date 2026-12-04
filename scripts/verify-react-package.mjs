@@ -308,6 +308,17 @@ export const badgeMissingText = <Badge />;
 export const badgeFunctionClass = <Badge className={() => 'x'}>Draft</Badge>;
 export const skeletonProps: SkeletonProps = { shape: 'circle', style: { width: 40 } };
 export const skeleton = <Skeleton {...skeletonProps} />;
+const editableSkeletonProps = { shape: 'circle' as const, contentEditable: true };
+function SkeletonWrapper(props: SkeletonProps) { return <Skeleton {...props} />; }
+export const wrappedDecorativeSkeleton = <SkeletonWrapper shape="rect" />;
+// @ts-expect-error A Skeleton cannot be editable.
+export const editableSkeleton = <Skeleton contentEditable />;
+// @ts-expect-error A spread cannot make a Skeleton editable.
+export const editableSkeletonSpread = <Skeleton {...editableSkeletonProps} />;
+// @ts-expect-error A wrapper cannot make a Skeleton editable.
+export const editableSkeletonWrapper = <SkeletonWrapper {...editableSkeletonProps} />;
+// @ts-expect-error HTML injection could add focusable content.
+export const skeletonWithHtml = <Skeleton dangerouslySetInnerHTML={{ __html: '<button>Hidden</button>' }} />;
 // @ts-expect-error Skeleton shapes are limited to the manifest in shipped declarations.
 export const skeletonUnsupportedShape: SkeletonProps = { shape: 'pill' };
 // @ts-expect-error Skeleton never exposes status semantics in shipped declarations.
@@ -337,6 +348,17 @@ const spinnerNameProps = { 'aria-label': 'Loading' };
 export const spinnerNameSpread = <Spinner {...spinnerNameProps} />;
 function SpinnerWrapper(props: SpinnerProps) { return <Spinner {...props} />; }
 export const wrappedSpinner = <SpinnerWrapper label="Uploading" />;
+const focusableDecoration = { decorative: true as const, tabIndex: 0 };
+const editableDecoration = { decorative: true as const, contentEditable: true };
+export const spinnerStatusNativeProps = <Spinner label="Uploading" tabIndex={-1} contentEditable={false} />;
+// @ts-expect-error A decorative Spinner cannot be a tab stop.
+export const decorativeSpinnerTab = <Spinner decorative tabIndex={0} />;
+// @ts-expect-error A decorative Spinner cannot be editable.
+export const decorativeSpinnerEdit = <Spinner decorative contentEditable />;
+// @ts-expect-error A spread cannot add a focus stop to an aria-hidden indicator.
+export const decorativeSpinnerSpread = <Spinner {...focusableDecoration} />;
+// @ts-expect-error A wrapper cannot make a decorative Spinner editable.
+export const decorativeSpinnerWrapper = <SpinnerWrapper {...editableDecoration} />;
 // @ts-expect-error Wrappers must preserve the decorative and label exclusion.
 export const wrappedSpinnerInvalid = <SpinnerWrapper decorative label="Uploading" />;
 type CardTitleProps = ComponentProps<typeof Card.Title>;
