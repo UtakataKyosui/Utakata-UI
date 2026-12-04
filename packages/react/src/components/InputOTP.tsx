@@ -43,13 +43,19 @@ export type InputOTPRootProps = WithLismProps<
   }
 >;
 
-/** Base UI OTPField.Input props; `getSlotLabel` on Root names each slot. */
+/**
+ * The field label or Root's aria-labelledby names the first slot.
+ * Root's getSlotLabel names later slots. Slot accepts descriptions but
+ * cannot override either name.
+ */
 export type InputOTPSlotProps = WithLismProps<
   Omit<
     ComponentPropsWithoutRef<typeof BaseOTPField.Input>,
     'className' | 'render' | 'aria-label' | 'aria-labelledby'
   > & {
     className?: string;
+    'aria-label'?: never;
+    'aria-labelledby'?: never;
   }
 >;
 
@@ -88,7 +94,12 @@ const Root = withLism(
 
 const Slot = withLism(
   forwardRef<HTMLInputElement, InputOTPSlotProps>(function InputOTPSlot(
-    { className, ...props },
+    {
+      className,
+      'aria-label': _label,
+      'aria-labelledby': _labelledBy,
+      ...props
+    },
     ref,
   ) {
     const naming = useContext(SlotNamingContext);
