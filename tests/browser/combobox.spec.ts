@@ -482,9 +482,9 @@ test('Combobox buttons expose their visible or explicit names', async ({
 }) => {
   await page.goto('/');
   const { section, input, option } = combobox(page);
-  await expect(
-    section.getByText('Options', { exact: true }),
-  ).toHaveAccessibleName('Options');
+  await expect(section.locator('.ui-combobox__trigger')).toHaveAccessibleName(
+    'Show fruit options',
+  );
   await input.fill('apple');
   await option('Apple').click();
   await expect(section.locator('.ui-combobox__clear')).toHaveAccessibleName(

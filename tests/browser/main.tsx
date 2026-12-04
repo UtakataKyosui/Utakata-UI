@@ -305,7 +305,6 @@ function ComboboxStates() {
           aria-label="Standalone fruit"
           placeholder="Search without a group"
         />
-        <Combobox.Trigger>Options</Combobox.Trigger>
       </Combobox.Root>
       <output aria-label="Combobox changes">{JSON.stringify(changes)}</output>
       <output aria-label="Combobox submits">{submits}</output>
