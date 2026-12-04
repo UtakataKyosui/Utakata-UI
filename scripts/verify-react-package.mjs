@@ -243,6 +243,12 @@ export const selectProps: SelectRootProps<string> = { defaultValue: 'system', na
 export const theme = <Select.Root {...selectProps}><Select.Label>Theme</Select.Label><Select.Trigger><Select.Value placeholder="Choose a theme" /><Select.Icon /></Select.Trigger></Select.Root>;
 // @ts-expect-error Select is single-selection only in shipped declarations.
 export const selectMultiple: SelectRootProps<string> = { multiple: true };
+const selectWrongMode = { name: 'theme', multiple: true };
+function SelectRootWrapper(props: SelectRootProps<string>) { return <Select.Root {...props} />; }
+// @ts-expect-error Reject multiple even through a spread.
+export const selectMultipleSpread = <Select.Root {...selectWrongMode} />;
+// @ts-expect-error A wrapper preserves single-selection mode.
+export const selectMultipleWrapped = <SelectRootWrapper multiple />;
 // @ts-expect-error A single Select does not accept an array value in shipped declarations.
 export const selectArrayValue: SelectRootProps<string> = { value: ['a'] };
 // @ts-expect-error Select.Trigger className must be a string in shipped declarations.
@@ -254,6 +260,12 @@ export const otp = <Field.Root><Field.Label>Verification code</Field.Label><Inpu
 export const otpNoSlotLabel: InputOTPRootProps = { length: 6 };
 // @ts-expect-error InputOTP does not provide autoSubmit in shipped declarations.
 export const otpAutoSubmit: InputOTPRootProps = { length: 6, getSlotLabel: otpSlotLabel, autoSubmit: true };
+const otpWrongMode = { length: 6, getSlotLabel: otpSlotLabel, autoSubmit: true };
+function OTPRootWrapper(props: InputOTPRootProps) { return <InputOTP.Root {...props} />; }
+// @ts-expect-error Automatic submission cannot be enabled through a spread.
+export const otpAutoSubmitSpread = <InputOTP.Root {...otpWrongMode} />;
+// @ts-expect-error A wrapper does not allow automatic submission.
+export const otpAutoSubmitWrapped = <OTPRootWrapper {...otpWrongMode} />;
 // @ts-expect-error InputOTP.Root aria-label would leave the first slot unnamed in shipped declarations.
 export const otpRootLabel: InputOTPRootProps = { length: 6, getSlotLabel: otpSlotLabel, 'aria-label': 'Code' };
 // @ts-expect-error InputOTP.Root className must be a string in shipped declarations.
@@ -268,6 +280,21 @@ export const comboboxMultiple: ComboboxRootProps<string> = { multiple: true };
 export const comboboxArrayValue: ComboboxRootProps<string> = { value: ['a'] };
 // @ts-expect-error Inline lists are not provided in shipped declarations.
 export const comboboxInline: ComboboxRootProps<string> = { inline: true };
+const comboboxMultipleMode = { items: ['apple'], multiple: true };
+const comboboxInlineMode = { items: ['apple'], inline: true };
+const comboboxGridMode = { items: ['apple'], grid: true };
+const comboboxVirtualMode = { items: ['apple'], virtualized: true };
+// @ts-expect-error Combobox is single selection, including via spread.
+export const comboboxMultipleSpread = <Combobox.Root {...comboboxMultipleMode} />;
+// @ts-expect-error Combobox does not support inline mode.
+export const comboboxInlineSpread = <Combobox.Root {...comboboxInlineMode} />;
+// @ts-expect-error Combobox does not support grid mode.
+export const comboboxGridSpread = <Combobox.Root {...comboboxGridMode} />;
+// @ts-expect-error Combobox does not support virtualized mode.
+export const comboboxVirtualSpread = <Combobox.Root {...comboboxVirtualMode} />;
+const separatorOwnedProps = { decorative: true, role: 'button', children: 'x' };
+// @ts-expect-error The static separator owns its role and content.
+export const separatorOwnedSpread = <Separator {...separatorOwnedProps} />;
 // @ts-expect-error An unnamed Combobox.Clear is a type error in shipped declarations.
 export const comboboxUnnamedClear = <Combobox.Clear />;
 // @ts-expect-error An unnamed Combobox.Trigger is a type error in shipped declarations.
@@ -620,6 +647,12 @@ export const tooltipNonHoverable: TooltipRootProps = { disableHoverablePopup: tr
 export const tooltipStateClass: TooltipPopupProps = { children: 'x', className: () => 'x' };
 // @ts-expect-error JSX usage must also keep the popup hoverable.
 export const tooltipNonHoverableJsx = <Tooltip.Root disableHoverablePopup />;
+const tooltipWrongMode = { defaultOpen: true, disableHoverablePopup: true };
+function TooltipRootWrapper(props: TooltipRootProps) { return <Tooltip.Root {...props} />; }
+// @ts-expect-error A spread must keep the popup hoverable.
+export const tooltipNonHoverableSpread = <Tooltip.Root {...tooltipWrongMode} />;
+// @ts-expect-error A wrapper must keep the popup hoverable.
+export const tooltipNonHoverableWrapped = <TooltipRootWrapper disableHoverablePopup />;
 const tooltipPopupProps = { children: <a href="/">Help</a> };
 // @ts-expect-error Spreads cannot put interactive content into a tooltip.
 export const tooltipSpreadElement = <Tooltip.Popup {...tooltipPopupProps} />;

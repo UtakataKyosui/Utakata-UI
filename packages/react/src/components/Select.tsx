@@ -20,7 +20,7 @@ type SelectPartProps<T extends ElementType> = WithLismProps<
 export type SelectRootProps<Value> = Omit<
   BaseSelect.Root.Props<Value, false>,
   'multiple'
->;
+> & { multiple?: never };
 
 const triggerTarget = {
   name: 'Select.Trigger',
@@ -28,7 +28,7 @@ const triggerTarget = {
 };
 
 function Root<Value>(props: SelectRootProps<Value>) {
-  return <BaseSelect.Root {...props} />;
+  return <BaseSelect.Root {...props} multiple={false} />;
 }
 
 const Label = withLism(

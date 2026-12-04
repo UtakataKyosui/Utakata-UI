@@ -24,7 +24,12 @@ type ComboboxPartProps<T extends ElementType> = WithLismProps<
 export type ComboboxRootProps<Value, Item = Value> = Omit<
   BaseCombobox.Root.Props<Value, false, Item>,
   'multiple' | 'inline' | 'grid' | 'virtualized'
->;
+> & {
+  multiple?: never;
+  inline?: never;
+  grid?: never;
+  virtualized?: never;
+};
 
 /** Input needs a name from Field.Label, a label element, aria-label or aria-labelledby. */
 export type ComboboxInputProps = WithLismProps<
@@ -63,7 +68,15 @@ const clearTarget = {
 };
 
 function Root<Value, Item = Value>(props: ComboboxRootProps<Value, Item>) {
-  return <BaseCombobox.Root {...props} />;
+  return (
+    <BaseCombobox.Root
+      {...props}
+      multiple={false}
+      inline={false}
+      grid={false}
+      virtualized={false}
+    />
+  );
 }
 
 const InputGroup = withLism(
