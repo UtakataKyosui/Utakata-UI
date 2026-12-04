@@ -23,8 +23,9 @@ function validateAttempt(attempt, requireAttachments) {
     status === 'passed' &&
     Array.isArray(attachments) &&
     (!requireAttachments || attachments.length > 0) &&
-    attachments.every(({ path, sha256 }) => {
+    attachments.every((attachment) => {
       try {
+        const { path, sha256 } = attachment;
         return digest(readFileSync(path)) === sha256;
       } catch {
         return false;
@@ -47,13 +48,11 @@ function validateRecord(record, { projects, requiredIds, requireAttachments }) {
   );
 }
 
-// Evidence is valid only for this commit and this rule/environment contract.
-export function validateEvidence(
+function matchesEvidenceContext(
   evidence,
   { commit, contract, source, environment },
 ) {
   return (
-    !!evidence &&
     evidence.commit === commit &&
     evidence.contract === contract &&
     evidence.source === source &&
@@ -65,7 +64,15 @@ export function validateEvidence(
     Array.isArray(evidence.requirements?.requiredIds) &&
     Array.isArray(evidence.requirements?.projects) &&
     digest(JSON.stringify(evidence.requirements)) === contract &&
-    evidence.requireAttachments === evidence.requirements.requireAttachments &&
+    evidence.requireAttachments === evidence.requirements.requireAttachments
+  );
+}
+
+// Evidence is valid only for this commit and this rule/environment contract.
+export function validateEvidence(evidence, context) {
+  return (
+    !!evidence &&
+    matchesEvidenceContext(evidence, context) &&
     evidence.status === 'passed' &&
     evidence.missing?.length === 0 &&
     evidence.axeFailures?.length === 0 &&
