@@ -8,7 +8,7 @@ export const comboboxQualityRules = [
     verification: 'automated',
     severity: 'error',
     remediation:
-      'Name the input with Field.Label, a label element, aria-label or aria-labelledby; give Combobox.Trigger and Combobox.Clear an aria-label; resolve development diagnostics.',
+      'Name the input with Field.Label, a label element, aria-label or aria-labelledby. Give Trigger and Clear plain visible text or an explicit name. Resolve development diagnostics.',
     applicability:
       'jsdom render of the input, buttons and an open listbox inside and outside Field.Root.',
     residual:
@@ -169,9 +169,9 @@ export const comboboxManifest = {
     Input:
       'Base UI ComboboxInputProps (placeholder, aria-label, aria-labelledby); renders role="combobox" and needs a name from Field.Label, a label element or an ARIA attribute',
     Trigger:
-      'Base UI ComboboxTriggerProps; a pointer-only button outside the Tab order that needs aria-label or aria-labelledby (visible text is also accepted)',
+      'Base UI ComboboxTriggerProps; a pointer-only button outside the Tab order. Use a text or numeric child, aria-label, or aria-labelledby. JSX children require an explicit name.',
     Clear:
-      'Base UI ComboboxClearProps; a pointer-only button outside the Tab order, rendered only while a value exists, that needs aria-label or aria-labelledby',
+      'Base UI ComboboxClearProps; a pointer-only button outside the Tab order, rendered while a value exists. Use a text or numeric child, aria-label, or aria-labelledby. JSX children require an explicit name.',
     Portal: 'Base UI ComboboxPortalProps',
     Positioner: 'Base UI ComboboxPositionerProps (side, align, sideOffset)',
     Popup: 'Base UI ComboboxPopupProps',
