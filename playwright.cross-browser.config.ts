@@ -32,6 +32,7 @@ export default defineConfig({
     '**/effect-recipes.spec.ts',
     '**/layout.spec.ts',
     '**/lism.spec.ts',
+    '**/v2-reference.spec.ts',
   ],
   projects,
   reporter: [
