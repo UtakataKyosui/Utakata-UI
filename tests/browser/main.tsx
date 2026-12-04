@@ -227,6 +227,22 @@ function InputOTPStates() {
           <InputOTP.Slot />
         </InputOTP.Root>
       </Field.Root>
+      <div id="otp-external-label">Externally labelled code</div>
+      <div id="otp-external-hint">Enter two digits</div>
+      <InputOTP.Root
+        aria-labelledby="otp-external-label"
+        length={2}
+        getSlotLabel={slotLabel}
+      >
+        <InputOTP.Slot
+          {...({
+            'aria-label': 'Override',
+            'aria-labelledby': 'otp-external-hint',
+          } as Record<string, unknown>)}
+          aria-describedby="otp-external-hint"
+        />
+        <InputOTP.Slot />
+      </InputOTP.Root>
       <Button>After code</Button>
       <output aria-label="Input OTP events">{JSON.stringify(events)}</output>
     </section>

@@ -21,6 +21,15 @@ export default function InputOTPExample() {
           <InputOTP.Slot />
         </InputOTP.Root>
       </Field.Root>
+      <div id="external-code-label">外部ラベル付きコード</div>
+      <InputOTP.Root
+        aria-labelledby="external-code-label"
+        length={2}
+        getSlotLabel={slotLabel}
+      >
+        <InputOTP.Slot />
+        <InputOTP.Slot />
+      </InputOTP.Root>
       <Field.Root invalid>
         <Field.Label>確認コード</Field.Label>
         <InputOTP.Root length={4} defaultValue="1234" getSlotLabel={slotLabel}>
