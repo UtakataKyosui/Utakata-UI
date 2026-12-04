@@ -5,7 +5,6 @@ import {
   type ComponentPropsWithoutRef,
   type ElementType,
   forwardRef,
-  type ReactNode,
 } from 'react';
 import { useAccessibilityRef } from './accessibility.js';
 import { withClassName } from './classNames.js';
@@ -31,17 +30,23 @@ export type ComboboxInputProps = WithLismProps<
   ComboboxPartProps<typeof BaseCombobox.Input>
 >;
 
-/** Icon buttons need visible text or an explicit name; an empty button is a type error. */
+/**
+ * Use a plain text or numeric child for the visible name. With rich children
+ * such as icons or JSX wrappers, supply aria-label or aria-labelledby.
+ * Verify that the rendered name is meaningful and any referenced ID exists.
+ */
 export type ComboboxButtonAccessibilityProps =
-  | { children: ReactNode }
+  | { children: string | number }
   | { 'aria-label': string }
   | { 'aria-labelledby': string };
 
+/** Named button that opens the options. */
 export type ComboboxTriggerProps = WithLismProps<
   ComboboxPartProps<typeof BaseCombobox.Trigger> &
     ComboboxButtonAccessibilityProps
 >;
 
+/** Named button that clears the current selection. */
 export type ComboboxClearProps = WithLismProps<
   ComboboxPartProps<typeof BaseCombobox.Clear> &
     ComboboxButtonAccessibilityProps
