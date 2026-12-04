@@ -1,9 +1,11 @@
 import { Field, InputOTP, Stack } from '@utakata-ui/react';
+import { useId } from 'react';
 
 const slotLabel = (position: number, length: number) =>
   `${length}桁中${position}桁目`;
 
 export default function InputOTPExample() {
+  const labelId = useId();
   return (
     <Stack style={{ gap: '1.5rem', maxWidth: '24rem' }}>
       <Field.Root>
@@ -21,9 +23,9 @@ export default function InputOTPExample() {
           <InputOTP.Slot />
         </InputOTP.Root>
       </Field.Root>
-      <div id="external-code-label">外部ラベル付きコード</div>
+      <div id={labelId}>外部ラベル付きコード</div>
       <InputOTP.Root
-        aria-labelledby="external-code-label"
+        aria-labelledby={labelId}
         length={2}
         getSlotLabel={slotLabel}
       >

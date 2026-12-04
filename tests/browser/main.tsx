@@ -184,6 +184,8 @@ const slotLabel = (position: number, length: number) =>
   `Digit ${position} of ${length}`;
 
 function InputOTPStates() {
+  const externalLabelId = useId();
+  const externalHintId = useId();
   const [events, setEvents] = useState<string[]>([]);
   return (
     <section aria-label="Input OTP">
@@ -227,19 +229,19 @@ function InputOTPStates() {
           <InputOTP.Slot />
         </InputOTP.Root>
       </Field.Root>
-      <div id="otp-external-label">Externally labelled code</div>
-      <div id="otp-external-hint">Enter two digits</div>
+      <div id={externalLabelId}>Externally labelled code</div>
+      <div id={externalHintId}>Enter two digits</div>
       <InputOTP.Root
-        aria-labelledby="otp-external-label"
+        aria-labelledby={externalLabelId}
         length={2}
         getSlotLabel={slotLabel}
       >
         <InputOTP.Slot
           {...({
             'aria-label': 'Override',
-            'aria-labelledby': 'otp-external-hint',
+            'aria-labelledby': externalHintId,
           } as Record<string, unknown>)}
-          aria-describedby="otp-external-hint"
+          aria-describedby={externalHintId}
         />
         <InputOTP.Slot />
       </InputOTP.Root>
