@@ -2248,7 +2248,11 @@ createRoot(root).render(
       </Suspense>
     </StrictMode>
   ) : new URLSearchParams(location.search).has('v2-reference') ? (
-    <V2ReferenceFixture />
+    <V2ReferenceFixture
+      candidate={
+        new URLSearchParams(location.search).get('v2-reference') === 'candidate'
+      }
+    />
   ) : new URLSearchParams(location.search).has('carousel') ? (
     <CarouselPage />
   ) : new URLSearchParams(location.search).has('scroll-area') ? (
