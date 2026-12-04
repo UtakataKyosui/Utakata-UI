@@ -17,6 +17,36 @@ function missingRuleChecks({ projects, requiredIds }, records) {
   );
 }
 
+function validateAttempt(attempt, requireAttachments) {
+  const { status, attachments = [] } = attempt ?? {};
+  return (
+    status === 'passed' &&
+    Array.isArray(attachments) &&
+    (!requireAttachments || attachments.length > 0) &&
+    attachments.every(({ path, sha256 }) => {
+      try {
+        return digest(readFileSync(path)) === sha256;
+      } catch {
+        return false;
+      }
+    })
+  );
+}
+
+function validateRecord(record, { projects, requiredIds, requireAttachments }) {
+  return (
+    record?.status === 'passed' &&
+    projects.includes(record.project) &&
+    Array.isArray(record.rules) &&
+    record.rules.every((rule) => requiredIds.includes(rule)) &&
+    Array.isArray(record.attempts) &&
+    record.attempts.length > 0 &&
+    record.attempts.every((attempt) =>
+      validateAttempt(attempt, requireAttachments && record.rules.length > 0),
+    )
+  );
+}
+
 // Evidence is valid only for this commit and this rule/environment contract.
 export function validateEvidence(
   evidence,
@@ -41,32 +71,8 @@ export function validateEvidence(
     evidence.axeFailures?.length === 0 &&
     Array.isArray(evidence.records) &&
     evidence.records.length > 0 &&
-    evidence.records.every(
-      (record) =>
-        evidence.requirements.projects.includes(record.project) &&
-        Array.isArray(record.rules) &&
-        record.rules.every((rule) =>
-          evidence.requirements.requiredIds.includes(rule),
-        ) &&
-        record.status === 'passed' &&
-        Array.isArray(record.attempts) &&
-        record.attempts.length > 0 &&
-        record.attempts.every(
-          (attempt) =>
-            attempt.status === 'passed' &&
-            (!evidence.requireAttachments ||
-              !record.rules?.length ||
-              attempt.attachments?.length > 0) &&
-            (attempt.attachments ?? []).every((attachment) => {
-              try {
-                return (
-                  digest(readFileSync(attachment.path)) === attachment.sha256
-                );
-              } catch {
-                return false;
-              }
-            }),
-        ),
+    evidence.records.every((record) =>
+      validateRecord(record, evidence.requirements),
     ) &&
     missingRuleChecks(evidence.requirements, evidence.records).length === 0
   );
