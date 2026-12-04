@@ -7,7 +7,7 @@
   "2f3d5b26a162": "Enter・Escape・矢印キーのハンドラーを追加したり、DOM のフォーカスをリストへ移したりしないでください。Base UI はフォーカスを入力欄に保ち、ハイライト中の選択肢を `aria-activedescendant` で示します。",
   "bd46b98342eb": "`Combobox.Empty` を `display:none`、`hidden`、条件付きレンダリングで隠さないでください。",
   "eafe0270cead": "入力欄の文字列を送信する値として扱わないでください。選択した値は Root の `name` を通して送信します。",
-  "d0173c6c08e3": "`multiple`・`inline`・`grid`・`virtualized` を除いた Base UI の `ComboboxRootProps`（`items`、`value`、`defaultValue`、`onValueChange`、`inputValue`、`onInputValueChange`、`open`、`onOpenChange`、`name`、`disabled`、`required`、`readOnly`、`filter`、`itemToStringLabel`、`isItemEqualToValue`）",
+  "82440461f16b": "Base UI の ComboboxRootProps。multiple、inline、grid、virtualized は指定できません。items、value、defaultValue、onValueChange、inputValue、onInputValueChange、open、onOpenChange、name、disabled、required、readOnly、filter、itemToStringLabel、isItemEqualToValue を利用できます。",
   "45c246d0c4d3": "Base UI の `ComboboxInputGroupProps`。入力欄とボタンを囲む見た目の枠",
   "e0d0f84d1e13": "Base UI の `ComboboxInputProps`（`placeholder`、`aria-label`、`aria-labelledby`）。`role=\"combobox\"` を描画し、`Field.Label`・label 要素・ARIA 属性のいずれかによる名前が必要",
   "554c62f83a55": "Base UI の `ComboboxTriggerProps`。Tab キーの移動先に含まれないポインター用のボタンで、`aria-label` または `aria-labelledby` が必要（表示テキストも可）",

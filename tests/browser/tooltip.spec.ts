@@ -21,7 +21,10 @@ function tooltip(page: Page) {
     before: root.getByRole('button', { name: 'Before tooltip' }),
     after: root.getByRole('button', { name: 'After tooltip' }),
     save: root.getByRole('button', { name: 'Save', exact: true }),
-    plain: root.getByRole('button', { name: 'Not hoverable', exact: true }),
+    plain: root.getByRole('button', {
+      name: 'Hoverable through spread',
+      exact: true,
+    }),
     popup: page.getByRole('tooltip'),
   };
 }
@@ -86,8 +89,8 @@ async function verifyHoverable(page: Page) {
   // Known-invalid control: the omitted Base UI prop closes on the same input.
   expect(
     await travelOntoPopup(page, plain),
-    'control closes when popup is not hoverable',
-  ).toBe(false);
+    'untyped props cannot disable popup hover',
+  ).toBe(true);
 }
 
 async function verifyVisuals(page: Page) {
@@ -229,4 +232,18 @@ test('Tooltip detector rejects a forced-colors focus ring that disappears', asyn
     content: `${section} .ui-tooltip__trigger:focus-visible { outline: none !important; box-shadow: none !important; }`,
   });
   await expect(verifyForced(page)).rejects.toThrow();
+});
+
+test('Tooltip detector rejects pointer travel onto a non-hoverable popup', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await tooltip(page).save.evaluate((trigger) => {
+    trigger.addEventListener('pointerleave', () => {
+      document
+        .querySelector<HTMLElement>('[role="tooltip"]')
+        ?.style.setProperty('display', 'none', 'important');
+    });
+  });
+  await expect(verifyHoverable(page)).rejects.toThrow();
 });
