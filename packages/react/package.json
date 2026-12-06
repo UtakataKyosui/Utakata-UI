@@ -3,6 +3,11 @@
   "version": "1.1.0",
   "description": "Accessible React components built with Base UI and Lism CSS.",
   "license": "MIT",
+  "author": "UtakataKyosui (https://github.com/UtakataKyosui)",
+  "homepage": "https://github.com/UtakataKyosui/Utakata-UI#readme",
+  "bugs": {
+    "url": "https://github.com/UtakataKyosui/Utakata-UI/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/UtakataKyosui/Utakata-UI.git",
