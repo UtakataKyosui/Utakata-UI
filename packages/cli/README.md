@@ -52,4 +52,4 @@ CLI は共有 CSS・型・補助コード・LICENSE も配置します。同一�
 
 ## License
 
-MIT
+MIT — 同梱の LICENSE を参照してください。

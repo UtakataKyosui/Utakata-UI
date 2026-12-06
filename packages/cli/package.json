@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Install Utakata UI source components and check declared color accessibility contracts.",
   "license": "MIT",
+  "author": "UtakataKyosui (https://github.com/UtakataKyosui)",
+  "homepage": "https://github.com/UtakataKyosui/Utakata-UI#readme",
+  "bugs": {
+    "url": "https://github.com/UtakataKyosui/Utakata-UI/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
