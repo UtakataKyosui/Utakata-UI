@@ -183,6 +183,24 @@ try {
   for (const file of ['LICENSE', 'README.md', 'src/styles/styles.css']) {
     assert.ok(readFileSync(join(packageDirectory, file)).length > 0);
   }
+  // pnpm links `skills/<name>/SKILL.md` of approved dependencies, so the
+  // archive must carry the consumer Skill and nothing else under skills/.
+  assert.deepEqual(
+    readdirSync(join(packageDirectory, 'skills')),
+    ['utakata-ui'],
+    'The packed React package must ship only the consumer Skill',
+  );
+  assert.equal(
+    readFileSync(
+      join(packageDirectory, 'skills/utakata-ui/SKILL.md'),
+      'utf8',
+    ),
+    readFileSync(
+      new URL('../packages/react/skills/utakata-ui/SKILL.md', import.meta.url),
+      'utf8',
+    ),
+    'The packed consumer Skill must match its source',
+  );
   writeFileSync(
     join(directory, 'consumer.tsx'),
     `import type { ComponentProps } from 'react';

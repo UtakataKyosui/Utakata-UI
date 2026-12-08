@@ -14,6 +14,14 @@ test('README and agent rules do not start build or browser jobs', () => {
   assert.equal(packagedReadme.browser, false);
 });
 
+test('the packaged consumer Skill runs the agent checks and the package build only', () => {
+  const scope = selectScope(['packages/react/skills/utakata-ui/SKILL.md']);
+  assert.equal(scope.agents, true);
+  assert.equal(scope.react, true);
+  assert.equal(scope.build, true);
+  assert.equal(scope.browser, false);
+});
+
 test('component changes retain consumer, browser, docs and unit coverage', () => {
   const scope = selectScope(['packages/react/src/components/Button.tsx']);
   for (const flag of [
