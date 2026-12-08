@@ -191,10 +191,7 @@ try {
     'The packed React package must ship only the consumer Skill',
   );
   assert.equal(
-    readFileSync(
-      join(packageDirectory, 'skills/utakata-ui/SKILL.md'),
-      'utf8',
-    ),
+    readFileSync(join(packageDirectory, 'skills/utakata-ui/SKILL.md'), 'utf8'),
     readFileSync(
       new URL('../packages/react/skills/utakata-ui/SKILL.md', import.meta.url),
       'utf8',
