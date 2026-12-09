@@ -17,7 +17,7 @@ const rules = [
     ['full'],
   ],
   [
-    /^(AGENTS\.md$|\.agents\/|\.claude\/|\.codex\/|skills\/|scripts\/agent-hooks)/,
+    /^(AGENTS\.md$|\.agents\/|\.claude\/|\.codex\/|skills\/|scripts\/(agent-hooks|consumer-skill))/,
     ['agents'],
   ],
   [/^packages\/react\/skills\//, ['agents']],
