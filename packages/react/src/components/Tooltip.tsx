@@ -16,13 +16,13 @@ import { type WithLismProps, withLism } from './lism.js';
 import { classedPart, type FloatingPartProps } from './parts.js';
 
 /**
- * Tooltip.Root props. `disableHoverablePopup` is omitted so the popup stays
+ * Tooltip.Root rejects `disableHoverablePopup` so the popup stays
  * open while the pointer moves onto it (WCAG 1.4.13).
  */
 export type TooltipRootProps = Omit<
   BaseTooltip.Root.Props,
   'disableHoverablePopup'
->;
+> & { disableHoverablePopup?: never };
 
 /** Tooltips contain short plain text only; interactive content belongs in Popover. */
 export type TooltipText = string | number | readonly (string | number)[];
@@ -30,6 +30,7 @@ export type TooltipText = string | number | readonly (string | number)[];
 export type TooltipPopupProps = WithLismProps<
   Omit<FloatingPartProps<typeof BaseTooltip.Popup>, 'children' | 'role'> & {
     children: TooltipText;
+    role?: never;
   }
 >;
 
@@ -48,7 +49,7 @@ function Root(props: TooltipRootProps) {
   const value = useMemo(() => ({ id, popupId, setPopupId }), [id, popupId]);
   return (
     <DescriptionContext.Provider value={value}>
-      <BaseTooltip.Root {...props} />
+      <BaseTooltip.Root {...props} disableHoverablePopup={false} />
     </DescriptionContext.Provider>
   );
 }

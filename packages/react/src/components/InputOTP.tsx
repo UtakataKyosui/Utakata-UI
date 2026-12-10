@@ -24,15 +24,16 @@ const SlotNamingContext = createContext<SlotNaming | null>(null);
 type BaseRootProps = ComponentPropsWithoutRef<typeof BaseOTPField.Root>;
 
 /**
- * Base UI OTPField.Root props. `autoSubmit` is not provided: submitting when
- * the last character is typed changes context without warning (WCAG 3.2.2).
- * Submit explicitly or from `onValueComplete` instead. The code is labelled by
+ * Complete the code with `onValueComplete` and provide an explicit submit
+ * control. Root rejects `autoSubmit`. The code is labelled by
  * Field.Label or `aria-labelledby`, which name the first slot.
  */
 export type InputOTPRootProps = WithLismProps<
   Omit<BaseRootProps, 'className' | 'autoSubmit' | 'aria-label'> & {
     className?: string;
-    /** Not supported: Base UI names only the first slot from a visible label. */
+    /** Filling the last slot reports completion without submitting the form. */
+    autoSubmit?: never;
+    /** Name the code with Field.Label or Root aria-labelledby. */
     'aria-label'?: never;
     /**
      * Returns the accessible name of a slot after the first, for example
@@ -78,6 +79,7 @@ const Root = withLism(
       <SlotNamingContext.Provider value={naming}>
         <BaseOTPField.Root
           {...props}
+          autoSubmit={false}
           ref={ref}
           className={withClassName('ui-input-otp', className)}
         />

@@ -53,7 +53,7 @@ async function verifyKeyboardPaste(page: Page) {
   // Typing to completion reports the value once and does not submit.
   await page.keyboard.type('234');
   await expect.poll(values, { timeout }).toEqual(['1', '2', '3', '4']);
-  await expect(events).toContainText('complete:1234', { timeout });
+  await expect(events).toHaveText('["complete:1234"]', { timeout });
   // Tab leaves the code; the group is a single tab stop.
   await page.keyboard.press('Tab');
   await expect(slots.nth(3)).not.toBeFocused({ timeout });
@@ -63,7 +63,14 @@ async function verifyKeyboardPaste(page: Page) {
   await slots.nth(0).focus();
   await page.keyboard.press('ControlOrMeta+V');
   await expect.poll(values, { timeout }).toEqual(['9', '8', '7', '6']);
-  await expect(events).toContainText('complete:9876', { timeout });
+  await expect(events).toHaveText('["complete:1234","complete:9876"]', {
+    timeout,
+  });
+  await section.getByRole('button', { name: 'Submit code' }).click();
+  await expect(events).toHaveText(
+    '["complete:1234","complete:9876","submit"]',
+    { timeout },
+  );
   await expect(group).toBeVisible({ timeout });
 }
 

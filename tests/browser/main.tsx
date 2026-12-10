@@ -142,6 +142,7 @@ function SelectStates() {
       <Button>Before select</Button>
       <form aria-label="Select form">
         <Select.Root
+          {...({ multiple: true } as Record<string, unknown>)}
           name="theme"
           defaultValue="system"
           items={selectThemes}
@@ -185,26 +186,36 @@ const slotLabel = (position: number, length: number) =>
 
 function InputOTPStates() {
   const [events, setEvents] = useState<string[]>([]);
+  const formEvents = {
+    onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setEvents((previous) => [...previous, 'submit']);
+    },
+  };
   return (
     <section aria-label="Input OTP">
       <Button>Before code</Button>
-      <Field.Root>
-        <Field.Label>Verification code</Field.Label>
-        <InputOTP.Root
-          name="code"
-          length={4}
-          getSlotLabel={slotLabel}
-          onValueComplete={(value) =>
-            setEvents((previous) => [...previous, `complete:${value}`])
-          }
-        >
-          <InputOTP.Slot />
-          <InputOTP.Slot />
-          <InputOTP.Separator />
-          <InputOTP.Slot />
-          <InputOTP.Slot />
-        </InputOTP.Root>
-      </Field.Root>
+      <form aria-label="Verification form" {...formEvents}>
+        <Field.Root>
+          <Field.Label>Verification code</Field.Label>
+          <InputOTP.Root
+            {...({ autoSubmit: true } as Record<string, unknown>)}
+            name="code"
+            length={4}
+            getSlotLabel={slotLabel}
+            onValueComplete={(value) =>
+              setEvents((previous) => [...previous, `complete:${value}`])
+            }
+          >
+            <InputOTP.Slot />
+            <InputOTP.Slot />
+            <InputOTP.Separator />
+            <InputOTP.Slot />
+            <InputOTP.Slot />
+          </InputOTP.Root>
+        </Field.Root>
+        <Button type="submit">Submit code</Button>
+      </form>
       <Field.Root invalid>
         <Field.Label>Backup code</Field.Label>
         <InputOTP.Root
@@ -1015,14 +1026,16 @@ function TooltipStates() {
             </Tooltip.Positioner>
           </Tooltip.Portal>
         </Tooltip.Root>
-        {/* Known-invalid control: Base UI accepts the prop the types omit. */}
+        {/* Simulate a caller without TypeScript. */}
         <Tooltip.Root
           {...({ disableHoverablePopup: true } as Record<string, unknown>)}
         >
-          <Tooltip.Trigger render={<Button />}>Not hoverable</Tooltip.Trigger>
+          <Tooltip.Trigger render={<Button />}>
+            Hoverable through spread
+          </Tooltip.Trigger>
           <Tooltip.Portal>
             <Tooltip.Positioner sideOffset={6}>
-              <Tooltip.Popup>Closes when the pointer leaves</Tooltip.Popup>
+              <Tooltip.Popup>Stays open when the pointer enters</Tooltip.Popup>
             </Tooltip.Positioner>
           </Tooltip.Portal>
         </Tooltip.Root>
