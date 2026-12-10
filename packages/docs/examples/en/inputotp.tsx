@@ -1,9 +1,11 @@
 import { Field, InputOTP, Stack } from '@utakata-ui/react';
+import { useId } from 'react';
 
 const slotLabel = (position: number, length: number) =>
   `Digit ${position} of ${length}`;
 
 export default function InputOTPExample() {
+  const labelId = useId();
   return (
     <Stack style={{ gap: '1.5rem', maxWidth: '24rem' }}>
       <Field.Root>
@@ -21,6 +23,15 @@ export default function InputOTPExample() {
           <InputOTP.Slot />
         </InputOTP.Root>
       </Field.Root>
+      <div id={labelId}>Externally labelled code</div>
+      <InputOTP.Root
+        aria-labelledby={labelId}
+        length={2}
+        getSlotLabel={slotLabel}
+      >
+        <InputOTP.Slot />
+        <InputOTP.Slot />
+      </InputOTP.Root>
       <Field.Root invalid>
         <Field.Label>Confirmation code</Field.Label>
         <InputOTP.Root length={4} defaultValue="1234" getSlotLabel={slotLabel}>
