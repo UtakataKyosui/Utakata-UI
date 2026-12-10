@@ -262,6 +262,24 @@ export const comboboxProps: ComboboxRootProps<string> = { defaultValue: 'apple',
 export const fruit = <Field.Root><Field.Label>Fruit</Field.Label><Combobox.Root {...comboboxProps}><Combobox.InputGroup><Combobox.Input placeholder="Search fruit" /><Combobox.Clear aria-label="Clear" /><Combobox.Trigger aria-label="Show options" /></Combobox.InputGroup><Combobox.Portal><Combobox.Positioner><Combobox.Popup><Combobox.Empty>No fruit found</Combobox.Empty><Combobox.List>{(item: string) => <Combobox.Item key={item} value={item}>{item}<Combobox.ItemIndicator /></Combobox.Item>}</Combobox.List></Combobox.Popup></Combobox.Positioner></Combobox.Portal></Combobox.Root></Field.Root>;
 export const comboboxNamedByContent = <Combobox.Trigger>Show options</Combobox.Trigger>;
 export const comboboxNamedByReference = <Combobox.Clear aria-labelledby="clear-name" />;
+type ComboTriggerProps = ComponentProps<typeof Combobox.Trigger>;
+type ComboClearProps = ComponentProps<typeof Combobox.Clear>;
+function ComboTriggerWrapper(props: ComboTriggerProps) { return <Combobox.Trigger {...props} />; }
+function ComboClearWrapper(props: ComboClearProps) { return <Combobox.Clear {...props} />; }
+const triggerTextProps: ComboTriggerProps = { children: 'Show options' };
+const clearRefProps: ComboClearProps = { 'aria-labelledby': 'clear-name' };
+export const wrappedComboTrigger = <ComboTriggerWrapper {...triggerTextProps} />;
+export const wrappedComboClear = <ComboClearWrapper {...clearRefProps} />;
+export const comboTriggerIcon = <ComboTriggerWrapper aria-label="Options"><svg aria-hidden="true" /></ComboTriggerWrapper>;
+// @ts-expect-error An icon is not sufficient to name the trigger.
+export const comboIconOnly = <Combobox.Trigger><svg aria-hidden="true" /></Combobox.Trigger>;
+// @ts-expect-error Null cannot name the clear button.
+export const comboNull = <Combobox.Clear children={null} />;
+// @ts-expect-error An empty array cannot name the clear button.
+export const comboEmptyArray: ComboClearProps = { children: [] };
+const comboEmptyJsx = { children: <></> };
+// @ts-expect-error A rich child supplied by spread needs an explicit name.
+export const comboUnnamedWrapper = <ComboClearWrapper {...comboEmptyJsx} />;
 // @ts-expect-error Combobox is single-selection only in shipped declarations.
 export const comboboxMultiple: ComboboxRootProps<string> = { multiple: true };
 // @ts-expect-error A single Combobox does not accept an array value in shipped declarations.
@@ -822,6 +840,18 @@ const toastEmptyProps = { id: 'close' };
 export const toastSpreadEmptyClose = <Toast.Close {...toastEmptyProps} />;
 function ToastCloseWrapper(props: ToastCloseProps) { return <Toast.Close {...props} />; }
 export const wrappedToastClose = <ToastCloseWrapper aria-label="Close" />;
+const toastById: ToastCloseProps = { 'aria-labelledby': 'close-label', children: <svg aria-hidden="true" /> };
+export const toastWrappedById = <ToastCloseWrapper {...toastById} />;
+export const toastWrappedText = <ToastCloseWrapper>{'Dismiss'}</ToastCloseWrapper>;
+// @ts-expect-error Null cannot name Close.
+export const toastNullClose = <Toast.Close children={null} />;
+// @ts-expect-error Undefined cannot name Close.
+export const toastUndefinedClose = <Toast.Close children={undefined} />;
+// @ts-expect-error False cannot name Close.
+export const toastBooleanClose: ToastCloseProps = { children: false };
+const toastEmptyFragment = { children: <></> };
+// @ts-expect-error Rich JSX children need an explicit name.
+export const toastFragmentClose = <ToastCloseWrapper {...toastEmptyFragment} />;
 // @ts-expect-error Wrappers must preserve the required name.
 export const wrappedToastCloseInvalid = <ToastCloseWrapper />;
 export const toggleGroupNamed: ToggleGroupRootProps = { 'aria-label': 'Format', multiple: true };

@@ -5,7 +5,6 @@ import {
   type ComponentPropsWithoutRef,
   type ElementType,
   forwardRef,
-  type ReactNode,
 } from 'react';
 import { useAccessibilityRef } from './accessibility.js';
 import { withClassName } from './classNames.js';
@@ -25,12 +24,17 @@ export type ToastActionProps = WithLismProps<
   ToastPartProps<typeof BaseToast.Action>
 >;
 
-/** Close needs visible text or an explicit name; an empty button is a type error. */
+/**
+ * Use a plain text or numeric child for the visible name. With rich children
+ * such as icons or JSX wrappers, supply aria-label or aria-labelledby.
+ * Verify that the rendered name is meaningful and any referenced ID exists.
+ */
 export type ToastCloseAccessibilityProps =
-  | { children: ReactNode }
+  | { children: string | number }
   | { 'aria-label': string }
   | { 'aria-labelledby': string };
 
+/** Props for the dismiss button, including its accessible name source. */
 export type ToastCloseProps = WithLismProps<
   ToastPartProps<typeof BaseToast.Close> & ToastCloseAccessibilityProps
 >;
@@ -143,8 +147,8 @@ const Action = withLism(
 
 /**
  * Base UI hides Close from assistive technology until the viewport is expanded
- * or the button is focused, so its name is enforced by type rather than by
- * development diagnostics.
+ * or the button is focused. Verify the computed name in the expanded or
+ * focused state.
  */
 const Close = withLism(
   forwardRef<HTMLButtonElement, ToastCloseProps>(function ToastClose(
