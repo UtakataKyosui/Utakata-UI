@@ -185,6 +185,8 @@ const slotLabel = (position: number, length: number) =>
   `Digit ${position} of ${length}`;
 
 function InputOTPStates() {
+  const externalLabelId = useId();
+  const externalHintId = useId();
   const [events, setEvents] = useState<string[]>([]);
   const formEvents = {
     onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
@@ -238,6 +240,22 @@ function InputOTPStates() {
           <InputOTP.Slot />
         </InputOTP.Root>
       </Field.Root>
+      <div id={externalLabelId}>Externally labelled code</div>
+      <div id={externalHintId}>Enter two digits</div>
+      <InputOTP.Root
+        aria-labelledby={externalLabelId}
+        length={2}
+        getSlotLabel={slotLabel}
+      >
+        <InputOTP.Slot
+          {...({
+            'aria-label': 'Override',
+            'aria-labelledby': externalHintId,
+          } as Record<string, unknown>)}
+          aria-describedby={externalHintId}
+        />
+        <InputOTP.Slot />
+      </InputOTP.Root>
       <Button>After code</Button>
       <output aria-label="Input OTP events">{JSON.stringify(events)}</output>
     </section>
