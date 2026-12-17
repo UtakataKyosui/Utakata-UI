@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "requirement.accessible_components": {
+      "verifier_symbols": {
+        "packages::react::src::tests::diagnostics.test::development_accessibility_diagnostics::warns_for_missing_names_on_each_public_control_without_crashing": {
+          "file": "packages/react/src/tests/diagnostics.test.tsx",
+          "body_hash": "8446a24a34c3b910e406ed94f8b715aff46527243615a302d987cfd3bfe38d5a"
+        }
+      }
+    },
+    "requirement.source_distribution": {
+      "verifier_symbols": {
+        "packages::cli::src::a11y::check.test::wcag_color_checks::requires_a_declared_visible_cue_for_meaningful_colors": {
+          "file": "packages/cli/src/a11y/check.test.ts",
+          "body_hash": "8c6b81564843583652d270f01dad17c51198dc80120cd85ac7bc07227baf7ae8"
+        },
+        "packages::cli::src::a11y::check.test::wcag_color_checks::uses_the_unrounded_ratio_for_the_aa_threshold": {
+          "file": "packages/cli/src/a11y/check.test.ts",
+          "body_hash": "11e411a92180bb383d8309bfa0c9cc4c8acbc111b4a90ce7e2b32ea9501e354e"
+        }
+      }
+    },
+    "requirement.typed_request_feedback": {
+      "verifier_symbols": {
+        "packages::react::src::tests::request.test::matchrequest::rejects_an_unknown_status_from_untyped_callers": {
+          "file": "packages/react/src/tests/request.test.tsx",
+          "body_hash": "1f9667487e3ad99f43d0aab5aba15d15a0fee9344254bb338596ca6efe959722"
+        }
+      }
+    },
+    "invariant.jsdoc_baseline_only_shrinks": {
+      "verifier_symbols": {
+        "packages::react::src::tests::public-api-jsdoc.test::public_api_jsdoc::allows_the_baseline_only_to_shrink": {
+          "file": "packages/react/src/tests/public-api-jsdoc.test.tsx",
+          "body_hash": "14fe0687d347f30f186c877daa34b8bee4889c290b32f855efdc56580bf67372"
+        },
+        "packages::react::src::tests::public-api-jsdoc.test::public_api_jsdoc::documents_every_own_public_export_that_is_not_in_the_shrinking_baseline": {
+          "file": "packages/react/src/tests/public-api-jsdoc.test.tsx",
+          "body_hash": "144b5b59c80993f9fa77f0a3f54dc666fb68532fc2e2be23d9e7b3e368038b1d"
+        }
+      }
+    },
+    "invariant.manifest_lists_public_components": {
+      "verifier_symbols": {
+        "packages::react::src::tests::manifest-contract.test::public_manifest_contract::lists_every_public_component": {
+          "file": "packages/react/src/tests/manifest-contract.test.tsx",
+          "body_hash": "c6c58bcf0dc7eae2cdf4620c2e18e7f04e2b038508413865a1ade43a07a408ef"
+        }
+      }
+    },
+    "invariant.unverified_is_not_passed": {
+      "verifier_symbols": {
+        "scripts::ci-gate.test::aggregate_permits_only_irrelevant_skips_every_missing_or_nonpassing_required_gate_fails": {
+          "file": "scripts/ci-gate.test.mjs",
+          "body_hash": "a575d8ec25a719d200cc1e449f9b23108329d986858beed365056a02638c14ff"
+        }
+      }
+    }
+  }
+}
