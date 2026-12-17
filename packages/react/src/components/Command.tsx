@@ -44,6 +44,7 @@ const inputTarget = {
   fix: 'Provide a label element, aria-label or aria-labelledby (for example aria-label="Search commands"). A placeholder is not a name.',
 };
 
+/** Owns the search text and filtering of the inline command list. */
 function Root<Item>(props: CommandRootProps<Item>) {
   // Base UI overloads the generic Items/Item signatures; the omitted keys above
   // make the inline, always-open configuration the only one.
@@ -68,6 +69,7 @@ const Panel = withLism(
   ),
 );
 
+/** Search input with `role="combobox"`; focus stays here while commands are highlighted. */
 const Input = withLism(
   forwardRef<HTMLInputElement, CommandInputProps>(function CommandInput(
     { className, ...props },
@@ -84,6 +86,7 @@ const Input = withLism(
   }),
 );
 
+/** Always-visible listbox of commands, filtered by the input. */
 const List = withLism(
   forwardRef<HTMLDivElement, CommandPartProps<typeof BaseAutocomplete.List>>(
     function CommandList({ className, ...props }, ref) {
@@ -113,6 +116,7 @@ const Empty = withLism(
   ),
 );
 
+/** Section of related commands, named by its GroupLabel. */
 const Group = withLism(
   forwardRef<HTMLDivElement, CommandPartProps<typeof BaseAutocomplete.Group>>(
     function CommandGroup({ className, ...props }, ref) {
@@ -127,6 +131,7 @@ const Group = withLism(
   ),
 );
 
+/** Visible heading that names its Group. */
 const GroupLabel = withLism(
   forwardRef<
     HTMLDivElement,
@@ -142,6 +147,7 @@ const GroupLabel = withLism(
   }),
 );
 
+/** One command (`role="option"`); run it from `onClick` (pointer click and Enter on the highlighted item). */
 const Item = withLism(
   forwardRef<HTMLDivElement, CommandPartProps<typeof BaseAutocomplete.Item>>(
     function CommandItem({ className, ...props }, ref) {
@@ -156,6 +162,7 @@ const Item = withLism(
   ),
 );
 
+/** Visual divider between groups of commands. */
 const Separator = withLism(
   forwardRef<
     HTMLDivElement,
@@ -186,6 +193,48 @@ const Shortcut = withLism(
   ),
 );
 
+/**
+ * A searchable, always-visible list of commands built on Base UI Autocomplete
+ * (inline list), typically hosted in a Dialog as a command palette.
+ *
+ * @remarks
+ * Compose `Root > Panel > Input + Empty + List > Group > (GroupLabel +
+ * Collection > Item)`. There is no popup, Portal, Positioner, open state, form
+ * value or selection: run a command from `Command.Item` `onClick` and decide
+ * whether to close the host. For a palette put Root inside `Dialog.Popup` next
+ * to a `Dialog.Title` and control the Dialog with `open`/`onOpenChange`. The
+ * consumer names the Input (label element, `aria-label` or `aria-labelledby`;
+ * Field.Label does not apply), provides the localized Empty text, the Dialog
+ * title, any shortcut that opens the palette (the list must stay reachable
+ * without it), and announces the result of a command. Enter does not run a
+ * command during IME composition. Use Combobox to choose and submit one value,
+ * Select for a fixed list without search, and DropdownMenu for a small action
+ * menu.
+ *
+ * @example
+ * ```tsx
+ * <Command.Root items={[{ value: 'Actions', items: ['Copy link'] }]}>
+ *   <Command.Panel>
+ *     <Command.Input aria-label="Search commands" placeholder="Search" />
+ *     <Command.Empty>No commands found</Command.Empty>
+ *     <Command.List>
+ *       {(group) => (
+ *         <Command.Group key={group.value} items={group.items}>
+ *           <Command.GroupLabel>{group.value}</Command.GroupLabel>
+ *           <Command.Collection>
+ *             {(item) => (
+ *               <Command.Item key={item} value={item}>
+ *                 {item}
+ *               </Command.Item>
+ *             )}
+ *           </Command.Collection>
+ *         </Command.Group>
+ *       )}
+ *     </Command.List>
+ *   </Command.Panel>
+ * </Command.Root>
+ * ```
+ */
 export const Command = {
   Root,
   Panel,

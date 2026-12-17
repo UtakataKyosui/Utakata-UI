@@ -27,10 +27,12 @@ const triggerTarget = {
   fix: 'Provide a Select.Label, a Field.Label, aria-label, or a valid aria-labelledby. The selected value is not a name.',
 };
 
+/** Owns the selected value and open state; single selection only. */
 function Root<Value>(props: SelectRootProps<Value>) {
   return <BaseSelect.Root {...props} multiple={false} />;
 }
 
+/** Visible label that names the Trigger. */
 const Label = withLism(
   forwardRef<HTMLDivElement, SelectPartProps<typeof BaseSelect.Label>>(
     function SelectLabel({ className, ...props }, ref) {
@@ -45,6 +47,7 @@ const Label = withLism(
   ),
 );
 
+/** Button (`role="combobox"`) that opens the listbox; needs a name from Label, Field.Label or ARIA, not from the selected value. */
 const Trigger = withLism(
   forwardRef<HTMLButtonElement, SelectPartProps<typeof BaseSelect.Trigger>>(
     function SelectTrigger({ className, ...props }, ref) {
@@ -60,6 +63,7 @@ const Trigger = withLism(
   ),
 );
 
+/** Shows the selected item's label (or a placeholder) inside the Trigger. */
 const Value = withLism(
   forwardRef<HTMLSpanElement, SelectPartProps<typeof BaseSelect.Value>>(
     function SelectValue({ className, ...props }, ref) {
@@ -74,6 +78,7 @@ const Value = withLism(
   ),
 );
 
+/** Decorative indicator inside the Trigger. */
 const Icon = withLism(
   forwardRef<HTMLSpanElement, SelectPartProps<typeof BaseSelect.Icon>>(
     function SelectIcon({ className, children = null, ...props }, ref) {
@@ -92,6 +97,7 @@ const Icon = withLism(
   ),
 );
 
+/** Positions the Popup relative to the Trigger. */
 const Positioner = withLism(
   forwardRef<HTMLDivElement, SelectPartProps<typeof BaseSelect.Positioner>>(
     function SelectPositioner({ className, ...props }, ref) {
@@ -106,6 +112,7 @@ const Positioner = withLism(
   ),
 );
 
+/** Surface that contains the List. */
 const Popup = withLism(
   forwardRef<HTMLDivElement, SelectPartProps<typeof BaseSelect.Popup>>(
     function SelectPopup({ className, ...props }, ref) {
@@ -120,6 +127,7 @@ const Popup = withLism(
   ),
 );
 
+/** Listbox of options. */
 const List = withLism(
   forwardRef<HTMLDivElement, SelectPartProps<typeof BaseSelect.List>>(
     function SelectList({ className, ...props }, ref) {
@@ -134,6 +142,7 @@ const List = withLism(
   ),
 );
 
+/** One selectable option (`role="option"`). */
 const Item = withLism(
   forwardRef<HTMLElement, SelectPartProps<typeof BaseSelect.Item>>(
     function SelectItem({ className, ...props }, ref) {
@@ -148,6 +157,7 @@ const Item = withLism(
   ),
 );
 
+/** Text of an Item; the label shown in the Value once selected. */
 const ItemText = withLism(
   forwardRef<HTMLDivElement, SelectPartProps<typeof BaseSelect.ItemText>>(
     function SelectItemText({ className, ...props }, ref) {
@@ -162,6 +172,7 @@ const ItemText = withLism(
   ),
 );
 
+/** Glyph marking the selected Item, so selection is not shown by color alone. */
 const ItemIndicator = withLism(
   forwardRef<HTMLSpanElement, SelectPartProps<typeof BaseSelect.ItemIndicator>>(
     function SelectItemIndicator({ className, ...props }, ref) {
@@ -176,6 +187,7 @@ const ItemIndicator = withLism(
   ),
 );
 
+/** Section of related Items, named by a GroupLabel. */
 const Group = withLism(
   forwardRef<HTMLDivElement, SelectPartProps<typeof BaseSelect.Group>>(
     function SelectGroup({ className, ...props }, ref) {
@@ -190,6 +202,7 @@ const Group = withLism(
   ),
 );
 
+/** Visible heading that names its Group. */
 const GroupLabel = withLism(
   forwardRef<HTMLDivElement, SelectPartProps<typeof BaseSelect.GroupLabel>>(
     function SelectGroupLabel({ className, ...props }, ref) {
@@ -204,6 +217,41 @@ const GroupLabel = withLism(
   ),
 );
 
+/**
+ * A single-selection select built on Base UI Select with a portalled listbox
+ * popup.
+ *
+ * @remarks
+ * Compose `Root > Label + Trigger (Value + optional Icon)`, then
+ * `Portal > Positioner > Popup > List > Item > ItemText`; use Group and
+ * GroupLabel for sections. Pass `items` (value/label pairs) to Root so the
+ * Trigger shows the selected label before the popup has opened. Selection is
+ * single only. The consumer provides the Trigger's name (Select.Label,
+ * Field.Label, `aria-label` or a valid `aria-labelledby`; the selected value or
+ * placeholder is not a name); development diagnostics warn when none is found.
+ * Use NativeSelect to keep the native platform picker.
+ *
+ * @example
+ * ```tsx
+ * <Select.Root items={[{ value: 'jp', label: 'Japan' }]}>
+ *   <Select.Label>Country</Select.Label>
+ *   <Select.Trigger>
+ *     <Select.Value />
+ *   </Select.Trigger>
+ *   <Select.Portal>
+ *     <Select.Positioner>
+ *       <Select.Popup>
+ *         <Select.List>
+ *           <Select.Item value="jp">
+ *             <Select.ItemText>Japan</Select.ItemText>
+ *           </Select.Item>
+ *         </Select.List>
+ *       </Select.Popup>
+ *     </Select.Positioner>
+ *   </Select.Portal>
+ * </Select.Root>
+ * ```
+ */
 export const Select = {
   Root,
   Label,

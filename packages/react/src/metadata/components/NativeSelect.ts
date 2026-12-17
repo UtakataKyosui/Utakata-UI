@@ -70,4 +70,5 @@ export const nativeSelectManifest = {
     'Keeps native select semantics, platform pickers and keyboard selection. The arrow is decorative (aria-hidden, pointer-events: none). Consumers provide a visible label and meaningful option text.',
 } as const;
 
+/** Size of a NativeSelect: `sm`, `md` (default) or `lg`; derived from the manifest. */
 export type NativeSelectSize = (typeof nativeSelectManifest.sizes)[number];

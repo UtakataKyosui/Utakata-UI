@@ -59,4 +59,5 @@ export const skeletonManifest = {
     'Renders aria-hidden="true" without status semantics. The consumer announces loading once with a status text and toggles aria-busy on the region. The animation is CSS-only and stops under prefers-reduced-motion.',
 } as const;
 
+/** Shape of a Skeleton placeholder: `rect` (default) or `circle`; derived from the manifest. */
 export type SkeletonShape = (typeof skeletonManifest.shapes)[number];

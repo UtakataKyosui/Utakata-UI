@@ -75,4 +75,5 @@ export const spinnerManifest = {
     'Non-decorative: role="status" with a visually hidden label; the ring is aria-hidden. decorative omits the status and label. Under prefers-reduced-motion the rotation stops and the ring stays as a static shape. Announcement timing depends on the screen reader.',
 } as const;
 
+/** Size of a Spinner: `sm`, `md` (default) or `lg`; derived from the manifest. */
 export type SpinnerSize = (typeof spinnerManifest.sizes)[number];
