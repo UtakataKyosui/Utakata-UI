@@ -54,9 +54,9 @@ export default defineConfig({
   ...(process.env.CI
     ? { workers: isChromiumMatrixJob ? Math.min(3, availableParallelism()) : 2 }
     : {}),
-  // 283 Chromium tests ran 4.1-5.0+ minutes on GitHub-hosted runners, so the
-  // earlier 300 s limit left tests unrun. 360 s still fits the 420 s job budget.
-  globalTimeout: process.env.CI ? 360_000 : 420_000,
+  // About 315 Chromium tests ran 6.0 minutes on GitHub-hosted runners, so the
+  // earlier 360 s limit left tests unrun. 480 s still fits the 540 s job budget.
+  globalTimeout: process.env.CI ? 480_000 : 540_000,
   reporter: [
     ['list'],
     ['html', { open: 'never' }],

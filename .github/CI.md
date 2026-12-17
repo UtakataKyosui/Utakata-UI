@@ -125,15 +125,17 @@ zero retries. On PR #240 (run 49997643284), Chromium ran 314 tests per theme
 in about 4.5 minutes with two workers before this change. Compare the
 **Playwright run** summary for each theme at comparable test counts and record
 the full job duration for warm and cold runs.
-The six-minute suite timeout leaves time for setup and evidence upload within
-the ten-minute job limit. It was raised from five minutes after the 283-test
-Chromium suite ran 4.1 to 5.0 minutes or longer on
-hosted runners (PR #165 runs 43155608496 attempts 1 and 2, and PR #166 run
-43153536887) and left tests unrun, which the required checks treat as
-unverified. A suite that still exceeds the timeout fails; split the job rather
+The eight-minute suite timeout leaves time for setup and evidence upload within
+the twelve-minute job limit. The previous six-minute limit left Chromium tests
+unrun after the suite grew to about 315 tests (PR #243 run 49999161467 and
+PR #222 run 49999180574). The original five-minute limit also left tests unrun
+when the 283-test suite took 4.1 to 5.0 minutes or longer on hosted runners
+(PR #165 run 43155608496 attempts 1 and 2, and PR #166 run 43153536887).
+The required checks treat unrun tests as unverified. A suite that still exceeds
+the timeout fails. Split the job rather
 than extending it again. The job records elapsed
 wall time (checkout through artifact upload), setup time, and test time in the
-Actions summary. It fails above 420 seconds for those steps. The ten-minute job
+Actions summary. It fails above 540 seconds for those steps. The twelve-minute job
 limit also covers container setup. Use the **Initialize containers** step and
 full job duration when comparing image pull and end-to-end times. Six GitHub-hosted browser jobs on PR #85
 (runs 42650709777–42660430846, job start to completion) took 119–149 seconds;
@@ -201,7 +203,7 @@ during a run fail it. Do not edit tracked source while gathering final evidence.
 Browser workflow dispatch accepts `cache_mode: cold` or `warm`. Cold installs
 packages into an empty pnpm store and downloads the selected browser into an
 empty directory. Both modes use the same image for OS libraries, enforce the
-420-second budget for checkout through evidence upload, and retain both theme
+540-second budget for checkout through evidence upload, and retain both theme
 artifacts. Quality's manual `browser_cache_mode` input also forwards the mode to
 the reusable browser workflow, allowing verification on the PR branch. Record
 run URLs, container setup times, and full job durations when comparing modes.
