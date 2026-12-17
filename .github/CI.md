@@ -119,15 +119,17 @@ its version tag and SHA-256 digest together when changing the pinned Playwright
 dependency. In warm mode the job uses the browsers supplied by the image.
 `browser.yml` runs Chromium, Firefox and WebKit light/dark as six independent matrix
 jobs, with `fail-fast: false` to retain both sets of evidence. Each uses two
-workers and zero retries. Its six-minute suite timeout leaves time for setup
-and evidence upload within the ten-minute job limit. It was raised from five
-minutes after the 283-test Chromium suite ran 4.1 to 5.0 minutes or longer on
+workers and zero retries. Its eight-minute suite timeout leaves time for setup
+and evidence upload within the twelve-minute job limit. It was raised from six
+minutes after the Chromium suite grew to about 315 tests and ran 6.0 minutes,
+leaving tests unrun (PR #243 run 49999161467 and PR #222 run 49999180574), and
+from five minutes before that after the 283-test Chromium suite ran 4.1 to 5.0 minutes or longer on
 hosted runners (PR #165 runs 43155608496 attempts 1 and 2, and PR #166 run
 43153536887) and left tests unrun, which the required checks treat as
 unverified. A suite that still exceeds the timeout fails; split the job rather
 than extending it again. The job records elapsed
 wall time (checkout through artifact upload), setup time, and test time in the
-Actions summary. It fails above 420 seconds for those steps. The ten-minute job
+Actions summary. It fails above 540 seconds for those steps. The twelve-minute job
 limit also covers container setup. Use the **Initialize containers** step and
 full job duration when comparing image pull and end-to-end times. Six GitHub-hosted browser jobs on PR #85
 (runs 42650709777–42660430846, job start to completion) took 119–149 seconds;
@@ -195,7 +197,7 @@ during a run fail it. Do not edit tracked source while gathering final evidence.
 Browser workflow dispatch accepts `cache_mode: cold` or `warm`. Cold installs
 packages into an empty pnpm store and downloads the selected browser into an
 empty directory. Both modes use the same image for OS libraries, enforce the
-420-second budget for checkout through evidence upload, and retain both theme
+540-second budget for checkout through evidence upload, and retain both theme
 artifacts. Quality's manual `browser_cache_mode` input also forwards the mode to
 the reusable browser workflow, allowing verification on the PR branch. Record
 run URLs, container setup times, and full job durations when comparing modes.

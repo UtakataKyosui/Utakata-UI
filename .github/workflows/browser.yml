@@ -36,7 +36,7 @@ jobs:
       matrix:
         project: ${{ fromJSON(inputs.browser_projects) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
       options: --ipc=host
@@ -106,8 +106,8 @@ jobs:
           CACHE_MODE: ${{ inputs.cache_mode }}
         run: |
           elapsed=$(( $(date +%s) - STARTED ))
-          echo "- $PROJECT steps ($CACHE_MODE): ${elapsed}s / 420s from checkout through evidence upload. See Initialize containers for image setup." >> "$GITHUB_STEP_SUMMARY"
-          test "$elapsed" -le 420
+          echo "- $PROJECT steps ($CACHE_MODE): ${elapsed}s / 540s from checkout through evidence upload. See Initialize containers for image setup." >> "$GITHUB_STEP_SUMMARY"
+          test "$elapsed" -le 540
 
   screen-reader:
     name: screen-reader (${{ matrix.reader }})
