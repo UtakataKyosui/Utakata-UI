@@ -242,5 +242,6 @@ export type ButtonVariant =
 export type ButtonSize =
   (typeof componentManifest.components.Button.sizes)[number];
 export type KbdSize = (typeof componentManifest.components.Kbd.sizes)[number];
+/** Directions accepted by Separator's `orientation` prop; derived from the manifest. */
 export type SeparatorOrientation =
   (typeof componentManifest.components.Separator.orientations)[number];
