@@ -27,9 +27,6 @@
     "type:KbdProps",
     "type:KbdSize",
     "type:NativeSelectSize",
-    "type:QualityCheck",
-    "type:QualityResult",
-    "type:QualityRule",
     "type:ResizableOrientation",
     "type:ScrollAreaProps",
     "type:SeparatorOrientation",
@@ -56,9 +53,6 @@
     "value:Sheet",
     "value:Sidebar",
     "value:Slider",
-    "value:Switch",
-    "value:componentManifest",
-    "value:formatQualityReport",
-    "value:qualityRules"
+    "value:Switch"
   ]
 }
