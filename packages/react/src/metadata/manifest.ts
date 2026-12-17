@@ -241,6 +241,7 @@ export type ButtonVariant =
 /** Size names accepted by Button's `size` prop; derived from the manifest. */
 export type ButtonSize =
   (typeof componentManifest.components.Button.sizes)[number];
+/** Sizes accepted by Kbd's `size` prop; derived from the manifest. */
 export type KbdSize = (typeof componentManifest.components.Kbd.sizes)[number];
 export type SeparatorOrientation =
   (typeof componentManifest.components.Separator.orientations)[number];
