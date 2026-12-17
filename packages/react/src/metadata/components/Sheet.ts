@@ -140,4 +140,5 @@ export const sheetManifest = {
     'Base UI manages the modal dialog role, focus trapping, scroll lock, Escape and backdrop dismissal and focus restoration; Sheet adds only edge placement, scrolling and a slide transition that prefers-reduced-motion removes. Consumers supply the Title, a useful Description, a Close control and the content. side must be one of the four edges and modal cannot be set at typecheck time; the accessible name needs development diagnostics and axe checks.',
 } as const;
 
+/** Viewport edges a Sheet can attach to via `Sheet.Popup`'s `side`; derived from the manifest. */
 export type SheetSide = (typeof sheetManifest.sides)[number];
