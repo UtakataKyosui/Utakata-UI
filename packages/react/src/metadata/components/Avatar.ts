@@ -68,4 +68,10 @@ export const avatarManifest = {
     'Base UI renders the img only after it loads, so assistive technology gets either the image alt or the Fallback text. alt is required by type; alt="" marks a decorative image. Consumers ensure Fallback text identifies the same person.',
 } as const;
 
+/**
+ * Preset sizes of {@link Avatar}.Root: `'sm'` (2rem), `'md'` (2.5rem) or `'lg'` (3.5rem).
+ *
+ * @remarks
+ * Set `--ui-avatar-size` to override the size with a custom value.
+ */
 export type AvatarSize = (typeof avatarManifest.sizes)[number];
