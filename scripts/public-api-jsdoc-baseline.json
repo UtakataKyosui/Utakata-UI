@@ -63,9 +63,6 @@
     "type:NativeSelectSize",
     "type:PaginationEllipsisProps",
     "type:PaginationLinkProps",
-    "type:QualityCheck",
-    "type:QualityResult",
-    "type:QualityRule",
     "type:RadioGroupIndicatorProps",
     "type:RadioGroupItemProps",
     "type:RadioGroupOrientation",
@@ -121,9 +118,6 @@
     "value:Tabs",
     "value:Toast",
     "value:ToggleGroup",
-    "value:Tooltip",
-    "value:componentManifest",
-    "value:formatQualityReport",
-    "value:qualityRules"
+    "value:Tooltip"
   ]
 }
