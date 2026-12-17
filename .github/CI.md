@@ -32,8 +32,11 @@ against GitHub's run head. When a PR's tested merge tree differs from its head,
 only gates whose hashes match the head are authenticated; `whole` evidence then
 does not apply. Only an authenticated gate can supply a pass. A run without an
 evidence artifact, or whose head commit cannot be fetched, is ignored: it
-neither supplies a pass nor invalidates one. Artifact download, API or identity
-errors run the gates. A newer failed gate with a matching declared hash
+neither supplies a pass nor invalidates one. If the run list is unavailable,
+Quality runs full gates. Errors fetching or validating an individual record
+are logged with the run and attempt. The affected run's verified head inputs
+block older passes with matching hashes while unrelated records stay eligible.
+A newer failed gate with a matching declared hash
 invalidates an older green result, even when unauthenticated. A job timeout
 reports `cancelled`, so a `cancelled` or `missing` gate also invalidates, except
 in a first attempt whose overall conclusion is `cancelled` (superseded by a

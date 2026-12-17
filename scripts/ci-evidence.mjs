@@ -229,7 +229,9 @@ function validateJobResults(proof, jobs) {
         result,
       )
     )
-      throw new Error('Invalid CI evidence result.');
+      throw new Error(
+        `Invalid CI evidence result for ${gate}: ${JSON.stringify(result)?.slice(0, 80)}.`,
+      );
     if (result !== 'success') continue;
     const names =
       gate === 'browser' ? plannedBrowserJobs(proof) : [jobName(gate)];
@@ -430,9 +432,13 @@ export function listRuns(repository, request = api, now = Date.now()) {
 // are downloaded, with explicit origin, attempt, coverage and expiry checks.
 // Network reads run concurrently; Git verification runs serially afterwards.
 export async function readEvidence(repository) {
-  const fetched = await mapLimit(listRuns(repository), 8, (run) =>
-    fetchRecord(run, repository),
-  );
+  const fetched = await mapLimit(listRuns(repository), 8, async (run) => {
+    try {
+      return await fetchRecord(run, repository);
+    } catch (error) {
+      return { run, error };
+    }
+  });
   const hashes = new Map();
   return fetched
     .filter(Boolean)
@@ -489,14 +495,14 @@ async function fetchRecord(original, repository) {
   }
   const [proof, { jobs }] = await Promise.all([
     downloadProof(run, repository, artifact.name),
-    apiAsync(`repos/${repository}/actions/runs/${run.id}/jobs?per_page=100`),
+    apiAsync(
+      `repos/${repository}/actions/runs/${run.id}/attempts/${run.run_attempt}/jobs?per_page=100`,
+    ),
   ]);
   return { run, proof, jobs };
 }
 
-// A record that cannot be authenticated neither supplies a pass nor
-// invalidates one. Download, API and forged-artifact errors still fail closed.
-function verifyRecord({ run, proof, jobs }, repository, hashes) {
+function verifyRecord({ run, proof, jobs, error }, repository, hashes) {
   if (!hashes.has(run.head_sha))
     hashes.set(
       run.head_sha,
@@ -506,13 +512,42 @@ function verifyRecord({ run, proof, jobs }, repository, hashes) {
     console.log(`Run ${run.id}: head ${run.head_sha} unavailable; ignored.`);
     return null;
   }
-  return validateRecord({
+  return resolveRunEvidence({
     run,
     proof,
+    jobs,
+    error,
     repository,
     sourceInputs: hashes.get(run.head_sha),
-    jobs,
   });
+}
+
+export function resolveRunEvidence({ error, now = Date.now(), ...record }) {
+  try {
+    if (error) throw error;
+    return validateRecord({ ...record, now });
+  } catch (failure) {
+    const { run, sourceInputs } = record;
+    console.log(
+      `CI evidence run ${run.id} attempt ${run.run_attempt} unavailable: ${failure.message}`,
+    );
+    // Keep unknown outcomes in chronological order so they block older passes
+    // for the same inputs. Only independently computed hashes are usable here.
+    return {
+      runId: run.id,
+      expiresAt: new Date(now + maxReuseAgeMs).toISOString(),
+      fingerprints: sourceInputs,
+      authenticated: [],
+      complete: false,
+      successful: false,
+      results: Object.fromEntries(
+        evidenceGates.map((gate) => [gate, 'missing']),
+      ),
+      browserJobs: Object.fromEntries(
+        browserJobNames.map((name) => [name, 'missing']),
+      ),
+    };
+  }
 }
 
 // Deleted or squash-merged branch heads are usually still fetchable by SHA.

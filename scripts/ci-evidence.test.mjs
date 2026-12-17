@@ -17,6 +17,7 @@ import {
   fingerprintsForEntries,
   listRuns,
   releaseEvidence,
+  resolveRunEvidence,
   selectEvidence,
   trustedRun,
   validateRecord,
@@ -103,6 +104,40 @@ const withBrowserJob = (conclusion, name = browserJobNames[0]) =>
   jobs
     .filter((job) => job.name !== name)
     .concat(conclusion === undefined ? [] : [{ name, conclusion }]);
+
+test('a broken run blocks matching older evidence and preserves browser reuse', () => {
+  const sourceInputs = {
+    ...inputs,
+    whole: 'a'.repeat(64),
+    checks: 'b'.repeat(64),
+    build: 'c'.repeat(64),
+    docs: 'd'.repeat(64),
+    browser: 'e'.repeat(64),
+  };
+  const passing = record();
+  for (const broken of [
+    { proof: { ...proof, results: { ...results, unit: 'timed_out' } }, jobs },
+    { error: new Error('artifact API unavailable') },
+  ]) {
+    const unknown = resolveRunEvidence({
+      ...broken,
+      run,
+      repository,
+      sourceInputs,
+      now,
+    });
+    const reuse = selectEvidence(needed, inputs, [unknown, passing], now);
+    assert.deepEqual(Object.keys(reuse), [
+      'checks',
+      'build',
+      'docs',
+      ...browserKeys,
+    ]);
+    assert.equal(findWholeProof(inputs, [unknown, passing], now).runId, 12);
+    assert.equal(findWholeProof(sourceInputs, [unknown], now), undefined);
+    assert.deepEqual(select(needed, sourceInputs, [unknown], now), {});
+  }
+});
 
 test('same-repository PR results reuse independent gates and the same tested tree after merge', () => {
   const source = record();
