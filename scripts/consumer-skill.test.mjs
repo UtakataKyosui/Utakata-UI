@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 // The consumer Skill is installed on its own into other applications by
 // `npx skills` / `gh skill`, so it must not depend on this repository.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const skillDirectory = join(root, 'skills/utakata-ui');
+const skillDirectory = join(root, 'packages/react/skills/utakata-ui');
 
 function files(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
