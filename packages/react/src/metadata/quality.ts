@@ -49,6 +49,17 @@ import { toggleQualityRules } from './components/Toggle.js';
 import { toggleGroupQualityRules } from './components/ToggleGroup.js';
 import { tooltipQualityRules } from './components/Tooltip.js';
 
+/**
+ * One accessibility quality requirement for a component, as listed in the manifest.
+ *
+ * @remarks
+ * `verification` says how the rule is checked: `automated` (jsdom/axe),
+ * `browser` (real browser gate) or `manual` (human or assistive-technology
+ * review that is never reported as passed). `severity` is `error` or `warning`.
+ * `applicability`, `residual` and `criteria` (WCAG success criteria) are
+ * optional and state the scope, the part that remains unchecked and the
+ * related criteria. Rule `id`s must be unique within one evaluation.
+ */
 export interface QualityRule {
   id: string;
   requirement: string;
@@ -61,6 +72,17 @@ export interface QualityRule {
   criteria?: readonly string[];
 }
 
+/**
+ * Quality rules grouped by component name, plus a `shared` group that applies
+ * across components.
+ *
+ * @remarks
+ * The same rules appear in {@link componentManifest} as each component's
+ * `qualityRules` and as `sharedQualityRules`. Pass a group (or a combination)
+ * to `evaluateQuality` together with checks keyed by rule `id`. The rules
+ * describe requirements and what is verified; they do not by themselves make a
+ * consumer's application conformant.
+ */
 export const qualityRules = {
   Button: [
     {
@@ -431,11 +453,26 @@ export const qualityRules = {
   ],
 } as const satisfies Record<string, readonly QualityRule[]>;
 
+/**
+ * A {@link QualityRule} together with its evaluation outcome.
+ *
+ * @remarks
+ * `status` is `passed` only when an automated or browser check ran and did not
+ * throw. It is `failed` when the check threw (the message is in `detail`) and
+ * `unverified` when the rule is manual or no check was supplied.
+ */
 export interface QualityResult extends QualityRule {
   status: 'passed' | 'failed' | 'unverified';
   detail?: string;
 }
 
+/**
+ * A check for one {@link QualityRule}: it passes by returning (or resolving)
+ * and fails by throwing or rejecting.
+ *
+ * @remarks
+ * The thrown error's message becomes `detail` on the {@link QualityResult}.
+ */
 export type QualityCheck = () => void | Promise<void>;
 
 async function evaluateRule(
@@ -485,6 +522,14 @@ export async function evaluateQuality(
   };
 }
 
+/**
+ * Formats evaluation results as plain text, one entry per rule.
+ *
+ * @remarks
+ * Each entry shows `[status] [severity] id: requirement`, the failure `detail`
+ * when present, and a `Fix / review:` line with the rule's remediation.
+ * Results are joined by newlines; an empty list yields an empty string.
+ */
 export function formatQualityReport(results: readonly QualityResult[]) {
   return results
     .map(
