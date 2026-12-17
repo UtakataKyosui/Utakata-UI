@@ -113,5 +113,6 @@ export const accordionManifest = {
     'Base UI renders triggers as buttons with aria-expanded/aria-controls, labels panels by their trigger, keeps every trigger in the Tab order (Base UI 1.9 has no arrow-key roving for Accordion) and removes closed content from the Tab order. Consumers choose the heading level and wording. Development diagnostics warn about unnamed triggers.',
 } as const;
 
+/** Heading levels accepted by Accordion.Header's `level` prop; derived from the manifest. */
 export type AccordionHeadingLevel =
   (typeof accordionManifest.headingLevels)[number];
