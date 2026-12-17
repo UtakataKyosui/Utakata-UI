@@ -273,8 +273,9 @@ Run `pnpm test:ci`, `actionlint`, and `gh actions-lock --verify` after workflow
 changes. Run `gh actions-lock` whenever adding/changing an Action reference;
 commit `.github/workflows/actions.lock` together with the workflow. The lockfile
 verification workflow remains filtered to workflow changes, plus its scheduled
-upstream verification. Its job must not be made a required check for every PR
-without an always-reporting aggregate.
+upstream verification. It downloads the pinned verifier from its release URL
+and checks its SHA-256 before running full verification. Its job must not be
+made a required check for every PR without an always-reporting aggregate.
 
 Skipped _irrelevant jobs_ are allowed by the aggregate. Skipped required browser
 test cases, incomplete axe results, failed jobs and cancellations are failures.
