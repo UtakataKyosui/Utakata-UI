@@ -102,4 +102,12 @@ export const chartManifest = {
     'A figure named by its figcaption (aria-labelledby) and described by a text summary; the plot is one named image so renderer internals are not read; series are identified by marker shape and visible legend text; all values are available in a native details disclosure with a data table. Consumers supply the caption, description, plot name, table contents and the check that the table equals the plotted data.',
 } as const;
 
+/**
+ * Series number for {@link Chart}.LegendItem and {@link Chart}.Marker: `'1'` to `'6'`.
+ *
+ * @remarks
+ * It selects the color token `--ui-chart-series-N` and a distinct marker shape
+ * (1 circle, 2 square, 3 triangle, 4 diamond, 5 cross, 6 ring). Values are
+ * strings.
+ */
 export type ChartSeries = (typeof chartManifest.series)[number];
