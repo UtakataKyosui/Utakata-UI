@@ -28,10 +28,27 @@ export type BreadcrumbLinkProps = WithLismProps<
 >;
 
 // Optional `never` members also reject these names when props arrive through a spread.
+/**
+ * Props for {@link Breadcrumb}.Page: native `span` props plus Lism props.
+ *
+ * @remarks
+ * Page always renders `aria-current="page"`, so passing `aria-current` is a
+ * type error. Use it once, for the current location; it is not a link.
+ */
 export type BreadcrumbPageProps = WithLismProps<
   Omit<BreadcrumbPartProps<'span'>, 'aria-current'> & { 'aria-current'?: never }
 >;
 
+/**
+ * Props for {@link Breadcrumb}.Separator: native `li` props plus Lism props.
+ *
+ * @remarks
+ * Separator always renders `aria-hidden="true"`, so `aria-hidden` and `role` are
+ * type errors. `children` default to `/`. Place it between Items as a sibling
+ * `li`, never inside a Link.
+ *
+ * @defaultValue `children` is `"/"`.
+ */
 export type BreadcrumbDecorationProps = WithLismProps<
   Omit<BreadcrumbPartProps<'li'>, 'aria-hidden' | 'role'> & {
     'aria-hidden'?: never;
@@ -39,6 +56,7 @@ export type BreadcrumbDecorationProps = WithLismProps<
   }
 >;
 
+/** Named `nav` landmark wrapping the list; labelled "パンくずリスト" unless `aria-labelledby` is set. */
 const Root = withLism(
   forwardRef<HTMLElement, BreadcrumbRootProps>(function BreadcrumbRoot(
     { className, ...props },
@@ -55,6 +73,7 @@ const Root = withLism(
   }),
 );
 
+/** Ordered list (`ol`) of Items and Separators. */
 const List = withLism(
   forwardRef<HTMLOListElement, BreadcrumbPartProps<'ol'>>(
     function BreadcrumbList({ className, children, ...props }, ref) {
@@ -71,6 +90,7 @@ const List = withLism(
   ),
 );
 
+/** One level of the hierarchy (`li`), holding a Link, the Page or an Ellipsis. */
 const Item = withLism(
   forwardRef<HTMLLIElement, BreadcrumbPartProps<'li'>>(function BreadcrumbItem(
     { className, ...props },
@@ -86,7 +106,7 @@ const Item = withLism(
   }),
 );
 
-/** Composes with router links through Base UI's `render` prop. */
+/** Link to an ancestor level (`a`); needs `href` or a `render` element, e.g. a router link. */
 const Link = withLism(
   forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(function BreadcrumbLink(
     { className, render, ...props },
@@ -158,4 +178,29 @@ const Ellipsis = withLism(
   }),
 );
 
+/**
+ * A named navigation landmark showing the current location within a hierarchy.
+ *
+ * @remarks
+ * Compose `Root > List > Item` (a `Link` or the single `Page`), with `Separator`
+ * as a sibling `li` between Items. Separator and Ellipsis are `aria-hidden` and
+ * not focusable; Ellipsis does not expand collapsed levels, so provide another
+ * route to them if needed. The consumer supplies link text and a unique landmark
+ * label when a page has several navigations.
+ *
+ * @example
+ * ```tsx
+ * <Breadcrumb.Root>
+ *   <Breadcrumb.List>
+ *     <Breadcrumb.Item>
+ *       <Breadcrumb.Link href="/">ホーム</Breadcrumb.Link>
+ *     </Breadcrumb.Item>
+ *     <Breadcrumb.Separator />
+ *     <Breadcrumb.Item>
+ *       <Breadcrumb.Page>設定</Breadcrumb.Page>
+ *     </Breadcrumb.Item>
+ *   </Breadcrumb.List>
+ * </Breadcrumb.Root>
+ * ```
+ */
 export const Breadcrumb = { Root, List, Item, Link, Page, Separator, Ellipsis };
