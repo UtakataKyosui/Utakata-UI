@@ -271,12 +271,51 @@ export const otpNoSlotLabel: InputOTPRootProps = { length: 6 };
 export const otpAutoSubmit: InputOTPRootProps = { length: 6, getSlotLabel: otpSlotLabel, autoSubmit: true };
 // @ts-expect-error InputOTP.Root aria-label would leave the first slot unnamed in shipped declarations.
 export const otpRootLabel: InputOTPRootProps = { length: 6, getSlotLabel: otpSlotLabel, 'aria-label': 'Code' };
+type SlotProps = ComponentProps<typeof InputOTP.Slot>;
+function OTPSlotWrapper(props: SlotProps) { return <InputOTP.Slot {...props} />; }
+export const otpExternalLabel = <InputOTP.Root length={2} getSlotLabel={otpSlotLabel} aria-labelledby="code-label"><OTPSlotWrapper aria-describedby="code-hint" /><InputOTP.Slot /></InputOTP.Root>;
+const slotLabelOverride = { id: 'slot', 'aria-label': 'Override' };
+const slotReferenceOverride = { id: 'slot', 'aria-labelledby': 'override' };
+// @ts-expect-error Slot does not own its accessible name.
+export const otpSlotLabelJsx = <InputOTP.Slot aria-label="Override" />;
+// @ts-expect-error Slot does not own its accessible name.
+export const otpSlotReferenceJsx = <InputOTP.Slot aria-labelledby="override" />;
+// @ts-expect-error Slot does not own its accessible name.
+export const otpSlotLabelObject: SlotProps = { 'aria-label': 'Override' };
+// @ts-expect-error Slot does not own its accessible name.
+export const otpSlotReferenceObject: SlotProps = { 'aria-labelledby': 'override' };
+// @ts-expect-error Spread must preserve the name contract.
+export const otpSlotLabelSpread = <InputOTP.Slot {...slotLabelOverride} />;
+// @ts-expect-error Spread must preserve the name contract.
+export const otpSlotReferenceSpread = <InputOTP.Slot {...slotReferenceOverride} />;
+// @ts-expect-error A wrapper must preserve the name contract.
+export const otpSlotLabelWrapped = <OTPSlotWrapper aria-label="Override" />;
+// @ts-expect-error A wrapper must preserve the name contract.
+export const otpSlotReferenceWrapped = <OTPSlotWrapper aria-labelledby="override" />;
 // @ts-expect-error InputOTP.Root className must be a string in shipped declarations.
 export const otpFunctionClass: InputOTPRootProps = { length: 6, getSlotLabel: otpSlotLabel, className: () => 'x' };
 export const comboboxProps: ComboboxRootProps<string> = { defaultValue: 'apple', name: 'fruit', items: ['apple', 'banana'] };
 export const fruit = <Field.Root><Field.Label>Fruit</Field.Label><Combobox.Root {...comboboxProps}><Combobox.InputGroup><Combobox.Input placeholder="Search fruit" /><Combobox.Clear aria-label="Clear" /><Combobox.Trigger aria-label="Show options" /></Combobox.InputGroup><Combobox.Portal><Combobox.Positioner><Combobox.Popup><Combobox.Empty>No fruit found</Combobox.Empty><Combobox.List>{(item: string) => <Combobox.Item key={item} value={item}>{item}<Combobox.ItemIndicator /></Combobox.Item>}</Combobox.List></Combobox.Popup></Combobox.Positioner></Combobox.Portal></Combobox.Root></Field.Root>;
 export const comboboxNamedByContent = <Combobox.Trigger>Show options</Combobox.Trigger>;
 export const comboboxNamedByReference = <Combobox.Clear aria-labelledby="clear-name" />;
+type ComboTriggerProps = ComponentProps<typeof Combobox.Trigger>;
+type ComboClearProps = ComponentProps<typeof Combobox.Clear>;
+function ComboTriggerWrapper(props: ComboTriggerProps) { return <Combobox.Trigger {...props} />; }
+function ComboClearWrapper(props: ComboClearProps) { return <Combobox.Clear {...props} />; }
+const triggerTextProps: ComboTriggerProps = { children: 'Show options' };
+const clearRefProps: ComboClearProps = { 'aria-labelledby': 'clear-name' };
+export const wrappedComboTrigger = <ComboTriggerWrapper {...triggerTextProps} />;
+export const wrappedComboClear = <ComboClearWrapper {...clearRefProps} />;
+export const comboTriggerIcon = <ComboTriggerWrapper aria-label="Options"><svg aria-hidden="true" /></ComboTriggerWrapper>;
+// @ts-expect-error An icon is not sufficient to name the trigger.
+export const comboIconOnly = <Combobox.Trigger><svg aria-hidden="true" /></Combobox.Trigger>;
+// @ts-expect-error Null cannot name the clear button.
+export const comboNull = <Combobox.Clear children={null} />;
+// @ts-expect-error An empty array cannot name the clear button.
+export const comboEmptyArray: ComboClearProps = { children: [] };
+const comboEmptyJsx = { children: <></> };
+// @ts-expect-error A rich child supplied by spread needs an explicit name.
+export const comboUnnamedWrapper = <ComboClearWrapper {...comboEmptyJsx} />;
 // @ts-expect-error Combobox is single-selection only in shipped declarations.
 export const comboboxMultiple: ComboboxRootProps<string> = { multiple: true };
 // @ts-expect-error A single Combobox does not accept an array value in shipped declarations.
@@ -323,6 +362,17 @@ export const badgeMissingText = <Badge />;
 export const badgeFunctionClass = <Badge className={() => 'x'}>Draft</Badge>;
 export const skeletonProps: SkeletonProps = { shape: 'circle', style: { width: 40 } };
 export const skeleton = <Skeleton {...skeletonProps} />;
+const editableSkeletonProps = { shape: 'circle' as const, contentEditable: true };
+function SkeletonWrapper(props: SkeletonProps) { return <Skeleton {...props} />; }
+export const wrappedDecorativeSkeleton = <SkeletonWrapper shape="rect" />;
+// @ts-expect-error A Skeleton cannot be editable.
+export const editableSkeleton = <Skeleton contentEditable />;
+// @ts-expect-error A spread cannot make a Skeleton editable.
+export const editableSkeletonSpread = <Skeleton {...editableSkeletonProps} />;
+// @ts-expect-error A wrapper cannot make a Skeleton editable.
+export const editableSkeletonWrapper = <SkeletonWrapper {...editableSkeletonProps} />;
+// @ts-expect-error HTML injection could add focusable content.
+export const skeletonWithHtml = <Skeleton dangerouslySetInnerHTML={{ __html: '<button>Hidden</button>' }} />;
 // @ts-expect-error Skeleton shapes are limited to the manifest in shipped declarations.
 export const skeletonUnsupportedShape: SkeletonProps = { shape: 'pill' };
 // @ts-expect-error Skeleton never exposes status semantics in shipped declarations.
@@ -352,6 +402,17 @@ const spinnerNameProps = { 'aria-label': 'Loading' };
 export const spinnerNameSpread = <Spinner {...spinnerNameProps} />;
 function SpinnerWrapper(props: SpinnerProps) { return <Spinner {...props} />; }
 export const wrappedSpinner = <SpinnerWrapper label="Uploading" />;
+const focusableDecoration = { decorative: true as const, tabIndex: 0 };
+const editableDecoration = { decorative: true as const, contentEditable: true };
+export const spinnerStatusNativeProps = <Spinner label="Uploading" tabIndex={-1} contentEditable={false} />;
+// @ts-expect-error A decorative Spinner cannot be a tab stop.
+export const decorativeSpinnerTab = <Spinner decorative tabIndex={0} />;
+// @ts-expect-error A decorative Spinner cannot be editable.
+export const decorativeSpinnerEdit = <Spinner decorative contentEditable />;
+// @ts-expect-error A spread cannot add a focus stop to an aria-hidden indicator.
+export const decorativeSpinnerSpread = <Spinner {...focusableDecoration} />;
+// @ts-expect-error A wrapper cannot make a decorative Spinner editable.
+export const decorativeSpinnerWrapper = <SpinnerWrapper {...editableDecoration} />;
 // @ts-expect-error Wrappers must preserve the decorative and label exclusion.
 export const wrappedSpinnerInvalid = <SpinnerWrapper decorative label="Uploading" />;
 type CardTitleProps = ComponentProps<typeof Card.Title>;
@@ -837,6 +898,18 @@ const toastEmptyProps = { id: 'close' };
 export const toastSpreadEmptyClose = <Toast.Close {...toastEmptyProps} />;
 function ToastCloseWrapper(props: ToastCloseProps) { return <Toast.Close {...props} />; }
 export const wrappedToastClose = <ToastCloseWrapper aria-label="Close" />;
+const toastById: ToastCloseProps = { 'aria-labelledby': 'close-label', children: <svg aria-hidden="true" /> };
+export const toastWrappedById = <ToastCloseWrapper {...toastById} />;
+export const toastWrappedText = <ToastCloseWrapper>{'Dismiss'}</ToastCloseWrapper>;
+// @ts-expect-error Null cannot name Close.
+export const toastNullClose = <Toast.Close children={null} />;
+// @ts-expect-error Undefined cannot name Close.
+export const toastUndefinedClose = <Toast.Close children={undefined} />;
+// @ts-expect-error False cannot name Close.
+export const toastBooleanClose: ToastCloseProps = { children: false };
+const toastEmptyFragment = { children: <></> };
+// @ts-expect-error Rich JSX children need an explicit name.
+export const toastFragmentClose = <ToastCloseWrapper {...toastEmptyFragment} />;
 // @ts-expect-error Wrappers must preserve the required name.
 export const wrappedToastCloseInvalid = <ToastCloseWrapper />;
 export const toggleGroupNamed: ToggleGroupRootProps = { 'aria-label': 'Format', multiple: true };

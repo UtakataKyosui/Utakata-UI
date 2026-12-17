@@ -63,6 +63,16 @@ test('both agents discover the same skills and have valid hook definitions', () 
     for (const groups of Object.values(hooks)) {
       for (const group of groups) {
         for (const hook of group.hooks) {
+          // AEL-managed hooks (`ael hook install claude-code`) need the
+          // external `ael` CLI and Claude Code's full hook input.
+          if (hook.command.includes('# ael-managed-hook:')) {
+            assert.equal(path, '.claude/settings.json');
+            assert.match(
+              hook.command,
+              /^ael hook claude-code (session-start|post-tool-use|stop) # ael-managed-hook:[0-9a-f]+$/,
+            );
+            continue;
+          }
           const result = spawnSync(hook.command, {
             shell: true,
             cwd: join(process.cwd(), 'packages/react'),

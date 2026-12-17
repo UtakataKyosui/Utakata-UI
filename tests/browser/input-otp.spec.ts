@@ -115,3 +115,22 @@ test('Input OTP detector catches swallowed keys', async ({ page }) => {
   });
   await expect(verifyKeyboardPaste(page)).rejects.toThrow();
 });
+
+test('InputOTP names slots from Field.Label or Root even with an unchecked Slot override', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const { section, slots } = otp(page);
+  await expect(slots.nth(0)).toHaveAccessibleName('Verification code');
+  await expect(slots.nth(1)).toHaveAccessibleName('Digit 2 of 4');
+  await expect(slots.nth(3)).toHaveAccessibleName('Digit 4 of 4');
+  const external = section.getByRole('group', {
+    name: 'Externally labelled code',
+  });
+  const first = external.getByRole('textbox').nth(0);
+  await expect(first).toHaveAccessibleName('Externally labelled code');
+  await expect(first).toHaveAccessibleDescription('Enter two digits');
+  await expect(external.getByRole('textbox').nth(1)).toHaveAccessibleName(
+    'Digit 2 of 2',
+  );
+});

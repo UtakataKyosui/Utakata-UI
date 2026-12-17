@@ -184,6 +184,8 @@ const slotLabel = (position: number, length: number) =>
   `Digit ${position} of ${length}`;
 
 function InputOTPStates() {
+  const externalLabelId = useId();
+  const externalHintId = useId();
   const [events, setEvents] = useState<string[]>([]);
   return (
     <section aria-label="Input OTP">
@@ -227,6 +229,22 @@ function InputOTPStates() {
           <InputOTP.Slot />
         </InputOTP.Root>
       </Field.Root>
+      <div id={externalLabelId}>Externally labelled code</div>
+      <div id={externalHintId}>Enter two digits</div>
+      <InputOTP.Root
+        aria-labelledby={externalLabelId}
+        length={2}
+        getSlotLabel={slotLabel}
+      >
+        <InputOTP.Slot
+          {...({
+            'aria-label': 'Override',
+            'aria-labelledby': externalHintId,
+          } as Record<string, unknown>)}
+          aria-describedby={externalHintId}
+        />
+        <InputOTP.Slot />
+      </InputOTP.Root>
       <Button>After code</Button>
       <output aria-label="Input OTP events">{JSON.stringify(events)}</output>
     </section>
@@ -456,6 +474,25 @@ function SkeletonStates() {
         <Skeleton shape="circle" style={{ width: 40, height: 40 }} />
         <Skeleton style={{ width: 160, height: 16 }} />
       </div>
+    </section>
+  );
+}
+
+function DecorativeLoadingStates() {
+  const untyped = {
+    tabIndex: 0,
+    contentEditable: true,
+    dangerouslySetInnerHTML: { __html: '<button>Hidden control</button>' },
+  } as Record<string, unknown>;
+  return (
+    <section aria-label="Decorative loading">
+      <Button>Before decorations</Button>
+      <div contentEditable tabIndex={-1} suppressContentEditableWarning>
+        <Skeleton {...untyped} style={{ width: 100, height: 16 }} />
+        <Spinner {...untyped} decorative />
+      </div>
+      <Button>After decorations</Button>
+      <Spinner label="Syncing files" />
     </section>
   );
 }
@@ -2153,6 +2190,7 @@ function Fixture() {
       <BadgeStates />
       <SkeletonStates />
       <SpinnerStates />
+      <DecorativeLoadingStates />
       <CardStates />
       <EmptyFixture />
       <ItemStates />

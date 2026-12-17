@@ -3,24 +3,33 @@ import type { SpinnerSize } from '../metadata/components/Spinner.js';
 import { withClassName } from './classNames.js';
 import { type WithLismProps, withLism } from './lism.js';
 
+/** Status or decorative rendering. Decorative spinners are unfocusable and non-editable. */
 export type SpinnerAccessibilityProps =
   | {
       decorative?: false;
       /** Visually hidden status text. Must not be empty. */
       label?: string;
+      tabIndex?: number;
+      contentEditable?: ComponentPropsWithoutRef<'span'>['contentEditable'];
     }
   | {
       /** Hides the Spinner; visible text nearby must state the progress. */
       decorative: true;
       label?: never;
+      tabIndex?: never;
+      contentEditable?: never;
     };
 
+/** Spinner props. The component owns its graphic and status semantics. */
 export type SpinnerProps = WithLismProps<
   Omit<
     ComponentPropsWithoutRef<'span'>,
     | 'className'
     | 'children'
     | 'role'
+    | 'tabIndex'
+    | 'contentEditable'
+    | 'dangerouslySetInnerHTML'
     | 'aria-hidden'
     | 'aria-label'
     | 'aria-labelledby'
@@ -29,6 +38,7 @@ export type SpinnerProps = WithLismProps<
     size?: SpinnerSize;
     role?: never;
     children?: never;
+    dangerouslySetInnerHTML?: never;
     // Declared as never (not only omitted): TypeScript skips excess-property
     // checks for hyphenated JSX attributes, so omission alone would allow them.
     /** The name comes from label; use decorative to hide the Spinner. */
@@ -48,6 +58,14 @@ export const Spinner = withLism(
       size = 'md',
       decorative = false,
       label = '読み込み中',
+      tabIndex,
+      contentEditable,
+      role: _role,
+      children: _children,
+      dangerouslySetInnerHTML: _html,
+      'aria-hidden': _hidden,
+      'aria-label': _label,
+      'aria-labelledby': _labelledBy,
       ...props
     },
     ref,
@@ -56,12 +74,25 @@ export const Spinner = withLism(
     const ring = <span className="ui-spinner__ring" aria-hidden="true" />;
     if (decorative)
       return (
-        <span {...props} ref={ref} aria-hidden="true" className={classes}>
+        <span
+          {...props}
+          ref={ref}
+          aria-hidden="true"
+          contentEditable={false}
+          className={classes}
+        >
           {ring}
         </span>
       );
     return (
-      <span {...props} ref={ref} role="status" className={classes}>
+      <span
+        {...props}
+        ref={ref}
+        role="status"
+        tabIndex={tabIndex}
+        contentEditable={contentEditable}
+        className={classes}
+      >
         {ring}
         <span className="ui-spinner__label">{label}</span>
       </span>

@@ -16,7 +16,7 @@ export default function ComboboxExample() {
           <Combobox.InputGroup>
             <Combobox.Input placeholder="果物を検索" />
             <Combobox.Clear aria-label="選択を解除" />
-            <Combobox.Trigger aria-label="候補を表示" />
+            <Combobox.Trigger>候補を表示</Combobox.Trigger>
           </Combobox.InputGroup>
           <Combobox.Portal>
             <Combobox.Positioner>

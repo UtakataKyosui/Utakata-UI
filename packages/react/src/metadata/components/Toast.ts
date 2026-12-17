@@ -44,7 +44,7 @@ export const toastQualityRules = [
     verification: 'browser',
     severity: 'error',
     remediation:
-      'Give Close visible text or aria-label and Action a descriptive label; keep Base UI keyboard handling.',
+      'Give Close plain visible text, aria-label or aria-labelledby, and give Action a descriptive name; keep Base UI keyboard handling.',
   },
   {
     id: 'toast.viewport-layout',
@@ -92,7 +92,7 @@ export const toastManifest = {
     Action:
       'Base UI ToastActionProps; renders only with children or toast.actionProps',
     Close:
-      'Base UI ToastCloseProps; requires children, aria-label or aria-labelledby',
+      'Base UI ToastCloseProps; requires a text or numeric child, aria-label, or aria-labelledby. With JSX children, supply an explicit name.',
   },
   hooks: {
     useToastManager:
