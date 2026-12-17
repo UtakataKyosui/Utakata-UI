@@ -772,6 +772,7 @@ describe('public manifest contract', () => {
       'Button',
       'Field',
       'Dialog',
+      'IconButton',
       'Item',
       'Kbd',
       'ScrollArea',

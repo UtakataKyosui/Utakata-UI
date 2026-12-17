@@ -25,6 +25,7 @@ import {
   DropdownMenu,
   Field,
   HoverCard,
+  IconButton,
   Input,
   InputGroup,
   InputOTP,
@@ -67,6 +68,7 @@ import { LayoutFixture } from './layout-fixture.js';
 import { LismFixture } from './lism-fixture.js';
 import { PaletteFixture } from './palette-fixture.js';
 import { ScrollAreaFixture } from './scroll-area-fixture.js';
+import { V2ReferenceFixture } from './v2-reference-fixture.js';
 
 function cancelResetRef(form: HTMLFormElement | null) {
   if (!form) return;
@@ -1970,6 +1972,28 @@ function Fixture() {
         </Button>
         <Button disabled>Unavailable</Button>
       </section>
+      <section aria-label="IconButton states">
+        {componentManifest.components.IconButton.variants.flatMap((variant) =>
+          componentManifest.components.IconButton.sizes.map((size) => (
+            <IconButton
+              key={`${variant}-${size}`}
+              variant={variant}
+              size={size}
+              label={`icon ${variant} ${size}`}
+              icon={
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                >
+                  <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" />
+                </svg>
+              }
+            />
+          )),
+        )}
+      </section>
       <Field.Root>
         <Field.Label>Email</Field.Label>
         <Field.Control type="email" />
@@ -2223,6 +2247,12 @@ createRoot(root).render(
         <EffectRecipes runtime={effectRuntime} />
       </Suspense>
     </StrictMode>
+  ) : new URLSearchParams(location.search).has('v2-reference') ? (
+    <V2ReferenceFixture
+      candidate={
+        new URLSearchParams(location.search).get('v2-reference') === 'candidate'
+      }
+    />
   ) : new URLSearchParams(location.search).has('carousel') ? (
     <CarouselPage />
   ) : new URLSearchParams(location.search).has('scroll-area') ? (

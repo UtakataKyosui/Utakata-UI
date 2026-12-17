@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "utakata-ui info --json (schemaVersion 1)",
+  "description": "Read-only description of how an application uses Utakata-UI. Additive optional fields may appear within schemaVersion 1; removing fields or changing types, meanings or required enum values increments schemaVersion. Paths are absolute and local: do not publish this output unmodified.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "status",
+    "project",
+    "mode",
+    "npm",
+    "source",
+    "references",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "status": {
+      "enum": ["complete", "partial", "error"]
+    },
+    "project": {
+      "type": "object",
+      "required": ["requestedCwd", "root", "packageJsonPath"],
+      "properties": {
+        "requestedCwd": {
+          "type": "string"
+        },
+        "root": {
+          "type": ["string", "null"]
+        },
+        "packageJsonPath": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "mode": {
+      "enum": ["npm", "source", "mixed", "none", "unknown"]
+    },
+    "npm": {
+      "type": ["object", "null"],
+      "required": [
+        "declarations",
+        "resolvedVersion",
+        "packageRoot",
+        "packageRealPath",
+        "entryPath",
+        "typesPath",
+        "manifestPath",
+        "resolutionStatus"
+      ],
+      "properties": {
+        "declarations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["field", "range"],
+            "properties": {
+              "field": {
+                "enum": [
+                  "dependencies",
+                  "devDependencies",
+                  "peerDependencies",
+                  "optionalDependencies"
+                ]
+              },
+              "range": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "resolvedVersion": {
+          "type": ["string", "null"]
+        },
+        "packageRoot": {
+          "type": ["string", "null"]
+        },
+        "packageRealPath": {
+          "type": ["string", "null"]
+        },
+        "entryPath": {
+          "type": ["string", "null"]
+        },
+        "typesPath": {
+          "type": ["string", "null"]
+        },
+        "manifestPath": {
+          "type": ["string", "null"]
+        },
+        "resolutionStatus": {
+          "enum": ["resolved", "not-resolved", "error"]
+        }
+      }
+    },
+    "source": {
+      "type": ["object", "null"],
+      "required": [
+        "configPath",
+        "configStatus",
+        "registry",
+        "configuredDirectory",
+        "directoryStatus",
+        "files",
+        "originVersion",
+        "revision",
+        "localChanges"
+      ],
+      "properties": {
+        "configPath": {
+          "type": "string"
+        },
+        "configStatus": {
+          "enum": ["absent", "valid", "invalid", "unsupported", "unreadable"]
+        },
+        "registry": {
+          "type": ["string", "null"]
+        },
+        "configuredDirectory": {
+          "type": ["string", "null"]
+        },
+        "directoryStatus": {
+          "enum": ["unknown", "present", "empty", "missing", "unscanned"]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "originVersion": {
+          "type": ["string", "null"]
+        },
+        "revision": {
+          "type": ["string", "null"]
+        },
+        "localChanges": {
+          "enum": ["unknown", "modified", "unchanged"]
+        }
+      }
+    },
+    "references": {
+      "type": ["object", "null"]
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "source", "message", "nextAction"],
+        "additionalProperties": true,
+        "properties": {
+          "code": {
+            "enum": [
+              "PACKAGE_DECLARED_NOT_RESOLVED",
+              "PACKAGE_RESOLVED_UNDECLARED",
+              "MANIFEST_UNAVAILABLE",
+              "CONFIG_INVALID",
+              "SOURCE_MISSING",
+              "SOURCE_PROVENANCE_UNKNOWN",
+              "MIXED_INSTALLATION",
+              "REFERENCE_VERSION_UNKNOWN",
+              "PROJECT_UNREADABLE",
+              "UNSUPPORTED_SCHEMA"
+            ]
+          },
+          "severity": {
+            "enum": ["info", "warning", "error"]
+          },
+          "source": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "nextAction": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

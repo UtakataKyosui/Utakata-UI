@@ -20,6 +20,25 @@ export const coverage = {
       disabled: 'coverage.public-configurations',
     },
   },
+  IconButton: {
+    axes: {
+      variants: [
+        'solid',
+        'secondary',
+        'outline',
+        'ghost',
+        'destructive',
+        'link',
+      ],
+      sizes: ['sm', 'md', 'lg'],
+    },
+    selector: '.ui-icon-button',
+    states: {
+      enabled: 'baseline.rendered-axe',
+      keyboard: 'icon-button.focus-visible',
+      forcedColors: 'icon-button.forced-colors-focus',
+    },
+  },
   Field: {
     axes: {},
     selector: '.ui-field',

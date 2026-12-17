@@ -19,6 +19,7 @@ import { drawerManifest } from './components/Drawer.js';
 import { dropdownMenuManifest } from './components/DropdownMenu.js';
 import { emptyManifest } from './components/Empty.js';
 import { hoverCardManifest } from './components/HoverCard.js';
+import { iconButtonManifest } from './components/IconButton.js';
 import { inputManifest } from './components/Input.js';
 import { inputGroupManifest } from './components/InputGroup.js';
 import { inputOTPManifest } from './components/InputOTP.js';
@@ -175,6 +176,7 @@ const manifest = {
       accessibility:
         'Base UI manages modal focus, dismissal, and dialog semantics; provide a Title and an optional useful Description. Development diagnostics warn about missing name sources and dangling label/description references.',
     },
+    IconButton: iconButtonManifest,
     Item: itemManifest,
     Kbd: kbdManifest,
     ScrollArea: scrollAreaManifest,
@@ -233,8 +235,10 @@ export const componentManifest = {
   components: withVerificationStates(manifest.components),
 } as const;
 
+/** Visual style names accepted by Button's `variant` prop; derived from the manifest. */
 export type ButtonVariant =
   (typeof componentManifest.components.Button.variants)[number];
+/** Size names accepted by Button's `size` prop; derived from the manifest. */
 export type ButtonSize =
   (typeof componentManifest.components.Button.sizes)[number];
 export type KbdSize = (typeof componentManifest.components.Kbd.sizes)[number];

@@ -122,6 +122,14 @@
     --ui-button-square-size: 3rem;
   }
 
+  /* The icon is decorative; the name comes from the button's aria-label. */
+  .ui-icon-button__icon {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
   .ui-button--solid {
     background: var(--ui-color-primary);
     color: var(--ui-color-on-primary);

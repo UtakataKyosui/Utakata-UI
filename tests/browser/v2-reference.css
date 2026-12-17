@@ -1,0 +1,24 @@
+.v2-reference {
+  box-sizing: border-box;
+  max-inline-size: 36rem;
+  margin-inline: auto;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.v2-reference-members {
+  padding-inline-start: 1.5rem;
+}
+
+.v2-reference-member > span {
+  margin-inline-end: 1rem;
+}
+
+.v2-reference-popup {
+  overflow-wrap: anywhere;
+}
+
+.v2-reference-link {
+  color: inherit;
+  text-decoration: underline;
+}

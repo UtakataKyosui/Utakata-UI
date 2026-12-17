@@ -15,6 +15,115 @@ const directory = mkdtempSync(join(tmpdir(), 'utakata-consumer-'));
 const run = (command, args) =>
   execFileSync(command, args, { cwd: directory, stdio: 'inherit' });
 
+// Each negative fixture must fail for the intended reason, not by accident:
+// compiler diagnostics are matched to a code and message on the expected line.
+const expectedDiagnostics = [
+  {
+    name: 'IconButton without label',
+    line: 3,
+    code: 'TS2322',
+    message: /Property 'label' is missing/,
+  },
+  {
+    name: 'IconButton without icon',
+    line: 4,
+    code: 'TS2322',
+    message: /Property 'icon' is missing/,
+  },
+  {
+    name: 'IconButton children',
+    line: 5,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'IconButton aria-label',
+    line: 6,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'IconButton aria-labelledby',
+    line: 7,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'IconButton spread without label',
+    line: 9,
+    code: 'TS2741',
+    message: /Property 'label' is missing/,
+  },
+];
+const negativeSource = `import { IconButton, type IconButtonProps } from '@utakata-ui/react';
+const icon = <svg />;
+export const noLabel: IconButtonProps = { icon };
+export const noIcon: IconButtonProps = { label: 'Save' };
+export const children: IconButtonProps = { icon, label: 'Save', children: 'x' };
+export const ariaLabel: IconButtonProps = { icon, label: 'Save', 'aria-label': 'x' };
+export const labelledBy: IconButtonProps = { icon, label: 'Save', 'aria-labelledby': 'x' };
+const spreadProps = { icon };
+export const spread = <IconButton {...spreadProps} />;
+`;
+function verifyExpectedDiagnostics() {
+  writeFileSync(join(directory, 'negative.tsx'), negativeSource);
+  let output = '';
+  try {
+    execFileSync(
+      process.execPath,
+      [
+        'node_modules/typescript/bin/tsc',
+        '--noEmit',
+        '--strict',
+        '--jsx',
+        'react-jsx',
+        '--module',
+        'ESNext',
+        '--moduleResolution',
+        'Bundler',
+        '--target',
+        'ES2022',
+        '--pretty',
+        'false',
+        'negative.tsx',
+      ],
+      { cwd: directory, encoding: 'utf8', stdio: 'pipe' },
+    );
+  } catch (error) {
+    output = String(error.stdout ?? '');
+  }
+  // A diagnostic's reason can sit on its indented continuation lines.
+  const diagnostics = output
+    .split(/\r?\n(?=negative\.tsx\()/)
+    .flatMap((block) => {
+      const head = /^negative\.tsx\((\d+),\d+\): error (TS\d+):/.exec(block);
+      return head
+        ? [
+            {
+              line: Number(head[1]),
+              code: head[2],
+              message: block.replace(/\s+/g, ' '),
+            },
+          ]
+        : [];
+    });
+  for (const expected of expectedDiagnostics) {
+    const found = diagnostics.filter(({ line }) => line === expected.line);
+    assert.ok(
+      found.some(
+        ({ code, message }) =>
+          code === expected.code && expected.message.test(message),
+      ),
+      `${expected.name}: expected ${expected.code} ${expected.message} on line ${expected.line}, got ${JSON.stringify(found)}`,
+    );
+  }
+  assert.equal(
+    diagnostics.length,
+    expectedDiagnostics.length,
+    `Unexpected extra diagnostics: ${JSON.stringify(diagnostics)}`,
+  );
+}
+
 try {
   writeFileSync(
     join(directory, 'package.json'),
@@ -77,7 +186,7 @@ try {
   writeFileSync(
     join(directory, 'consumer.tsx'),
     `import type { ComponentProps } from 'react';
-import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
+import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 export const view = <><Button>Save</Button><Field.Root><Field.Label>Email</Field.Label><Field.Control /></Field.Root><Dialog.Root><Dialog.Trigger>Open</Dialog.Trigger></Dialog.Root></>;
 export const manifest = componentManifest;
@@ -918,6 +1027,11 @@ export const interactiveKbdSpread = <Kbd {...interactiveKeyProps}>K</Kbd>;
 export const interactiveGroupSpread = <KbdGroup {...interactiveKeyProps}>K</KbdGroup>;
 // @ts-expect-error Editable keys would introduce keyboard interaction.
 export const editableKbd = <Kbd contentEditable>K</Kbd>;
+export const iconButtonProps: IconButtonProps = { icon: <svg aria-hidden="true" />, label: 'Save draft', variant: 'outline', size: 'sm' };
+export const iconButton = <IconButton {...iconButtonProps} />;
+export const controlledIconButton = <IconButton icon={<svg />} label="Close" onClick={() => {}} disabled />;
+function IconButtonWrapper(props: IconButtonProps) { return <IconButton {...props} />; }
+export const wrappedIconButton = <IconButtonWrapper icon={<svg />} label="Add" />;
 `,
   );
   run(process.execPath, [
@@ -935,6 +1049,28 @@ export const editableKbd = <Kbd contentEditable>K</Kbd>;
     'ES2022',
     'consumer.tsx',
   ]);
+  verifyExpectedDiagnostics();
+  // Known-invalid control: weakening a required Prop in the shipped declaration
+  // must make the negative fixtures stop failing as expected.
+  const iconButtonDeclaration = join(
+    packageDirectory,
+    'dist/components/IconButton.d.ts',
+  );
+  const iconButtonOriginal = readFileSync(iconButtonDeclaration, 'utf8');
+  assert.match(iconButtonOriginal, /\blabel: string;/);
+  writeFileSync(
+    iconButtonDeclaration,
+    iconButtonOriginal.replace(/\blabel: string;/, 'label?: string;'),
+  );
+  try {
+    assert.throws(
+      verifyExpectedDiagnostics,
+      /IconButton without label/,
+      'A weakened IconButton contract must be detected',
+    );
+  } finally {
+    writeFileSync(iconButtonDeclaration, iconButtonOriginal);
+  }
   writeFileSync(
     join(directory, 'consumer.mjs'),
     `import assert from 'node:assert/strict';
@@ -1021,6 +1157,7 @@ export default {
     'ES2022',
     'consumer.tsx',
   ]);
+  verifyExpectedDiagnostics();
   run(process.execPath, ['consumer.mjs']);
   run(process.execPath, ['node_modules/vite/bin/vite.js', 'build']);
   console.log(

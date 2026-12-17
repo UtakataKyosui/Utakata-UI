@@ -50,6 +50,16 @@ Every component page (the same in HTML, Markdown and the MCP `get_page` tool) op
 - When a page cannot be fetched or a search finds nothing, do not guess an API; check the installed types and manifest.
 - The manifest carries `package.name` and `package.version`. The existing `version` (format version) and `framework` are unchanged; these fields are additive.
 
+## Check the version your app uses [#installed-version]
+
+The hosted site and the version your app runs can differ. AI agents should read in this order:
+
+1. Run `npx -y @utakata-ui/cli info --json --cwd <app directory>` to get the installation mode (`npm`, `source`, `mixed`, `none` or `unknown`), the actually resolved version, and the manifest and type locations. It is read-only: it does not use the network, install dependencies or write files, and it never executes your app's code or manifest.
+2. For the npm package, read the installed `@utakata-ui/react/manifest` and type declarations. For copied source, read the local files that `utakata.json` points to. When both exist, decide per import on each screen.
+3. Use the hosted MCP and documentation as supplementary references. `info` does not verify the hosted site's version, so `references.public.versionMatch` is always `unknown`. Do not use an API that is absent locally on the strength of the hosted docs alone.
+
+The output uses `schemaVersion: 1` and `diagnostics[].code` values are stable identifiers. Declared-only dependencies, missing installs, broken `utakata.json` and older versions without a manifest are all returned as JSON. Exit codes are 0 (inspection completed), 1 (inspection partly or fully failed) and 2 (invalid arguments). Copied source records no origin or local-change data, so `originVersion` and `revision` are `null` and `localChanges` is `unknown`. The output contains absolute paths; sanitize it before publishing. The format is described by `info.schema.json`, shipped with `@utakata-ui/cli`.
+
 
 ## Read Markdown [#markdown]
 

@@ -9,7 +9,7 @@
     "test:agent-markdown": "node --test scripts/verify-agent-markdown.test.mjs",
     "generate:registry": "node scripts/generate-registry.mjs",
     "test:registry": "node --test scripts/generate-registry.test.mjs",
-    "test:reference": "node --test scripts/generate-reference.test.mjs",
+    "test:reference": "node --test scripts/generate-reference.test.mjs scripts/recipes.test.mjs",
     "generate:reference": "node scripts/generate-reference.mjs",
     "doctor": "blume doctor",
     "preview": "blume preview"
