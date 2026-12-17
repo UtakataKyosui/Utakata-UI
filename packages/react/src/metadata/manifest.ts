@@ -230,6 +230,17 @@ const manifest = {
   },
 } as const;
 
+/**
+ * Public machine-readable manifest of Utakata-UI: package name and version,
+ * styling rules, every component's API, composition, accessibility and
+ * examples, and the shared quality rules.
+ *
+ * @remarks
+ * It is the source for the generated component reference and MCP output.
+ * Each component entry also carries its `qualityRules` and the reviewed
+ * `verificationStates`. Treat it as read-only data; changing public API
+ * requires updating the manifest alongside the component.
+ */
 export const componentManifest = {
   ...manifest,
   components: withVerificationStates(manifest.components),
