@@ -26,11 +26,13 @@
     "test:a11y": "vitest run packages/react/src/tests/accessibility.test.tsx",
     "test:agents": "node --test scripts/agent-hooks.test.mjs scripts/consumer-skill.test.mjs",
     "typecheck": "tsc --noEmit",
+    "spec:validate": "openspec validate --all --strict",
     "check:jsdoc": "node scripts/verify-jsdoc-dist.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@biomejs/biome": "2.6.4",
+    "@fission-ai/openspec": "2.4.1",
     "@guidepup/guidepup": "0.40.0",
     "@guidepup/playwright": "0.21.0",
     "@guidepup/setup": "0.29.3",
