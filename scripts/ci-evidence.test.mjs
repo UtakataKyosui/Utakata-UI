@@ -36,6 +36,7 @@ import {
   requiredJobs,
   selectScope,
 } from './ci-policy.mjs';
+import { passingFiles, selectSuiteEvidence } from './ci-suites.mjs';
 import { maxReuseAgeMs } from './verified-runs.mjs';
 
 const now = Date.parse('2026-11-11T00:00:00Z');
@@ -90,6 +91,252 @@ const record = (overrides = {}) =>
   });
 const needed = Object.fromEntries(evidenceGates.map((gate) => [gate, true]));
 const browserKeys = browserJobs.map((job) => `browser:${job.id}`);
+
+test('suite inputs retain shared implementation, CSS and environment and isolate dedicated specs', () => {
+  const entry = (path, oid = 'original') => ({ path, oid, mode: '100644' });
+  const entries = ['Alert', 'Badge']
+    .flatMap((name) => [
+      entry(`.ael/react-components/${name}.k`),
+      entry(`packages/react/src/components/${name}.tsx`),
+      entry(`packages/react/src/tests/${name}.test.tsx`),
+      entry(`tests/browser/${name.toLowerCase()}.spec.ts`),
+    ])
+    .concat([
+      entry('packages/react/src/styles/base.css'),
+      entry('pnpm-lock.yaml'),
+      entry('.github/workflows/browser.yml'),
+      entry('.ael/ael.pins'),
+    ]);
+  const readBlob = (path) => {
+    const component = path.split('/').at(-1).replace('.k', '');
+    return `owns = [impl.glob("packages/react/src/components/${component}.tsx")]`;
+  };
+  const calculate = (path) =>
+    fingerprintsForEntries(
+      entries.map((item) =>
+        item.path === path ? entry(path, 'changed') : item,
+      ),
+      readBlob,
+    ).suites;
+  const original = calculate();
+  const browserEdit = calculate('tests/browser/alert.spec.ts');
+  assert.equal(browserEdit.browser.badge, original.browser.badge);
+  assert.notEqual(browserEdit.browser.alert, original.browser.alert);
+  assert.deepEqual(browserEdit.unit, original.unit);
+  const unitEdit = calculate('packages/react/src/tests/Badge.test.tsx');
+  assert.equal(unitEdit.unit.alert, original.unit.alert);
+  assert.notEqual(unitEdit.unit.badge, original.unit.badge);
+  const implementation = calculate('packages/react/src/components/Alert.tsx');
+  for (const type of ['unit', 'browser']) {
+    assert.notEqual(implementation[type].alert, original[type].alert);
+    assert.equal(implementation[type].badge, original[type].badge);
+  }
+  for (const path of [
+    'packages/react/src/styles/base.css',
+    '.github/workflows/browser.yml',
+    'pnpm-lock.yaml',
+  ]) {
+    assert.notEqual(
+      calculate(path).browser.badge,
+      original.browser.badge,
+      path,
+    );
+    assert.notEqual(calculate(path).unit.badge, original.unit.badge, path);
+  }
+  assert.deepEqual(calculate('.ael/ael.pins'), original);
+});
+
+test('partial suite passes retain exact source and cannot prove a whole job', () => {
+  const suiteInputs = {
+    ...inputs,
+    suites: {
+      unit: { alert: inputs.unit },
+      browser: { alert: inputs.browser },
+    },
+  };
+  const chromium = browserJobs.find(({ id }) => id === 'chromium-light').name;
+  const prior = {
+    fingerprint: inputs.browser,
+    sha,
+    runId: 10,
+    attempt: 1,
+    expiresAt: proof.expiresAt,
+  };
+  const partial = buildEvidence({
+    scope: {
+      full: 'true',
+      tests: 'true',
+      browser_plan: JSON.stringify(browserJobNames),
+      suite_reuse: JSON.stringify({ 'chromium-light': { alert: prior } }),
+    },
+    results: {
+      unit: { result: 'success' },
+      'browser-accessibility': { result: 'success' },
+    },
+    inputs: suiteInputs,
+    repository,
+    runId: run.id,
+    attempt: 1,
+    sha,
+    now: now - 2000,
+  });
+  const verified = record({
+    proof: partial,
+    sourceInputs: suiteInputs,
+    jobs: jobs.map((job) => ({
+      ...job,
+      steps: [
+        { name: 'Verify component suite reports', conclusion: 'success' },
+      ],
+    })),
+  });
+  assert.equal(verified.complete, false);
+  assert.equal(verified.browserJobs[chromium], 'absent');
+  assert.deepEqual(
+    selectSuiteEvidence(
+      suiteInputs,
+      [verified],
+      ['unit', 'chromium-light', 'chromium-dark'],
+      now,
+    ),
+    {
+      unit: { alert: { ...prior, fingerprint: inputs.unit, runId: run.id } },
+      'chromium-dark': { alert: { ...prior, runId: run.id } },
+    },
+  );
+  const originalRun = { ...run, id: prior.runId, head_branch: 'another-pr' };
+  const original = record({
+    run: originalRun,
+    proof: {
+      ...partial,
+      runId: originalRun.id,
+      suiteRuns: { 'chromium-light': ['alert'] },
+      suiteExpiresAt: prior.expiresAt,
+      partialSuites: undefined,
+    },
+    sourceInputs: suiteInputs,
+    jobs: jobs.map((job) => ({
+      ...job,
+      steps: [
+        { name: 'Verify component suite reports', conclusion: 'success' },
+      ],
+    })),
+  });
+  assert.deepEqual(
+    selectSuiteEvidence(
+      suiteInputs,
+      [verified, original],
+      ['chromium-light'],
+      now,
+    ),
+    { 'chromium-light': { alert: prior } },
+  );
+  const latestWithoutReport = record({
+    proof: partial,
+    sourceInputs: suiteInputs,
+  });
+  const latestFailed = record({
+    proof: { ...partial, results: { ...partial.results, unit: 'failure' } },
+    sourceInputs: suiteInputs,
+    jobs: jobs.map((job) =>
+      job.name === 'unit' ? { ...job, conclusion: 'failure' } : job,
+    ),
+  });
+  for (const latest of [
+    latestWithoutReport,
+    latestFailed,
+    { suiteBarrier: true },
+    { ...verified, suiteExpiresAt: new Date(now).toISOString() },
+  ])
+    assert.deepEqual(
+      selectSuiteEvidence(suiteInputs, [latest, verified], ['unit'], now),
+      {},
+    );
+  const altered = {
+    ...partial,
+    fingerprints: { ...suiteInputs, suites: { unit: { alert: inputs.whole } } },
+  };
+  assert.deepEqual(
+    selectSuiteEvidence(
+      suiteInputs,
+      [record({ proof: altered, sourceInputs: suiteInputs })],
+      ['unit'],
+      now,
+    ),
+    {},
+  );
+});
+
+test('runner reports reject incomplete suites, flaky passes, and the wrong theme', () => {
+  const unit = (statuses) =>
+    passingFiles(
+      'unit',
+      {
+        success: true,
+        testResults: [
+          {
+            name: '/repo/Badge.test.tsx',
+            status: 'passed',
+            assertionResults: statuses.map((status) => ({ status })),
+          },
+        ],
+      },
+      '/repo',
+    );
+  assert.deepEqual([...unit(['passed'])], ['Badge.test.tsx']);
+  for (const statuses of [[], ['passed', 'pending'], ['todo']])
+    assert.equal(unit(statuses).size, 0);
+  const result = {
+    projectName: 'chromium-light',
+    expectedStatus: 'passed',
+    status: 'expected',
+    results: [{ status: 'passed' }],
+  };
+  const browser = (tests, project = 'chromium-light') =>
+    passingFiles(project, {
+      suites: [{ file: 'badge.spec.ts', specs: [{ tests }] }],
+    });
+  assert.deepEqual([...browser([result])], ['tests/browser/badge.spec.ts']);
+  assert.equal(browser([result], 'chromium-dark').size, 0);
+  for (const invalid of [
+    { ...result, results: [] },
+    { ...result, results: [{ status: 'timedOut' }] },
+    { ...result, results: [{ status: 'failed' }, { status: 'passed' }] },
+  ])
+    assert.equal(browser([result, invalid]).size, 0);
+});
+
+test('scoped Chromium cannot prove a full browser run or a release baseline', () => {
+  const partial = buildEvidence({
+    scope: {
+      full: 'false',
+      baseline_expires: proof.expiresAt,
+      chromium_exclusions: 'avatar',
+      browser_plan: JSON.stringify(browserJobNames),
+    },
+    results: Object.fromEntries(
+      jobs.map((job) => [job.name, { result: 'success' }]),
+    ),
+    inputs,
+    repository,
+    runId: run.id,
+    attempt: 1,
+    sha,
+    now,
+  });
+  const verified = record({ proof: partial });
+  assert.equal(verified.complete, false);
+  assert.equal(findWholeProof(inputs, [verified], now), undefined);
+  const reuse = selectEvidence(needed, inputs, [verified], now);
+  assert.equal(reuse['browser:chromium-light'], undefined);
+  assert.equal(reuse['browser:chromium-dark'], undefined);
+  assert.ok(reuse['browser:firefox-light']);
+  assert.equal(
+    releaseEvidence(['browser'], inputs, [verified], now).browser?.decision ===
+      'reuse',
+    false,
+  );
+});
 // Per-job browser reuse, folded into one `browser` entry when all eight jobs
 // are reused (the entry with the earliest expiry), as the gate-level tests expect.
 const select = (...args) => {
@@ -157,6 +404,22 @@ test('evidence lookup only opens a bounded newest-first prefix of eligible runs'
   assert.deepEqual(
     evidenceCandidates([foreign, otherBase, unresolved, ...recent], repository),
     [unresolved, ...recent.slice(0, 7)],
+  );
+  const main = {
+    ...run,
+    event: 'push',
+    head_branch: 'main',
+    id: 1,
+    head_sha: 'b'.repeat(40),
+  };
+  const runs = [...recent, main, { ...main, id: 0 }];
+  assert.deepEqual(evidenceCandidates(runs, repository, main.head_sha), [
+    ...recent.slice(0, 8),
+    main,
+  ]);
+  assert.deepEqual(
+    evidenceCandidates(runs, repository, 'unknown'),
+    recent.slice(0, 8),
   );
 });
 

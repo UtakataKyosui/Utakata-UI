@@ -18,6 +18,11 @@ import {
   evidenceGates,
   inputGates,
 } from './ci-policy.mjs';
+import {
+  authenticateSuites,
+  suiteFingerprints,
+  suiteRuns,
+} from './ci-suites.mjs';
 import { maxReuseAgeMs } from './verified-runs.mjs';
 
 const protocol = 1;
@@ -94,6 +99,7 @@ export function cachedEvidence({
 function freshFullEvidence(proof) {
   return (
     proof.complete === true &&
+    !proof.partialSuites &&
     evidenceGates.every((gate) => proof.results?.[gate] === 'success') &&
     isDeepStrictEqual(proof.browserPlan, browserJobNames)
   );
@@ -178,7 +184,10 @@ export function fingerprintsForEntries(entries, readBlob) {
   const sorted = [...entries].sort((a, b) =>
     a.path.localeCompare(b.path, 'en'),
   );
-  const result = { whole: hash([protocol, sorted]) };
+  const result = {
+    whole: hash([protocol, sorted]),
+    suites: suiteFingerprints(sorted, readBlob),
+  };
   for (const gate of evidenceGates) {
     const inputs = sorted.filter(({ path }) => inputGates(path).includes(gate));
     result[gate] = hash([
@@ -256,7 +265,7 @@ export function validateRecord({
   const latest = Date.parse(run.updated_at ?? run.created_at);
   if (
     !Number.isFinite(expires) ||
-    expires <= now ||
+    (expires <= now && !(Date.parse(proof.suiteExpiresAt) > now)) ||
     expires > latest + maxReuseAgeMs ||
     latest > now
   )
@@ -273,6 +282,7 @@ export function validateRecord({
     ...proof,
     authenticated,
     browserJobs: browserJobResults(proof, jobs),
+    suiteResults: authenticateSuites(run, proof, jobs, sourceInputs, now),
     // A first attempt cancelled by a newer push or manually says nothing about
     // test results. A cancelled rerun still carries its earlier failures.
     supersededRun: run.conclusion === 'cancelled' && run.run_attempt === 1,
@@ -282,13 +292,22 @@ export function validateRecord({
   };
 }
 
+function invalidCompleteness(proof) {
+  return (
+    typeof proof.complete !== 'boolean' ||
+    (proof.complete &&
+      (proof.chromiumExclusions ||
+        Object.keys(proof.partialSuites ?? {}).length))
+  );
+}
+
 function validateIdentity(run, proof, repository) {
   if (
     proof.version !== protocol ||
     proof.repository !== repository ||
     proof.runId !== run.id ||
     proof.attempt !== run.run_attempt ||
-    typeof proof.complete !== 'boolean' ||
+    invalidCompleteness(proof) ||
     !/^[a-f0-9]{40}$/.test(proof.sha ?? '')
   )
     throw new Error('Invalid CI evidence identity.');
@@ -341,11 +360,24 @@ function plannedBrowserJobs(proof) {
 // Each browser job's outcome comes from GitHub's job list, not the artifact.
 // A job that ran always counts; the plan only decides whether absence is a
 // missing result or a job this run deliberately did not execute.
+function partialBrowserJob(proof, name) {
+  return (
+    proof.chromiumExclusions ||
+    proof.partialSuites?.[browserJobs.find((item) => item.name === name)?.id]
+  );
+}
+
 function browserJobResults(proof, jobs) {
   const planned = plannedBrowserJobs(proof);
   return Object.fromEntries(
     browserJobNames.map((name) => {
       const job = jobs.find((item) => item.name === name);
+      if (
+        partialBrowserJob(proof, name) &&
+        name.includes('(chromium-') &&
+        job?.conclusion === 'success'
+      )
+        return [name, 'absent'];
       const outcome = {
         success: 'success',
         failure: 'failure',
@@ -427,6 +459,15 @@ export function selectEvidence(required, inputs, records, now = Date.now()) {
   return reuse;
 }
 
+function unverifiedGate(record, gate, result) {
+  return (
+    result !== 'success' ||
+    !record.authenticated.includes(gate) ||
+    !record.successful ||
+    !record.complete
+  );
+}
+
 function gateProof(gate, fingerprint, records, now) {
   for (const record of records) {
     if (
@@ -441,13 +482,7 @@ function gateProof(gate, fingerprint, records, now) {
     if (result === 'failure') return false;
     if (['cancelled', 'missing'].includes(result) && !record.supersededRun)
       return false;
-    if (
-      result !== 'success' ||
-      !record.authenticated.includes(gate) ||
-      !record.successful ||
-      !record.complete
-    )
-      continue;
+    if (unverifiedGate(record, gate, result)) continue;
     return record;
   }
 }
@@ -515,7 +550,11 @@ export function listRuns(repository, request = api, now = Date.now()) {
 // are downloaded, with explicit origin, attempt, coverage and expiry checks.
 // Network reads run concurrently; Git verification runs serially afterwards.
 export async function readEvidence(repository) {
-  const runs = evidenceCandidates(listRuns(repository), repository);
+  return (await readScopeEvidence(repository)).records;
+}
+
+export async function readScopeEvidence(repository, base) {
+  const runs = evidenceCandidates(listRuns(repository), repository, base);
   console.log(`CI evidence lookup: checking ${runs.length} recent runs.`);
   let rateLimited = false;
   const fetched = await mapLimit(runs, evidenceConcurrency, async (run) => {
@@ -533,14 +572,19 @@ export async function readEvidence(repository) {
     }
   });
   const hashes = new Map();
-  return fetched
-    .filter(Boolean)
-    .map((item) => verifyRecord(item, repository, hashes))
-    .filter(Boolean);
+  const verified = fetched.map(
+    (item) => item && verifyRecord(item, repository, hashes),
+  );
+  // Split before dropping missing records. The extra main run must never
+  // supply gate reuse across intervening runs we did not inspect.
+  return {
+    records: verified.slice(0, evidenceRunLimit).filter(Boolean),
+    baselineRecords: verified.filter(Boolean),
+  };
 }
 
-export function evidenceCandidates(runs, repository) {
-  return runs
+export function evidenceCandidates(runs, repository, base) {
+  const recent = runs
     .filter(
       (run) =>
         trustedRun(run, repository) ||
@@ -550,6 +594,16 @@ export function evidenceCandidates(runs, repository) {
           run.repository?.full_name === repository),
     )
     .slice(0, evidenceRunLimit);
+  const main =
+    base &&
+    runs.find(
+      (run) =>
+        run.head_sha === base &&
+        run.event === 'push' &&
+        trustedRun(run, repository),
+    );
+  if (main && !recent.includes(main)) recent.push(main);
+  return recent;
 }
 
 async function mapLimit(items, limit, task) {
@@ -573,14 +627,18 @@ async function apiAsync(path) {
   return JSON.parse(stdout);
 }
 
-async function fetchRecord(original, repository) {
-  let run = original;
-  if (
+function needsPullRequestLookup(run, repository) {
+  return (
     run.event === 'pull_request' &&
     !run.pull_requests?.length &&
     run.head_repository?.full_name === repository &&
     run.repository?.full_name === repository
-  ) {
+  );
+}
+
+async function fetchRecord(original, repository) {
+  let run = original;
+  if (needsPullRequestLookup(run, repository)) {
     const associated = await apiAsync(
       `repos/${repository}/commits/${run.head_sha}/pulls?per_page=100`,
     );
@@ -596,8 +654,7 @@ async function fetchRecord(original, repository) {
       item.name === `ci-verification-${run.run_attempt}` && !item.expired,
   );
   if (!artifact) {
-    console.log(`Run ${run.id}: no CI evidence artifact; ignored.`);
-    return null;
+    throw new Error('Missing CI evidence artifact.');
   }
   const [proof, { jobs }] = await Promise.all([
     downloadProof(run, repository, artifact.name),
@@ -615,8 +672,13 @@ function verifyRecord({ run, proof, jobs, error }, repository, hashes) {
       availableCommit(run.head_sha) ? fingerprints(run.head_sha) : null,
     );
   if (!hashes.get(run.head_sha)) {
-    console.log(`Run ${run.id}: head ${run.head_sha} unavailable; ignored.`);
-    return null;
+    console.log(`Run ${run.id}: head ${run.head_sha} unavailable.`);
+    return {
+      suiteBarrier: true,
+      runId: run.id,
+      authenticated: [],
+      fingerprints: {},
+    };
   }
   return resolveRunEvidence({
     run,
@@ -631,7 +693,9 @@ function verifyRecord({ run, proof, jobs, error }, repository, hashes) {
 export function resolveRunEvidence({ error, now = Date.now(), ...record }) {
   try {
     if (error) throw error;
-    return validateRecord({ ...record, now });
+    const verified = validateRecord({ ...record, now });
+    if (verified || !trustedRun(record.run, record.repository)) return verified;
+    throw new Error('Expired or invalid CI evidence.');
   } catch (failure) {
     const { run, sourceInputs } = record;
     console.log(
@@ -703,9 +767,18 @@ export function buildEvidence({
   now = Date.now(),
 }) {
   const reuse = JSON.parse(scope.reuse ?? '{}');
+  const suiteReuse = JSON.parse(scope.suite_reuse ?? '{}');
+  const partialSuites = Object.fromEntries(
+    Object.entries(suiteReuse)
+      .filter(([, suites]) => Object.keys(suites).length)
+      .map(([project]) => [project, true]),
+  );
   const deadlines = [
     now + maxReuseAgeMs,
     ...Object.values(reuse).map((item) => Date.parse(item.expiresAt)),
+    ...Object.values(suiteReuse).flatMap((suites) =>
+      Object.values(suites).map((item) => Date.parse(item.expiresAt)),
+    ),
   ];
   const full = scope.full === 'true';
   if (!full) deadlines.push(Date.parse(scope.baseline_expires));
@@ -715,7 +788,16 @@ export function buildEvidence({
     runId,
     attempt,
     sha,
-    complete: full || Date.parse(scope.baseline_expires) > now,
+    chromiumExclusions: scope.chromium_exclusions || undefined,
+    partialSuites: Object.keys(partialSuites).length
+      ? partialSuites
+      : undefined,
+    suiteRuns: suiteRuns(scope, inputs),
+    suiteExpiresAt: new Date(now + maxReuseAgeMs).toISOString(),
+    complete:
+      !scope.chromium_exclusions &&
+      !Object.keys(partialSuites).length &&
+      (full || Date.parse(scope.baseline_expires) > now),
     expiresAt: new Date(
       Math.min(...deadlines.filter(Number.isFinite)),
     ).toISOString(),

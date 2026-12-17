@@ -1,7 +1,57 @@
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { manifestChanges } from './ci-evidence.mjs';
-import { browserPlan, selectScope } from './ci-scope.mjs';
+import { fingerprints, manifestChanges } from './ci-evidence.mjs';
+import {
+  browserPlan,
+  selectScope,
+  validateWholeJobReuse,
+} from './ci-scope.mjs';
+
+test('whole-job hits cannot override missing or newer suite outcomes', () => {
+  const inputs = { suites: { browser: { alert: 'alert', badge: 'badge' } } };
+  const previous = { runId: 1, attempt: 1 };
+  const key = 'browser:chromium-light';
+  for (const suites of [
+    { badge: previous },
+    { alert: previous, badge: { ...previous, attempt: 2 } },
+    { alert: previous, badge: previous },
+  ]) {
+    const reuse = { [key]: previous };
+    const suiteReuse = { 'chromium-light': suites };
+    validateWholeJobReuse(inputs, ['chromium-light'], reuse, suiteReuse);
+    if (suites.alert === previous && suites.badge === previous) {
+      assert.deepEqual(reuse, { [key]: previous });
+      assert.deepEqual(suiteReuse, {});
+    } else {
+      assert.deepEqual(reuse, {});
+      assert.deepEqual(suiteReuse, { 'chromium-light': suites });
+    }
+  }
+});
+
+test('reviewed suites have dedicated specs and matching unit files', () => {
+  const { suites } = fingerprints();
+  assert.ok(Object.hasOwn(suites.browser, 'accordion'));
+  assert.ok(Object.hasOwn(suites.unit, 'accordion'));
+  for (const name of ['coverage', 'accessibility', 'interaction-states'])
+    assert.ok(!Object.hasOwn(suites.browser, name));
+  const root = 'packages/react/src/components';
+  const sources = readdirSync(root)
+    .map((file) => readFileSync(`${root}/${file}`, 'utf8'))
+    .join('\n');
+  for (const suite of Object.keys(suites.browser)) {
+    assert.ok(existsSync(`tests/browser/${suite}.spec.ts`), suite);
+    const component = suite.replace(/(^|-)([a-z])/g, (_, _dash, letter) =>
+      letter.toUpperCase(),
+    );
+    assert.doesNotMatch(
+      sources,
+      new RegExp(`['"][.]/${component}[.]js['"]`),
+      `${component} is a shared dependency`,
+    );
+  }
+});
 
 const reactManifest = 'packages/react/package.json';
 const manifest = { version: '1.0.0', files: ['dist'] };
