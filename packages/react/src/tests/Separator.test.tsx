@@ -34,4 +34,13 @@ describe('Separator', () => {
     expect(vertical).toHaveClass('ui-separator--vertical');
     expect(vertical?.style.getPropertyValue('--ui-separator-size')).toBe('2px');
   });
+
+  it('drops raw HTML passed around the type contract', () => {
+    const bypass = {
+      dangerouslySetInnerHTML: { __html: '<button>x</button>' },
+    } as Record<string, unknown>;
+    const { container } = render(<Separator {...bypass} />);
+    expect(container.querySelector('button')).toBeNull();
+    expect(container.firstElementChild).toBeEmptyDOMElement();
+  });
 });
