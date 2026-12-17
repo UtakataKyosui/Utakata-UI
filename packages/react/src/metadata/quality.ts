@@ -380,7 +380,7 @@ export const qualityRules = {
     {
       id: 'theme.focus-visibility',
       requirement:
-        'Keyboard focus retains its ring in standard themes and a solid outline of at least 2px in forced colors.',
+        'Keyboard focus retains its ring in the light and dark themes.',
       verification: 'browser',
       severity: 'error',
       remediation:
@@ -388,7 +388,18 @@ export const qualityRules = {
       applicability: 'Button, Field control and Dialog Close fixture.',
       residual:
         'Physical OS high contrast and complex occlusion require manual evidence.',
-      criteria: ['2.4.7', '2.4.11'],
+      criteria: ['2.4.7'],
+    },
+    {
+      id: 'theme.forced-colors-focus',
+      requirement:
+        'Keyboard focus retains a solid outline at least 2px wide in emulated forced colors.',
+      verification: 'browser',
+      severity: 'error',
+      remediation: 'Preserve the forced-colors focus-visible outline.',
+      applicability: 'Button, Field control and Dialog Close fixture.',
+      residual: 'Physical OS high contrast requires manual evidence.',
+      criteria: ['2.4.7'],
     },
     {
       id: 'theme.interaction-platform',
