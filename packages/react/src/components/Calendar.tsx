@@ -24,6 +24,15 @@ export type CalendarMonth = `${number}-${number}`;
 /** A selected range. `to` is absent while only the start has been chosen. */
 export type CalendarRange = { from: CalendarDate; to?: CalendarDate };
 
+/**
+ * Translatable strings for {@link Calendar}; omitted keys keep the Japanese defaults.
+ *
+ * @remarks
+ * Pass translated values together with a matching `locale` when the calendar is
+ * used in another language; `locale` alone changes month, weekday and date
+ * names, not these strings. The same type is accepted as DatePicker's
+ * `calendarLabels`.
+ */
 export type CalendarLabels = {
   /** Name of the previous-month button. Defaults to "前の月". */
   previousMonth?: string;
