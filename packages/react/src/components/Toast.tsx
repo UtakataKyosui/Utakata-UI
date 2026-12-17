@@ -14,12 +14,36 @@ type ToastPartProps<T extends ElementType> = WithLismProps<
   Omit<ComponentPropsWithoutRef<T>, 'className'> & { className?: string }
 >;
 
+/**
+ * Props for {@link Toast}.Viewport: Base UI Toast viewport props plus Lism props.
+ *
+ * @remarks
+ * Render one Viewport per Provider and name it in the page language with
+ * `aria-label`. The manifest lists a default label of "Notifications", but this
+ * component does not set one, so supply your own.
+ */
 export type ToastViewportProps = WithLismProps<
   ToastPartProps<typeof BaseToast.Viewport>
 >;
+/**
+ * Props for {@link Toast}.Root: Base UI Toast root props plus Lism props.
+ *
+ * @remarks
+ * Pass the `toast` object from `useToastManager().toasts` and a stable `key`.
+ * The toast needs a name source: render a Toast.Title or set a title when
+ * calling the manager. Development builds warn when it is missing.
+ */
 export type ToastRootProps = WithLismProps<
   ToastPartProps<typeof BaseToast.Root>
 >;
+/**
+ * Props for {@link Toast}.Action: Base UI Toast action props plus Lism props.
+ *
+ * @remarks
+ * The button renders only when it has children or the toast's `actionProps`.
+ * Give it visible text, `aria-label` or a valid `aria-labelledby`; development
+ * builds warn when it has no name. Use `timeout: 0` for toasts with an action.
+ */
 export type ToastActionProps = WithLismProps<
   ToastPartProps<typeof BaseToast.Action>
 >;
@@ -85,6 +109,7 @@ const Root = withLism(
   }),
 );
 
+/** Wrapper for a toast's Title, Description, Action and Close. */
 const Content = withLism(
   forwardRef<HTMLDivElement, ToastPartProps<typeof BaseToast.Content>>(
     function ToastContent({ className, ...props }, ref) {
@@ -99,6 +124,7 @@ const Content = withLism(
   ),
 );
 
+/** Heading text of the toast; defaults to the manager's `toast.title`. */
 const Title = withLism(
   forwardRef<HTMLHeadingElement, ToastPartProps<typeof BaseToast.Title>>(
     function ToastTitle({ className, ...props }, ref) {
@@ -113,6 +139,7 @@ const Title = withLism(
   ),
 );
 
+/** Supporting text; defaults to the manager's `toast.description`. */
 const Description = withLism(
   forwardRef<
     HTMLParagraphElement,
@@ -165,6 +192,46 @@ const Close = withLism(
   }),
 );
 
+/**
+ * Temporary notifications driven by the Base UI Toast manager, announced
+ * without moving focus.
+ *
+ * @remarks
+ * Wrap the app in `Toast.Provider` and render one `Toast.Portal > Toast.Viewport`
+ * that maps `useToastManager().toasts` to `Toast.Root > Toast.Content` with
+ * Title, Description and optional Action and Close. Base UI announces additions
+ * politely (high-priority toasts also through `role="alert"`), pauses timers on
+ * hover and focus, and moves focus to the viewport with F6. The consumer chooses
+ * priority, timeout (`0` keeps a toast until closed), concise text and a
+ * localized viewport `aria-label`. Do not put the only path to an important
+ * action in an auto-dismissed toast.
+ *
+ * @example
+ * ```tsx
+ * function Toasts() {
+ *   const { toasts } = useToastManager();
+ *   return toasts.map((toast) => (
+ *     <Toast.Root key={toast.id} toast={toast}>
+ *       <Toast.Content>
+ *         <Toast.Title />
+ *         <Toast.Description />
+ *         <Toast.Close>Close</Toast.Close>
+ *       </Toast.Content>
+ *     </Toast.Root>
+ *   ));
+ * }
+ *
+ * export const app = (
+ *   <Toast.Provider>
+ *     <Toast.Portal>
+ *       <Toast.Viewport aria-label="Notifications">
+ *         <Toasts />
+ *       </Toast.Viewport>
+ *     </Toast.Portal>
+ *   </Toast.Provider>
+ * );
+ * ```
+ */
 export const Toast = {
   Provider: BaseToast.Provider,
   Portal: BaseToast.Portal,
