@@ -118,15 +118,21 @@ Playwright Ubuntu 24.04 image for browser executables and OS libraries. Update
 its version tag and SHA-256 digest together when changing the pinned Playwright
 dependency. In warm mode the job uses the browsers supplied by the image.
 `browser.yml` runs Chromium, Firefox and WebKit light/dark as six independent matrix
-jobs, with `fail-fast: false` to retain both sets of evidence. Each uses two
-workers and zero retries. Its eight-minute suite timeout leaves time for setup
-and evidence upload within the twelve-minute job limit. It was raised from six
-minutes after the Chromium suite grew to about 315 tests and ran 6.0 minutes,
-leaving tests unrun (PR #243 run 49999161467 and PR #222 run 49999180574), and
-from five minutes before that after the 283-test Chromium suite ran 4.1 to 5.0 minutes or longer on
-hosted runners (PR #165 runs 43155608496 attempts 1 and 2, and PR #166 run
-43153536887) and left tests unrun, which the required checks treat as
-unverified. A suite that still exceeds the timeout fails; split the job rather
+jobs, with `fail-fast: false` to retain both sets of evidence. The Chromium
+jobs use up to three workers, limited by the CPUs available to the process.
+Firefox and WebKit jobs use two workers. All jobs use
+zero retries. On PR #240 (run 49997643284), Chromium ran 314 tests per theme
+in about 4.5 minutes with two workers before this change. Compare the
+**Playwright run** summary for each theme at comparable test counts and record
+the full job duration for warm and cold runs.
+The eight-minute suite timeout leaves time for setup and evidence upload within
+the twelve-minute job limit. The previous six-minute limit left Chromium tests
+unrun after the suite grew to about 315 tests (PR #243 run 49999161467 and
+PR #222 run 49999180574). The original five-minute limit also left tests unrun
+when the 283-test suite took 4.1 to 5.0 minutes or longer on hosted runners
+(PR #165 run 43155608496 attempts 1 and 2, and PR #166 run 43153536887).
+The required checks treat unrun tests as unverified. A suite that still exceeds
+the timeout fails. Split the job rather
 than extending it again. The job records elapsed
 wall time (checkout through artifact upload), setup time, and test time in the
 Actions summary. It fails above 540 seconds for those steps. The twelve-minute job

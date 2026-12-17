@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { defineConfig } from '@playwright/test';
 import { componentManifest } from './packages/react/src/metadata/manifest.js';
 import {
@@ -41,13 +42,18 @@ manualRules.push(
   ...qualityRules.shared.filter((rule) => rule.verification === 'manual'),
 );
 
+const isChromiumMatrixJob =
+  process.env.CI && process.env.CI_BROWSER_PROJECT?.startsWith('chromium-');
+
 export default defineConfig({
   testDir: './tests/browser',
   testIgnore: '**/cross-browser.spec.ts',
   forbidOnly: true,
   retries: 0,
-  // CI runs themes in independent jobs; retain file isolation and zero retries.
-  ...(process.env.CI ? { workers: 2 } : {}),
+  // Cap workers to limit contention with Chromium and the fixture server.
+  ...(process.env.CI
+    ? { workers: isChromiumMatrixJob ? Math.min(3, availableParallelism()) : 2 }
+    : {}),
   // About 315 Chromium tests ran 6.0 minutes on GitHub-hosted runners, so the
   // earlier 360 s limit left tests unrun. 480 s still fits the 540 s job budget.
   globalTimeout: process.env.CI ? 480_000 : 540_000,
