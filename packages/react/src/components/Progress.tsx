@@ -43,15 +43,44 @@ export type ProgressRootProps = WithLismProps<
     ProgressAccessibilityProps
 >;
 
+/**
+ * Props for {@link Progress}.Track: the bar that holds the Indicator.
+ *
+ * @remarks
+ * Keep the Indicator inside the Track; the fill width is derived from the
+ * Root's `value`, `min` and `max`.
+ */
 export type ProgressTrackProps = WithLismProps<
   ProgressPartProps<typeof BaseProgress.Track>
 >;
+/**
+ * Props for {@link Progress}.Indicator: the fill that shows the current value.
+ *
+ * @remarks
+ * Its width follows the clamped value; `value={null}` (indeterminate) is marked
+ * with `data-indeterminate` and animated, or shown as a static pattern under
+ * `prefers-reduced-motion`.
+ */
 export type ProgressIndicatorProps = WithLismProps<
   ProgressPartProps<typeof BaseProgress.Indicator>
 >;
+/**
+ * Props for {@link Progress}.Label: visible text that names the progress bar.
+ *
+ * @remarks
+ * Root's `label` prop renders this part for you. When placing it yourself, give
+ * it an `id` and pass the same id as `aria-labelledby` on Root.
+ */
 export type ProgressLabelProps = WithLismProps<
   ProgressPartProps<typeof BaseProgress.Label>
 >;
+/**
+ * Props for {@link Progress}.Value: visual value text.
+ *
+ * @remarks
+ * The text is `aria-hidden`, so the value is not announced twice; the
+ * progressbar itself exposes it. Announce completion separately if needed.
+ */
 export type ProgressValueProps = WithLismProps<
   ProgressPartProps<typeof BaseProgress.Value>
 >;
@@ -61,6 +90,7 @@ const progressTarget = {
   fix: 'Provide label, aria-label, or a valid aria-labelledby.',
 };
 
+/** Visible label that names the progress bar. */
 const Label = withLism(
   forwardRef<HTMLSpanElement, ProgressLabelProps>(function ProgressLabel(
     { className, ...props },
@@ -76,6 +106,7 @@ const Label = withLism(
   }),
 );
 
+/** Progressbar container; requires `label`, `aria-label` or `aria-labelledby`. */
 const Root = withLism(
   forwardRef<HTMLDivElement, ProgressRootProps>(function ProgressRoot(
     { className, label, children, ...props },
@@ -95,6 +126,7 @@ const Root = withLism(
   }),
 );
 
+/** Bar that contains the Indicator. */
 const Track = withLism(
   forwardRef<HTMLDivElement, ProgressTrackProps>(function ProgressTrack(
     { className, ...props },
@@ -110,6 +142,7 @@ const Track = withLism(
   }),
 );
 
+/** Fill whose width reflects the current value. */
 const Indicator = withLism(
   forwardRef<HTMLDivElement, ProgressIndicatorProps>(function ProgressIndicator(
     { className, ...props },
@@ -141,4 +174,25 @@ const Value = withLism(
   }),
 );
 
+/**
+ * Shows determinate or indeterminate task progress, built on Base UI Progress.
+ *
+ * @remarks
+ * Compose `Root > (Value) + Track > Indicator`. Root renders `role="progressbar"`
+ * and needs a name via `label`, `aria-label` or `aria-labelledby` (a type error
+ * otherwise). `value` is required: finite numbers are clamped to `min`..`max`
+ * (defaults 0 and 100); `null` means unknown progress, not 0. No live region is
+ * added; announce completion or errors with visible text yourself. Use Spinner
+ * for short tasks without a measurable amount.
+ *
+ * @example
+ * ```tsx
+ * <Progress.Root value={45} label="Upload">
+ *   <Progress.Value />
+ *   <Progress.Track>
+ *     <Progress.Indicator />
+ *   </Progress.Track>
+ * </Progress.Root>
+ * ```
+ */
 export const Progress = { Root, Track, Indicator, Label, Value };
