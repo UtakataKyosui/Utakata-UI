@@ -103,17 +103,70 @@ ael.Component("react_entry") {
     satisfies = [ref.requirement("typed_request_feedback")]
     preserves = [ref.invariant("manifest_lists_public_components"), ref.invariant("jsdoc_baseline_only_shrinks")]
     uses = [
-        ael.Use(ref.component("react_components")) { purpose = "Re-exports components and their parts." }
+        ael.Use(ref.component("react_components")) { purpose = "Uses shared styling types, date helpers and Lism utilities." }
         ael.Use(ref.component("react_metadata")) { purpose = "Re-exports componentManifest and quality rule types." }
+        ael.Use(ref.component("react_accordion")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_alert")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_alert_dialog")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_avatar")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_badge")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_breadcrumb")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_button")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_button_group")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_calendar")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_card")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_carousel")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_chart")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_checkbox")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_collapsible")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_combobox")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_command")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_context_menu")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_date_picker")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_dialog")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_drawer")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_dropdown_menu")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_empty")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_field")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_hover_card")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_icon_button")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_input")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_input_group")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_input_otp")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_item")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_kbd")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_menubar")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_native_select")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_navigation_menu")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_pagination")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_popover")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_progress")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_radio_group")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_resizable")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_scroll_area")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_select")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_separator")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_sheet")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_sidebar")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_skeleton")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_slider")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_spinner")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_switch")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_table")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_tabs")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_textarea")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_toast")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_toggle")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_toggle_group")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_tooltip")) { purpose = "Re-exports the public API." }
     ]
 }
 
 ael.Component("react_components") {
     parent = ref.component("react")
     title = "Components"
-    statement = "React components composed from Base UI parts and Lism primitives, with development-time accessibility diagnostics."
+    statement = "Public React components and their shared implementation helpers, including Base UI part adapters, Lism styling and development-time accessibility diagnostics."
     satisfies = [ref.requirement("accessible_components")]
-    uses = [ael.Use(ref.component("react_metadata")) { purpose = "Imports variant, size and orientation types so props match the manifest." }]
 }
 
 ael.Component("react_metadata") {
@@ -159,7 +212,16 @@ ael.Component("repo_tooling") {
 impl.Bind(ref.component("react_entry")) {
     owns = [impl.glob("packages/react/src/index.ts"), impl.glob("packages/react/src/styling.ts"), impl.glob("packages/react/src/request.ts")]
 }
-impl.Bind(ref.component("react_components")) { owns = [impl.glob("packages/react/src/components/**")] }
+impl.Bind(ref.component("react_components")) {
+    owns = [
+        impl.glob("packages/react/src/components/accessibility.ts")
+        impl.glob("packages/react/src/components/calendarDate.ts")
+        impl.glob("packages/react/src/components/classNames.ts")
+        impl.glob("packages/react/src/components/formReset.ts")
+        impl.glob("packages/react/src/components/lism.tsx")
+        impl.glob("packages/react/src/components/parts.ts")
+    ]
+}
 impl.Bind(ref.component("react_metadata")) { owns = [impl.glob("packages/react/src/metadata/**")] }
 impl.Bind(ref.component("cli")) { owns = [impl.glob("packages/cli/**")] }
 impl.Bind(ref.component("ci_policy")) {
