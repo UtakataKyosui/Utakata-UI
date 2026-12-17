@@ -71,6 +71,12 @@ export function verifyPage(markdown, component, name, locale, dictionary = {}) {
     /<(?:PropTable|PartTable|QualityRules|BadgeList)\b/,
     `${name}: unconverted reference component`,
   );
+  // The page must name the exact package version it describes.
+  requireText(
+    markdown,
+    `${componentManifest.package.name} ${componentManifest.package.version}`,
+    `${name}.targetVersion`,
+  );
   for (const field of ['description', 'composition', 'accessibility'])
     requireText(markdown, localize(component[field]), `${name}.${field}`);
   verifyProps(markdown, component, name, localize);
@@ -88,6 +94,20 @@ export function verifyPage(markdown, component, name, locale, dictionary = {}) {
   );
 }
 
+export async function verifyPublishedVersion(root) {
+  const published = JSON.parse(
+    await readFile(new URL('version.json', root), 'utf8'),
+  );
+  assert.equal(published.name, componentManifest.package.name);
+  assert.equal(
+    published.version,
+    componentManifest.package.version,
+    'Published version.json differs from the manifest in this build',
+  );
+  assert.equal(published.formatVersion, componentManifest.version);
+  return published;
+}
+
 // llms.txt must lead agents to every locale page that carries examples. Links
 // are relative locally and absolute (with the deployment origin) on hosted builds.
 async function verifyLlmsLinks(root) {
@@ -103,6 +123,7 @@ async function verifyLlmsLinks(root) {
 }
 
 export async function verifyAgentMarkdown(root) {
+  await verifyPublishedVersion(root);
   await verifyLlmsLinks(root);
   let count = 0;
   for (const locale of ['ja', 'en']) {
