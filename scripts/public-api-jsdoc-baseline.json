@@ -96,7 +96,6 @@
     "type:ToggleProps",
     "type:ToggleSize",
     "type:ToggleVariant",
-    "type:TooltipPopupProps",
     "value:AlertDialog",
     "value:Breadcrumb",
     "value:Carousel",
@@ -109,7 +108,6 @@
     "value:InputGroup",
     "value:InputOTP",
     "value:Pagination",
-    "value:Popover",
     "value:RadioGroup",
     "value:Resizable",
     "value:Select",
@@ -121,7 +119,6 @@
     "value:Tabs",
     "value:Toast",
     "value:ToggleGroup",
-    "value:Tooltip",
     "value:componentManifest",
     "value:formatQualityReport",
     "value:qualityRules"
