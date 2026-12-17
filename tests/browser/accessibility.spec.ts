@@ -140,7 +140,35 @@ async function forcedOutline(locator: ReturnType<Page['locator']>) {
       style: style.outlineStyle,
       width: Number.parseFloat(style.outlineWidth),
       shadow: style.boxShadow,
+      color: style.outlineColor,
+      visibleOutline:
+        style.outlineStyle !== 'none' &&
+        Number.parseFloat(style.outlineWidth) > 0 &&
+        !isTransparent(style.outlineColor),
+      visibleShadow: style.boxShadow.split(/,(?![^(]*\))/).some((layer) => {
+        const lengths = (layer.match(/-?[\d.]+px/g) ?? []).map(
+          Number.parseFloat,
+        );
+        const color = layer
+          .replace(/-?[\d.]+px/g, '')
+          .replace('inset', '')
+          .trim();
+        return (
+          color !== '' &&
+          !isTransparent(color) &&
+          lengths.slice(2).some((length) => length > 0)
+        );
+      }),
     };
+    function isTransparent(color: string) {
+      const alpha =
+        color.match(/rgba\([^)]*,\s*([\d.]+)\)/)?.[1] ??
+        color.match(/\/\s*([\d.]+%?)\s*\)/)?.[1];
+      return (
+        color === 'transparent' ||
+        (alpha !== undefined && Number.parseFloat(alpha) === 0)
+      );
+    }
   });
 }
 
@@ -275,8 +303,15 @@ async function verifyFocusOutlines(page: Page, forced: boolean) {
         outline.width,
         'forced focus outline width',
       ).toBeGreaterThanOrEqual(2);
+      expect(outline.visibleOutline, 'forced focus outline is painted').toBe(
+        true,
+      );
     } else {
       expect(outline.shadow, 'standard focus ring').not.toBe('none');
+      expect(
+        outline.visibleShadow || outline.visibleOutline,
+        'standard focus ring is painted',
+      ).toBe(true);
     }
   }
   await page.keyboard.press('Escape');
@@ -308,5 +343,29 @@ for (const forced of [false, true]) {
         '.ui-button:focus-visible { outline: none !important; box-shadow: none !important; }',
     });
     await expect(verifyFocusOutlines(page, forced)).rejects.toThrow();
+  });
+}
+
+const invisibleFocusFixtures = [
+  {
+    forced: false,
+    content:
+      '.ui-button:focus-visible { outline: none !important; box-shadow: 0 0 0 3px transparent !important; }',
+  },
+  {
+    forced: true,
+    content:
+      '.ui-button:focus-visible { forced-color-adjust: none !important; outline-color: transparent !important; }',
+  },
+];
+
+for (const { forced, content } of invisibleFocusFixtures) {
+  test(`focus detector rejects an invisible Button indicator that keeps its CSS properties (forced colors: ${forced})`, async ({
+    page,
+  }) => {
+    await page.addStyleTag({ content });
+    await expect(verifyFocusOutlines(page, forced)).rejects.toThrow(
+      /is painted/,
+    );
   });
 }
