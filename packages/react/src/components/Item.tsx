@@ -44,6 +44,14 @@ export type ItemRootProps = WithLismProps<
   }
 >;
 
+/**
+ * Props for {@link Item}.Group: native `ul` attributes plus Lism props.
+ *
+ * @remarks
+ * Each `Item.Root` placed directly inside renders as an `li`, so the list
+ * semantics come from the element; do not add `role`. Give the list an
+ * accessible name with `aria-label` when its purpose is not clear from context.
+ */
 export type ItemGroupProps = ItemPartProps<'ul'>;
 
 /** Always decorative: put the meaning in `Item.Title` text instead. */
@@ -60,10 +68,49 @@ export type ItemIconProps = WithLismProps<
   }
 >;
 
+/**
+ * Props for {@link Item}.Body: the text column holding Title and Description.
+ *
+ * @remarks
+ * Native `div` attributes plus Lism props. Put the primary `Item.Link` or
+ * `Item.Button` inside Title or Body.
+ */
 export type ItemBodyProps = ItemPartProps<'div'>;
+/**
+ * Props for {@link Item}.Title: the row's heading text.
+ *
+ * @remarks
+ * Native `div` attributes plus Lism props. It is not a heading element; add
+ * heading semantics yourself if the outline needs them. Put `Item.Link` or
+ * `Item.Button` here to make the row operable.
+ */
 export type ItemTitleProps = ItemPartProps<'div'>;
+/**
+ * Props for {@link Item}.Description: secondary text under the title.
+ *
+ * @remarks
+ * Native `p` attributes plus Lism props. Keep it static; it is not part of the
+ * accessible name of the row's link or button.
+ */
 export type ItemDescriptionProps = ItemPartProps<'p'>;
+/**
+ * Props for {@link Item}.Meta: supplementary static information.
+ *
+ * @remarks
+ * Native `div` attributes plus Lism props, for text such as a date or status.
+ * Do not place the primary `Item.Link`/`Item.Button` or other interactive
+ * elements here (development builds warn); use `Item.Actions` for operations.
+ * Do not rely on color alone to convey status.
+ */
 export type ItemMetaProps = ItemPartProps<'div'>;
+/**
+ * Props for {@link Item}.Actions: the row's own operations.
+ *
+ * @remarks
+ * Native `div` attributes plus Lism props. Place Buttons or links here as
+ * siblings of the primary control, each with its own accessible name; they are
+ * not nested inside `Item.Link` or `Item.Button`.
+ */
 export type ItemActionsProps = ItemPartProps<'div'>;
 
 /**
@@ -194,6 +241,7 @@ const Group = withLism(
   }),
 );
 
+/** One row; renders an `li` inside `Item.Group`, otherwise a static `div`. */
 const Root = withLism(
   forwardRef<HTMLElement, ItemRootProps>(function ItemRoot(
     { className, ...props },
@@ -223,6 +271,7 @@ const Root = withLism(
   }),
 );
 
+/** Decorative leading icon; always `aria-hidden`. */
 const Icon = withLism(
   forwardRef<HTMLDivElement, ItemIconProps>(function ItemIcon(
     { className, ...props },
@@ -239,6 +288,7 @@ const Icon = withLism(
   }),
 );
 
+/** Text column that holds the Title and Description. */
 const Body = withLism(
   forwardRef<HTMLDivElement, ItemBodyProps>(function ItemBody(
     { className, ...props },
@@ -254,6 +304,7 @@ const Body = withLism(
   }),
 );
 
+/** Heading text of the row; also hosts the primary link or button. */
 const Title = withLism(
   forwardRef<HTMLDivElement, ItemTitleProps>(function ItemTitle(
     { className, ...props },
@@ -269,6 +320,7 @@ const Title = withLism(
   }),
 );
 
+/** Secondary text under the title. */
 const Description = withLism(
   forwardRef<HTMLParagraphElement, ItemDescriptionProps>(
     function ItemDescription({ className, ...props }, ref) {
@@ -333,6 +385,7 @@ const Link = withLism(
   }),
 );
 
+/** Primary action of the row: a native `button` with `type="button"`. */
 const ItemButton = withLism(
   forwardRef<HTMLButtonElement, ItemButtonProps>(function ItemButton(
     { className, ...props },
