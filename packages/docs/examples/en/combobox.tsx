@@ -16,7 +16,7 @@ export default function ComboboxExample() {
           <Combobox.InputGroup>
             <Combobox.Input placeholder="Search fruit" />
             <Combobox.Clear aria-label="Clear selection" />
-            <Combobox.Trigger aria-label="Show options" />
+            <Combobox.Trigger>Show options</Combobox.Trigger>
           </Combobox.InputGroup>
           <Combobox.Portal>
             <Combobox.Positioner>
