@@ -73,6 +73,25 @@ test('the consumer Skill test runs the agent checks only', () => {
   assert.equal(scope.browser, false);
 });
 
+test('an AEL-only change leaves runtime jobs to the source diff', () => {
+  const specFiles = [
+    '.ael/system.k',
+    '.ael/react-components/Button.k',
+    '.ael/ael.pins',
+    '.ael/kcl.mod',
+  ];
+  const scope = selectScope(specFiles);
+  for (const flag of ['full', 'types', 'tests', 'build', 'browser', 'docs']) {
+    assert.equal(scope[flag], false, flag);
+  }
+  const withSource = selectScope([
+    ...specFiles,
+    'packages/react/src/components/Button.tsx',
+  ]);
+  assert.equal(withSource.browser, true);
+  assert.equal(withSource.tests, true);
+});
+
 test('component changes retain consumer, browser, docs and unit coverage', () => {
   const scope = selectScope(['packages/react/src/components/Button.tsx']);
   for (const flag of [
