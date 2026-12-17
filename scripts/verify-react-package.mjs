@@ -256,6 +256,27 @@ export const otpNoSlotLabel: InputOTPRootProps = { length: 6 };
 export const otpAutoSubmit: InputOTPRootProps = { length: 6, getSlotLabel: otpSlotLabel, autoSubmit: true };
 // @ts-expect-error InputOTP.Root aria-label would leave the first slot unnamed in shipped declarations.
 export const otpRootLabel: InputOTPRootProps = { length: 6, getSlotLabel: otpSlotLabel, 'aria-label': 'Code' };
+type SlotProps = ComponentProps<typeof InputOTP.Slot>;
+function OTPSlotWrapper(props: SlotProps) { return <InputOTP.Slot {...props} />; }
+export const otpExternalLabel = <InputOTP.Root length={2} getSlotLabel={otpSlotLabel} aria-labelledby="code-label"><OTPSlotWrapper aria-describedby="code-hint" /><InputOTP.Slot /></InputOTP.Root>;
+const slotLabelOverride = { id: 'slot', 'aria-label': 'Override' };
+const slotReferenceOverride = { id: 'slot', 'aria-labelledby': 'override' };
+// @ts-expect-error Slot does not own its accessible name.
+export const otpSlotLabelJsx = <InputOTP.Slot aria-label="Override" />;
+// @ts-expect-error Slot does not own its accessible name.
+export const otpSlotReferenceJsx = <InputOTP.Slot aria-labelledby="override" />;
+// @ts-expect-error Slot does not own its accessible name.
+export const otpSlotLabelObject: SlotProps = { 'aria-label': 'Override' };
+// @ts-expect-error Slot does not own its accessible name.
+export const otpSlotReferenceObject: SlotProps = { 'aria-labelledby': 'override' };
+// @ts-expect-error Spread must preserve the name contract.
+export const otpSlotLabelSpread = <InputOTP.Slot {...slotLabelOverride} />;
+// @ts-expect-error Spread must preserve the name contract.
+export const otpSlotReferenceSpread = <InputOTP.Slot {...slotReferenceOverride} />;
+// @ts-expect-error A wrapper must preserve the name contract.
+export const otpSlotLabelWrapped = <OTPSlotWrapper aria-label="Override" />;
+// @ts-expect-error A wrapper must preserve the name contract.
+export const otpSlotReferenceWrapped = <OTPSlotWrapper aria-labelledby="override" />;
 // @ts-expect-error InputOTP.Root className must be a string in shipped declarations.
 export const otpFunctionClass: InputOTPRootProps = { length: 6, getSlotLabel: otpSlotLabel, className: () => 'x' };
 export const comboboxProps: ComboboxRootProps<string> = { defaultValue: 'apple', name: 'fruit', items: ['apple', 'banana'] };
