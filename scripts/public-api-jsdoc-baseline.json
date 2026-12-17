@@ -46,9 +46,6 @@
     "type:TabsTabProps",
     "type:TextareaProps",
     "type:TextareaSize",
-    "type:ToastActionProps",
-    "type:ToastRootProps",
-    "type:ToastViewportProps",
     "value:AlertDialog",
     "value:Carousel",
     "value:Checkbox",
@@ -64,7 +61,6 @@
     "value:Slider",
     "value:Switch",
     "value:Tabs",
-    "value:Toast",
     "value:componentManifest",
     "value:formatQualityReport",
     "value:qualityRules"
