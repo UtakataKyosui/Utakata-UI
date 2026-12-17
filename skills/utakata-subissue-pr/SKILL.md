@@ -17,7 +17,7 @@ Handle exactly one sub-issue per run, one branch and one PR.
    locally or on `origin`, stop and ask instead of resetting it (never use
    `checkout -B` or force-push here). Never stack on another feature branch.
 3. Follow `skills/utakata-component/SKILL.md` and `AGENTS.md`. Update `index.ts`,
-   manifest, quality rules, tests, ja/en docs and examples, and `skills/utakata-ui`
+   manifest, quality rules, tests, ja/en docs and examples, and `packages/react/skills/utakata-ui`
    together. Do not edit generated `dist`, `.blume` or component pages.
 4. If the issue asks for an adoption decision (採用判断) rather than a component,
    write the decision and scope in docs instead of adding speculative code.

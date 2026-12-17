@@ -20,6 +20,7 @@
   "type": "module",
   "files": [
     "dist",
+    "skills",
     "src/styles/styles.css"
   ],
   "sideEffects": [

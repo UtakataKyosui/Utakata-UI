@@ -10,7 +10,23 @@ The consumer Skill (`utakata-ui`) is a procedure that lets an AI agent identify 
 
 - It targets `@utakata-ui/react` 1.x. The same range is stated at the top of the Skill.
 - It covers both the npm package and copied source placed with `@utakata-ui/cli`.
-- Only `skills/utakata-ui/` is distributed. The repository's development Skills are not included. Do not install every Skill at once.
+- Only `packages/react/skills/utakata-ui/` is distributed. The repository's development Skills are not included. Do not install every Skill at once.
+
+## Install with pnpm [#pnpm]
+
+With pnpm 12.11.0 or later, adding `@utakata-ui/react` as a direct dependency lets pnpm link the bundled `utakata-ui` Skill into your agent's Skill directories. This applies to apps that use the npm package, not to copied source placed with `@utakata-ui/cli`.
+
+```sh
+pnpm add @utakata-ui/react
+pnpm approve
+```
+
+- A Skill is instructions the agent follows in every session, so nothing is linked until you approve it. `pnpm install` does not fail while approval is pending. Your decision is recorded under `permissions` in `pnpm-workspace.yaml`.
+- Links go into the agent Skill directories that already exist in your project root, such as `.claude/skills` or `.agents/skills`. If none exists, nothing is linked. Follow the prompts of `pnpm approve` to choose the directories.
+- Only direct dependencies are linked. Transitive dependencies, `pnpm dlx` and `pnpm deploy` are not, and `pnpm install --prod` skips the Skills of devDependencies.
+- The links are symbolic links. pnpm lists them in a `.gitignore` in each directory, so they are not committed.
+- Approving with `skills: true` also links every Skill that later versions ship. Review the differences after updating. You can instead name the Skill, for example `skills: [utakata-ui]`.
+- Combining this with `npx skills` or `gh skill` below can leave the same Skill installed twice. Choose one.
 
 ## Install [#install]
 
@@ -20,15 +36,15 @@ Run these in the project root of your app. Replace `<ref>` with the tag or full 
 npx skills add UtakataKyosui/Utakata-UI@<ref> --skill utakata-ui -a codex
 npx skills add UtakataKyosui/Utakata-UI@<ref> --skill utakata-ui -a claude-code
 
-gh skill install UtakataKyosui/Utakata-UI skills/utakata-ui --pin <ref> --agent codex --scope project
-gh skill install UtakataKyosui/Utakata-UI skills/utakata-ui --pin <ref> --agent claude-code --scope project
+gh skill install UtakataKyosui/Utakata-UI packages/react/skills/utakata-ui --pin <ref> --agent codex --scope project
+gh skill install UtakataKyosui/Utakata-UI packages/react/skills/utakata-ui --pin <ref> --agent claude-code --scope project
 ```
 
 These commands follow each tool's public documentation. Utakata-UI has not yet verified installation, recognition, update or removal with specific tool or agent versions. Check each tool's current help before running them, and confirm in your app that the agent actually recognizes the Skill. Switching tools midway can leave the same Skill installed twice, so check the install location and tracking files.
 
 ## Copy manually [#manual]
 
-If you cannot use an installer, copy `skills/utakata-ui/` at the tag or commit you want into your agent's project Skill directory. Record the `<ref>` you copied from and replace the files the same way when updating.
+If you cannot use an installer, copy `packages/react/skills/utakata-ui/` at the tag or commit you want into your agent's project Skill directory. Record the `<ref>` you copied from and replace the files the same way when updating.
 
 ## Update [#update]
 
