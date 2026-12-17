@@ -91,4 +91,14 @@ export const inputGroupManifest = {
     'Static div and span parts without roles or client code; Input, Textarea and Button keep their own semantics, diagnostics and Field associations. The consumer provides the label, hides decorative icons and associates meaningful unit text with aria-describedby. Search, clear and password-visibility logic belong to the consumer.',
 } as const;
 
+/**
+ * Placement of an {@link InputGroup}.Addon relative to the control.
+ *
+ * @remarks
+ * Only spacing and placement change; DOM order does not, so put `inline-start`
+ * and `block-start` addons before the control and `inline-end` and `block-end`
+ * after it.
+ *
+ * @defaultValue `'inline-start'` when `align` is omitted on Addon.
+ */
 export type InputGroupAddonAlign = (typeof inputGroupManifest.aligns)[number];
