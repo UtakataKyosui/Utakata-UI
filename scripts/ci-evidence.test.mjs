@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   buildEvidence,
+  evidenceCandidates,
   findWholeProof,
   fingerprints,
   fingerprintsForEntries,
@@ -104,6 +105,20 @@ const withBrowserJob = (conclusion, name = browserJobNames[0]) =>
   jobs
     .filter((job) => job.name !== name)
     .concat(conclusion === undefined ? [] : [{ name, conclusion }]);
+
+test('evidence lookup only opens a bounded newest-first prefix of eligible runs', () => {
+  const recent = Array.from({ length: 12 }, (_, index) => ({
+    ...run,
+    id: 100 - index,
+  }));
+  const unresolved = { ...run, id: 101, pull_requests: [] };
+  const foreign = { ...run, head_repository: { full_name: 'fork/project' } };
+  const otherBase = { ...run, pull_requests: [{ base: { ref: 'dev' } }] };
+  assert.deepEqual(
+    evidenceCandidates([foreign, otherBase, unresolved, ...recent], repository),
+    [unresolved, ...recent.slice(0, 7)],
+  );
+});
 
 test('a broken run blocks matching older evidence and preserves browser reuse', () => {
   const sourceInputs = {

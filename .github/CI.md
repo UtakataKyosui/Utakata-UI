@@ -18,12 +18,14 @@ Quality evidence for the exact tested tree and the actual eight-job browser
 evidence for identical browser inputs. Every newly published archive is still
 built, packed and tested.
 
-Scope reads every completed Quality run created within the 14-day reuse window
-(all pages, not only recent runs). Artifacts, job lists and PR associations are
-fetched concurrently; each run's head commit is then fingerprinted locally and
-fetched by SHA when its branch was deleted. The scope log lists which gates each
-record authenticated. On PR #208 (run 46909973687), reading eight runs took
-the whole scope job 25 seconds of its five-minute limit.
+Scope lists completed Quality runs in the 14-day reuse window, then opens
+records for at most the eight newest eligible runs, with two runs in flight.
+Keeping a newest-first prefix preserves the order of passes and failures.
+When GitHub reports a rate limit, lookup stops starting new requests and uses
+the records it could verify. Each run's head commit is fingerprinted locally
+and fetched by SHA when its branch was deleted. The scope log lists which
+gates each record authenticated. Older records outside the lookup limit
+expire from consideration even if their artifacts are still available.
 
 Only completed runs from this repository, targeting main, are eligible. Forks,
 untrusted events, forged hashes, unavailable artifacts, incomplete matrices and

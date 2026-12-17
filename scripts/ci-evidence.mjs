@@ -21,6 +21,9 @@ import {
 import { maxReuseAgeMs } from './verified-runs.mjs';
 
 const protocol = 1;
+// GITHUB_TOKEN's API budget is shared by concurrent workflows in the repo.
+const evidenceRunLimit = 8;
+const evidenceConcurrency = 2;
 const jobName = (gate) => (gate === 'browser' ? 'browser-accessibility' : gate);
 const git = (...args) =>
   execFileSync('git', args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
@@ -432,10 +435,20 @@ export function listRuns(repository, request = api, now = Date.now()) {
 // are downloaded, with explicit origin, attempt, coverage and expiry checks.
 // Network reads run concurrently; Git verification runs serially afterwards.
 export async function readEvidence(repository) {
-  const fetched = await mapLimit(listRuns(repository), 8, async (run) => {
+  const runs = evidenceCandidates(listRuns(repository), repository);
+  console.log(`CI evidence lookup: checking ${runs.length} recent runs.`);
+  let rateLimited = false;
+  const fetched = await mapLimit(runs, evidenceConcurrency, async (run) => {
+    if (rateLimited) return null;
     try {
       return await fetchRecord(run, repository);
     } catch (error) {
+      if (/rate limit/i.test(error.stderr ?? error.message)) {
+        rateLimited = true;
+        console.log(
+          'GitHub rate limited CI evidence lookup; stopping new requests.',
+        );
+      }
       return { run, error };
     }
   });
@@ -444,6 +457,19 @@ export async function readEvidence(repository) {
     .filter(Boolean)
     .map((item) => verifyRecord(item, repository, hashes))
     .filter(Boolean);
+}
+
+export function evidenceCandidates(runs, repository) {
+  return runs
+    .filter(
+      (run) =>
+        trustedRun(run, repository) ||
+        (run.event === 'pull_request' &&
+          !run.pull_requests?.length &&
+          run.head_repository?.full_name === repository &&
+          run.repository?.full_name === repository),
+    )
+    .slice(0, evidenceRunLimit);
 }
 
 async function mapLimit(items, limit, task) {
