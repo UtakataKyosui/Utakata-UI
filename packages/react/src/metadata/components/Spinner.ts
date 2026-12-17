@@ -13,7 +13,7 @@ export const spinnerQualityRules = [
   {
     id: 'spinner.decorative',
     requirement:
-      'A decorative Spinner is hidden from assistive technology and adds no status, so a Button keeps its visible text as the only name and its disabled state.',
+      'A decorative Spinner is hidden from assistive technology, adds no status or tab stop, and stays non-editable inside an editable parent.',
     verification: 'automated',
     severity: 'error',
     remediation:
@@ -59,7 +59,7 @@ export const spinnerManifest = {
       default: '読み込み中',
     },
     decorative: {
-      type: 'boolean; true hides the Spinner from assistive technology',
+      type: 'boolean; true hides the Spinner and rejects tabIndex and contentEditable',
       default: false,
     },
   },

@@ -3,10 +3,17 @@ import type { SkeletonShape } from '../metadata/components/Skeleton.js';
 import { withClassName } from './classNames.js';
 import { type WithLismProps, withLism } from './lism.js';
 
+/** Props for a decorative, non-editable placeholder. */
 export type SkeletonProps = WithLismProps<
   Omit<
     ComponentPropsWithoutRef<'div'>,
-    'className' | 'children' | 'role' | 'aria-hidden' | 'tabIndex'
+    | 'className'
+    | 'children'
+    | 'role'
+    | 'aria-hidden'
+    | 'tabIndex'
+    | 'contentEditable'
+    | 'dangerouslySetInnerHTML'
   > & {
     className?: string;
     shape?: SkeletonShape;
@@ -15,6 +22,8 @@ export type SkeletonProps = WithLismProps<
     role?: never;
     'aria-hidden'?: never;
     tabIndex?: never;
+    contentEditable?: never;
+    dangerouslySetInnerHTML?: never;
   }
 >;
 
@@ -24,7 +33,15 @@ export type SkeletonProps = WithLismProps<
  */
 export const Skeleton = withLism(
   forwardRef<HTMLDivElement, SkeletonProps>(function Skeleton(
-    { className, shape = 'rect', ...props },
+    {
+      className,
+      shape = 'rect',
+      tabIndex: _tabIndex,
+      role: _role,
+      children: _children,
+      dangerouslySetInnerHTML: _html,
+      ...props
+    },
     ref,
   ) {
     return (
@@ -32,6 +49,7 @@ export const Skeleton = withLism(
         {...props}
         ref={ref}
         aria-hidden="true"
+        contentEditable={false}
         className={withClassName(
           `ui-skeleton ui-skeleton--${shape}`,
           className,
