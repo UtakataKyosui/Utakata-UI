@@ -43,6 +43,7 @@ jobs:
       browser_projects: ${{ steps.scope.outputs.browser_projects }}
       screen_readers: ${{ steps.scope.outputs.screen_readers }}
       fingerprints: ${{ steps.scope.outputs.fingerprints }}
+      evidence_cache_prefix: ${{ steps.evidence-cache-key.outputs.prefix }}
       run_checks: ${{ steps.scope.outputs.run_checks }}
       run_unit: ${{ steps.scope.outputs.run_unit }}
       run_build: ${{ steps.scope.outputs.run_build }}
@@ -79,12 +80,28 @@ jobs:
           fi
       - name: Test scope, aggregate and evidence gates (no dependency install)
         run: node --test scripts/ci-scope.test.mjs scripts/ci-evidence.test.mjs scripts/ci-gate.test.mjs scripts/required-browser-checks.test.mjs scripts/release-readiness.test.mjs scripts/publish-npm-token.test.mjs scripts/prior-verification.test.mjs scripts/release-version.test.mjs
+      - name: Compute verification cache key
+        id: evidence-cache-key
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          prefix="$(node scripts/ci-evidence.mjs --cache-prefix)"
+          printf 'prefix=%s\n' "$prefix" >> "$GITHUB_OUTPUT"
+      - name: Restore verification record for this ref
+        id: evidence-cache
+        if: github.event_name != 'workflow_dispatch' && steps.evidence-cache-key.outputs.prefix != ''
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ${{ runner.temp }}/utakata-ci-verification.json
+          key: ${{ steps.evidence-cache-key.outputs.prefix }}lookup
+          restore-keys: ${{ steps.evidence-cache-key.outputs.prefix }}
       - name: Select required gates
         id: scope
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GH_TOKEN: ${{ github.token }}
+          CI_CACHE_RECORD: ${{ runner.temp }}/utakata-ci-verification.json
+          CI_CACHE_MATCHED_KEY: ${{ steps.evidence-cache.outputs.cache-matched-key }}
         run: node scripts/ci-scope.mjs
       - name: Agent infrastructure (no dependency install)
         if: steps.scope.outputs.agents == 'true'
@@ -279,6 +296,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Require all applicable gates
+        id: gate
         env:
           RESULTS: ${{ toJSON(needs) }}
           EVENT_NAME: ${{ github.event_name }}
@@ -288,7 +306,19 @@ jobs:
         if: always() && needs.scope.result == 'success'
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: node scripts/ci-evidence.mjs
+          CI_CACHE_RECORD: ${{ runner.temp }}/utakata-ci-verification.json
+          CI_GATE_OUTCOME: ${{ steps.gate.outcome }}
+        run: |
+          node scripts/ci-evidence.mjs
+          if test -s "$CI_CACHE_RECORD"; then
+            printf 'publish-cache=true\n' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save verification record for this ref
+        if: always() && steps.evidence.outputs.publish-cache == 'true' && needs.scope.outputs.evidence_cache_prefix != ''
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ runner.temp }}/utakata-ci-verification.json
+          key: ${{ needs.scope.outputs.evidence_cache_prefix }}${{ github.run_id }}-${{ github.run_attempt }}
       - name: Retain immutable verification evidence
         if: always() && steps.evidence.outcome == 'success'
         uses: actions/upload-artifact@v4.6.2
