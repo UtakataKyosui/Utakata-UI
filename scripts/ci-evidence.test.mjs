@@ -12,6 +12,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   buildEvidence,
+  cachedEvidence,
+  evidenceCachePrefix,
   evidenceCandidates,
   findWholeProof,
   fingerprints,
@@ -105,6 +107,44 @@ const withBrowserJob = (conclusion, name = browserJobNames[0]) =>
   jobs
     .filter((job) => job.name !== name)
     .concat(conclusion === undefined ? [] : [{ name, conclusion }]);
+
+test('the same-ref cache reuses all fresh gates without extending their expiry', () => {
+  const ref = 'refs/pull/306/merge';
+  const key = `${evidenceCachePrefix(repository, ref, inputs)}12-1`;
+  const entry = {
+    ref,
+    outcome: 'success',
+    proof: { ...proof, browserPlan: browserJobNames },
+  };
+  const context = { entry, key, repository, ref, inputs, now };
+  const reuse = selectEvidence(needed, inputs, cachedEvidence(context), now);
+  assert.equal(Object.keys(reuse).length, 4 + browserJobNames.length);
+  assert.equal(reuse.unit.expiresAt, proof.expiresAt);
+  assert.deepEqual(
+    cachedEvidence({ ...context, entry: { ...entry, outcome: 'failure' } }),
+    [],
+  );
+  for (const override of [
+    { ref: 'refs/pull/307/merge' },
+    { repository: 'fork/project' },
+    { key: key.replace(/-1$/, '-2') },
+    { now: Date.parse(proof.expiresAt) },
+    { inputs: { ...inputs, browser: 'e'.repeat(64) } },
+    {
+      entry: {
+        ...entry,
+        proof: { ...entry.proof, browserPlan: browserJobNames.slice(1) },
+      },
+    },
+    {
+      entry: {
+        ...entry,
+        proof: { ...entry.proof, results: { ...results, unit: 'skipped' } },
+      },
+    },
+  ])
+    assert.equal(cachedEvidence({ ...context, ...override }), undefined);
+});
 
 test('evidence lookup only opens a bounded newest-first prefix of eligible runs', () => {
   const recent = Array.from({ length: 12 }, (_, index) => ({

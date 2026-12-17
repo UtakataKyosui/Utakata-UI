@@ -18,7 +18,16 @@ Quality evidence for the exact tested tree and the actual eight-job browser
 evidence for identical browser inputs. Every newly published archive is still
 built, packed and tested.
 
-Scope lists completed Quality runs in the 14-day reuse window, then opens
+Quality first checks the Actions cache for the same Git ref and all five
+gate input hashes. This uses the cache service independently of the GitHub
+REST API. GitHub scopes PR entries to their merge ref. A verified full run
+can authorize skips on a later run of that ref until its original expiry.
+A failed matching aggregate requests fresh gates. Partial successes never
+replace full evidence, and runs that reuse cached evidence never extend its
+expiry. Forks cannot publish evidence through this workflow. Manual Quality
+runs always execute fresh gates and can seed the cache.
+
+On a cache miss, scope lists completed Quality runs in the 14-day reuse window, then opens
 records for at most the eight newest eligible runs, with two runs in flight.
 Keeping a newest-first prefix preserves the order of passes and failures.
 When GitHub reports a rate limit, lookup stops starting new requests and uses

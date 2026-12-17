@@ -11,7 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { isDeepStrictEqual, promisify } from 'node:util';
+import { isDeepStrictEqual, parseArgs, promisify } from 'node:util';
 import {
   browserJobNames,
   browserJobs,
@@ -33,6 +33,86 @@ const validHash = (value) => /^[a-f0-9]{64}$/.test(value ?? '');
 const stableVersion = (value) =>
   typeof value === 'string' &&
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value);
+
+export function evidenceCachePrefix(repository, ref, inputs) {
+  return `quality-evidence-v1-${hash([
+    repository,
+    ref,
+    ...evidenceGates.map((gate) => inputs[gate]),
+  ])}-`;
+}
+
+function cacheKey(prefix, { runId, attempt }) {
+  return `${prefix}${runId}-${attempt}`;
+}
+
+export function cachedEvidence({
+  entry,
+  key,
+  repository,
+  ref,
+  inputs,
+  now = Date.now(),
+}) {
+  const proof = entry?.proof;
+  if (
+    entry?.ref !== ref ||
+    !proof ||
+    proof.repository !== repository ||
+    proof.version !== protocol ||
+    !Number.isSafeInteger(proof.runId) ||
+    proof.runId <= 0 ||
+    !Number.isSafeInteger(proof.attempt) ||
+    proof.attempt <= 0 ||
+    !/^[a-f0-9]{40}$/.test(proof.sha ?? '') ||
+    !evidenceGates.every(
+      (gate) => proof.fingerprints?.[gate] === inputs[gate],
+    ) ||
+    key !== cacheKey(evidenceCachePrefix(repository, ref, inputs), proof) ||
+    !(
+      Date.parse(proof.expiresAt) > now &&
+      Date.parse(proof.expiresAt) <= now + maxReuseAgeMs
+    )
+  )
+    return undefined;
+  if (entry.outcome === 'failure') return [];
+  if (entry.outcome !== 'success' || !freshFullEvidence(proof))
+    return undefined;
+  return [
+    {
+      ...proof,
+      authenticated: evidenceGates,
+      successful: true,
+      browserJobs: Object.fromEntries(
+        browserJobNames.map((name) => [name, 'success']),
+      ),
+      url: `https://github.com/${repository}/actions/runs/${proof.runId}`,
+    },
+  ];
+}
+
+function freshFullEvidence(proof) {
+  return (
+    proof.complete === true &&
+    evidenceGates.every((gate) => proof.results?.[gate] === 'success') &&
+    isDeepStrictEqual(proof.browserPlan, browserJobNames)
+  );
+}
+
+export function restoreEvidenceCache({ path, key, ...context }) {
+  if (!path || !key) return undefined;
+  try {
+    if (statSync(path).size > 128 * 1024) return undefined;
+    return cachedEvidence({
+      ...context,
+      entry: JSON.parse(readFileSync(path, 'utf8')),
+      key,
+    });
+  } catch (error) {
+    console.log(`CI evidence cache unavailable: ${error.message}`);
+    return undefined;
+  }
+}
 
 export function versionOnlyChange(before, after) {
   if (!stableVersion(before.version) || !stableVersion(after.version))
@@ -654,6 +734,19 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
+  const { values } = parseArgs({
+    options: { 'cache-prefix': { type: 'boolean' } },
+  });
+  if (values['cache-prefix']) {
+    console.log(
+      evidenceCachePrefix(
+        process.env.GITHUB_REPOSITORY,
+        process.env.GITHUB_REF,
+        fingerprints(),
+      ),
+    );
+    process.exit(0);
+  }
   const results = JSON.parse(process.env.RESULTS);
   if (results.scope?.result !== 'success')
     throw new Error('Cannot export evidence without a passing scope.');
@@ -675,4 +768,19 @@ if (
     'test-results/ci-verification.json',
     `${JSON.stringify(proof, null, 2)}\n`,
   );
+  const { CI_CACHE_RECORD, CI_GATE_OUTCOME, GITHUB_REF } = process.env;
+  if (
+    CI_CACHE_RECORD &&
+    (CI_GATE_OUTCOME === 'failure' ||
+      (CI_GATE_OUTCOME === 'success' && freshFullEvidence(proof)))
+  ) {
+    writeFileSync(
+      CI_CACHE_RECORD,
+      JSON.stringify({
+        ref: GITHUB_REF,
+        outcome: CI_GATE_OUTCOME,
+        proof,
+      }),
+    );
+  }
 }
