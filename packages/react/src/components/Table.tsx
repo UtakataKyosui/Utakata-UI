@@ -8,6 +8,15 @@ type TablePartProps<Tag extends keyof JSX.IntrinsicElements> = WithLismProps<
   }
 >;
 
+/**
+ * Props for {@link Table}.Container: native `section` props plus Lism props.
+ *
+ * @remarks
+ * Exactly one of `aria-label` or `aria-labelledby` is required (a type error
+ * otherwise); referencing the Caption's id is the usual choice. `role` and
+ * `tabIndex` are rejected because the container always renders as a focusable
+ * region (`tabIndex={0}`) so keyboard users can scroll an overflowing table.
+ */
 export type TableContainerProps = WithLismProps<
   Omit<
     TablePartProps<'section'>,
@@ -44,6 +53,7 @@ const Container = withLism(
   }),
 );
 
+/** Native `table` element; keeps table semantics inside the Container. */
 const Root = withLism(
   forwardRef<HTMLTableElement, TablePartProps<'table'>>(function TableRoot(
     { className, children, ...props },
@@ -61,6 +71,7 @@ const Root = withLism(
   }),
 );
 
+/** Native `caption` that names the table; reference its `id` from the Container's `aria-labelledby`. */
 const Caption = withLism(
   forwardRef<HTMLTableCaptionElement, TablePartProps<'caption'>>(
     function TableCaption({ className, ...props }, ref) {
@@ -75,6 +86,7 @@ const Caption = withLism(
   ),
 );
 
+/** Native `thead` holding the column header rows. */
 const Header = withLism(
   forwardRef<HTMLTableSectionElement, TablePartProps<'thead'>>(
     function TableHeader({ className, children, ...props }, ref) {
@@ -91,6 +103,7 @@ const Header = withLism(
   ),
 );
 
+/** Native `tbody` holding the data rows. */
 const Body = withLism(
   forwardRef<HTMLTableSectionElement, TablePartProps<'tbody'>>(
     function TableBody({ className, children, ...props }, ref) {
@@ -107,6 +120,7 @@ const Body = withLism(
   ),
 );
 
+/** Native `tfoot` for summary rows. */
 const Footer = withLism(
   forwardRef<HTMLTableSectionElement, TablePartProps<'tfoot'>>(
     function TableFooter({ className, children, ...props }, ref) {
@@ -123,6 +137,7 @@ const Footer = withLism(
   ),
 );
 
+/** Native `tr` grouping header and data cells. */
 const Row = withLism(
   forwardRef<HTMLTableRowElement, TablePartProps<'tr'>>(function TableRow(
     { className, children, ...props },
@@ -140,7 +155,10 @@ const Row = withLism(
   }),
 );
 
-/** A header cell; set scope="col" or scope="row". */
+/**
+ * Native `th` header cell; set `scope` (`col`, `row`, `colgroup` or `rowgroup`)
+ * so assistive technology associates it with its cells.
+ */
 const Head = withLism(
   forwardRef<HTMLTableCellElement, TablePartProps<'th'>>(function TableHead(
     { className, ...props },
@@ -156,6 +174,7 @@ const Head = withLism(
   }),
 );
 
+/** Native `td` data cell; use `colSpan` for empty-state rows and `data-align="end"` for numeric columns. */
 const Cell = withLism(
   forwardRef<HTMLTableCellElement, TablePartProps<'td'>>(function TableCell(
     { className, ...props },
@@ -171,9 +190,53 @@ const Cell = withLism(
   }),
 );
 
+/**
+ * Props for {@link Table}.Head: native `th` props plus Lism props.
+ *
+ * @remarks
+ * The consumer sets `scope` on each header cell; the component does not infer it.
+ */
 export type TableHeadProps = TablePartProps<'th'>;
+/**
+ * Props for {@link Table}.Cell: native `td` props plus Lism props (for example
+ * `colSpan`, `rowSpan`).
+ *
+ * @remarks
+ * Links and buttons placed in a cell need their own specific names.
+ */
 export type TableCellProps = TablePartProps<'td'>;
 
+/**
+ * A static, semantic data table with a named, keyboard-scrollable container.
+ *
+ * @remarks
+ * Compose `Container > Root > Caption, Header/Body/Footer > Row > Head | Cell`.
+ * Only Container scrolls horizontally; do not hide columns at narrow widths.
+ * Sorting, selection, pagination and virtualization are composed by the
+ * consumer. The consumer supplies the caption, header `scope` and cell control
+ * labels. Do not use Table for layout.
+ *
+ * @example
+ * ```tsx
+ * <Table.Container aria-labelledby="invoices">
+ *   <Table.Root>
+ *     <Table.Caption id="invoices">Invoices</Table.Caption>
+ *     <Table.Header>
+ *       <Table.Row>
+ *         <Table.Head scope="col">Number</Table.Head>
+ *         <Table.Head scope="col">Amount</Table.Head>
+ *       </Table.Row>
+ *     </Table.Header>
+ *     <Table.Body>
+ *       <Table.Row>
+ *         <Table.Head scope="row">INV-001</Table.Head>
+ *         <Table.Cell data-align="end">1,000</Table.Cell>
+ *       </Table.Row>
+ *     </Table.Body>
+ *   </Table.Root>
+ * </Table.Container>
+ * ```
+ */
 export const Table = {
   Container,
   Root,
