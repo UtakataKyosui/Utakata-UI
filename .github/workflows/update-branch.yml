@@ -14,6 +14,7 @@ concurrency:
 jobs:
   update:
     if: github.ref == 'refs/heads/main'
+    environment: CI
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -23,7 +24,7 @@ jobs:
         shell: bash
         run: |
           if [[ -z "$GH_TOKEN" ]]; then
-            echo "::error::Configure the UPDATE_BRANCH_TOKEN repository secret."
+            echo "::error::Configure UPDATE_BRANCH_TOKEN in the CI environment."
             exit 1
           fi
 

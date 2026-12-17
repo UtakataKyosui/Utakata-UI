@@ -406,10 +406,11 @@ Forks and PRs in other merge states are skipped. Each request includes the
 observed PR head SHA so GitHub can reject a concurrent head change. A failed
 request fails the job after the remaining candidates have been attempted.
 
-Configure the repository Actions secret `UPDATE_BRANCH_TOKEN` with a
-fine-grained personal access token scoped to this repository and granted
-Pull requests and Contents write permissions. The separate token lets the
-resulting PR synchronization trigger Quality automatically.
+Store `UPDATE_BRANCH_TOKEN` as a secret in the `CI` environment. Use a
+fine-grained personal access token scoped to this repository with Pull requests
+and Contents write permissions. The token lets the resulting PR synchronization
+trigger Quality automatically. Allow `main` to use the environment without
+required reviewers for unattended branch updates.
 
 ## AEL architecture contracts
 
