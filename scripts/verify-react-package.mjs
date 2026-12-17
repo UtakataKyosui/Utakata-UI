@@ -295,6 +295,9 @@ export const comboboxVirtualSpread = <Combobox.Root {...comboboxVirtualMode} />;
 const separatorOwnedProps = { decorative: true, role: 'button', children: 'x' };
 // @ts-expect-error The static separator owns its role and content.
 export const separatorOwnedSpread = <Separator {...separatorOwnedProps} />;
+const separatorHtmlProps = { dangerouslySetInnerHTML: { __html: '<button>x</button>' } };
+// @ts-expect-error Raw HTML cannot bypass the static separator content contract.
+export const separatorHtmlSpread = <Separator {...separatorHtmlProps} />;
 // @ts-expect-error An unnamed Combobox.Clear is a type error in shipped declarations.
 export const comboboxUnnamedClear = <Combobox.Clear />;
 // @ts-expect-error An unnamed Combobox.Trigger is a type error in shipped declarations.

@@ -7,10 +7,15 @@ import { type WithLismProps, withLism } from './lism.js';
 export type SeparatorProps = WithLismProps<
   Omit<
     ComponentPropsWithoutRef<'div'>,
-    'className' | 'role' | 'aria-orientation' | 'children'
+    | 'className'
+    | 'role'
+    | 'aria-orientation'
+    | 'children'
+    | 'dangerouslySetInnerHTML'
   > & {
     role?: never;
     children?: never;
+    dangerouslySetInnerHTML?: never;
     tabIndex?: never;
     contentEditable?: never;
     className?: string;
@@ -32,6 +37,7 @@ export const Separator = withLism(
       decorative = true,
       role: _role,
       children: _children,
+      dangerouslySetInnerHTML: _dangerouslySetInnerHTML,
       tabIndex: _tabIndex,
       contentEditable: _contentEditable,
       ...props
