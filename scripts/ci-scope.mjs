@@ -4,9 +4,9 @@ import { pathToFileURL } from 'node:url';
 import {
   findWholeProof,
   fingerprints,
+  manifestChanges,
   readEvidence,
   selectEvidence,
-  versionOnlyPackages,
 } from './ci-evidence.mjs';
 import { browserJobs, requiredJobs, selectScope } from './ci-policy.mjs';
 import { lookupVerifiedBase } from './verified-runs.mjs';
@@ -83,11 +83,8 @@ if (
   const files = base ? changedFiles(base) : [];
   // An incremental run inherits only a complete, unexpired baseline. The
   // first run after migration and manual runs deliberately verify everything.
-  const scope = selectScope(
-    files,
-    !baseline,
-    base ? versionOnlyPackages(base) : new Set(),
-  );
+  const { versionOnly, filesOnly } = base ? manifestChanges(base) : {};
+  const scope = selectScope(files, !baseline, versionOnly, filesOnly);
   const reuse =
     event === 'workflow_dispatch'
       ? {}

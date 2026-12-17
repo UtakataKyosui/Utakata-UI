@@ -68,11 +68,16 @@ export const browserJobs = [
 }));
 export const browserJobNames = browserJobs.map((job) => job.name);
 
-export function selectScope(files, full = false, versionOnly = new Set()) {
+export function selectScope(
+  files,
+  full = false,
+  versionOnly = new Set(),
+  filesOnly = new Set(),
+) {
   const scope = Object.fromEntries(flags.map((flag) => [flag, full]));
   for (const file of files) {
     scope.lint = true;
-    const selected = fileScope(file, versionOnly);
+    const selected = fileScope(file, versionOnly, filesOnly);
     if (selected.includes('full')) return selectScope([], true);
     for (const flag of selected) scope[flag] = true;
   }
@@ -82,8 +87,10 @@ export function selectScope(files, full = false, versionOnly = new Set()) {
   return scope;
 }
 
-function fileScope(file, versionOnly) {
+function fileScope(file, versionOnly, filesOnly) {
   if (file.startsWith('.github/workflows/')) return ['full'];
+  if (filesOnly.has(file) && file === 'packages/react/package.json')
+    return ['react'];
   if (versionOnly.has(file)) {
     if (file === 'packages/react/package.json') return ['react', 'docs'];
     if (file === 'packages/cli/package.json') return ['cli'];

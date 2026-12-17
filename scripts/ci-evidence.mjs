@@ -39,23 +39,38 @@ export function versionOnlyChange(before, after) {
   return oldVersion !== version && isDeepStrictEqual(oldMetadata, metadata);
 }
 
-export function versionOnlyPackages(base) {
-  const paths = new Set();
+function manifestChange(before, after) {
+  if (versionOnlyChange(before, after)) return 'version';
+  const { files: oldFiles, ...oldMetadata } = before;
+  const { files, ...metadata } = after;
+  if (
+    !isDeepStrictEqual(oldFiles, files) &&
+    isDeepStrictEqual(oldMetadata, metadata)
+  )
+    return 'files';
+}
+
+export function manifestChanges(base, read = (ref) => git('show', ref)) {
+  const versionOnly = new Set();
+  const filesOnly = new Set();
   for (const name of ['react', 'cli']) {
     const path = `packages/${name}/package.json`;
     try {
-      if (
-        versionOnlyChange(
-          JSON.parse(git('show', `${base}:${path}`)),
-          JSON.parse(git('show', `HEAD:${path}`)),
-        )
-      )
-        paths.add(path);
+      const change = manifestChange(
+        JSON.parse(read(`${base}:${path}`)),
+        JSON.parse(read(`HEAD:${path}`)),
+      );
+      if (change === 'version') versionOnly.add(path);
+      if (change === 'files') filesOnly.add(path);
     } catch {
       /* Added/deleted/invalid manifests retain the full default gates. */
     }
   }
-  return paths;
+  return { versionOnly, filesOnly };
+}
+
+export function versionOnlyPackages(base) {
+  return manifestChanges(base).versionOnly;
 }
 
 // Hash committed inputs, not generated output or a mutable runner filesystem.
