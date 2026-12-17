@@ -38,9 +38,6 @@
     "type:SpinnerSize",
     "type:SwitchRootProps",
     "type:SwitchThumbProps",
-    "type:TabsIndicatorProps",
-    "type:TabsPanelProps",
-    "type:TabsTabProps",
     "type:TextareaProps",
     "type:TextareaSize",
     "type:TooltipPopupProps",
@@ -59,7 +56,6 @@
     "value:Sidebar",
     "value:Slider",
     "value:Switch",
-    "value:Tabs",
     "value:Tooltip"
   ]
 }
