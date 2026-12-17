@@ -58,4 +58,5 @@ export const emptyManifest = {
     'The root has no announcement role and does not move focus. Consumers choose the heading level, supply descriptive action names and manage any announcements or focus changes after actions.',
 } as const;
 
+/** Heading levels accepted by Empty.Title's `level` prop; derived from the manifest. */
 export type EmptyTitleLevel = (typeof emptyManifest.headingLevels)[number];
