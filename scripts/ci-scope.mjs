@@ -6,6 +6,7 @@ import {
   fingerprints,
   manifestChanges,
   readEvidence,
+  restoreEvidenceCache,
   selectEvidence,
 } from './ci-evidence.mjs';
 import { browserJobs, requiredJobs, selectScope } from './ci-policy.mjs';
@@ -48,6 +49,17 @@ if (
   // fail. Main pushes diff against the newest main commit whose Quality run
   // passed; lookup failure or no such commit runs full gates. Manual runs are full.
   const event = process.env.EVENT_NAME;
+  const inputs = fingerprints();
+  const cached =
+    event === 'workflow_dispatch'
+      ? undefined
+      : restoreEvidenceCache({
+          inputs,
+          repository: process.env.GITHUB_REPOSITORY,
+          ref: process.env.GITHUB_REF,
+          path: process.env.CI_CACHE_RECORD,
+          key: process.env.CI_CACHE_MATCHED_KEY,
+        });
   const head = execFileSync('git', ['rev-parse', 'HEAD'], {
     encoding: 'utf8',
   }).trim();
@@ -56,7 +68,7 @@ if (
     base = execFileSync('git', ['merge-base', process.env.BASE_SHA, 'HEAD'], {
       encoding: 'utf8',
     }).trim();
-  } else if (event === 'push') {
+  } else if (event === 'push' && !cached) {
     try {
       base = lookupVerifiedBase(process.env.GITHUB_REPOSITORY, head);
     } catch (error) {
@@ -64,10 +76,15 @@ if (
     }
     console.log(`Verified main base: ${base || 'none (full gates)'}`);
   }
-  const inputs = fingerprints();
-  let records = [];
+  let records = cached ?? [];
   let baseline;
-  if (event !== 'workflow_dispatch') {
+  if (cached) {
+    console.log(
+      cached.length
+        ? `CI evidence cache: reusing same-ref run ${cached[0].runId}, attempt ${cached[0].attempt}.`
+        : 'CI evidence cache: the latest matching run failed; run fresh gates.',
+    );
+  } else if (event !== 'workflow_dispatch') {
     try {
       records = await readEvidence(process.env.GITHUB_REPOSITORY);
       for (const record of records)

@@ -108,5 +108,6 @@ export const toggleGroupManifest = {
     'Base UI renders role="group" with roving focus and arrow-key movement; items are native buttons with aria-pressed. The group name is required at typecheck time and development diagnostics warn about empty or dangling names on Root and on each item. Toolbar behavior and required-selection validation are not provided.',
 } as const;
 
+/** Layouts accepted by ToggleGroup.Root's `orientation` prop; it also sets the arrow keys used for roving focus. Default `'horizontal'`. */
 export type ToggleGroupOrientation =
   (typeof toggleGroupManifest.orientations)[number];
