@@ -402,7 +402,10 @@ boundary is present in its shipped JS. No directive is removed from the package.
 Update PR branches runs on pushes to `main` and can be dispatched manually
 from `main`. It requests GitHub's merge-based **Update branch** for open,
 non-draft PRs from this repository that GitHub reports as behind `main`.
-Forks and PRs in other merge states are skipped. Each request includes the
+Forks are skipped. If an eligible PR's merge state is unknown, the workflow
+refreshes the candidate list up to three times. Any PR still unknown after
+those retries fails the job after the known behind branches are attempted.
+Each update request includes the
 observed PR head SHA so GitHub can reject a concurrent head change. A failed
 request fails the job after the remaining candidates have been attempted.
 
