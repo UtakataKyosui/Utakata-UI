@@ -18,12 +18,23 @@ Quality evidence for the exact tested tree and the actual eight-job browser
 evidence for identical browser inputs. Every newly published archive is still
 built, packed and tested.
 
-Scope reads every completed Quality run created within the 14-day reuse window
-(all pages, not only recent runs). Artifacts, job lists and PR associations are
-fetched concurrently; each run's head commit is then fingerprinted locally and
-fetched by SHA when its branch was deleted. The scope log lists which gates each
-record authenticated. On PR #208 (run 46909973687), reading eight runs took
-the whole scope job 25 seconds of its five-minute limit.
+Quality first checks the Actions cache for the same Git ref and all five
+gate input hashes. This uses the cache service independently of the GitHub
+REST API. GitHub scopes PR entries to their merge ref. A verified full run
+can authorize skips on a later run of that ref until its original expiry.
+A failed matching aggregate requests fresh gates. Partial successes never
+replace full evidence, and runs that reuse cached evidence never extend its
+expiry. Forks cannot publish evidence through this workflow. Manual Quality
+runs always execute fresh gates and can seed the cache.
+
+On a cache miss, scope lists completed Quality runs in the 14-day reuse window, then opens
+records for at most the eight newest eligible runs, with two runs in flight.
+Keeping a newest-first prefix preserves the order of passes and failures.
+When GitHub reports a rate limit, lookup stops starting new requests and uses
+the records it could verify. Each run's head commit is fingerprinted locally
+and fetched by SHA when its branch was deleted. The scope log lists which
+gates each record authenticated. Older records outside the lookup limit
+expire from consideration even if their artifacts are still available.
 
 Only completed runs from this repository, targeting main, are eligible. Forks,
 untrusted events, forged hashes, unavailable artifacts, incomplete matrices and
@@ -32,8 +43,11 @@ against GitHub's run head. When a PR's tested merge tree differs from its head,
 only gates whose hashes match the head are authenticated; `whole` evidence then
 does not apply. Only an authenticated gate can supply a pass. A run without an
 evidence artifact, or whose head commit cannot be fetched, is ignored: it
-neither supplies a pass nor invalidates one. Artifact download, API or identity
-errors run the gates. A newer failed gate with a matching declared hash
+neither supplies a pass nor invalidates one. If the run list is unavailable,
+Quality runs full gates. Errors fetching or validating an individual record
+are logged with the run and attempt. The affected run's verified head inputs
+block older passes with matching hashes while unrelated records stay eligible.
+A newer failed gate with a matching declared hash
 invalidates an older green result, even when unauthenticated. A job timeout
 reports `cancelled`, so a `cancelled` or `missing` gate also invalidates, except
 in a first attempt whose overall conclusion is `cancelled` (superseded by a
