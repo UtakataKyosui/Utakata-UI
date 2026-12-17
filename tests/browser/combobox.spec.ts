@@ -476,3 +476,18 @@ test('Combobox detector catches a vanishing focus frame and undersized buttons',
   });
   await expect(verifyStandaloneInput(page)).rejects.toThrow(/standalone/);
 });
+
+test('Combobox buttons expose their visible or explicit names', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const { section, input, option } = combobox(page);
+  await expect(section.locator('.ui-combobox__trigger')).toHaveAccessibleName(
+    'Show fruit options',
+  );
+  await input.fill('apple');
+  await option('Apple').click();
+  await expect(section.locator('.ui-combobox__clear')).toHaveAccessibleName(
+    'Clear fruit',
+  );
+});
