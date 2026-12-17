@@ -72,7 +72,11 @@ earlier run and attempt. The aggregate `accessibility` check must still pass.
 
 A stable version-only edit to the React manifest runs lint, React build/packed
 consumers and Docs/registry generation, without unrelated unit/browser jobs.
-Dependency, export, script, engine or other metadata changes retain full gates.
+A change limited to the React manifest's `files` field runs lint, the React
+build and packed-package verification (`verify-react-package.mjs`) without
+Docs, unit, browser or screen reader jobs. Other changed paths still add their
+own gates. Mixed manifest edits (including `files` plus `version`) and changes
+to dependencies, exports, scripts, engines or other metadata retain full gates.
 Browser input hashes omit only the React distribution version; all remaining
 manifest fields still invalidate browser evidence. No tests are skipped merely
 because a component was not added.

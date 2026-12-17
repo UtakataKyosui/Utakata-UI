@@ -1,6 +1,50 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { selectScope } from './ci-scope.mjs';
+import { manifestChanges } from './ci-evidence.mjs';
+import { browserPlan, selectScope } from './ci-scope.mjs';
+
+const reactManifest = 'packages/react/package.json';
+const manifest = { version: '1.0.0', files: ['dist'] };
+
+function manifestScope(after, path = reactManifest, extra = []) {
+  const { versionOnly, filesOnly } = manifestChanges('base', (ref) =>
+    JSON.stringify(ref === `HEAD:${path}` ? after : manifest),
+  );
+  return selectScope([path, ...extra], false, versionOnly, filesOnly);
+}
+
+test('React files-only edits keep packed verification without browser jobs', () => {
+  const after = { ...manifest, files: ['dist', 'skills'] };
+  const scope = manifestScope(after);
+  assert.equal(scope.react, true);
+  assert.equal(scope.build, true);
+  assert.equal(scope.lint, true);
+  assert.equal(scope.docs, false);
+  assert.equal(scope.tests, false);
+  assert.equal(browserPlan(scope.browser, {}).browser_plan, '[]');
+  assert.equal(manifestScope(after, 'packages/cli/package.json').full, true);
+  const mixed = manifestScope(after, reactManifest, [
+    'packages/react/src/styles/styles.css',
+  ]);
+  assert.equal(mixed.browser, true);
+});
+
+test('other React metadata edits retain full gates even alongside files', () => {
+  for (const edit of [
+    { dependencies: { react: '*' } },
+    { peerDependencies: { react: '*' } },
+    { exports: './dist/index.js' },
+    { scripts: { build: 'tsc' } },
+    { description: 'changed' },
+  ]) {
+    assert.equal(manifestScope({ ...manifest, ...edit }).full, true);
+    assert.equal(
+      manifestScope({ ...edit, files: [], version: '1.0.0' }).full,
+      true,
+    );
+  }
+  assert.equal(manifestScope({ version: '1.0.1', files: [] }).full, true);
+});
 
 test('README and agent rules do not start build or browser jobs', () => {
   const docs = selectScope(['README.md', 'ACCESSIBILITY.md']);
