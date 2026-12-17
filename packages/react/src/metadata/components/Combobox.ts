@@ -163,7 +163,7 @@ export const comboboxManifest = {
     'Collection',
   ],
   partProps: {
-    Root: 'Base UI ComboboxRootProps without multiple, inline, grid and virtualized (items, value, defaultValue, onValueChange, inputValue, onInputValueChange, open, onOpenChange, name, disabled, required, readOnly, filter, itemToStringLabel, isItemEqualToValue)',
+    Root: 'Base UI ComboboxRootProps with multiple, inline, grid and virtualized rejected (items, value, defaultValue, onValueChange, inputValue, onInputValueChange, open, onOpenChange, name, disabled, required, readOnly, filter, itemToStringLabel, isItemEqualToValue)',
     InputGroup:
       'Base UI ComboboxInputGroupProps; the visual frame around the input and its buttons',
     Input:

@@ -3,11 +3,19 @@ import type { SeparatorOrientation } from '../metadata/manifest.js';
 import { withClassName } from './classNames.js';
 import { type WithLismProps, withLism } from './lism.js';
 
+/** Static separator props. The component owns the content and role. */
 export type SeparatorProps = WithLismProps<
   Omit<
     ComponentPropsWithoutRef<'div'>,
-    'className' | 'role' | 'aria-orientation' | 'children'
+    | 'className'
+    | 'role'
+    | 'aria-orientation'
+    | 'children'
+    | 'dangerouslySetInnerHTML'
   > & {
+    role?: never;
+    children?: never;
+    dangerouslySetInnerHTML?: never;
     tabIndex?: never;
     contentEditable?: never;
     className?: string;
@@ -23,7 +31,17 @@ export type SeparatorProps = WithLismProps<
  */
 export const Separator = withLism(
   forwardRef<HTMLDivElement, SeparatorProps>(function Separator(
-    { className, orientation = 'horizontal', decorative = true, ...props },
+    {
+      className,
+      orientation = 'horizontal',
+      decorative = true,
+      role: _role,
+      children: _children,
+      dangerouslySetInnerHTML: _dangerouslySetInnerHTML,
+      tabIndex: _tabIndex,
+      contentEditable: _contentEditable,
+      ...props
+    },
     ref,
   ) {
     const semantics = decorative
