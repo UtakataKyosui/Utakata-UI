@@ -53,6 +53,30 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Verify AEL architecture contracts
+        shell: bash
+        env:
+          AEL_VERSION: "0.3.0"
+          AEL_SHA256: 77fb50379f891f3ae3923cd16dbd9d64b5da8dfcbc3b19fc58583ac9240c4b4c
+        run: |
+          ael_dir="$(mktemp -d "$RUNNER_TEMP/ael.XXXXXX")"
+          archive="ael-x86_64-unknown-linux-gnu.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/0xff-ai/ael/releases/download/v$AEL_VERSION/$archive" \
+            --output "$ael_dir/$archive"
+          printf '%s  %s\n' "$AEL_SHA256" "$ael_dir/$archive" | sha256sum --check
+          tar -xzf "$ael_dir/$archive" -C "$ael_dir" ael
+          ael="$ael_dir/ael"
+          "$ael" --version
+
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+            git merge-base --is-ancestor origin/main HEAD
+            "$ael" --no-daemon diff --base origin/main --fail-on-breaking HEAD
+            "$ael" --no-daemon check --allow-spec-edit --base origin/main --strict
+          else
+            "$ael" --no-daemon check --strict
+          fi
       - name: Test scope, aggregate and evidence gates (no dependency install)
         run: node --test scripts/ci-scope.test.mjs scripts/ci-evidence.test.mjs scripts/ci-gate.test.mjs scripts/required-browser-checks.test.mjs scripts/release-readiness.test.mjs scripts/publish-npm-token.test.mjs scripts/prior-verification.test.mjs scripts/release-version.test.mjs
       - name: Select required gates

@@ -21,6 +21,7 @@ const rules = [
     ['agents'],
   ],
   [/^packages\/react\/skills\//, ['agents']],
+  [/^\.ael\//, []],
   [
     /^packages\/react\/(?!src\/tests\/)(?!.*\.(md|txt)$)(?!.*\/LICENSE$)/,
     ['react', 'browser', 'docs', 'fallow'],

@@ -396,3 +396,25 @@ the known MODULE_LEVEL_DIRECTIVE warning for use client. Other warnings, includi
 use server, still use the default logger. Public library files are emitted by
 tsc without bundling; packed consumer verification checks that every source client
 boundary is present in its shipped JS. No directive is removed from the package.
+
+## AEL architecture contracts
+
+The Quality scope job runs AEL before scope selection and evidence reuse. It
+downloads the pinned CLI release and verifies its SHA-256 checksum. On PRs,
+GitHub checks out the proposed merge commit. The job fetches the current
+`main` tip, confirms it is an ancestor of that commit, and runs
+`ael diff --base origin/main --fail-on-breaking HEAD` and
+`ael check --allow-spec-edit --base origin/main --strict`. Main pushes and
+manual runs use `ael check --strict`. A failure in any of these steps fails
+the existing required `accessibility` aggregate.
+
+Changes limited to `.ael/` do not select runtime jobs. The AEL gate validates
+the model, ownership, boundaries and pins. Run affected verifiers separately
+when reviewing their assertions or behavior. See the
+[AEL workflow guide](https://ael.sh/docs/guides/workflow) for reviewing spec
+and pin changes.
+
+`CODEOWNERS` assigns the repository owner to review the spec and gate. The
+CI flag allows validation of the proposed spec. Human review is separate.
+Enforcing Code Owner approval requires a repository ruleset change and an
+eligible reviewer other than the PR author.
