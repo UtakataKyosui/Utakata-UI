@@ -78,7 +78,8 @@ test('non-component PRs pass with irrelevant browser, screen reader and package 
     ['packages/docs/blume.config.ts', 'packages/docs/public/icon.png'],
     ['packages/docs/docs/getting-started.md'],
     ['README.md'],
-    ['skills/utakata-ui/SKILL.md'],
+    ['skills/utakata-verify/SKILL.md'],
+    ['packages/react/skills/utakata-ui/SKILL.md'],
     ['packages/cli/src/index.mjs'],
   ]) {
     const scope = selectScope(files);

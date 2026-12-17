@@ -6,7 +6,7 @@ description: Build accessible React interfaces using the verified Utakata-UI com
 
 # Utakata-UI implementation guide
 
-Applies to `@utakata-ui/react` 1.x. This Skill gives the decision procedure; the installed package and the published docs hold the version-specific API. If the installed major version is not 1, do not rely on the usage notes below without checking the installed types and manifest.
+Applies to `@utakata-ui/react` 1.x. This Skill gives the decision procedure; the installed package and the published docs hold the version-specific API. If the installed major version is not 1, do not rely on the usage notes below without checking the installed types and manifest. The npm package ships this Skill: a copy linked from `node_modules/@utakata-ui/react/skills/` (for example by pnpm) matches that installed version, while a copy installed from GitHub matches the ref it was installed from.
 
 ## Decide what to read first
 

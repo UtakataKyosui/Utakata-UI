@@ -43,11 +43,16 @@ test('hook checks tracked whitespace without modifying files', () => {
 });
 
 test('both agents discover the same skills and have valid hook definitions', () => {
-  for (const skill of ['utakata-ui', 'utakata-component', 'utakata-verify']) {
+  const sources = {
+    'utakata-ui': 'packages/react/skills/utakata-ui',
+    'utakata-component': 'skills/utakata-component',
+    'utakata-verify': 'skills/utakata-verify',
+  };
+  for (const [skill, source] of Object.entries(sources)) {
     for (const agent of ['.agents', '.claude']) {
       assert.equal(
         realpathSync(`${agent}/skills/${skill}`),
-        realpathSync(`skills/${skill}`),
+        realpathSync(source),
       );
     }
   }
