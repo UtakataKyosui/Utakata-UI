@@ -156,4 +156,5 @@ export const drawerManifest = {
     'Base UI manages the modal dialog role, focus trapping, scroll lock, Escape and backdrop dismissal, swipe dismissal and focus restoration; Drawer adds only edge placement, a scrollable content region and a slide transition that prefers-reduced-motion removes. Consumers supply the Title, a useful Description, a visible Close control, the content and the confirmation of irreversible actions. side must be one of the four edges and modal, swipeDirection and snap points cannot be set at typecheck time; the accessible name needs development diagnostics and axe checks. Physical touch behavior and screen reader output are not verified by automated checks.',
 } as const;
 
+/** Viewport edges a Drawer can attach to via `Drawer.Root`'s `side`; derived from the manifest. */
 export type DrawerSide = (typeof drawerManifest.sides)[number];
