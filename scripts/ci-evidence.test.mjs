@@ -12,11 +12,15 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   buildEvidence,
+  cachedEvidence,
+  evidenceCachePrefix,
+  evidenceCandidates,
   findWholeProof,
   fingerprints,
   fingerprintsForEntries,
   listRuns,
   releaseEvidence,
+  resolveRunEvidence,
   selectEvidence,
   trustedRun,
   validateRecord,
@@ -103,6 +107,92 @@ const withBrowserJob = (conclusion, name = browserJobNames[0]) =>
   jobs
     .filter((job) => job.name !== name)
     .concat(conclusion === undefined ? [] : [{ name, conclusion }]);
+
+test('the same-ref cache reuses all fresh gates without extending their expiry', () => {
+  const ref = 'refs/pull/306/merge';
+  const key = `${evidenceCachePrefix(repository, ref, inputs)}12-1`;
+  const entry = {
+    ref,
+    outcome: 'success',
+    proof: { ...proof, browserPlan: browserJobNames },
+  };
+  const context = { entry, key, repository, ref, inputs, now };
+  const reuse = selectEvidence(needed, inputs, cachedEvidence(context), now);
+  assert.equal(Object.keys(reuse).length, 4 + browserJobNames.length);
+  assert.equal(reuse.unit.expiresAt, proof.expiresAt);
+  assert.deepEqual(
+    cachedEvidence({ ...context, entry: { ...entry, outcome: 'failure' } }),
+    [],
+  );
+  for (const override of [
+    { ref: 'refs/pull/307/merge' },
+    { repository: 'fork/project' },
+    { key: key.replace(/-1$/, '-2') },
+    { now: Date.parse(proof.expiresAt) },
+    { inputs: { ...inputs, browser: 'e'.repeat(64) } },
+    {
+      entry: {
+        ...entry,
+        proof: { ...entry.proof, browserPlan: browserJobNames.slice(1) },
+      },
+    },
+    {
+      entry: {
+        ...entry,
+        proof: { ...entry.proof, results: { ...results, unit: 'skipped' } },
+      },
+    },
+  ])
+    assert.equal(cachedEvidence({ ...context, ...override }), undefined);
+});
+
+test('evidence lookup only opens a bounded newest-first prefix of eligible runs', () => {
+  const recent = Array.from({ length: 12 }, (_, index) => ({
+    ...run,
+    id: 100 - index,
+  }));
+  const unresolved = { ...run, id: 101, pull_requests: [] };
+  const foreign = { ...run, head_repository: { full_name: 'fork/project' } };
+  const otherBase = { ...run, pull_requests: [{ base: { ref: 'dev' } }] };
+  assert.deepEqual(
+    evidenceCandidates([foreign, otherBase, unresolved, ...recent], repository),
+    [unresolved, ...recent.slice(0, 7)],
+  );
+});
+
+test('a broken run blocks matching older evidence and preserves browser reuse', () => {
+  const sourceInputs = {
+    ...inputs,
+    whole: 'a'.repeat(64),
+    checks: 'b'.repeat(64),
+    build: 'c'.repeat(64),
+    docs: 'd'.repeat(64),
+    browser: 'e'.repeat(64),
+  };
+  const passing = record();
+  for (const broken of [
+    { proof: { ...proof, results: { ...results, unit: 'timed_out' } }, jobs },
+    { error: new Error('artifact API unavailable') },
+  ]) {
+    const unknown = resolveRunEvidence({
+      ...broken,
+      run,
+      repository,
+      sourceInputs,
+      now,
+    });
+    const reuse = selectEvidence(needed, inputs, [unknown, passing], now);
+    assert.deepEqual(Object.keys(reuse), [
+      'checks',
+      'build',
+      'docs',
+      ...browserKeys,
+    ]);
+    assert.equal(findWholeProof(inputs, [unknown, passing], now).runId, 12);
+    assert.equal(findWholeProof(sourceInputs, [unknown], now), undefined);
+    assert.deepEqual(select(needed, sourceInputs, [unknown], now), {});
+  }
+});
 
 test('same-repository PR results reuse independent gates and the same tested tree after merge', () => {
   const source = record();
