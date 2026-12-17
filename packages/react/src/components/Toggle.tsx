@@ -11,6 +11,19 @@ import type { ButtonAccessibilityProps } from './Button.js';
 import { withClassName } from './classNames.js';
 import { type WithLismProps, withLism } from './lism.js';
 
+/**
+ * Props for {@link Toggle}: Base UI Toggle props plus Lism props, `size`,
+ * `variant` and the button name requirement.
+ *
+ * @remarks
+ * Pressed state is uncontrolled via `defaultPressed` or controlled with
+ * `pressed` and `onPressedChange`. `iconOnly` requires `aria-label` or
+ * `aria-labelledby`; visible text is a valid name. Keep the label constant
+ * when pressed. Inside a ToggleGroup use `ToggleGroup.Item`, where the group
+ * owns the pressed state.
+ *
+ * @defaultValue `size` is `'md'`, `variant` is `'ghost'`, `defaultPressed` is `false`.
+ */
 export type ToggleProps = WithLismProps<
   Omit<BaseToggle.Props, 'className' | 'ref'> & {
     className?: string;
