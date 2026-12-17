@@ -273,8 +273,9 @@ Run `pnpm test:ci`, `actionlint`, and `gh actions-lock --verify` after workflow
 changes. Run `gh actions-lock` whenever adding/changing an Action reference;
 commit `.github/workflows/actions.lock` together with the workflow. The lockfile
 verification workflow remains filtered to workflow changes, plus its scheduled
-upstream verification. Its job must not be made a required check for every PR
-without an always-reporting aggregate.
+upstream verification. It downloads the pinned verifier from its release URL
+and checks its SHA-256 before running full verification. Its job must not be
+made a required check for every PR without an always-reporting aggregate.
 
 Skipped _irrelevant jobs_ are allowed by the aggregate. Skipped required browser
 test cases, incomplete axe results, failed jobs and cancellations are failures.
@@ -396,6 +397,24 @@ the known MODULE_LEVEL_DIRECTIVE warning for use client. Other warnings, includi
 use server, still use the default logger. Public library files are emitted by
 tsc without bundling; packed consumer verification checks that every source client
 boundary is present in its shipped JS. No directive is removed from the package.
+
+## Automatic PR branch updates
+
+Update PR branches runs on pushes to `main` and can be dispatched manually
+from `main`. It requests GitHub's merge-based **Update branch** for open,
+non-draft PRs from this repository that GitHub reports as behind `main`.
+Forks are skipped. If an eligible PR's merge state is unknown, the workflow
+refreshes the candidate list up to three times. Any PR still unknown after
+those retries fails the job after the known behind branches are attempted.
+Each update request includes the
+observed PR head SHA so GitHub can reject a concurrent head change. A failed
+request fails the job after the remaining candidates have been attempted.
+
+Store `UPDATE_BRANCH_TOKEN` as a secret in the `CI` environment. Use a
+fine-grained personal access token scoped to this repository with Pull requests
+and Contents write permissions. The token lets the resulting PR synchronization
+trigger Quality automatically. Allow `main` to use the environment without
+required reviewers for unattended branch updates.
 
 ## AEL architecture contracts
 
