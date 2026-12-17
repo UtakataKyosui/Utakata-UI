@@ -69,4 +69,5 @@ export const cardManifest = {
     'Static div, heading and paragraph elements without roles or focus. Consumers choose the Card.Title heading level and supply interactive controls inside.',
 } as const;
 
+/** Heading level accepted by {@link Card}.Title: `'1'` to `'6'` (default `'3'`). */
 export type CardTitleLevel = (typeof cardManifest.headingLevels)[number];
