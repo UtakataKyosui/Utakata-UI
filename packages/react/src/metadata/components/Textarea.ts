@@ -70,4 +70,5 @@ export const textareaManifest = {
     'Keeps native textarea semantics, including Enter for line breaks. Consumers state length limits and required conditions as visible text, for example in Field.Description.',
 } as const;
 
+/** Visual sizes accepted by Textarea's `size` prop; derived from the manifest. */
 export type TextareaSize = (typeof textareaManifest.sizes)[number];
