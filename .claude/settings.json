@@ -9,6 +9,14 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ael hook claude-code session-start # ael-managed-hook:335e5eee6de28288"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -19,6 +27,25 @@
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/agent-hooks.mjs\"",
             "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ael hook claude-code post-tool-use # ael-managed-hook:abe8edd5a62b87b5"
+          }
+        ],
+        "matcher": "Edit|Write|MultiEdit"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ael hook claude-code stop # ael-managed-hook:25ab4e27ae09c580"
           }
         ]
       }
