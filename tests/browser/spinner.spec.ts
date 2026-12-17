@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { componentManifest } from '../../packages/react/src/metadata/manifest.js';
 import {
   evaluateQuality,
@@ -123,4 +123,51 @@ test('Spinner detector rejects an arc that matches its track', async ({
   });
   const items = await measureRenderedColors(page, selector);
   expect(() => verifyRing(items)).toThrow();
+});
+
+async function verifyDecorativeLoading(page: Page) {
+  const region = page.getByRole('region', { name: 'Decorative loading' });
+  const decoration = region.locator('.ui-skeleton, .ui-spinner[aria-hidden]');
+  await expect(decoration).toHaveCount(2);
+  expect(
+    await decoration.evaluateAll((elements) =>
+      elements.map((element) => ({
+        editable: (element as HTMLElement).isContentEditable,
+        tabIndex: element.getAttribute('tabindex'),
+        containsControl: Boolean(element.querySelector('button')),
+      })),
+    ),
+  ).toEqual([
+    { editable: false, tabIndex: null, containsControl: false },
+    { editable: false, tabIndex: null, containsControl: false },
+  ]);
+  const before = region.getByRole('button', { name: 'Before decorations' });
+  const after = region.getByRole('button', { name: 'After decorations' });
+  await before.focus();
+  await page.keyboard.press('Tab');
+  await expect(after).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(before).toBeFocused();
+  await expect(region.getByRole('status')).toHaveText('Syncing files');
+}
+
+test('decorative loading indicators remain static inside an editable region', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await verifyDecorativeLoading(page);
+});
+
+test('the loading detector rejects a focusable and editable hidden indicator', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('region', { name: 'Decorative loading' })
+    .locator('.ui-skeleton')
+    .evaluate((element) => {
+      element.setAttribute('tabindex', '0');
+      element.removeAttribute('contenteditable');
+    });
+  await expect(verifyDecorativeLoading(page)).rejects.toThrow();
 });
