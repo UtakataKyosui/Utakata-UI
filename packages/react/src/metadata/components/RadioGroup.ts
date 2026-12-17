@@ -88,5 +88,6 @@ export const radioGroupManifest = {
     'Base UI exposes role="radiogroup" and role="radio" with aria-checked, roving focus and arrow-key selection. Group and item names cannot be enforced by types because they may come from external elements or item text; development diagnostics warn when no name source is found.',
 } as const;
 
+/** Layout direction of {@link RadioGroup}.Root: `'vertical'` or `'horizontal'`. Layout only; arrow keys work in both. */
 export type RadioGroupOrientation =
   (typeof radioGroupManifest.orientations)[number];
