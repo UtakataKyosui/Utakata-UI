@@ -45,6 +45,10 @@ const groupTarget = {
   fix: 'Provide aria-label or an aria-labelledby that references visible text.',
 };
 
+/**
+ * Container with `role="group"` that owns which items are pressed and moves
+ * focus between them with the arrow keys.
+ */
 const Root = withLism(
   forwardRef<HTMLDivElement, ToggleGroupRootProps>(function ToggleGroupRoot(
     { className, orientation = 'horizontal', ...props },
@@ -80,4 +84,26 @@ const Item = withLism(
   ),
 );
 
+/**
+ * A named set of toggle buttons with single or multiple pressed values, built
+ * on Base UI ToggleGroup.
+ *
+ * @remarks
+ * Compose `Root > Item`. Name the Root with `aria-label` or `aria-labelledby`
+ * and give each Item a unique `value`; `value`, `defaultValue` and
+ * `onValueChange` always use string arrays, and the selection may be empty
+ * (use RadioGroup when one option must always be chosen). The group has one
+ * Tab stop and arrow keys move focus (`orientation`, `loopFocus`). Items render
+ * `type="button"`; the group adds no form submission or required validation.
+ *
+ * @example
+ * ```tsx
+ * <ToggleGroup.Root aria-label="Text formatting" multiple defaultValue={['bold']}>
+ *   <ToggleGroup.Item value="bold">Bold</ToggleGroup.Item>
+ *   <ToggleGroup.Item value="italic">Italic</ToggleGroup.Item>
+ * </ToggleGroup.Root>
+ * ```
+ *
+ * @see {@link Toggle}
+ */
 export const ToggleGroup = { Root, Item };
