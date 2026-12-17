@@ -27,6 +27,17 @@ type AnchorProps = Omit<
 /** Defaults to aria-label="ページ送り"; aria-labelledby replaces it. */
 export type PaginationRootProps = WithLismProps<PaginationPartProps<'nav'>>;
 
+/**
+ * Props for {@link Pagination}.Link: a native anchor to one page.
+ *
+ * @remarks
+ * `href` is required; the consumer computes page URLs. Set `active` on the
+ * current page only. `aria-current`, `aria-disabled` and `role` are rejected
+ * because `active` owns them. Visible text is the accessible name; add
+ * `aria-label` such as "3ページ" when a bare number is ambiguous.
+ *
+ * @defaultValue `active` is `false`.
+ */
 export type PaginationLinkProps = WithLismProps<
   AnchorProps & {
     href: string;
@@ -44,6 +55,15 @@ export type PaginationDirectionProps = WithLismProps<
     ({ disabled?: false; href: string } | { disabled: true; href?: never })
 >;
 
+/**
+ * Props for {@link Pagination}.Ellipsis: a non-interactive marker for skipped pages.
+ *
+ * @remarks
+ * Takes no children or `role`. The visual "…" is hidden from assistive
+ * technology and `label` is read instead; adapt it to the context.
+ *
+ * @defaultValue `label` is `"省略されたページ"`.
+ */
 export type PaginationEllipsisProps = WithLismProps<
   Omit<PaginationPartProps<'span'>, 'children' | 'role'> & {
     children?: never;
@@ -53,6 +73,7 @@ export type PaginationEllipsisProps = WithLismProps<
   }
 >;
 
+/** Named `nav` landmark that contains the page list. */
 const Root = withLism(
   forwardRef<HTMLElement, PaginationRootProps>(function PaginationRoot(
     { className, ...props },
@@ -69,6 +90,7 @@ const Root = withLism(
   }),
 );
 
+/** Unordered list (`ul`) of page items. */
 const List = withLism(
   forwardRef<HTMLUListElement, PaginationPartProps<'ul'>>(
     function PaginationList({ className, children, ...props }, ref) {
@@ -85,6 +107,7 @@ const List = withLism(
   ),
 );
 
+/** List item (`li`) holding one Link, Previous, Next or Ellipsis. */
 const Item = withLism(
   forwardRef<HTMLLIElement, PaginationPartProps<'li'>>(function PaginationItem(
     { className, ...props },
@@ -100,6 +123,7 @@ const Item = withLism(
   }),
 );
 
+/** Anchor to a page; `active` marks the current page with `aria-current="page"`. */
 const Link = withLism(
   forwardRef<HTMLAnchorElement, PaginationLinkProps>(function PaginationLink(
     { className, active = false, ...props },
@@ -146,6 +170,7 @@ function DirectionLink({
   );
 }
 
+/** Link to the previous page; text defaults to "前のページ". Use `disabled` on the first page. */
 const Previous = withLism(
   forwardRef<HTMLAnchorElement, PaginationDirectionProps>(
     function PaginationPrevious({ children = '前のページ', ...props }, ref) {
@@ -158,6 +183,7 @@ const Previous = withLism(
   ),
 );
 
+/** Link to the next page; text defaults to "次のページ". Use `disabled` on the last page. */
 const Next = withLism(
   forwardRef<HTMLAnchorElement, PaginationDirectionProps>(
     function PaginationNext({ children = '次のページ', ...props }, ref) {
@@ -191,4 +217,38 @@ const Ellipsis = withLism(
   ),
 );
 
+/**
+ * Navigation between pages using native links; the consumer owns page state.
+ *
+ * @remarks
+ * Compose `Root > List > Item > Link | Previous | Next | Ellipsis`. The consumer
+ * computes pages and URLs, and links work without JavaScript. Root defaults to
+ * `aria-label="ページ送り"` unless `aria-labelledby` is set; give it a specific
+ * name when several paginations exist. Mark at most one Link `active`. A
+ * disabled Previous/Next renders no `href`, exposes `aria-disabled` and leaves
+ * the Tab order. Do not nest Button inside links or use buttons for URL-based
+ * pagination.
+ *
+ * @example
+ * ```tsx
+ * <Pagination.Root aria-label="Search results">
+ *   <Pagination.List>
+ *     <Pagination.Item>
+ *       <Pagination.Previous disabled />
+ *     </Pagination.Item>
+ *     <Pagination.Item>
+ *       <Pagination.Link href="?page=1" active>
+ *         1
+ *       </Pagination.Link>
+ *     </Pagination.Item>
+ *     <Pagination.Item>
+ *       <Pagination.Ellipsis />
+ *     </Pagination.Item>
+ *     <Pagination.Item>
+ *       <Pagination.Next href="?page=2" />
+ *     </Pagination.Item>
+ *   </Pagination.List>
+ * </Pagination.Root>
+ * ```
+ */
 export const Pagination = { Root, List, Item, Link, Previous, Next, Ellipsis };

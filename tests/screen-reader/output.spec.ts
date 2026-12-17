@@ -54,17 +54,29 @@ test.beforeEach(async ({ page, screenReader }) => {
   // the named field and modal; traversing 21 unrelated buttons adds minutes of
   // spoken usage hints on VoiceOver before reaching either target.
   await page.goto('/?reader');
+  const heading = page.getByRole('heading', {
+    name: 'Layout contract / 表示検証',
+    exact: true,
+  });
+  await expect(heading).toBeVisible();
   // Bringing a tab to front does not select it in the OS screen reader.
   // The official integration activates the browser and enters web content.
   await screenReader.navigateToWebContent();
-  // NVDA's navigation ends with Ctrl+Home on the page, which reads the
-  // fixture heading. Anything else (for example "blank") means the reader is
-  // outside the fixture and Tab never reaches it; fail before the test runs.
   if (screenReader.name === nvda.name) {
-    const phrase = await screenReader.lastSpokenPhrase();
-    if (!phrase.includes('Layout contract'))
+    // Firefox may focus the page before its virtual cursor is ready for
+    // Ctrl+Home. Anchor the test at the fixture heading, then ask NVDA to
+    // report focus. The actual controls are still reached with OS key presses.
+    await heading.evaluate((node) => node.setAttribute('tabindex', '-1'));
+    await heading.focus();
+    await expect(heading).toBeFocused();
+    const before = (await screenReader.spokenPhraseLog()).length;
+    await nvda.perform(NVDAKeyCodeCommands.reportCurrentFocus, {
+      capture: true,
+    });
+    const spoken = (await screenReader.spokenPhraseLog()).slice(before);
+    if (!spoken.some((phrase) => phrase.includes('Layout contract')))
       throw new Error(
-        `NVDA did not enter the fixture page after navigation: ${await readerState(page, screenReader)}`,
+        `NVDA did not announce the focused fixture heading: ${await readerState(page, screenReader)}`,
       );
   }
 });
