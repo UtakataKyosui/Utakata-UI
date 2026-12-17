@@ -1,0 +1,63 @@
+name: Update PR branches
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-pr-branches-main
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Update eligible PRs
+        env:
+          GH_TOKEN: ${{ secrets.UPDATE_BRANCH_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Configure the UPDATE_BRANCH_TOKEN repository secret."
+            exit 1
+          fi
+
+          # GraphQL variables must reach GitHub without shell expansion.
+          # shellcheck disable=SC2016
+          candidates=$(gh api graphql --paginate \
+            -f owner="${GITHUB_REPOSITORY%%/*}" -f repo="${GITHUB_REPOSITORY#*/}" \
+            -f query='
+              query($owner: String!, $repo: String!, $endCursor: String) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequests(baseRefName: "main", states: OPEN, first: 100, after: $endCursor) {
+                    nodes { number headRefOid isCrossRepository isDraft mergeStateStatus }
+                    pageInfo { hasNextPage endCursor }
+                  }
+                }
+              }' \
+            --jq '.data.repository.pullRequests.nodes[]
+              | select((.isCrossRepository or .isDraft) | not)
+              | select(.mergeStateStatus == "BEHIND")
+              | [.number, .headRefOid] | @tsv')
+
+          if [[ -z "$candidates" ]]; then
+            echo "No eligible PR branches are behind main."
+            exit 0
+          fi
+
+          failed=0
+          while IFS=$'\t' read -r number head_sha; do
+            if gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/update-branch" \
+              -f expected_head_sha="$head_sha" >/dev/null; then
+              echo "GitHub accepted the branch update for PR #$number."
+            else
+              echo "::error::Branch update failed for PR #$number."
+              failed=1
+            fi
+          done <<< "$candidates"
+          exit "$failed"

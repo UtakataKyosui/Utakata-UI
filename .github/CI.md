@@ -397,6 +397,20 @@ use server, still use the default logger. Public library files are emitted by
 tsc without bundling; packed consumer verification checks that every source client
 boundary is present in its shipped JS. No directive is removed from the package.
 
+## Automatic PR branch updates
+
+Update PR branches runs on pushes to `main` and can be dispatched manually
+from `main`. It requests GitHub's merge-based **Update branch** for open,
+non-draft PRs from this repository that GitHub reports as behind `main`.
+Forks and PRs in other merge states are skipped. Each request includes the
+observed PR head SHA so GitHub can reject a concurrent head change. A failed
+request fails the job after the remaining candidates have been attempted.
+
+Configure the repository Actions secret `UPDATE_BRANCH_TOKEN` with a
+fine-grained personal access token scoped to this repository and granted
+Pull requests and Contents write permissions. The separate token lets the
+resulting PR synchronization trigger Quality automatically.
+
 ## AEL architecture contracts
 
 The Quality scope job runs AEL before scope selection and evidence reuse. It
