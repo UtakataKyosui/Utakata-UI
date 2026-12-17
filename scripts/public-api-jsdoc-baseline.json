@@ -89,7 +89,6 @@
     "type:ResizableOrientation",
     "type:ScrollAreaProps",
     "type:SeparatorOrientation",
-    "type:SeparatorProps",
     "type:SheetPopupProps",
     "type:SheetRootProps",
     "type:SheetSide",
