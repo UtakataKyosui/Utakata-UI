@@ -27,9 +27,6 @@
     "type:KbdProps",
     "type:KbdSize",
     "type:NativeSelectSize",
-    "type:QualityCheck",
-    "type:QualityResult",
-    "type:QualityRule",
     "type:SheetPopupProps",
     "type:SheetRootProps",
     "type:SheetSide",
@@ -53,9 +50,6 @@
     "value:Sheet",
     "value:Slider",
     "value:Switch",
-    "value:Tooltip",
-    "value:componentManifest",
-    "value:formatQualityReport",
-    "value:qualityRules"
+    "value:Tooltip"
   ]
 }
