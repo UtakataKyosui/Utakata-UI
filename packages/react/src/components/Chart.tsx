@@ -18,6 +18,15 @@ type ChartPartProps<Tag extends 'figcaption' | 'p' | 'ul'> = WithLismProps<
   Omit<ComponentPropsWithoutRef<Tag>, 'className'> & { className?: string }
 >;
 
+/**
+ * Props for {@link Chart}.Root: native `figure` props plus Lism props.
+ *
+ * @remarks
+ * Root names itself from {@link Chart}.Caption and describes itself from
+ * {@link Chart}.Description when they are rendered inside it. `role` is not
+ * accepted, including through a spread. Explicit `aria-labelledby` or
+ * `aria-describedby` passed here override the generated references.
+ */
 export type ChartRootProps = WithLismProps<
   Omit<ComponentPropsWithoutRef<'figure'>, 'className' | 'role'> & {
     className?: string;
@@ -25,10 +34,38 @@ export type ChartRootProps = WithLismProps<
     role?: never;
   }
 >;
+/**
+ * Props for {@link Chart}.Caption: native `figcaption` props plus Lism props.
+ *
+ * @remarks
+ * The caption is the visible chart title and the figure's accessible name. An
+ * `id` is generated unless you pass one.
+ */
 export type ChartCaptionProps = ChartPartProps<'figcaption'>;
+/**
+ * Props for {@link Chart}.Description: native `p` props plus Lism props.
+ *
+ * @remarks
+ * State the main finding as text. Root references this paragraph as the
+ * figure's description. An `id` is generated unless you pass one.
+ */
 export type ChartDescriptionProps = ChartPartProps<'p'>;
+/**
+ * Props for {@link Chart}.Legend: native `ul` props plus Lism props.
+ *
+ * @remarks
+ * Put one {@link Chart}.LegendItem per series inside.
+ */
 export type ChartLegendProps = ChartPartProps<'ul'>;
 
+/**
+ * Props for {@link Chart}.Plot: native `div` props plus Lism props.
+ *
+ * @remarks
+ * Exactly one of `aria-label` or `aria-labelledby` is required, as the plot is
+ * exposed as a single named image. `role` and `tabIndex` are rejected by the
+ * types, and Plot is not focusable.
+ */
 export type ChartPlotProps = WithLismProps<
   Omit<
     ComponentPropsWithoutRef<'div'>,
@@ -43,6 +80,14 @@ export type ChartPlotProps = WithLismProps<
     )
 >;
 
+/**
+ * Props for {@link Chart}.Marker: SVG props plus the required `series`.
+ *
+ * @remarks
+ * The marker is decorative: `role`, `aria-*` naming, `aria-hidden`, `viewBox`,
+ * `children` and focus props are not accepted, so the series name must be
+ * visible text next to it. It is not wrapped with Lism props.
+ */
 export type ChartMarkerProps = Omit<
   SVGProps<SVGSVGElement>,
   | 'className'
@@ -60,6 +105,13 @@ export type ChartMarkerProps = Omit<
   className?: string;
 };
 
+/**
+ * Props for {@link Chart}.LegendItem: native `li` props plus Lism props.
+ *
+ * @remarks
+ * `series` and `children` (the visible series name) are required. The marker is
+ * hidden from assistive technology, so the name is announced once.
+ */
 export type ChartLegendItemProps = WithLismProps<
   Omit<ComponentPropsWithoutRef<'li'>, 'className' | 'children'> & {
     className?: string;
@@ -70,6 +122,13 @@ export type ChartLegendItemProps = WithLismProps<
   }
 >;
 
+/**
+ * Props for {@link Chart}.Data: native `details` props plus Lism props.
+ *
+ * @remarks
+ * `summary` is the visible text of the disclosure and `children` hold the data
+ * table, typically a `Table.Container`. Every plotted value belongs in the table.
+ */
 export type ChartDataProps = WithLismProps<
   Omit<ComponentPropsWithoutRef<'details'>, 'className' | 'children'> & {
     className?: string;
@@ -97,6 +156,7 @@ function useRegisteredId(kind: 'caption' | 'description', id?: string) {
   return resolved;
 }
 
+/** The `figure` that groups caption, description, plot, legend and data table. */
 const Root = withLism(
   forwardRef<HTMLElement, ChartRootProps>(function ChartRoot(
     { className, ...props },
@@ -209,6 +269,7 @@ const Marker = forwardRef<SVGSVGElement, ChartMarkerProps>(function ChartMarker(
   );
 });
 
+/** The `ul` listing the series shown in the plot. */
 const Legend = withLism(
   forwardRef<HTMLUListElement, ChartLegendProps>(function ChartLegend(
     { className, children, ...props },
@@ -226,6 +287,7 @@ const Legend = withLism(
   }),
 );
 
+/** One legend entry: a decorative series marker followed by the visible series name. */
 const LegendItem = withLism(
   forwardRef<HTMLLIElement, ChartLegendItemProps>(function ChartLegendItem(
     { className, series, children, ...props },
@@ -270,6 +332,39 @@ const Data = withLism(
  * A dependency-free accessible shell for charts. It supplies the figure,
  * caption, description, series legend and data-table alternative; the
  * renderer inside `Chart.Plot` is the consumer's choice.
+ *
+ * @remarks
+ * Compose `Root > Caption, Description, Plot, Legend > LegendItem, Data`. No
+ * charting library is bundled. Series are told apart by marker shape and visible
+ * text, never by color alone; draw data points with the same shape as the
+ * series marker. Colors come from `--ui-chart-series-1` to `-6`, dash patterns
+ * from `--ui-chart-dash-N`, and animation should read `--ui-chart-duration`,
+ * which is `0s` under reduced motion. Keep interactive controls outside Plot.
+ * Description quality and equality of the data table with the plotted values
+ * stay the consumer's responsibility.
+ *
+ * @example
+ * ```tsx
+ * <Chart.Root>
+ *   <Chart.Caption>Monthly visits</Chart.Caption>
+ *   <Chart.Description>Visits rose from April to June.</Chart.Description>
+ *   <Chart.Plot aria-label="Line chart of monthly visits">
+ *     <svg viewBox="0 0 100 40">
+ *       <polyline
+ *         points="0,30 50,20 100,5"
+ *         fill="none"
+ *         stroke="var(--ui-chart-series-1)"
+ *       />
+ *     </svg>
+ *   </Chart.Plot>
+ *   <Chart.Legend>
+ *     <Chart.LegendItem series="1">Visits</Chart.LegendItem>
+ *   </Chart.Legend>
+ *   <Chart.Data summary="Show data table">
+ *     <p>Table.Container with the values goes here.</p>
+ *   </Chart.Data>
+ * </Chart.Root>
+ * ```
  */
 export const Chart = {
   Root,
