@@ -95,5 +95,7 @@ export const toggleManifest = {
     'Renders a native button with aria-pressed managed by Base UI. iconOnly requires an explicit name source at typecheck time; development diagnostics warn about missing names. Pressed state is shown by fill and border, not color alone.',
 } as const;
 
+/** Sizes accepted by Toggle's `size` prop (`'sm' | 'md' | 'lg'`); derived from the manifest. Default `'md'`. */
 export type ToggleSize = (typeof toggleManifest.sizes)[number];
+/** Variants accepted by Toggle's `variant` prop (`'outline' | 'ghost'`); derived from the manifest. Default `'ghost'`. */
 export type ToggleVariant = (typeof toggleManifest.variants)[number];
