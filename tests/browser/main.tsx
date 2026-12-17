@@ -478,6 +478,25 @@ function SkeletonStates() {
   );
 }
 
+function DecorativeLoadingStates() {
+  const untyped = {
+    tabIndex: 0,
+    contentEditable: true,
+    dangerouslySetInnerHTML: { __html: '<button>Hidden control</button>' },
+  } as Record<string, unknown>;
+  return (
+    <section aria-label="Decorative loading">
+      <Button>Before decorations</Button>
+      <div contentEditable tabIndex={-1} suppressContentEditableWarning>
+        <Skeleton {...untyped} style={{ width: 100, height: 16 }} />
+        <Spinner {...untyped} decorative />
+      </div>
+      <Button>After decorations</Button>
+      <Spinner label="Syncing files" />
+    </section>
+  );
+}
+
 function SpinnerStates() {
   return (
     <section aria-label="Spinner states">
@@ -2171,6 +2190,7 @@ function Fixture() {
       <BadgeStates />
       <SkeletonStates />
       <SpinnerStates />
+      <DecorativeLoadingStates />
       <CardStates />
       <EmptyFixture />
       <ItemStates />
