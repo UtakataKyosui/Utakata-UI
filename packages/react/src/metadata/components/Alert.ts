@@ -76,4 +76,5 @@ export const alertManifest = {
     'Alert.Root has no role by default. Alert.Feedback keeps an atomic live region mounted with role="status" by default. Set role="alert" only for urgent updates. Variant only changes appearance; focus is never moved.',
 } as const;
 
+/** Visual styles accepted by Alert's `variant` prop; derived from the manifest. */
 export type AlertVariant = (typeof alertManifest.variants)[number];
