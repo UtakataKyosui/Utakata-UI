@@ -45,9 +45,22 @@ manualRules.push(
 const isChromiumMatrixJob =
   process.env.CI && process.env.CI_BROWSER_PROJECT?.startsWith('chromium-');
 
+const excluded = new Set<string>(
+  isChromiumMatrixJob && process.env.CI_BROWSER_PROJECT
+    ? Object.keys(
+        JSON.parse(process.env.CI_SUITE_REUSE || '{}')[
+          process.env.CI_BROWSER_PROJECT
+        ] ?? {},
+      )
+    : [],
+);
+
 export default defineConfig({
   testDir: './tests/browser',
-  testIgnore: '**/cross-browser.spec.ts',
+  testIgnore: [
+    '**/cross-browser.spec.ts',
+    ...Array.from(excluded, (name) => `**/${name}.spec.ts`),
+  ],
   forbidOnly: true,
   retries: 0,
   // Cap workers to limit contention with Chromium and the fixture server.
@@ -60,10 +73,15 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { open: 'never' }],
+    ...(isChromiumMatrixJob && process.env.PLAYWRIGHT_JSON_OUTPUT_FILE
+      ? [['json'] as const]
+      : []),
     [
       './scripts/required-browser-checks.mjs',
       {
-        requiredIds: browserRuleIds,
+        requiredIds: browserRuleIds.filter(
+          (id) => !excluded.has(id.split('.')[0] ?? ''),
+        ),
         projects: process.env.CI_BROWSER_PROJECT
           ? [process.env.CI_BROWSER_PROJECT]
           : undefined,
