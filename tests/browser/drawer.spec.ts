@@ -55,6 +55,36 @@ async function settled(page: Page) {
     .toBe(true);
 }
 
+/**
+ * Waits until no drawer is opening, swiping or closing, and reports whether
+ * one stays open. The state must hold for two reads in a row, because a
+ * dismissal can start a frame after the touch ends.
+ */
+async function resting(page: Page): Promise<'open' | 'closed'> {
+  let last = '';
+  let current = '';
+  await expect
+    .poll(
+      async () => {
+        last = current;
+        current = await page.evaluate((selector) => {
+          const popup = document.querySelector(selector);
+          if (popup === null) return 'closed';
+          const moving =
+            popup.hasAttribute('data-starting-style') ||
+            popup.hasAttribute('data-ending-style') ||
+            popup.hasAttribute('data-swiping') ||
+            popup.getAnimations().length > 0;
+          return moving ? 'moving' : 'open';
+        }, popupSelector);
+        return current !== 'moving' && current === last;
+      },
+      { timeout, intervals: [100] },
+    )
+    .toBe(true);
+  return current as 'open' | 'closed';
+}
+
 /** Reaches the trigger with real Tab presses, then opens with a real Enter. */
 async function open(page: Page, side: Side) {
   const { before, trigger, dialog } = drawer(page, side);
@@ -392,22 +422,37 @@ async function verifySwipe(page: Page, targets: readonly Side[] = sides) {
         Number(await applied.textContent()),
         `${side} after dragging off`,
       ).toBe(before);
+      // Dragging the top drawer upward may count as a dismiss swipe. Wait
+      // until it has either sprung back or finished closing, because acting
+      // on a popup during its exit animation raced the checks below (#314).
+      if ((await resting(page)) === 'closed') await open(page, side);
       // Keyboard activation still runs it.
-      if ((await dialog.count()) === 0) await open(page, side);
       await apply.focus();
       await page.keyboard.press('Enter');
       await expect(applied).toHaveText(String(before + 1), { timeout });
       // A long drag toward the attached edge dismisses and returns focus.
-      await content.evaluate((node) => {
-        node.scrollTop = 0;
-      });
-      const headingAgain = await heading.boundingBox();
-      expect(headingAgain, `${side} heading again`).toBeTruthy();
-      await touch.drag(
-        centerOf(headingAgain ?? { x: 0, y: 0, width: 0, height: 0 }),
-        side,
-        extent * 0.95,
-      );
+      // The heading sits inside the scrollable content, so a drag only
+      // dismisses where the content cannot scroll any further that way. For
+      // the top drawer an upward drag scrolls the content down, so start that
+      // swipe near the bottom of fully scrolled content (#314).
+      let dismissFrom: { x: number; y: number };
+      if (side === 'top') {
+        await content.evaluate((node) => {
+          node.scrollTop = node.scrollHeight;
+        });
+        const end = await rectOf(popup);
+        dismissFrom = { x: (end.left + end.right) / 2, y: end.bottom - 24 };
+      } else {
+        await content.evaluate((node) => {
+          node.scrollTop = 0;
+        });
+        const headingAgain = await heading.boundingBox();
+        expect(headingAgain, `${side} heading again`).toBeTruthy();
+        dismissFrom = centerOf(
+          headingAgain ?? { x: 0, y: 0, width: 0, height: 0 },
+        );
+      }
+      await touch.drag(dismissFrom, side, extent * 0.95);
       await expect(dialog).toHaveCount(0, { timeout });
       await expect(trigger).toBeFocused({ timeout });
     }
