@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error The inventory is a plain ESM script without declarations.
 import * as api from '../../../../scripts/public-api-jsdoc.mjs';
-import baseline from '../../../../scripts/public-api-jsdoc-baseline.json';
+import baselineJson from '../../../../scripts/public-api-jsdoc-baseline.json';
 import initialBaseline from '../../../../scripts/public-api-jsdoc-initial.json';
 import { Button } from '../components/Button.js';
 import { componentManifest } from '../metadata/manifest.js';
@@ -15,6 +15,7 @@ import '../index.js';
 const repoRoot = resolve(import.meta.dirname, '../../../..');
 const baselinePath = 'scripts/public-api-jsdoc-baseline.json';
 type Baseline = { undocumented: string[] };
+const baseline: Baseline = baselineJson;
 const git = (...args: string[]) =>
   execFileSync('git', args, {
     cwd: repoRoot,
