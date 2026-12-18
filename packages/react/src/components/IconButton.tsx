@@ -43,6 +43,16 @@ const iconButtonTarget = {
  * A square, icon-only Button that requires its accessible name as `label`.
  * Use Button with visible text when the action can show a word, and use
  * Button `iconOnly` when the name must come from an existing element.
+ *
+ * @remarks
+ * The button uses `label` as its accessible name and hides the decorative
+ * `icon` from assistive technology. The public Props disallow `children`,
+ * `aria-label` and `aria-labelledby`. Supply a non-empty label for the action.
+ *
+ * @example
+ * ```tsx
+ * <IconButton icon="×" label="Close" />
+ * ```
  */
 export const IconButton = withLism(
   forwardRef<HTMLElement, IconButtonProps>(function IconButton(

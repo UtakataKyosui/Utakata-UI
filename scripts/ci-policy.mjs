@@ -43,6 +43,10 @@ const rules = [
   ],
   [/^tests\/browser\/.*\.(tsx|html)$/, ['markup']],
   [/^scripts\/verify-react-package\.mjs$/, ['react', 'fallow']],
+  [
+    /^scripts\/(?:verify-jsdoc-dist|public-api-jsdoc)\.mjs$/,
+    ['react', 'tests', 'fallow'],
+  ],
   [/^scripts\/accessibility-lint\.test\.mjs$/, ['markup', 'fallow']],
   [
     /\.(md|txt)$|^\.github\/workflows\/(actions\.lock|verify-lockfile\.yml|release\.yml)$|^\.gitignore$/,

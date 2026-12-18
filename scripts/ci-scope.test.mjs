@@ -174,6 +174,18 @@ test('React exports and manifest changes verify the packed library and Blume doc
   );
 });
 
+test('JSDoc verification changes select source and packed checks', () => {
+  for (const file of [
+    'scripts/public-api-jsdoc.mjs',
+    'scripts/verify-jsdoc-dist.mjs',
+  ]) {
+    const scope = selectScope([file]);
+    assert.equal(scope.tests, true, file);
+    assert.equal(scope.react, true, file);
+    assert.equal(scope.build, true, file);
+  }
+});
+
 test('CSS keeps browser/build checks; docs MCP config selects docs without a separate package gate', () => {
   assert.equal(
     selectScope(['packages/react/src/styles/styles.css']).browser,

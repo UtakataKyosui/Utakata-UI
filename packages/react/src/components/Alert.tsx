@@ -157,11 +157,9 @@ const Feedback = withLism(
  *
  * @example
  * ```tsx
- * <Alert.Root variant="destructive">
- *   <Alert.Title>Could not save</Alert.Title>
- *   <Alert.Description>Check your connection and try again.</Alert.Description>
- * </Alert.Root>
- * <Alert.Feedback variant="destructive" message={saveError} />
+ * export function SaveFeedback({ saveError }: { saveError: string | null }) {
+ *   return <Alert.Feedback variant="destructive" message={saveError} />;
+ * }
  * ```
  */
 export const Alert = { Root, Title, Description, Feedback };
