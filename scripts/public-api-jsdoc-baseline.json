@@ -9,8 +9,6 @@
     "type:AlertVariant",
     "type:ButtonGroupOrientation",
     "type:CalendarLabels",
-    "type:CheckboxIndicatorProps",
-    "type:CheckboxRootProps",
     "type:DatePickerLabels",
     "type:DatePickerProps",
     "type:InputOTPSeparatorProps",
@@ -22,13 +20,10 @@
     "type:SidebarProviderProps",
     "type:SkeletonShape",
     "type:SpinnerSize",
-    "type:SwitchRootProps",
-    "type:SwitchThumbProps",
     "type:TextareaProps",
     "type:TextareaSize",
     "type:TooltipPopupProps",
     "value:AlertDialog",
-    "value:Checkbox",
     "value:Combobox",
     "value:Command",
     "value:DatePicker",
@@ -38,7 +33,6 @@
     "value:Select",
     "value:Sidebar",
     "value:Slider",
-    "value:Switch",
     "value:Tooltip"
   ]
 }
