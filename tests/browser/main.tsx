@@ -17,6 +17,7 @@ import {
   Collapsible,
   Combobox,
   Command,
+  ConfirmDialog,
   ContextMenu,
   DatePicker,
   Dialog,
@@ -52,6 +53,7 @@ import {
   Table,
   Tabs,
   Textarea,
+  TextField,
   Toast,
   Toggle,
   ToggleGroup,
@@ -1562,6 +1564,43 @@ function AlertDialogStates() {
   );
 }
 
+function ConfirmDialogStates() {
+  const [attempts, setAttempts] = useState(0);
+  const [removed, setRemoved] = useState(0);
+  return (
+    <section aria-label="ConfirmDialog states">
+      <Button>Before confirm dialog</Button>
+      <ConfirmDialog
+        trigger={<Button variant="outline">Remove member</Button>}
+        title="Remove Avery from the team?"
+        description="Avery loses access to every team project."
+        cancelLabel="Keep member"
+        confirmLabel="Remove"
+        pendingLabel="Removing…"
+        errorMessage="Avery could not be removed. Try again."
+        variant="destructive"
+        onConfirm={() => {
+          // The first attempt fails so the failure and retry path is covered.
+          const attempt = attempts + 1;
+          setAttempts(attempt);
+          return new Promise<void>((resolve, reject) =>
+            setTimeout(() => {
+              if (attempt === 1) reject(new Error('offline'));
+              else {
+                setRemoved((count) => count + 1);
+                resolve();
+              }
+            }, 150),
+          );
+        }}
+      />
+      <Button>After confirm dialog</Button>
+      <output aria-label="Confirm attempts">{attempts}</output>
+      <output aria-label="Removals">{removed}</output>
+    </section>
+  );
+}
+
 const sheetOptions = Array.from({ length: 60 }, (_, index) => index + 1);
 
 function DrawerStates() {
@@ -2121,6 +2160,31 @@ function Fixture() {
           </div>
         ))}
       </section>
+      <section aria-label="TextField states">
+        {componentManifest.components.TextField.sizes.map((size) => (
+          <div key={size} className="fixture-inputs">
+            <TextField
+              size={size}
+              label={`Text field ${size}`}
+              type="email"
+              autoComplete="email"
+              description="Used only for receipts."
+            />
+            <TextField
+              size={size}
+              label={`Invalid text field ${size}`}
+              defaultValue="Invalid value"
+              error="Enter an address such as name@example.com."
+            />
+            <TextField
+              size={size}
+              label={`Disabled text field ${size}`}
+              disabled
+              defaultValue="Unavailable"
+            />
+          </div>
+        ))}
+      </section>
       <section aria-label="Textarea states">
         {componentManifest.components.Textarea.sizes.map((size) => (
           <form key={size} className="fixture-inputs">
@@ -2242,6 +2306,7 @@ function Fixture() {
       <MenubarStates />
       <NavigationMenuStates />
       <AlertDialogStates />
+      <ConfirmDialogStates />
       <CommandStates />
       <SheetStates />
       <SidebarStates />

@@ -34,6 +34,7 @@ import { checkboxChecks } from './quality/Checkbox.checks.js';
 import { collapsibleChecks } from './quality/Collapsible.checks.js';
 import { comboboxChecks } from './quality/Combobox.checks.js';
 import { commandChecks } from './quality/Command.checks.js';
+import { confirmDialogChecks } from './quality/ConfirmDialog.checks.js';
 import { contextMenuChecks } from './quality/ContextMenu.checks.js';
 import { datePickerChecks } from './quality/DatePicker.checks.js';
 import { drawerChecks } from './quality/Drawer.checks.js';
@@ -67,6 +68,7 @@ import { switchChecks } from './quality/Switch.checks.js';
 import { tableChecks } from './quality/Table.checks.js';
 import { tabsChecks } from './quality/Tabs.checks.js';
 import { textareaChecks } from './quality/Textarea.checks.js';
+import { textFieldChecks } from './quality/TextField.checks.js';
 import { toastChecks } from './quality/Toast.checks.js';
 import { toggleChecks } from './quality/Toggle.checks.js';
 import { toggleGroupChecks } from './quality/ToggleGroup.checks.js';
@@ -181,6 +183,7 @@ describe('accessibility regression checks', () => {
       ...sidebarChecks,
       ...inputChecks,
       ...textareaChecks,
+      ...textFieldChecks,
       ...nativeSelectChecks,
       ...checkboxChecks,
       ...switchChecks,
@@ -203,6 +206,7 @@ describe('accessibility regression checks', () => {
       ...menubarChecks,
       ...navigationMenuChecks,
       ...alertDialogChecks,
+      ...confirmDialogChecks,
       ...toastChecks,
       ...inputGroupChecks,
       ...toggleGroupChecks,

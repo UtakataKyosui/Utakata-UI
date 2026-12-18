@@ -233,6 +233,16 @@ export const coverage = {
       invalid: 'input.visual-theme',
     },
   },
+  TextField: {
+    axes: { sizes: ['sm', 'md', 'lg'] },
+    selector: '.ui-text-field',
+    states: {
+      labelled: 'baseline.rendered-axe',
+      described: 'baseline.rendered-axe',
+      invalid: 'baseline.rendered-axe',
+      disabled: 'baseline.rendered-axe',
+    },
+  },
   Textarea: {
     axes: { sizes: ['sm', 'md', 'lg'] },
     selector: '.ui-textarea',
@@ -416,6 +426,14 @@ export const coverage = {
     states: {
       open: 'alert-dialog.initial-focus-containment',
       closed: 'alert-dialog.dismissal-focus-return',
+    },
+  },
+  ConfirmDialog: {
+    axes: {},
+    selector: '.ui-confirm-dialog',
+    states: {
+      open: 'confirm-dialog.initial-focus-containment',
+      closed: 'confirm-dialog.dismissal-focus-return',
     },
   },
   Toast: {

@@ -127,6 +127,7 @@ export const calendarManifest = {
     'Do not hide the month buttons to limit navigation; use minDate and maxDate.',
     'Do not rely on the calendar alone for typed date entry; pair it with a text input when users need to type or paste dates.',
     'Do not read the default today on the server and client separately; pass today to avoid hydration mismatches.',
+    'Do not keep the Japanese default labels and ja-JP locale on a page in another language; pass translated labels with a matching locale.',
   ],
   example:
     '<Calendar aria-label="予約日" defaultMonth="2026-11" minDate="2026-11-03" isDateDisabled={(date) => date.endsWith("-23")} weekStartsOn={1} />',

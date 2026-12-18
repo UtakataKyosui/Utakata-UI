@@ -23,6 +23,7 @@ export const categories = [
     components: [
       'Field',
       'Input',
+      'TextField',
       'InputGroup',
       'DatePicker',
       'Textarea',
@@ -42,6 +43,7 @@ export const categories = [
     components: [
       'Dialog',
       'AlertDialog',
+      'ConfirmDialog',
       'Command',
       'Sheet',
       'Drawer',

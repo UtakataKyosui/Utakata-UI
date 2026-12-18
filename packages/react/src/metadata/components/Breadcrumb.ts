@@ -69,6 +69,7 @@ export const breadcrumbManifest = {
     'Do not put the current page in a Link; use Page.',
     'Do not place separators inside links or as text in Items.',
     'Do not use more than one Breadcrumb landmark with the same name on a page.',
+    'Do not keep the Japanese default name ("パンくずリスト") on a page in another language; pass aria-label in the page language.',
   ],
   example:
     '<Breadcrumb.Root><Breadcrumb.List><Breadcrumb.Item><Breadcrumb.Link href="/">ホーム</Breadcrumb.Link></Breadcrumb.Item><Breadcrumb.Separator /><Breadcrumb.Item><Breadcrumb.Page>設定</Breadcrumb.Page></Breadcrumb.Item></Breadcrumb.List></Breadcrumb.Root>',

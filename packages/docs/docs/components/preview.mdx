@@ -202,6 +202,14 @@ Buttonと同じ見た目で、別のページへ移動するリンクです。`h
 
 <Component path="input" />
 
+## TextField [#textfield]
+
+詳しい使い方とAPIは[TextField](/components/textfield)を参照してください。
+
+ラベル付きの1行入力欄です。見えるラベルを`label`（文字列）で必ず渡します。`description`の補足と`error`のエラー文は入力欄に自動で関連付けられ、空でない`error`を渡すと入力欄が無効な値の状態になります。`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid`と、`value`と`defaultValue`の同時指定は型で拒否します。文言が適切かどうかは型では確認できないため、エラーには直し方を書いてください。複数行の入力やラベルを独自に組み立てる場合は`Field`と`Input`・`Textarea`を使います。
+
+<Component path="textfield" />
+
 ## Textarea [#textarea]
 
 詳しい使い方とAPIは[Textarea](/components/textarea)を参照してください。
@@ -360,6 +368,14 @@ Triggerに紐づく非モーダルのポップアップです。`Popover.Title`�
 削除など重要な操作の確認です。開くとキャンセルにフォーカスし、外側をクリックしても閉じません。Escapeキーかキャンセルで閉じ、フォーカスは元のボタンに戻ります。
 
 <Component path="alertdialog" />
+
+## ConfirmDialog [#confirmdialog]
+
+詳しい使い方とAPIは[ConfirmDialog](/components/confirmdialog)を参照してください。
+
+削除などの操作を確認する、AlertDialogを基にしたダイアログです。`title`（質問）・`description`（確定した結果）・`cancelLabel`・`confirmLabel`・`onConfirm`・`errorMessage`を必ず渡し、タイトルや説明、ボタンの構成はコンポーネントが組み立てます。開くとキャンセルにフォーカスし、開く・キャンセル・Escapeでは`onConfirm`を呼びません。`onConfirm`がPromiseを返すと、完了するまで確定ボタンを無効（フォーカスは残ります）にして二重実行を防ぎ、成功したときだけ閉じてフォーカスを元のボタンに戻します。失敗したときは開いたまま`errorMessage`を知らせ、もう一度確定できます。文言が適切かどうかは型では確認できないため、操作と結果を具体的に書いてください。
+
+<Component path="confirmdialog" />
 
 ## Command [#command]
 

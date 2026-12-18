@@ -202,6 +202,14 @@ Each size and state of the built-in theme is verified in real browsers. Check cu
 
 <Component path="en/input" />
 
+## TextField [#textfield]
+
+See [TextField](/en/components/textfield) for detailed usage and the API.
+
+A labeled single-line input. Always pass the visible label as the `label` string. The `description` help and the `error` message are linked to the input automatically, and a non-blank `error` marks the value invalid. The types reject `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid` and passing both `value` and `defaultValue`. Types cannot check the wording, so write errors that explain how to fix the value. Use `Field` with `Input` or `Textarea` for multi-line text or a custom label layout.
+
+<Component path="en/textfield" />
+
 ## Textarea [#textarea]
 
 See [Textarea](/en/components/textarea) for detailed usage and the API.
@@ -360,6 +368,14 @@ See [AlertDialog](/en/components/alertdialog) for detailed usage and the API.
 Confirms important actions such as deletion. Opening it focuses Cancel, and clicking outside does not close it. Escape or Cancel closes it and returns focus to the original button.
 
 <Component path="en/alertdialog" />
+
+## ConfirmDialog [#confirmdialog]
+
+See [ConfirmDialog](/en/components/confirmdialog) for detailed usage and the API.
+
+A dialog built on AlertDialog that confirms actions such as deletion. Always pass `title` (the question), `description` (what confirming does), `cancelLabel`, `confirmLabel`, `onConfirm` and `errorMessage`; the component builds the title, description and buttons. Opening it focuses Cancel, and opening, Cancel and Escape never call `onConfirm`. When `onConfirm` returns a Promise, the confirm button is disabled until it settles (focus stays on it) to prevent a second run, and the dialog closes and returns focus to the original button only when it succeeds. On failure it stays open, announces `errorMessage` and lets you confirm again. Types cannot check that the wording is meaningful, so name the action and its consequence.
+
+<Component path="en/confirmdialog" />
 
 ## Command [#command]
 

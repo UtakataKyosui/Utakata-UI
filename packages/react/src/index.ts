@@ -105,6 +105,11 @@ export type {
   CommandRootProps,
 } from './components/Command.js';
 export { Command } from './components/Command.js';
+export type {
+  ConfirmDialogOpenProps,
+  ConfirmDialogProps,
+} from './components/ConfirmDialog.js';
+export { ConfirmDialog } from './components/ConfirmDialog.js';
 export type { ContextMenuPopupProps } from './components/ContextMenu.js';
 export { ContextMenu } from './components/ContextMenu.js';
 export type {
@@ -246,6 +251,11 @@ export type {
 export { Tabs } from './components/Tabs.js';
 export type { TextareaProps } from './components/Textarea.js';
 export { Textarea } from './components/Textarea.js';
+export type {
+  TextFieldProps,
+  TextFieldType,
+} from './components/TextField.js';
+export { TextField } from './components/TextField.js';
 export type {
   ToastActionProps,
   ToastCloseAccessibilityProps,

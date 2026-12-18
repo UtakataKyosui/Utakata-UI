@@ -7,7 +7,13 @@ import { type WithLismProps, withLism } from './lism.js';
 export type SpinnerAccessibilityProps =
   | {
       decorative?: false;
-      /** Visually hidden status text. Must not be empty. */
+      /**
+       * Visually hidden status text. Must not be empty. The default
+       * "読み込み中" is Japanese; on a page in another language, pass the text
+       * in the page language.
+       *
+       * @defaultValue `"読み込み中"`
+       */
       label?: string;
       tabIndex?: number;
       contentEditable?: ComponentPropsWithoutRef<'span'>['contentEditable'];

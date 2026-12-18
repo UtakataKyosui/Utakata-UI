@@ -13,6 +13,7 @@ import { checkboxManifest } from './components/Checkbox.js';
 import { collapsibleManifest } from './components/Collapsible.js';
 import { comboboxManifest } from './components/Combobox.js';
 import { commandManifest } from './components/Command.js';
+import { confirmDialogManifest } from './components/ConfirmDialog.js';
 import { contextMenuManifest } from './components/ContextMenu.js';
 import { datePickerManifest } from './components/DatePicker.js';
 import { drawerManifest } from './components/Drawer.js';
@@ -46,6 +47,7 @@ import { switchManifest } from './components/Switch.js';
 import { tableManifest } from './components/Table.js';
 import { tabsManifest } from './components/Tabs.js';
 import { textareaManifest } from './components/Textarea.js';
+import { textFieldManifest } from './components/TextField.js';
 import { toastManifest } from './components/Toast.js';
 import { toggleManifest } from './components/Toggle.js';
 import { toggleGroupManifest } from './components/ToggleGroup.js';
@@ -202,6 +204,7 @@ const manifest = {
     Sidebar: sidebarManifest,
     Input: inputManifest,
     Textarea: textareaManifest,
+    TextField: textFieldManifest,
     NativeSelect: nativeSelectManifest,
     Checkbox: checkboxManifest,
     Switch: switchManifest,
@@ -222,6 +225,7 @@ const manifest = {
     ContextMenu: contextMenuManifest,
     Menubar: menubarManifest,
     AlertDialog: alertDialogManifest,
+    ConfirmDialog: confirmDialogManifest,
     Toast: toastManifest,
     InputGroup: inputGroupManifest,
     ToggleGroup: toggleGroupManifest,

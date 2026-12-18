@@ -3376,6 +3376,25 @@
     max-width: min(90vw, 28rem);
   }
 
+  /* The alert stays in the DOM so its text change is announced; empty takes no space. */
+  .ui-confirm-dialog__error {
+    color: var(--ui-color-danger);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+
+  .ui-confirm-dialog__error:not(:empty) {
+    margin-block-start: 0.75rem;
+  }
+
+  .ui-confirm-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-block-start: 1.25rem;
+  }
+
   /*
    * Sheet reuses the Dialog popup and attaches it to one viewport edge.
    * --ui-sheet-size is the width of left/right sheets and the maximum height

@@ -83,6 +83,17 @@ UI コンポーネントは用途別に[コンポーネント一覧](/components
 <LinkButton href="/signup">アカウントを作成</LinkButton>;
 ```
 
+ラベル付きの 1 行入力欄では、文字列の `label` を必須にする `TextField` も使えます。ラベル・補足・エラーの関連付けは内部で生成され、`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid` は型で拒否されます。空でない `error` は入力欄を無効な値の状態にします。
+
+```tsx
+<TextField
+  label="メールアドレス"
+  type="email"
+  autoComplete="email"
+  description="領収書の送付にのみ使います。"
+/>;
+```
+
 Field は `Field.Label`、Dialog は `Dialog.Title` を組み合わせます。説明は必要な場合に追加します。Button・Field.Control・Dialog.Popup をはじめ、名前が必要な操作要素（フォーム部品・トリガー・ポップアップなど）は、開発時に名前の取得元の欠落や `aria-labelledby` / `aria-describedby` の参照切れを `[Utakata-UI a11y]` 警告で通知します。動的なラベル変更も再確認し、同じ警告の連発を抑えます。警告は画面を停止しません。
 
 診断は一般的な名前の取得元を確認する補助機能であり、完全な Accessible Name 計算ではありません。複雑な参照関係、CSS 生成コンテンツや支援技術の実際の読み上げは axe と実機で確認してください。文字列型は空白の名前や文言の適切さを保証しません。`iconOnly` を省略したアイコンだけの内容も型では判別できないため、DOM 検査が必要です。

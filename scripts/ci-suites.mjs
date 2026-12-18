@@ -14,7 +14,6 @@ export const suiteReportStep = 'Verify component suite reports';
 const leaves = [
   'Accordion',
   'Alert',
-  'AlertDialog',
   'Avatar',
   'Badge',
   'Breadcrumb',

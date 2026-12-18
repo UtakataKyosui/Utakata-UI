@@ -68,6 +68,26 @@ test('[baseline.rendered-axe] [theme.rendered-contrast] all button variants/size
   await expect(
     page.getByRole('textbox', { name: 'Email' }),
   ).toHaveAccessibleDescription('Enter your contact email.');
+  // TextField generates the label, description and error relationships.
+  for (const size of componentManifest.components.TextField.sizes) {
+    await expect(
+      page.getByRole('textbox', { name: `Text field ${size}`, exact: true }),
+    ).toHaveAccessibleDescription('Used only for receipts.');
+    const invalid = page.getByRole('textbox', {
+      name: `Invalid text field ${size}`,
+      exact: true,
+    });
+    await expect(invalid).toHaveAttribute('aria-invalid', 'true');
+    await expect(invalid).toHaveAccessibleDescription(
+      'Enter an address such as name@example.com.',
+    );
+    await expect(
+      page.getByRole('textbox', {
+        name: `Disabled text field ${size}`,
+        exact: true,
+      }),
+    ).toBeDisabled();
+  }
   await audit(page, 'default-axe');
 });
 
