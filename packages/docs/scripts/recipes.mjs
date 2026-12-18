@@ -418,6 +418,7 @@ export const pendingComponents = [
   'Collapsible',
   'Combobox',
   'Command',
+  'ConfirmDialog',
   'ContextMenu',
   'DatePicker',
   'Drawer',

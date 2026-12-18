@@ -13,6 +13,7 @@ import { checkboxQualityRules } from './components/Checkbox.js';
 import { collapsibleQualityRules } from './components/Collapsible.js';
 import { comboboxQualityRules } from './components/Combobox.js';
 import { commandQualityRules } from './components/Command.js';
+import { confirmDialogQualityRules } from './components/ConfirmDialog.js';
 import { contextMenuQualityRules } from './components/ContextMenu.js';
 import { datePickerQualityRules } from './components/DatePicker.js';
 import { drawerQualityRules } from './components/Drawer.js';
@@ -205,6 +206,7 @@ export const qualityRules = {
   Menubar: menubarQualityRules,
   NavigationMenu: navigationMenuQualityRules,
   AlertDialog: alertDialogQualityRules,
+  ConfirmDialog: confirmDialogQualityRules,
   Toast: toastQualityRules,
   InputGroup: inputGroupQualityRules,
   ToggleGroup: toggleGroupQualityRules,

@@ -13,6 +13,7 @@ import { checkboxManifest } from './components/Checkbox.js';
 import { collapsibleManifest } from './components/Collapsible.js';
 import { comboboxManifest } from './components/Combobox.js';
 import { commandManifest } from './components/Command.js';
+import { confirmDialogManifest } from './components/ConfirmDialog.js';
 import { contextMenuManifest } from './components/ContextMenu.js';
 import { datePickerManifest } from './components/DatePicker.js';
 import { drawerManifest } from './components/Drawer.js';
@@ -222,6 +223,7 @@ const manifest = {
     ContextMenu: contextMenuManifest,
     Menubar: menubarManifest,
     AlertDialog: alertDialogManifest,
+    ConfirmDialog: confirmDialogManifest,
     Toast: toastManifest,
     InputGroup: inputGroupManifest,
     ToggleGroup: toggleGroupManifest,

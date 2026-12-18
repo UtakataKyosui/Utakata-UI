@@ -361,6 +361,14 @@ Triggerに紐づく非モーダルのポップアップです。`Popover.Title`�
 
 <Component path="alertdialog" />
 
+## ConfirmDialog [#confirmdialog]
+
+詳しい使い方とAPIは[ConfirmDialog](/components/confirmdialog)を参照してください。
+
+削除などの操作を確認する、AlertDialogを基にしたダイアログです。`title`（質問）・`description`（確定した結果）・`cancelLabel`・`confirmLabel`・`onConfirm`・`errorMessage`を必ず渡し、タイトルや説明、ボタンの構成はコンポーネントが組み立てます。開くとキャンセルにフォーカスし、開く・キャンセル・Escapeでは`onConfirm`を呼びません。`onConfirm`がPromiseを返すと、完了するまで確定ボタンを無効（フォーカスは残ります）にして二重実行を防ぎ、成功したときだけ閉じてフォーカスを元のボタンに戻します。失敗したときは開いたまま`errorMessage`を知らせ、もう一度確定できます。文言が適切かどうかは型では確認できないため、操作と結果を具体的に書いてください。
+
+<Component path="confirmdialog" />
+
 ## Command [#command]
 
 詳しい使い方とAPIは[Command](/components/command)を参照してください。
