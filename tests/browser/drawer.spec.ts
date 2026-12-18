@@ -431,16 +431,28 @@ async function verifySwipe(page: Page, targets: readonly Side[] = sides) {
       await page.keyboard.press('Enter');
       await expect(applied).toHaveText(String(before + 1), { timeout });
       // A long drag toward the attached edge dismisses and returns focus.
-      await content.evaluate((node) => {
-        node.scrollTop = 0;
-      });
-      const headingAgain = await heading.boundingBox();
-      expect(headingAgain, `${side} heading again`).toBeTruthy();
-      await touch.drag(
-        centerOf(headingAgain ?? { x: 0, y: 0, width: 0, height: 0 }),
-        side,
-        extent * 0.95,
-      );
+      // The heading sits inside the scrollable content, so a drag only
+      // dismisses where the content cannot scroll any further that way. For
+      // the top drawer an upward drag scrolls the content down, so start that
+      // swipe near the bottom of fully scrolled content (#314).
+      let dismissFrom: { x: number; y: number };
+      if (side === 'top') {
+        await content.evaluate((node) => {
+          node.scrollTop = node.scrollHeight;
+        });
+        const end = await rectOf(popup);
+        dismissFrom = { x: (end.left + end.right) / 2, y: end.bottom - 24 };
+      } else {
+        await content.evaluate((node) => {
+          node.scrollTop = 0;
+        });
+        const headingAgain = await heading.boundingBox();
+        expect(headingAgain, `${side} heading again`).toBeTruthy();
+        dismissFrom = centerOf(
+          headingAgain ?? { x: 0, y: 0, width: 0, height: 0 },
+        );
+      }
+      await touch.drag(dismissFrom, side, extent * 0.95);
       await expect(dialog).toHaveCount(0, { timeout });
       await expect(trigger).toBeFocused({ timeout });
     }
