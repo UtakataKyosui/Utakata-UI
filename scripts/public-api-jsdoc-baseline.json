@@ -19,10 +19,6 @@
     "type:KbdProps",
     "type:KbdSize",
     "type:NativeSelectSize",
-    "type:ResizableOrientation",
-    "type:ScrollAreaProps",
-    "type:SeparatorOrientation",
-    "type:SidebarProviderProps",
     "type:SkeletonShape",
     "type:SpinnerSize",
     "type:TextareaProps",
@@ -32,9 +28,7 @@
     "value:Command",
     "value:DatePicker",
     "value:InputOTP",
-    "value:Resizable",
     "value:Select",
-    "value:Sidebar",
     "value:Slider"
   ]
 }
