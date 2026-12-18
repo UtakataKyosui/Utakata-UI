@@ -19,6 +19,14 @@ import { Input } from './Input.js';
 import { type WithLismProps, withLism } from './lism.js';
 import { Popover } from './Popover.js';
 
+/**
+ * Translatable strings for {@link DatePicker}; omitted keys keep the Japanese defaults.
+ *
+ * @remarks
+ * Supply every key when using another language. A blank (whitespace-only)
+ * `invalidDate` or `unavailableDate` falls back to the default message. Strings
+ * of the calendar itself are set with `calendarLabels` ({@link CalendarLabels}).
+ */
 export type DatePickerLabels = {
   openCalendar?: string;
   calendarTitle?: string;
@@ -37,6 +45,21 @@ const defaultLabels = {
   requiredDate: '日付を入力してください。',
 } satisfies Required<DatePickerLabels>;
 
+/**
+ * Props for {@link DatePicker}: a labelled ISO date field with a calendar popover.
+ *
+ * @remarks
+ * `label` is required and is the visible name of the text input. The value is a
+ * `YYYY-MM-DD` string (`CalendarDate`) or `null`; omit `value` for uncontrolled
+ * use with `defaultValue`, or pass `value` with `onValueChange`. Only valid,
+ * available dates are committed: malformed text and dates outside `minDate`,
+ * `maxDate` or `isDateDisabled` stay in the input as a visible error and block
+ * native form submission. Give the field a `name` to submit it, and validate on
+ * the server. `locale`, `weekStartsOn`, `today`, `minDate`, `maxDate` and
+ * `isDateDisabled` are forwarded to Calendar; the typed format stays ISO.
+ *
+ * @defaultValue `defaultValue` is `null`, `disabled` and `required` are `false`.
+ */
 export type DatePickerProps = WithLismProps<
   Pick<
     CalendarProps,
@@ -402,6 +425,23 @@ function splitProps({
   };
 }
 
+/**
+ * A labelled ISO date text input with a single-day calendar in a popover.
+ *
+ * @remarks
+ * Enter `YYYY-MM-DD` or choose a day; choosing a day updates the input and
+ * closes the popup, and Escape returns focus to the trigger. A format hint is
+ * linked to the input with `aria-describedby`, and errors are added to it once
+ * shown. Form reset restores the initial `defaultValue`. The consumer provides
+ * the field `label`, a `name`, translated `labels`/`calendarLabels` for other
+ * languages, and a deterministic `today` when server-rendering. Range and time
+ * entry are not supported; use Calendar `mode="range"` for ranges.
+ *
+ * @example
+ * ```tsx
+ * <DatePicker label="Booking date" name="bookingDate" minDate="2026-11-03" />
+ * ```
+ */
 export const DatePicker = withLism(
   forwardRef<HTMLInputElement, DatePickerProps>(
     function DatePicker(props, ref) {
