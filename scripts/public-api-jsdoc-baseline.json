@@ -10,8 +10,6 @@
     "type:BadgeProps",
     "type:BadgeVariant",
     "type:ButtonGroupOrientation",
-    "type:CheckboxIndicatorProps",
-    "type:CheckboxRootProps",
     "type:InputOTPSeparatorProps",
     "type:InputSize",
     "type:KbdGroupProps",
@@ -24,13 +22,10 @@
     "type:SidebarProviderProps",
     "type:SkeletonShape",
     "type:SpinnerSize",
-    "type:SwitchRootProps",
-    "type:SwitchThumbProps",
     "type:TextareaProps",
     "type:TextareaSize",
     "type:TooltipPopupProps",
     "value:AlertDialog",
-    "value:Checkbox",
     "value:Combobox",
     "value:Command",
     "value:InputOTP",
@@ -39,7 +34,6 @@
     "value:Select",
     "value:Sidebar",
     "value:Slider",
-    "value:Switch",
     "value:Tooltip"
   ]
 }
