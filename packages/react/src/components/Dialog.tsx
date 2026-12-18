@@ -109,6 +109,7 @@ export const Dialog = {
   Trigger: withLism(BaseDialog.Trigger),
   Portal: BaseDialog.Portal,
   Backdrop,
+  /** Dialog panel. Provide an accessible name through Dialog.Title or an explicit name source. */
   Popup,
   Title,
   Description,

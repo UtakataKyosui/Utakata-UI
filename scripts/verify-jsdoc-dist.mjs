@@ -4,13 +4,16 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
   symlinkSync,
+  writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
+import { documentationTags, inventory } from './public-api-jsdoc.mjs';
 
 // Verifies, against the packed npm tarball and without source aliases, that
 // the JSDoc written in source survives into the distributed declarations and
@@ -18,6 +21,37 @@ import ts from 'typescript';
 // prove its behavior or accessibility.
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = join(repoRoot, 'packages/react');
+const guidePath = 'dist/USAGE.md';
+const supportedTags = new Set([
+  'remarks',
+  'defaultValue',
+  'example',
+  'param',
+  'returns',
+  'deprecated',
+  'see',
+]);
+
+async function renderGuide(root) {
+  const { componentManifest } = await import(
+    pathToFileURL(join(root, 'dist/metadata/manifest.js')).href
+  );
+  const sections = Object.entries(componentManifest.components).map(
+    ([name, component]) =>
+      [
+        `## ${name}`,
+        component.composition,
+        `**Accessibility**\n\n${component.accessibility}`,
+        `\`\`\`tsx\n${component.example}\n\`\`\``,
+      ].join('\n\n'),
+  );
+  const guide = [
+    '# Using @utakata-ui/react',
+    'See the TypeScript declarations linked from the public exports for Props, defaults, and constraints. Use the composition and accessibility guidance below and verify your finished UI.',
+    ...sections,
+  ];
+  return `${guide.join('\n\n')}\n`;
+}
 
 export const expectations = [
   { symbol: 'Button', includes: ['action control', 'iconOnly'] },
@@ -94,20 +128,13 @@ function languageService(app, files) {
   return ts.createLanguageService(host, ts.createDocumentRegistry());
 }
 
-const example = (info) =>
-  (info.tags ?? [])
+const examplesFromTags = (tags) =>
+  tags
     .filter((tag) => tag.name === 'example')
-    .flatMap((tag) => [
-      ...ts.displayPartsToString(tag.text).matchAll(/```tsx\n([\s\S]*?)```/g),
-    ])
+    .flatMap((tag) => [...tag.text.matchAll(/```tsx\r?\n([\s\S]*?)```/g)])
     .map((match) => match[1]);
 
-export function verify(
-  app = pack(mkdtempSync(join(tmpdir(), 'utakata-jsdoc-'))),
-) {
-  const problems = [];
-  const hover = `import { ${expectations.map((item) => item.symbol).join(', ')} } from '@utakata-ui/react';\nvoid [${expectations.map((item) => item.symbol).join(', ')}];\n`;
-  const service = languageService(app, { 'hover.tsx': hover });
+function verifyHover(app, service, hover, problems) {
   for (const { symbol, includes } of expectations) {
     const position = hover.lastIndexOf(symbol);
     const info = service.getQuickInfoAtPosition(
@@ -125,42 +152,147 @@ export function verify(
           `${symbol}: packed declarations lack "${needle}" in their documentation`,
         );
   }
-  const imports =
-    "import { Button, Dialog, Field } from '@utakata-ui/react';\n";
-  const snippets = expectations.flatMap(({ symbol }) => {
-    const info = service.getQuickInfoAtPosition(
-      join(app, 'hover.tsx'),
-      hover.lastIndexOf(symbol),
+}
+
+function verifyDeclarations(checker, exports, problems) {
+  const source = inventory();
+  const snippets = [];
+  // TypeScript renders @see links differently when their target is local to
+  // the source module. Check their presence and preserve the other tag text.
+  const tagContract = (tags) =>
+    tags.map(({ name, text }) => (name === 'see' ? [name] : [name, text]));
+  for (const item of source) {
+    const symbol = exports.get(item.name);
+    if (
+      ts
+        .displayPartsToString(symbol?.getDocumentationComment(checker))
+        .trim() !== item.summary
+    )
+      problems.push(
+        `${item.name}: source summary did not reach the packed declaration`,
+      );
+    const tags = documentationTags(symbol, checker);
+    for (const tag of tags)
+      if (!supportedTags.has(tag.name))
+        problems.push(`${item.name}: unsupported JSDoc tag @${tag.name}`);
+    if (
+      JSON.stringify(tagContract(tags)) !==
+      JSON.stringify(tagContract(item.tags))
+    )
+      problems.push(
+        `${item.name}: source tags did not reach the packed declaration`,
+      );
+    const examples = examplesFromTags(tags);
+    if (
+      tags.some(
+        (tag) => tag.name === 'example' && !examplesFromTags([tag]).length,
+      )
+    )
+      problems.push(`${item.name}: use a tsx code fence for @example`);
+    snippets.push(...examples.map((code) => [item.name, code.trim()]));
+  }
+  return snippets;
+}
+
+function verifyDialogPopup(checker, exports, problems) {
+  const dialog = exports.get('Dialog');
+  const popup = checker.getPropertyOfType(
+    checker.getTypeOfSymbolAtLocation(dialog, dialog.valueDeclaration),
+    'Popup',
+  );
+  if (
+    !ts
+      .displayPartsToString(popup?.getDocumentationComment(checker))
+      .includes('accessible name')
+  )
+    problems.push(
+      'Dialog.Popup: packed declarations lack accessible name guidance',
     );
-    return example(info ?? {}).map((code) => code.trim());
-  });
+}
+
+function verifyExamples(app, exports, snippets, problems) {
+  const imports = `import { ${[...exports]
+    .filter(([, symbol]) => symbol.flags & ts.SymbolFlags.Value)
+    .map(([name]) => name)
+    .join(', ')} } from '@utakata-ui/react';\n`;
   if (!snippets.length)
     problems.push('No @example blocks reached the packed declarations');
   const checks = {
-    'examples.tsx': `${imports}${snippets.map((code, index) => `export const Example${index} = () => (<>${code}</>);`).join('\n')}\n`,
+    ...Object.fromEntries(
+      snippets.map(([name, code], index) => [
+        `${name}-${index}.tsx`,
+        imports +
+          (code.startsWith('<')
+            ? `export const Example = () => (<>\n${code}\n</>);\n`
+            : code),
+      ]),
+    ),
     // Known-invalid control: this must fail, proving errors are detected.
     'invalid.tsx': `${imports}export const Bad = () => <Button iconOnly>Icon</Button>;\n`,
   };
-  const checker = languageService(app, checks);
+  const exampleService = languageService(app, checks);
   const errors = (file) =>
-    checker
+    exampleService
       .getSemanticDiagnostics(join(app, file))
-      .concat(checker.getSyntacticDiagnostics(join(app, file)));
-  for (const diagnostic of errors('examples.tsx'))
-    problems.push(
-      `example: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`,
-    );
+      .concat(exampleService.getSyntacticDiagnostics(join(app, file)));
+  for (const file of Object.keys(checks).filter(
+    (file) => file !== 'invalid.tsx',
+  ))
+    for (const diagnostic of errors(file))
+      problems.push(
+        `${file}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`,
+      );
   if (!errors('invalid.tsx').length)
     problems.push(
       'Known-invalid control (iconOnly without a name) was accepted',
     );
+}
+export async function verify(app) {
+  const problems = [];
+  const hover = `import { ${expectations.map((item) => item.symbol).join(', ')} } from '@utakata-ui/react';\nvoid [${expectations.map((item) => item.symbol).join(', ')}];\n`;
+  const service = languageService(app, { 'hover.tsx': hover });
+  verifyHover(app, service, hover, problems);
+  const program = service.getProgram();
+  const checker = program.getTypeChecker();
+  const fixture = program.getSourceFile(join(app, 'hover.tsx'));
+  const module = checker.getSymbolAtLocation(
+    fixture.statements[0].moduleSpecifier,
+  );
+  const exports = new Map(
+    checker
+      .getExportsOfModule(module)
+      .map((symbol) => [
+        symbol.name,
+        symbol.flags & ts.SymbolFlags.Alias
+          ? checker.getAliasedSymbol(symbol)
+          : symbol,
+      ]),
+  );
+  const snippets = verifyDeclarations(checker, exports, problems);
+  verifyDialogPopup(checker, exports, problems);
+  verifyExamples(app, exports, snippets, problems);
+
+  const target = join(app, 'node_modules/@utakata-ui/react');
+  if (
+    !existsSync(join(target, guidePath)) ||
+    readFileSync(join(target, guidePath), 'utf8') !==
+      (await renderGuide(target))
+  )
+    problems.push(
+      'The packed usage guide is missing or differs from the manifest',
+    );
   return problems;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] === fileURLToPath(import.meta.url) &&
+  process.argv.includes('--write-guide')
+) {
+  writeFileSync(join(packageRoot, guidePath), await renderGuide(packageRoot));
+} else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const directory = mkdtempSync(join(tmpdir(), 'utakata-jsdoc-'));
   try {
-    const problems = verify(pack(directory));
+    const problems = await verify(pack(directory));
     if (problems.length) {
       console.error(problems.join('\n'));
       process.exitCode = 1;

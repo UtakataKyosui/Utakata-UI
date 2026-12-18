@@ -39,6 +39,22 @@ The manifest and the comments are not synchronized automatically. When a
 comment repeats a manifest fact (for example a default), a test compares them;
 Button's `size` and `variant` defaults are checked this way.
 
+Use the inventory's source file, summary, and tags to review which parts of
+the contract apply to each export:
+
+| Information                    | Where to check                                                  | When it applies                                                                                          |
+| ------------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Meaning and defaults           | Declaration and own Props; manifest for shared defaults         | Explain omitted behavior for optional Props. Required Props have no default.                             |
+| Usage and combinations         | Public Props and declaration remarks; manifest composition      | Record required parts, controlled and uncontrolled usage, and incompatible Props where applicable.       |
+| Accessibility responsibilities | Declaration remarks, Props, and manifest accessibility guidance | State what the consumer supplies and what the component handles.                                         |
+| Usage examples                 | Declaration `@example` and manifest examples                    | Demonstrate consumer-facing composition and constraints. Supporting types can point to their owning API. |
+
+For example, `IconButton` requires `icon` and `label`, rejects competing name
+Props, and supplies the native accessible name internally. `Dialog.Popup`
+accepts a title or another name source that the consumer provides. The
+runtime diagnostic checks that composition in development. The packed
+examples use the same public Props as application code.
+
 ## Writing or updating comments with an agent
 
 1. Run `node scripts/public-api-jsdoc.mjs` to list own exports without a summary
@@ -57,6 +73,12 @@ Button's `size` and `variant` defaults are checked this way.
 6. After `pnpm build`, run `node scripts/verify-jsdoc-dist.mjs`. It packs the
    package, reads hover documentation from the packed declarations without
    source aliases, and type-checks `@example` blocks (plus a known-invalid control).
+
+The React build generates `dist/USAGE.md` from the manifest. In an installed
+package, read `node_modules/@utakata-ui/react/dist/USAGE.md` alongside the
+declarations reached through the package's public exports. Quality CI verifies
+that the packed guide matches the manifest and that the declarations retain
+the source summaries.
 
 CI does not call an LLM to write or rewrite comments.
 

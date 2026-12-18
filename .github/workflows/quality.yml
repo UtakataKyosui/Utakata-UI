@@ -232,6 +232,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/react-consumer"
           npm pack ./packages/react --pack-destination "$RUNNER_TEMP/react-consumer"
           node scripts/verify-react-package.mjs "$RUNNER_TEMP"/react-consumer/*.tgz
+      - name: Verify packed React JSDoc and usage guide
+        if: needs.scope.outputs.react == 'true'
+        run: pnpm check:jsdoc
       - name: Verify packed dedicated CLI
         if: needs.scope.outputs.cli == 'true'
         run: |

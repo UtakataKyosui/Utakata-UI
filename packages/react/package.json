@@ -39,7 +39,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/verify-jsdoc-dist.mjs --write-guide",
     "test": "vitest run"
   },
   "dependencies": {

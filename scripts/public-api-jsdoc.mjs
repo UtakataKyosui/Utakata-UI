@@ -69,9 +69,17 @@ export function inventory(program = createPublicProgram()) {
       file: declaration.getSourceFile().fileName.slice(repoRoot.length + 1),
       documented: !trivial,
       summary,
+      tags: documentationTags(target, checker),
     });
   }
   return result.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function documentationTags(symbol, checker) {
+  return (symbol?.getJsDocTags(checker) ?? []).map((tag) => ({
+    name: tag.name,
+    text: ts.displayPartsToString(tag.text),
+  }));
 }
 
 /** Documentation and tags of an object type's property, for example `ButtonProps.size`. */
