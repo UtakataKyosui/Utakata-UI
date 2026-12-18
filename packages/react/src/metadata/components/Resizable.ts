@@ -125,5 +125,6 @@ export const resizableManifest = {
     'Handle is a focusable role="separator" with a name, orientation and aria-valuenow/min/max (APG window splitter, without collapse). The name is required by types; the Handle position between two Panels and unique panelId values cannot be checked by types, so a development warning reports a Handle without neighbouring Panels and the Handle name diagnostics apply. Dragging has a keyboard alternative (arrow, Home, End). Consumers remain responsible for the meaning of each panel region (headings, landmarks, labels), reachable scrolling content, a single-pointer alternative where WCAG 2.5.7 applies, persistence of the layout, and not shrinking panels below their content needs. Collapsible panels, nested persistence, pixel units and controlled sizes are not provided.',
 } as const;
 
+/** Layout directions accepted by Resizable.Group's `orientation` prop; derived from the manifest. */
 export type ResizableOrientation =
   (typeof resizableManifest.orientations)[number];
