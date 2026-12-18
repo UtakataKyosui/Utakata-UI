@@ -31,13 +31,25 @@ async function statIfPresent(path, probe = stat) {
   }
 }
 
+// Separates a file that cannot be read (permissions, I/O) from one that was
+// read but is not JSON, so callers can report unreadable and invalid apart.
 async function readJson(path) {
+  let text;
   try {
-    return { value: JSON.parse(await readFile(path, 'utf8')) };
+    text = await readFile(path, 'utf8');
   } catch (error) {
-    return missing.includes(error.code) ? { missing: true } : { error };
+    return missing.includes(error.code)
+      ? { missing: true }
+      : { error, unreadable: true };
+  }
+  try {
+    return { value: JSON.parse(text) };
+  } catch (error) {
+    return { error };
   }
 }
+
+const reason = (error) => error.code ?? error.message;
 
 // Walk up directories until `test` finds something; never leaves the
 // filesystem root and never switches to another workspace or a global install.
@@ -164,7 +176,7 @@ async function inspectNpm(root, metadata, diagnostics) {
         'PROJECT_UNREADABLE',
         'error',
         'npm',
-        `Cannot inspect node_modules: ${error.code ?? error.message}`,
+        `Cannot inspect node_modules: ${reason(error)}`,
         'Check read permissions for node_modules and run info again.',
       ),
     );
@@ -253,16 +265,29 @@ async function readSourceConfig(root, source, diagnostics) {
       source,
       'unreadable',
       'PROJECT_UNREADABLE',
-      `Cannot read ${source.configPath}: ${error.code ?? error.message}`,
+      `Cannot read ${source.configPath}: ${reason(error)}`,
       'Check file permissions and run info again.',
       diagnostics,
     );
     return undefined;
   }
   if (!info) return undefined;
-  const { value: config } = info.isFile()
-    ? await readJson(source.configPath)
-    : {};
+  const {
+    value: config,
+    error,
+    unreadable,
+  } = info.isFile() ? await readJson(source.configPath) : {};
+  if (unreadable) {
+    sourceProblem(
+      source,
+      'unreadable',
+      'PROJECT_UNREADABLE',
+      `Cannot read ${source.configPath}: ${reason(error)}`,
+      'Check file permissions and run info again.',
+      diagnostics,
+    );
+    return undefined;
+  }
   if (!config || typeof config !== 'object') {
     sourceProblem(
       source,
@@ -373,7 +398,7 @@ async function inspectSource(root, diagnostics) {
           'PROJECT_UNREADABLE',
           'error',
           'source',
-          `Cannot scan ${directory}: ${error.code ?? error.message}`,
+          `Cannot scan ${directory}: ${reason(error)}`,
           'Check the source directory permissions and run info again.',
         ),
       );
@@ -461,7 +486,7 @@ async function selectProject(requestedCwd, diagnostics) {
   } catch (error) {
     projectError(
       diagnostics,
-      `Cannot search for package.json: ${error.code ?? error.message}`,
+      `Cannot search for package.json: ${reason(error)}`,
       'Check the --cwd path and its permissions.',
     );
     return undefined;
@@ -492,12 +517,20 @@ async function inspectProject(cwd) {
   if (!root) return result;
   result.project.root = root;
   result.project.packageJsonPath = join(root, 'package.json');
-  const { value: metadata } = await readJson(result.project.packageJsonPath);
-  if (!metadata || typeof metadata !== 'object') {
+  const {
+    value: metadata,
+    error,
+    unreadable,
+  } = await readJson(result.project.packageJsonPath);
+  if (unreadable || !metadata || typeof metadata !== 'object') {
     projectError(
       diagnostics,
-      `${result.project.packageJsonPath} is not valid JSON.`,
-      'Fix package.json and run info again.',
+      unreadable
+        ? `Cannot read ${result.project.packageJsonPath}: ${reason(error)}`
+        : `${result.project.packageJsonPath} is not valid JSON.`,
+      unreadable
+        ? 'Check file permissions and run info again.'
+        : 'Fix package.json and run info again.',
     );
     return result;
   }
