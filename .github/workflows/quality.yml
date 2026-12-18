@@ -41,6 +41,7 @@ jobs:
       reuse: ${{ steps.scope.outputs.reuse }}
       browser_plan: ${{ steps.scope.outputs.browser_plan }}
       browser_projects: ${{ steps.scope.outputs.browser_projects }}
+      suite_reuse: ${{ steps.scope.outputs.suite_reuse }}
       screen_readers: ${{ steps.scope.outputs.screen_readers }}
       fingerprints: ${{ steps.scope.outputs.fingerprints }}
       evidence_cache_prefix: ${{ steps.evidence-cache-key.outputs.prefix }}
@@ -149,6 +150,13 @@ jobs:
     if: needs.scope.outputs.run_unit == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI_SUITE_REUSE: ${{ needs.scope.outputs.suite_reuse }}
     steps:
       - uses: actions/checkout@v4.4.0
         with:
@@ -165,17 +173,25 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Unit and jsdom accessibility tests (single run)
         if: needs.scope.outputs.tests == 'true'
-        env:
-          BASE: ${{ needs.scope.outputs.base }}
         run: |
-          if [[ -n "$BASE" ]]; then
-            pnpm exec vitest run --changed "$BASE" --passWithNoTests
-          else
-            pnpm test
-          fi
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          node scripts/ci-suites.mjs run-unit unit "$RUNNER_TEMP/unit-suites.json"
+      - name: Verify component suite reports
+        if: needs.scope.outputs.tests == 'true'
+        env:
+          CI_SUITE_INPUTS: ${{ needs.scope.outputs.fingerprints }}
+        run: node scripts/ci-suites.mjs verify unit "$RUNNER_TEMP/unit-suites.json"
       - name: Dedicated registry CLI tests
         if: needs.scope.outputs.cli == 'true'
         run: pnpm test:cli
+      - name: Retain unit suite report
+        if: always() && needs.scope.outputs.tests == 'true'
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: unit-suites-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/unit-suites.json
+          if-no-files-found: ignore
+          retention-days: 14
 
   build:
     needs: scope
@@ -262,6 +278,8 @@ jobs:
     with:
       cache_mode: ${{ github.event_name == 'workflow_dispatch' && inputs.browser_cache_mode || 'warm' }}
       browser_projects: ${{ needs.scope.outputs.browser_projects }}
+      suite_reuse: ${{ needs.scope.outputs.suite_reuse }}
+      suite_inputs: ${{ needs.scope.outputs.fingerprints }}
       screen_readers: ${{ needs.scope.outputs.screen_readers }}
 
   fallow:

@@ -30,6 +30,8 @@ runs always execute fresh gates and can seed the cache.
 On a cache miss, scope lists completed Quality runs in the 14-day reuse window, then opens
 records for at most the eight newest eligible runs, with two runs in flight.
 Keeping a newest-first prefix preserves the order of passes and failures.
+For a PR, the newest main push for the exact merge base can be opened as
+one additional record. It can establish the baseline only, never gate reuse.
 When GitHub reports a rate limit, lookup stops starting new requests and uses
 the records it could verify. Each run's head commit is fingerprinted locally
 and fetched by SHA when its branch was deleted. The scope log lists which
@@ -109,14 +111,37 @@ because a component was not added.
 | Browser fixture/reporter                                     | Types, browser, fallow; Markuplint for markup                                                      |
 | Dependency/shared config/scope script/unknown implementation | Full gates                                                                                         |
 
-Root config/dependency changes clear the diff base: lint and tests run fully.
-Other PRs use Biome's changed mode, Vitest's affected import graph (including
-the jsdom accessibility tests in the same run), and changed existing JSX/HTML
-for Markuplint. Markuplint's detection controls still execute. Typechecking
-remains project-wide because file-local checks can miss public API breakage.
-Browser checks retain the complete light/dark suite when relevant; they are not
-selected by Vitest's source graph. A deleted markup file is not linted, but its
-path still selects affected gates. Scope failure fails the aggregate check.
+Root config and dependency changes clear the diff base. Other PRs use Biome's
+changed mode and limit Markuplint to changed existing JSX/HTML. Markuplint's
+detection controls and project-wide typechecking still run when applicable.
+Deleted markup still selects its gates. Scope failure fails the aggregate.
+
+Quality checks eligible Vitest and Chromium suites individually. A whole-job
+historical result can cover the job when current suite evidence confirms it.
+When the job runs, shared and unlisted suites execute. The same PR, other
+same-repository PRs to main, and main runs can supply evidence from the eight
+most recent completed candidates within the retention window. Manual runs
+execute the full set. Chromium light and dark each require their own history.
+The execution summary links each reused suite to the checkout SHA and the
+original GitHub run and attempt.
+
+The reviewed list in `scripts/ci-suites.mjs` pairs dedicated test files with
+component ownership in AEL. Keep dedicated test files independent of one
+another, and keep Chromium rule prefixes aligned with their spec names.
+Each dedicated suite hashes its own implementation and test file. Remove a
+component from the reviewed list when another control depends on it. The
+scope tests reject direct imports of reviewed leaves by other controls.
+Shared implementations, shared fixtures,
+CSS, dependency lockfiles and workflow configuration (including the pinned
+Node version and Linux container) invalidate the shared inputs. Both Chromium
+themes still run shared page checks when a leaf implementation changes.
+
+Quality checks actual Vitest and Playwright JSON reports and retains them with
+the run. A suite must contain completed passing tests and the report verification
+step and job must have succeeded. A recent matching failure, an unknown result,
+an unavailable source commit, or expired evidence causes fresh execution.
+Runs that reuse suites can export evidence for suites they actually executed.
+They cannot supply whole-tree, full Chromium or release proof for that project.
 
 pnpm stores are cached by setup-node's lockfile key; installs remain frozen.
 Build and Release use separate store keys including their workflow policy,
