@@ -111,7 +111,7 @@ because a component was not added.
 | React component/API/metadata                                 | Types, related unit tests, React build/packed consumers, Docs, browser, fallow; Markuplint for TSX |
 | React CSS                                                    | React/Docs build, rendered browser checks, fallow                                                  |
 | React unit fixture                                           | Types, related unit tests, fallow                                                                  |
-| Docs HTTP MCP configuration                                  | Docs build and generated agent Markdown contract checks                                            |
+| Docs HTTP MCP configuration                                  | Docs build, agent Markdown contract and local HTTP delivery-route checks                           |
 | Dedicated registry CLI                                       | Changed-file Biome, CLI tests, packed CLI consumer, fallow                                         |
 | Browser fixture/reporter                                     | Types, browser, fallow; Markuplint for markup                                                      |
 | Dependency/shared config/scope script/unknown implementation | Full gates                                                                                         |
@@ -301,8 +301,19 @@ against the public manifest: Props, defaults, composition, accessibility,
 and usage cautions. Removed quality sections and the shared quality page must
 not be published. Missing component pages or
 unconverted reference components fail the build. This checks information
-preservation, not WCAG conformance or assistive-technology behavior. HTTP
-transport and tools require a local dev server or a deployed site to verify.
+preservation, not WCAG conformance or assistive-technology behavior.
+
+After the Docs build, `pnpm test:delivery-routes` packs `packages/react` and
+serves the built Vercel output on 127.0.0.1 (static files through its route
+table, `/api/mcp` through the built server function). Over real HTTP it checks
+that `/version.json`, every ja/en component page reached from `llms.txt` (`.md`,
+`Accept: text/markdown` and HTML), and MCP initialize → tools/list →
+search_docs → get_page name the packed version and the same source commit, and
+keep the packed manifest's Props, composition and recipe code. Known-invalid
+controls (tampered versions or commits, removed pages and links, empty search,
+static-only hosting, a stopped server, dropped Props/composition/code) must
+fail with a distinct reason. It does not contact the deployed site, so Vercel
+routing differences and the public endpoint remain unverified.
 
 The dedicated registry CLI has dependency-free Node tests (`pnpm test:cli`) in
 the unit job. The build job also packs and installs it into an isolated
