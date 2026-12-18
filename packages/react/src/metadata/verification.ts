@@ -48,6 +48,7 @@ const verificationStates = {
   ContextMenu: ['open', 'closed'],
   Menubar: ['open', 'closed'],
   AlertDialog: ['open', 'closed'],
+  ConfirmDialog: ['open', 'closed'],
   Toast: ['visible', 'paused', 'dismissed'],
   InputGroup: ['invalid', 'disabled', 'readOnly'],
   ToggleGroup: ['single', 'multiple', 'disabled'],

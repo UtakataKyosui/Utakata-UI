@@ -399,6 +399,14 @@ export const coverage = {
       closed: 'alert-dialog.dismissal-focus-return',
     },
   },
+  ConfirmDialog: {
+    axes: {},
+    selector: '.ui-confirm-dialog',
+    states: {
+      open: 'confirm-dialog.initial-focus-containment',
+      closed: 'confirm-dialog.dismissal-focus-return',
+    },
+  },
   Toast: {
     axes: {},
     selector: '.ui-toast',

@@ -816,6 +816,7 @@ describe('public manifest contract', () => {
       'ContextMenu',
       'Menubar',
       'AlertDialog',
+      'ConfirmDialog',
       'Toast',
       'InputGroup',
       'ToggleGroup',

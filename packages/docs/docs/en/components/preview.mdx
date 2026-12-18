@@ -353,6 +353,14 @@ Confirms important actions such as deletion. Opening it focuses Cancel, and clic
 
 <Component path="en/alertdialog" />
 
+## ConfirmDialog [#confirmdialog]
+
+See [ConfirmDialog](/en/components/confirmdialog) for detailed usage and the API.
+
+A dialog built on AlertDialog that confirms actions such as deletion. Always pass `title` (the question), `description` (what confirming does), `cancelLabel`, `confirmLabel`, `onConfirm` and `errorMessage`; the component builds the title, description and buttons. Opening it focuses Cancel, and opening, Cancel and Escape never call `onConfirm`. When `onConfirm` returns a Promise, the confirm button is disabled until it settles (focus stays on it) to prevent a second run, and the dialog closes and returns focus to the original button only when it succeeds. On failure it stays open, announces `errorMessage` and lets you confirm again. Types cannot check that the wording is meaningful, so name the action and its consequence.
+
+<Component path="en/confirmdialog" />
+
 ## Command [#command]
 
 See [Command](/en/components/command) for detailed usage and the API.

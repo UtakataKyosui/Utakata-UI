@@ -105,6 +105,11 @@ export type {
   CommandRootProps,
 } from './components/Command.js';
 export { Command } from './components/Command.js';
+export type {
+  ConfirmDialogOpenProps,
+  ConfirmDialogProps,
+} from './components/ConfirmDialog.js';
+export { ConfirmDialog } from './components/ConfirmDialog.js';
 export type { ContextMenuPopupProps } from './components/ContextMenu.js';
 export { ContextMenu } from './components/ContextMenu.js';
 export type {

@@ -34,6 +34,7 @@ import { checkboxChecks } from './quality/Checkbox.checks.js';
 import { collapsibleChecks } from './quality/Collapsible.checks.js';
 import { comboboxChecks } from './quality/Combobox.checks.js';
 import { commandChecks } from './quality/Command.checks.js';
+import { confirmDialogChecks } from './quality/ConfirmDialog.checks.js';
 import { contextMenuChecks } from './quality/ContextMenu.checks.js';
 import { datePickerChecks } from './quality/DatePicker.checks.js';
 import { drawerChecks } from './quality/Drawer.checks.js';
@@ -201,6 +202,7 @@ describe('accessibility regression checks', () => {
       ...menubarChecks,
       ...navigationMenuChecks,
       ...alertDialogChecks,
+      ...confirmDialogChecks,
       ...toastChecks,
       ...inputGroupChecks,
       ...toggleGroupChecks,
