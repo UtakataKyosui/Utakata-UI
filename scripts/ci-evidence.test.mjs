@@ -21,7 +21,9 @@ import {
   listRuns,
   releaseEvidence,
   resolveRunEvidence,
+  retryTransient,
   selectEvidence,
+  transientError,
   trustedRun,
   validateRecord,
   versionOnlyChange,
@@ -1136,4 +1138,79 @@ test('real Git fingerprints authenticate committed files, version-only diffs and
     for (const [key, value] of gitEnvironment) process.env[key] = value;
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+const httpError = (status, text = 'Server Error') =>
+  Object.assign(
+    new Error(`Command failed: gh api repos/o/r/actions/runs/1/jobs`),
+    {
+      stderr: `gh: ${text} (HTTP ${status})\n`,
+    },
+  );
+
+test('transientError retries only 5xx and network failures', () => {
+  assert.equal(transientError(httpError(502)), true);
+  assert.equal(
+    transientError(
+      Object.assign(new Error('Command failed: gh run download'), {
+        stderr: 'HTTP 503: Egress is over the account limit\n',
+      }),
+    ),
+    true,
+  );
+  assert.equal(
+    transientError(Object.assign(new Error('read ECONNRESET'))),
+    true,
+  );
+  assert.equal(transientError(httpError(404, 'Not Found')), false);
+  assert.equal(
+    transientError(httpError(403, 'API rate limit exceeded')),
+    false,
+  );
+  assert.equal(
+    transientError(new Error('Missing CI evidence artifact.')),
+    false,
+  );
+  assert.equal(
+    transientError(new SyntaxError('Unexpected token < in JSON')),
+    false,
+  );
+});
+
+test('retryTransient recovers from one 5xx error with the same result', async () => {
+  const waits = [];
+  let calls = 0;
+  const result = await retryTransient(
+    async () => {
+      calls++;
+      if (calls === 1) throw httpError(502);
+      return { jobs: ['quality'] };
+    },
+    { wait: async (ms) => void waits.push(ms), log: () => {} },
+  );
+  assert.deepEqual(result, { jobs: ['quality'] });
+  assert.equal(calls, 2);
+  assert.deepEqual(waits, [2000]);
+});
+
+test('retryTransient gives up after repeated 5xx errors and at once on 4xx', async () => {
+  const options = { wait: async () => {}, log: () => {} };
+  let calls = 0;
+  await assert.rejects(
+    retryTransient(async () => {
+      calls++;
+      throw httpError(503);
+    }, options),
+    /Command failed/,
+  );
+  assert.equal(calls, 3);
+  calls = 0;
+  await assert.rejects(
+    retryTransient(async () => {
+      calls++;
+      throw httpError(404, 'Not Found');
+    }, options),
+    /Command failed/,
+  );
+  assert.equal(calls, 1);
 });
