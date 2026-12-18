@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Update eligible PRs
+      - name: Update the oldest eligible auto-merge PR
         env:
           GH_TOKEN: ${{ secrets.UPDATE_BRANCH_TOKEN }}
         shell: bash
@@ -37,13 +37,14 @@ jobs:
               query($owner: String!, $repo: String!, $endCursor: String) {
                 repository(owner: $owner, name: $repo) {
                   pullRequests(baseRefName: "main", states: OPEN, first: 100, after: $endCursor) {
-                    nodes { number headRefOid isCrossRepository isDraft mergeStateStatus }
+                    nodes { number headRefOid isCrossRepository isDraft mergeStateStatus autoMergeRequest { enabledAt } }
                     pageInfo { hasNextPage endCursor }
                   }
                 }
               }' \
             --jq '.data.repository.pullRequests.nodes[]
               | select((.isCrossRepository or .isDraft) | not)
+              | select(.autoMergeRequest != null)
               | select(.mergeStateStatus == "BEHIND" or .mergeStateStatus == "UNKNOWN")
               | [.number, .headRefOid, .mergeStateStatus] | @tsv'
           }
@@ -58,25 +59,25 @@ jobs:
             candidates=$(list_candidates)
           done
 
-          if [[ -z "$candidates" ]]; then
-            echo "No eligible PR branches are behind main."
+          # Update one PR per main advance, oldest first, so only one full CI
+          # run is in flight instead of every open PR re-running at once.
+          candidates=$(sort -n -k1,1 <<< "$candidates")
+          while IFS=$'\t' read -r number _ merge_state; do
+            [[ "$merge_state" == UNKNOWN ]] &&
+              echo "::warning::Merge state still unknown for PR #$number after retries; skipped."
+          done <<< "$candidates"
+
+          target=$(awk -F'\t' '$3 == "BEHIND" { print; exit }' <<< "$candidates")
+          if [[ -z "$target" ]]; then
+            echo "No auto-merge PR branches are behind main."
             exit 0
           fi
 
-          failed=0
-          while IFS=$'\t' read -r number head_sha merge_state; do
-            if [[ "$merge_state" == UNKNOWN ]]; then
-              echo "::error::Merge state still unknown for PR #$number after retries."
-              failed=1
-              continue
-            fi
-
-            if gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/update-branch" \
-              -f expected_head_sha="$head_sha" >/dev/null; then
-              echo "GitHub accepted the branch update for PR #$number."
-            else
-              echo "::error::Branch update failed for PR #$number."
-              failed=1
-            fi
-          done <<< "$candidates"
-          exit "$failed"
+          IFS=$'\t' read -r number head_sha _ <<< "$target"
+          if gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/update-branch" \
+            -f expected_head_sha="$head_sha" >/dev/null; then
+            echo "GitHub accepted the branch update for PR #$number."
+          else
+            echo "::error::Branch update failed for PR #$number."
+            exit 1
+          fi

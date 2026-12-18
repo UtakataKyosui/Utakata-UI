@@ -440,14 +440,18 @@ boundary is present in its shipped JS. No directive is removed from the package.
 ## Automatic PR branch updates
 
 Update PR branches runs on pushes to `main` and can be dispatched manually
-from `main`. It requests GitHub's merge-based **Update branch** for open,
-non-draft PRs from this repository that GitHub reports as behind `main`.
-Forks are skipped. If an eligible PR's merge state is unknown, the workflow
-refreshes the candidate list up to three times. Any PR still unknown after
-those retries fails the job after the known behind branches are attempted.
-Each update request includes the
-observed PR head SHA so GitHub can reject a concurrent head change. A failed
-request fails the job after the remaining candidates have been attempted.
+from `main`. It requests GitHub's merge-based **Update branch** for exactly
+one PR per run: the lowest-numbered open, non-draft PR from this repository
+that has auto-merge enabled and that GitHub reports as behind `main`. PRs
+without auto-merge, forks, drafts and conflicting PRs are never updated.
+Updating one PR at a time keeps a single full CI run in flight; when that PR
+merges, the next push to `main` brings the next auto-merge PR up to date, like
+a merge queue. If the updated PR fails CI and does not merge, the chain pauses
+until the next push to `main` or a manual dispatch.
+If a candidate's merge state is unknown, the workflow refreshes the candidate
+list up to three times; PRs still unknown afterwards are skipped with a warning.
+The update request includes the observed PR head SHA so GitHub can reject a
+concurrent head change. A failed request fails the job.
 
 Store `UPDATE_BRANCH_TOKEN` as a secret in the `CI` environment. Use a
 fine-grained personal access token scoped to this repository with Pull requests
