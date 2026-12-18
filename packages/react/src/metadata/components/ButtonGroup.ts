@@ -77,5 +77,6 @@ export const buttonGroupManifest = {
     'Static div with role="group"; the name is required at typecheck time. No client code or development diagnostics, so verify computed names with axe. Grouped Buttons keep their native semantics, Button diagnostics and focus order; the focused Button is raised so its ring is not hidden.',
 } as const;
 
+/** Layout axis of a ButtonGroup: `horizontal` (default) or `vertical`; derived from the manifest. */
 export type ButtonGroupOrientation =
   (typeof buttonGroupManifest.orientations)[number];
