@@ -386,14 +386,23 @@ async function verifySwipe(page: Page, targets: readonly Side[] = sides) {
       expect(Number(await applied.textContent()), `${side} on press`).toBe(
         before,
       );
-      await touch.move({ x: actionPoint.x + 4, y: actionPoint.y - 60 });
+      // Drag off vertically, away from the attached edge. Dragging the top
+      // drawer upward is a dismiss swipe, and its exit animation raced the
+      // checks below (#314).
+      await touch.move({
+        x: actionPoint.x + 4,
+        y: actionPoint.y + (side === 'top' ? 60 : -60),
+      });
       await touch.end();
       expect(
         Number(await applied.textContent()),
         `${side} after dragging off`,
       ).toBe(before);
+      await expect(dialog, `${side} open after dragging off`).toBeVisible({
+        timeout,
+      });
+      await settled(page);
       // Keyboard activation still runs it.
-      if ((await dialog.count()) === 0) await open(page, side);
       await apply.focus();
       await page.keyboard.press('Enter');
       await expect(applied).toHaveText(String(before + 1), { timeout });
