@@ -124,6 +124,18 @@ test('[carousel.navigation] native touch swipe updates the status and endpoints'
       touchPoints: [{ x: Math.round(x - step * box.width * 0.07), y }],
     });
   }
+  // Rest the finger before lifting it (#313). Chromium stamps CDP touches
+  // when they arrive, so on a loaded runner several moves can land in one
+  // frame and the release reads as a fast fling that scrolls past slide 2.
+  // After a pause well above the velocity tracker's stop threshold (40 ms),
+  // one more 1px move restarts velocity tracking, so the release is a plain
+  // drag and scroll snapping settles on the nearest slide (70% of the way to
+  // slide 2). A slower runner only lengthens the pause.
+  await page.waitForTimeout(250);
+  await client.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: Math.round(x - 10 * box.width * 0.07) - 1, y }],
+  });
   await client.send('Input.dispatchTouchEvent', {
     type: 'touchEnd',
     touchPoints: [],
