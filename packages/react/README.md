@@ -28,6 +28,7 @@ DOM を描画する部品・パーツは `p`・`g`・`w`・`fz`・`bgc`・`layou
 TypeScript は `moduleResolution: "Bundler"` を使用してください。
 依存する Lism CSS の型定義は NodeNext の拡張子要件に対応していません。
 公開仕様は `@utakata-ui/react/manifest` から参照できます。
+コンポーネントと型は `@utakata-ui/react/components`、公開フック（`useToastManager`・`useSidebar`）は `@utakata-ui/react/hooks` からも読み込めます。どちらも `@utakata-ui/react` と同じ実体で、ルートからの読み込みはこれまでどおり使えます。
 構成、使用例、アクセシビリティ上の利用者の責任は、同梱の [利用ガイド](./dist/USAGE.md) で確認できます。
 詳細は [リポジトリ](https://github.com/UtakataKyosui/Utakata-UI) を参照してください。
 
