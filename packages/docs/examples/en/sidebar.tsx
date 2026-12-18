@@ -3,7 +3,7 @@ import { Sidebar } from '@utakata-ui/react';
 export default function SidebarExample() {
   return (
     <Sidebar.Provider>
-      <Sidebar.Root aria-label="Main">
+      <Sidebar.Root aria-label="Main" closeLabel="Close">
         <Sidebar.Header>Utakata</Sidebar.Header>
         <Sidebar.Content>
           <Sidebar.Group>

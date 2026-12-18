@@ -194,6 +194,14 @@ Each size and state of the built-in theme is verified in real browsers. Check cu
 
 <Component path="en/input" />
 
+## TextField [#textfield]
+
+See [TextField](/en/components/textfield) for detailed usage and the API.
+
+A labeled single-line input. Always pass the visible label as the `label` string. The `description` help and the `error` message are linked to the input automatically, and a non-blank `error` marks the value invalid. The types reject `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid` and passing both `value` and `defaultValue`. Types cannot check the wording, so write errors that explain how to fix the value. Use `Field` with `Input` or `Textarea` for multi-line text or a custom label layout.
+
+<Component path="en/textfield" />
+
 ## Textarea [#textarea]
 
 See [Textarea](/en/components/textarea) for detailed usage and the API.

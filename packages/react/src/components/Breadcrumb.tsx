@@ -12,7 +12,11 @@ type BreadcrumbPartProps<Tag extends keyof JSX.IntrinsicElements> =
     }
   >;
 
-/** Defaults to aria-label="パンくずリスト"; aria-labelledby replaces it. */
+/**
+ * Defaults to aria-label="パンくずリスト"; aria-labelledby replaces it. The
+ * default name is Japanese; on a page in another language, pass `aria-label`
+ * or `aria-labelledby` in the page language.
+ */
 export type BreadcrumbRootProps = WithLismProps<BreadcrumbPartProps<'nav'>>;
 
 /**

@@ -796,6 +796,7 @@ describe('public manifest contract', () => {
       'Sidebar',
       'Input',
       'Textarea',
+      'TextField',
       'NativeSelect',
       'Checkbox',
       'Switch',

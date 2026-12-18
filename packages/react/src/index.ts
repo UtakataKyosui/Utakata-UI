@@ -250,6 +250,11 @@ export { Tabs } from './components/Tabs.js';
 export type { TextareaProps } from './components/Textarea.js';
 export { Textarea } from './components/Textarea.js';
 export type {
+  TextFieldProps,
+  TextFieldType,
+} from './components/TextField.js';
+export { TextField } from './components/TextField.js';
+export type {
   ToastActionProps,
   ToastCloseAccessibilityProps,
   ToastCloseProps,
