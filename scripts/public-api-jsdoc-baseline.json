@@ -17,10 +17,6 @@
     "type:KbdGroupProps",
     "type:KbdProps",
     "type:KbdSize",
-    "type:ResizableOrientation",
-    "type:ScrollAreaProps",
-    "type:SeparatorOrientation",
-    "type:SidebarProviderProps",
     "type:TextareaProps",
     "type:TextareaSize",
     "type:TooltipPopupProps",
@@ -28,8 +24,6 @@
     "value:DatePicker",
     "value:InputOTP",
     "value:Popover",
-    "value:Resizable",
-    "value:Sidebar",
     "value:Tooltip"
   ]
 }
