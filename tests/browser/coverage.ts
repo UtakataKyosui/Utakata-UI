@@ -39,6 +39,25 @@ export const coverage = {
       forcedColors: 'icon-button.forced-colors-focus',
     },
   },
+  LinkButton: {
+    axes: {
+      variants: [
+        'solid',
+        'secondary',
+        'outline',
+        'ghost',
+        'destructive',
+        'link',
+      ],
+      sizes: ['sm', 'md', 'lg'],
+    },
+    selector: '.ui-link-button',
+    states: {
+      enabled: 'baseline.rendered-axe',
+      keyboard: 'link-button.focus-visible',
+      forcedColors: 'link-button.forced-colors-focus',
+    },
+  },
   Field: {
     axes: {},
     selector: '.ui-field',

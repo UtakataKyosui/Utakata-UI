@@ -100,6 +100,7 @@ export const pendingComponents = [
   'InputOTP',
   'Item',
   'Kbd',
+  'LinkButton',
   'Menubar',
   'NativeSelect',
   'NavigationMenu',

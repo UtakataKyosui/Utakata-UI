@@ -59,8 +59,8 @@ export type ButtonProps = WithLismProps<
  * Put visible text inside the button; visible text is a valid accessible name
  * and needs no extra ARIA. Icon-only buttons must set `iconOnly` and provide
  * `aria-label` or `aria-labelledby`. Confirming irreversible actions (for
- * example with `AlertDialog`) is the consumer's responsibility. Use an anchor
- * with `href`, not a Button, for navigation.
+ * example with `AlertDialog`) is the consumer's responsibility. Use
+ * `LinkButton` or an anchor with `href`, not a Button, for navigation.
  *
  * @example
  * ```tsx

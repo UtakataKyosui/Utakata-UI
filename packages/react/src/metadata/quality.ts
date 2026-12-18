@@ -24,6 +24,7 @@ import { inputGroupQualityRules } from './components/InputGroup.js';
 import { inputOTPQualityRules } from './components/InputOTP.js';
 import { itemQualityRules } from './components/Item.js';
 import { kbdQualityRules } from './components/Kbd.js';
+import { linkButtonQualityRules } from './components/LinkButton.js';
 import { menubarQualityRules } from './components/Menubar.js';
 import { nativeSelectQualityRules } from './components/NativeSelect.js';
 import { navigationMenuQualityRules } from './components/NavigationMenu.js';
@@ -161,6 +162,7 @@ export const qualityRules = {
     },
   ],
   IconButton: iconButtonQualityRules,
+  LinkButton: linkButtonQualityRules,
   Item: itemQualityRules,
   Kbd: kbdQualityRules,
   ScrollArea: scrollAreaQualityRules,

@@ -5,6 +5,7 @@ const verificationStates = {
   Field: ['labelled', 'focus'],
   Dialog: ['open', 'closed'],
   IconButton: ['enabled', 'keyboard', 'forcedColors'],
+  LinkButton: ['enabled', 'keyboard', 'forcedColors'],
   Item: ['static', 'link', 'button', 'longContent'],
   Kbd: ['static'],
   Separator: ['decorative', 'semantic'],

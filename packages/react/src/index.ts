@@ -161,6 +161,8 @@ export type {
 export { Item } from './components/Item.js';
 export type { KbdGroupProps, KbdProps } from './components/Kbd.js';
 export { Kbd, KbdGroup } from './components/Kbd.js';
+export type { LinkButtonProps } from './components/LinkButton.js';
+export { LinkButton } from './components/LinkButton.js';
 export type { MenubarRootProps } from './components/Menubar.js';
 export { DirectionProvider, Menubar } from './components/Menubar.js';
 export type { NativeSelectProps } from './components/NativeSelect.js';

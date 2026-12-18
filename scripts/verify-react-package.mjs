@@ -54,8 +54,52 @@ const expectedDiagnostics = [
     code: 'TS2741',
     message: /Property 'label' is missing/,
   },
+  {
+    name: 'LinkButton without href',
+    line: 10,
+    code: 'TS2322',
+    message: /Property 'href' is missing/,
+  },
+  {
+    name: 'LinkButton without children',
+    line: 11,
+    code: 'TS2322',
+    message: /Property 'children' is missing/,
+  },
+  ...[
+    ['type', 12],
+    ['disabled', 13],
+    ['aria-disabled', 14],
+    ['formAction', 15],
+    ['name', 16],
+    ['value', 17],
+    ['role', 18],
+  ].map(([prop, line]) => ({
+    name: `LinkButton ${prop}`,
+    line,
+    code: 'TS2322',
+    message: /is not assignable to type '(?:undefined|never)'/,
+  })),
+  {
+    name: 'LinkButton spread with button Props',
+    line: 20,
+    code: 'TS2322',
+    message: /is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'LinkButton spread without href',
+    line: 22,
+    code: 'TS2741',
+    message: /Property 'href' is missing/,
+  },
+  {
+    name: 'LinkButton wrapper disabled',
+    line: 24,
+    code: 'TS2322',
+    message: /is not assignable to type '(?:undefined|never)'/,
+  },
 ];
-const negativeSource = `import { IconButton, type IconButtonProps } from '@utakata-ui/react';
+const negativeSource = `import { IconButton, LinkButton, type IconButtonProps, type LinkButtonProps } from '@utakata-ui/react';
 const icon = <svg />;
 export const noLabel: IconButtonProps = { icon };
 export const noIcon: IconButtonProps = { label: 'Save' };
@@ -64,6 +108,21 @@ export const ariaLabel: IconButtonProps = { icon, label: 'Save', 'aria-label': '
 export const labelledBy: IconButtonProps = { icon, label: 'Save', 'aria-labelledby': 'x' };
 const spreadProps = { icon };
 export const spread = <IconButton {...spreadProps} />;
+export const linkNoHref: LinkButtonProps = { children: 'Docs' };
+export const linkNoChildren: LinkButtonProps = { href: '/docs' };
+export const linkType: LinkButtonProps = { href: '/', children: 'Home', type: 'submit' };
+export const linkDisabled: LinkButtonProps = { href: '/', children: 'Home', disabled: true };
+export const linkAriaDisabled: LinkButtonProps = { href: '/', children: 'Home', 'aria-disabled': true };
+export const linkFormAction: LinkButtonProps = { href: '/', children: 'Home', formAction: '/save' };
+export const linkName: LinkButtonProps = { href: '/', children: 'Home', name: 'go' };
+export const linkValue: LinkButtonProps = { href: '/', children: 'Home', value: 'go' };
+export const linkRole: LinkButtonProps = { href: '/', children: 'Home', role: 'button' };
+const linkButtonProps = { type: 'button' as const, disabled: true };
+export const linkSpreadButton = <LinkButton href="/" {...linkButtonProps}>Home</LinkButton>;
+const linkNoHrefProps = { children: 'Home' };
+export const linkSpreadNoHref = <LinkButton {...linkNoHrefProps} />;
+function LinkWrapper(props: LinkButtonProps) { return <LinkButton {...props} />; }
+export const linkWrapped = <LinkWrapper href="/" disabled>Home</LinkWrapper>;
 `;
 function verifyExpectedDiagnostics() {
   writeFileSync(join(directory, 'negative.tsx'), negativeSource);
@@ -201,7 +260,7 @@ try {
   writeFileSync(
     join(directory, 'consumer.tsx'),
     `import type { ComponentProps } from 'react';
-import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
+import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, LinkButton, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type LinkButtonProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 export const view = <><Button>Save</Button><Field.Root><Field.Label>Email</Field.Label><Field.Control /></Field.Root><Dialog.Root><Dialog.Trigger>Open</Dialog.Trigger></Dialog.Root></>;
 export const manifest = componentManifest;
@@ -1156,6 +1215,13 @@ export const iconButton = <IconButton {...iconButtonProps} />;
 export const controlledIconButton = <IconButton icon={<svg />} label="Close" onClick={() => {}} disabled />;
 function IconButtonWrapper(props: IconButtonProps) { return <IconButton {...props} />; }
 export const wrappedIconButton = <IconButtonWrapper icon={<svg />} label="Add" />;
+export const linkButtonProps: LinkButtonProps = { href: '/docs', children: 'Read the docs', variant: 'outline', size: 'sm', w: '100%' };
+export const linkButton = <LinkButton {...linkButtonProps} />;
+export const externalLinkButton = <LinkButton href="https://example.com" target="_blank" rel="noreferrer" download onClick={() => {}}>Example (new tab)</LinkButton>;
+export const routedLinkButton = <LinkButton href="/settings" render={(props) => <a {...props} data-router="" />}>Settings</LinkButton>;
+export const elementLinkButton = <LinkButton href="/settings" render={<a data-router="" />}>Settings</LinkButton>;
+function LinkButtonWrapper(props: LinkButtonProps) { return <LinkButton {...props} />; }
+export const wrappedLinkButton = <LinkButtonWrapper href="/" variant="link">Home</LinkButtonWrapper>;
 `,
   );
   run(process.execPath, [
@@ -1195,12 +1261,38 @@ export const wrappedIconButton = <IconButtonWrapper icon={<svg />} label="Add" /
   } finally {
     writeFileSync(iconButtonDeclaration, iconButtonOriginal);
   }
+  // The same control for LinkButton: an optional href and an accepted
+  // disabled Prop must each be caught by their own negative fixtures.
+  const linkButtonDeclaration = join(
+    packageDirectory,
+    'dist/components/LinkButton.d.ts',
+  );
+  const linkButtonOriginal = readFileSync(linkButtonDeclaration, 'utf8');
+  for (const [pattern, weakened, expected] of [
+    [/\bhref: string;/, 'href?: string;', /LinkButton without href/],
+    [/\bdisabled\?: never;/, 'disabled?: boolean;', /LinkButton disabled/],
+  ]) {
+    assert.match(linkButtonOriginal, pattern);
+    writeFileSync(
+      linkButtonDeclaration,
+      linkButtonOriginal.replace(pattern, weakened),
+    );
+    try {
+      assert.throws(
+        verifyExpectedDiagnostics,
+        expected,
+        `A weakened LinkButton contract must be detected: ${weakened}`,
+      );
+    } finally {
+      writeFileSync(linkButtonDeclaration, linkButtonOriginal);
+    }
+  }
   writeFileSync(
     join(directory, 'consumer.mjs'),
     `import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, Carousel } from '@utakata-ui/react';
+import { Button, Carousel, LinkButton } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 assert.ok(componentManifest);
 assert.ok(componentManifest.components.Button.verificationStates.includes('disabled'));
@@ -1214,6 +1306,12 @@ const carousel = renderToStaticMarkup(createElement(Carousel, {
 assert.match(carousel, /aria-label="Featured articles"/);
 assert.match(carousel, /role="status">1 of 2/);
 assert.match(carousel, /aria-hidden="true">Second slide/);
+const link = renderToStaticMarkup(createElement(LinkButton, { href: '/docs', target: '_blank', rel: 'noreferrer' }, 'Docs (new tab)'));
+assert.match(link, /^<a /);
+assert.ok(link.includes('href="/docs"'));
+assert.match(link, /rel="noreferrer noopener"/);
+assert.match(link, /class="ui-button ui-button--solid ui-button--md ui-link-button/);
+assert.doesNotMatch(link, /type=|disabled|role=/);
 assert.ok(import.meta.resolve('@utakata-ui/react/styles.css').endsWith('.css'));
 `,
   );
