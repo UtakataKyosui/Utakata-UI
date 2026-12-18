@@ -454,6 +454,16 @@ The workflow adds the matching label while preserving existing labels. Issues
 without a matching prefix stay available for manual triage. The workflow uses
 the built-in token with `issues: write` and runs from the default branch.
 
+## Automatic PR labeling
+
+When a PR targeting the default branch is opened, edited, or reopened, GitHub
+resolves closing keywords such as `Closes #123` and `Fixes #456`. The workflow
+adds the labels from all matching issues in this repository, deduplicates
+shared labels, and preserves existing PR labels. Removing a closing reference
+or changing an issue label does not remove labels already added to the PR.
+`pull_request_target` lets the default-branch workflow label fork PRs. The job
+uses only the GitHub API and never checks out PR code.
+
 ## Automatic PR branch updates
 
 Update PR branches runs on pushes to `main` and can be dispatched manually

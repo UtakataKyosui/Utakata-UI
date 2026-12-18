@@ -4,7 +4,7 @@
 
 ## 関連 Issue・仕様
 
-<!-- 関連 Issue や OpenSpec へのリンクを記載してください。この PR で完了する Issue には Closes #番号 を使えます。 -->
+<!-- 関連 Issue や OpenSpec へのリンクを記載してください。この PR で完了する Issue には Closes #番号 を使えます。同じリポジトリの対象 Issue のラベルは PR に自動で追加されます。 -->
 
 ## 利用者への影響
 

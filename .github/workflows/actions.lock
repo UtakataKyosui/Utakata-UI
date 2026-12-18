@@ -9,6 +9,7 @@ workflows:
         - 'actions/upload-artifact@v4.6.2'
         - 'pnpm/action-setup@v4.3.0'
     '.github/workflows/label-issues.yml': []
+    '.github/workflows/label-pull-requests.yml': []
     '.github/workflows/quality.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v4.4.0'
