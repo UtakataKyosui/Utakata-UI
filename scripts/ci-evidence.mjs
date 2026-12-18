@@ -518,12 +518,29 @@ function browserJobProof(name, fingerprint, records, now) {
 }
 
 function api(path) {
-  return JSON.parse(
-    execFileSync('gh', ['api', path], {
-      encoding: 'utf8',
-      maxBuffer: 32 * 1024 * 1024,
-    }),
-  );
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return JSON.parse(
+        execFileSync('gh', ['api', path], {
+          encoding: 'utf8',
+          maxBuffer: 32 * 1024 * 1024,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        }),
+      );
+    } catch (error) {
+      // Same policy as retryTransient for the synchronous run listing.
+      if (attempt >= 3 || !transientError(error)) throw error;
+      console.log(
+        `Transient GitHub error listing CI runs (attempt ${attempt}/3); retrying.`,
+      );
+      Atomics.wait(
+        new Int32Array(new SharedArrayBuffer(4)),
+        0,
+        0,
+        2000 * attempt,
+      );
+    }
+  }
 }
 
 // Every completed run whose evidence can still be unexpired, newest first.
@@ -620,10 +637,46 @@ async function mapLimit(items, limit, task) {
 }
 
 const execFileAsync = promisify(execFile);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Server errors and dropped connections are worth another try; 4xx errors
+// (including rate limits), identity mismatches and malformed artifacts are not.
+const transientFailure =
+  /\bHTTP 5\d\d\b|\b(?:ECONNRESET|ETIMEDOUT|ECONNREFUSED|EAI_AGAIN|EPIPE)\b|connection reset|i\/o timeout|TLS handshake timeout|unexpected EOF/i;
+export function transientError(error) {
+  const text = `${error?.stderr ?? ''}\n${error?.message ?? ''}`;
+  if (/\bHTTP 4\d\d\b|rate limit/i.test(text)) return false;
+  return transientFailure.test(text);
+}
+
+// Retries only the evidence lookup's own GitHub reads, never test results.
+// When every attempt fails the error propagates and the gates run as before.
+export async function retryTransient(
+  task,
+  { attempts = 3, delayMs = 2000, wait = sleep, log = console.log } = {},
+) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await task();
+    } catch (error) {
+      if (attempt >= attempts || !transientError(error)) throw error;
+      const reason = (error.stderr || error.message || '')
+        .trim()
+        .split('\n')[0];
+      log(
+        `Transient GitHub error in CI evidence lookup (attempt ${attempt}/${attempts}); retrying: ${reason}`,
+      );
+      await wait(delayMs * attempt);
+    }
+  }
+}
+
 async function apiAsync(path) {
-  const { stdout } = await execFileAsync('gh', ['api', path], {
-    maxBuffer: 32 * 1024 * 1024,
-  });
+  const { stdout } = await retryTransient(() =>
+    execFileAsync('gh', ['api', path], {
+      maxBuffer: 32 * 1024 * 1024,
+    }),
+  );
   return JSON.parse(stdout);
 }
 
@@ -736,17 +789,22 @@ function availableCommit(sha) {
 async function downloadProof(run, repository, artifactName) {
   const directory = mkdtempSync(join(tmpdir(), 'utakata-ci-proof-'));
   try {
-    await execFileAsync('gh', [
-      'run',
-      'download',
-      String(run.id),
-      '--repo',
-      repository,
-      '--name',
-      artifactName,
-      '--dir',
-      directory,
-    ]);
+    await retryTransient(() => {
+      // Start each attempt from an empty directory, not a partial download.
+      rmSync(directory, { recursive: true, force: true });
+      mkdirSync(directory);
+      return execFileAsync('gh', [
+        'run',
+        'download',
+        String(run.id),
+        '--repo',
+        repository,
+        '--name',
+        artifactName,
+        '--dir',
+        directory,
+      ]);
+    });
     const path = join(directory, 'ci-verification.json');
     if (statSync(path).size > 128 * 1024)
       throw new Error('CI evidence is too large.');

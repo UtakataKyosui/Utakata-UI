@@ -17,7 +17,10 @@ import { type WithLismProps, withLism } from './lism.js';
  * `defaultValue` (uncontrolled), never per-item checked state. Set `name` to
  * submit the selected value with a form; uncontrolled groups return to
  * `defaultValue` on form reset, while a controlled value must be reset in the
- * form's `onReset` handler. The group needs an accessible name from `aria-label`
+ * form's `onReset` handler. The reset remounts the hidden input, so `inputRef`
+ * is released for the old input and then attached to the new one; a callback
+ * `inputRef` that returns a cleanup has the cleanup run once instead of being
+ * called with `null`. The group needs an accessible name from `aria-label`
  * or an `aria-labelledby` that references visible text; development builds warn
  * when it is missing. Do not wrap the group in Field.Root with Field.Label.
  *
