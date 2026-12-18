@@ -158,8 +158,13 @@ try {
   const initializedPackage = JSON.parse(
     await readFile(join(cwd, 'package.json'), 'utf8'),
   );
-  assert.equal(initializedPackage.dependencies['lism-css'], '^1.1.0');
-  assert.equal(initializedPackage.dependencies['@base-ui/react'], '^1.9.0');
+  // npm saves the version it resolved, so a newer release in the same major
+  // (for example ^1.10.0 for a ^1.9.0 request) is still a correct install.
+  assertCaretAtLeast(initializedPackage.dependencies['lism-css'], '1.1.0');
+  assertCaretAtLeast(
+    initializedPackage.dependencies['@base-ui/react'],
+    '1.9.0',
+  );
   assert.ok(
     (await readFile(join(cwd, 'node_modules/lism-css/package.json'))).length >
       0,
@@ -208,10 +213,44 @@ try {
   await assert.rejects(readFile(join(cwd, 'components.json')), {
     code: 'ENOENT',
   });
+  const infoSchema = JSON.parse(
+    await readFile(
+      join(cwd, 'node_modules/@utakata-ui/cli/info.schema.json'),
+      'utf8',
+    ),
+  );
+  const infoRun = spawnSync(
+    process.execPath,
+    [cli, 'info', '--json', '--cwd', cwd],
+    { cwd, encoding: 'utf8', timeout: 30_000 },
+  );
+  assert.equal(infoRun.status, 0, infoRun.stderr);
+  const infoReport = JSON.parse(infoRun.stdout);
+  assert.deepEqual(Object.keys(infoReport), infoSchema.required);
+  assert.equal(
+    infoReport.schemaVersion,
+    infoSchema.properties.schemaVersion.const,
+  );
+  assert.equal(infoReport.mode, 'source');
+  assert.ok(
+    infoReport.source.files.some((file) => file.endsWith('Button.tsx')),
+  );
   await verifyHTTP(cwd, registry, metadata.version);
   console.log(
-    'Packed CLI: package-name execution, init, saved defaults, list, dry-run, source installation, repeat installation, HTTP download and a11y exit codes passed.',
+    'Packed CLI: package-name execution, init, saved defaults, list, dry-run, source installation, repeat installation, info JSON with its shipped schema, HTTP download and a11y exit codes passed.',
   );
 } finally {
   await rm(cwd, { recursive: true, force: true });
+}
+
+function assertCaretAtLeast(actual, minimum) {
+  const parse = (version) => version.split('.').map(Number);
+  assert.match(actual, /^\^\d+\.\d+\.\d+$/);
+  const [major, minor, patch] = parse(actual.slice(1));
+  const [minMajor, minMinor, minPatch] = parse(minimum);
+  assert.equal(major, minMajor, `${actual} must stay on major ${minMajor}`);
+  assert.ok(
+    minor > minMinor || (minor === minMinor && patch >= minPatch),
+    `${actual} must be at least ^${minimum}`,
+  );
 }
