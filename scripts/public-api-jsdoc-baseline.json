@@ -9,13 +9,10 @@
     "type:SpinnerSize",
     "type:TextareaProps",
     "type:TextareaSize",
-    "type:TooltipPopupProps",
     "value:Combobox",
     "value:Command",
     "value:InputOTP",
-    "value:Popover",
     "value:Select",
-    "value:Slider",
-    "value:Tooltip"
+    "value:Slider"
   ]
 }
