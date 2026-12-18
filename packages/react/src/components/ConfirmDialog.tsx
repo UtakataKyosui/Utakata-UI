@@ -4,6 +4,7 @@ import {
   forwardRef,
   type ReactElement,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -150,7 +151,9 @@ function useOpenState(
 
 /**
  * Runs `onConfirm` once at a time. `pendingRef` blocks a second activation
- * before the pending state re-renders.
+ * before the pending state re-renders. When the work settles, the latest
+ * `close` and `errorMessage` are used, so an owner that re-renders with a new
+ * `onOpenChange` while the work is pending is the one asked to close.
  */
 function useConfirmation(
   onConfirm: ConfirmDialogProps['onConfirm'],
@@ -161,6 +164,10 @@ function useConfirmation(
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const mounted = useRef(true);
+  const latest = useRef({ close, errorMessage });
+  useLayoutEffect(() => {
+    latest.current = { close, errorMessage };
+  });
 
   useEffect(() => {
     mounted.current = true;
@@ -179,12 +186,11 @@ function useConfirmation(
     pendingRef.current = false;
     if (!mounted.current) return;
     setPending(false);
-    if (!outcome.failed) close();
+    const { close: closeNow, errorMessage: message } = latest.current;
+    if (!outcome.failed) closeNow();
     else
       setError(
-        typeof errorMessage === 'function'
-          ? errorMessage(outcome.reason)
-          : errorMessage,
+        typeof message === 'function' ? message(outcome.reason) : message,
       );
   }
 

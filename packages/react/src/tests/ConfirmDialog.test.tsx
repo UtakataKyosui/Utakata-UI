@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button } from '../components/Button.js';
@@ -148,6 +154,34 @@ function ControlledConfirm({ changes }: { changes: boolean[] }) {
   );
 }
 
+function SwappingOwner({
+  first,
+  second,
+  confirmation,
+}: {
+  first: (open: boolean) => void;
+  second: (open: boolean) => void;
+  confirmation: Promise<void>;
+}) {
+  const [open, setOpen] = useState(true);
+  const [swapped, setSwapped] = useState(false);
+  const handler = swapped ? second : first;
+  return (
+    <>
+      <Button onClick={() => setSwapped(true)}>Swap handler</Button>
+      <ConfirmDialog
+        {...text}
+        open={open}
+        onOpenChange={(next) => {
+          handler(next);
+          setOpen(next);
+        }}
+        onConfirm={() => confirmation}
+      />
+    </>
+  );
+}
+
 describe('ConfirmDialog', () => {
   it('passes its automated quality rules without diagnostics', async () => {
     await expectAutomatedQuality(
@@ -215,6 +249,36 @@ describe('ConfirmDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await expectClosedWithFocusOn(opener);
     expect(changes).toEqual([false]);
+  });
+
+  it('closes through the latest onOpenChange after a pending confirmation', async () => {
+    let finish: () => void = () => {};
+    const confirmation = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const first = vi.fn();
+    const second = vi.fn();
+    render(
+      <SwappingOwner
+        first={first}
+        second={second}
+        confirmation={confirmation}
+      />,
+    );
+    await screen.findByRole('alertdialog', { name: 'Delete file?' });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    // The owner re-renders with a new handler while the work is pending.
+    act(() => {
+      screen
+        .getByRole('button', { name: 'Swap handler', hidden: true })
+        .click();
+    });
+    await act(async () => {
+      finish();
+      await confirmation;
+    });
+    expect(second).toHaveBeenCalledWith(false);
+    expect(first).not.toHaveBeenCalled();
   });
 
   it('warns in development when a dynamic title is blank', async () => {
