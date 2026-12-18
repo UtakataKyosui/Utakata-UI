@@ -43,6 +43,7 @@ export const categories = [
     components: [
       'Dialog',
       'AlertDialog',
+      'ConfirmDialog',
       'Command',
       'Sheet',
       'Drawer',
