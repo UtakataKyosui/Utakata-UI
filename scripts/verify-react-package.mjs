@@ -55,8 +55,81 @@ const expectedDiagnostics = [
     code: 'TS2741',
     message: /Property 'label' is missing/,
   },
+  {
+    name: 'TextField without label',
+    line: 10,
+    code: 'TS2322',
+    message: /Property 'label' is missing/,
+  },
+  {
+    name: 'TextField aria-label',
+    line: 11,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextField aria-labelledby',
+    line: 12,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextField aria-describedby',
+    line: 13,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextField aria-invalid',
+    line: 14,
+    code: 'TS2322',
+    message: /Type 'true' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextField children',
+    line: 15,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextField render',
+    line: 16,
+    code: 'TS2322',
+    message: /is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextField non-text type',
+    line: 17,
+    code: 'TS2322',
+    message:
+      /Type '"number"' is not assignable to type 'TextFieldType \| undefined'/,
+  },
+  {
+    name: 'TextField value with defaultValue',
+    line: 18,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextField spread without label',
+    line: 20,
+    code: 'TS2322',
+    message: /Property 'label' is missing/,
+  },
+  {
+    name: 'TextField spread with value and defaultValue',
+    line: 22,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextField wrapper aria-describedby',
+    line: 24,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
 ];
-const negativeSource = `import { IconButton, type IconButtonProps } from '@utakata-ui/react';
+const negativeSource = `import { IconButton, TextField, type IconButtonProps, type TextFieldProps } from '@utakata-ui/react';
 const icon = <svg />;
 export const noLabel: IconButtonProps = { icon };
 export const noIcon: IconButtonProps = { label: 'Save' };
@@ -65,6 +138,21 @@ export const ariaLabel: IconButtonProps = { icon, label: 'Save', 'aria-label': '
 export const labelledBy: IconButtonProps = { icon, label: 'Save', 'aria-labelledby': 'x' };
 const spreadProps = { icon };
 export const spread = <IconButton {...spreadProps} />;
+export const fieldNoLabel: TextFieldProps = { name: 'email' };
+export const fieldAriaLabel: TextFieldProps = { label: 'Email', 'aria-label': 'x' };
+export const fieldLabelledBy: TextFieldProps = { label: 'Email', 'aria-labelledby': 'x' };
+export const fieldDescribedBy: TextFieldProps = { label: 'Email', 'aria-describedby': 'x' };
+export const fieldInvalid: TextFieldProps = { label: 'Email', 'aria-invalid': true };
+export const fieldChildren: TextFieldProps = { label: 'Email', children: 'x' };
+export const fieldRender: TextFieldProps = { label: 'Email', render: <textarea /> };
+export const fieldNumber: TextFieldProps = { label: 'Age', type: 'number' };
+export const fieldBoth: TextFieldProps = { label: 'Name', value: 'a', defaultValue: 'b' };
+const fieldSpreadProps = { name: 'email' };
+export const fieldSpread = <TextField {...fieldSpreadProps} />;
+const fieldBothProps = { label: 'Name', value: 'a', defaultValue: 'b' };
+export const fieldBothSpread = <TextField {...fieldBothProps} />;
+function FieldWrapper(props: TextFieldProps) { return <TextField {...props} />; }
+export const fieldWrapped = <FieldWrapper label="Email" aria-describedby="x" />;
 `;
 function verifyExpectedDiagnostics() {
   writeFileSync(join(directory, 'negative.tsx'), negativeSource);
@@ -342,8 +430,8 @@ try {
   );
   writeFileSync(
     join(directory, 'consumer.tsx'),
-    `import type { ComponentProps } from 'react';
-import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
+    `import { type ComponentProps, createRef } from 'react';
+import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, TextField, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type TextFieldProps, type TextFieldType, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 export const view = <><Button>Save</Button><Field.Root><Field.Label>Email</Field.Label><Field.Control /></Field.Root><Dialog.Root><Dialog.Trigger>Open</Dialog.Trigger></Dialog.Root></>;
 export const manifest = componentManifest;
@@ -1298,6 +1386,14 @@ export const iconButton = <IconButton {...iconButtonProps} />;
 export const controlledIconButton = <IconButton icon={<svg />} label="Close" onClick={() => {}} disabled />;
 function IconButtonWrapper(props: IconButtonProps) { return <IconButton {...props} />; }
 export const wrappedIconButton = <IconButtonWrapper icon={<svg />} label="Add" />;
+export const textFieldProps: TextFieldProps = { label: 'Email', type: 'email', name: 'email', autoComplete: 'email', required: true, description: <>Used for receipts.</>, error: 'Enter an address.', size: 'lg', w: '100%' };
+export const textField = <TextField {...textFieldProps} />;
+const textFieldType: TextFieldType = 'search';
+const textFieldRef = createRef<HTMLInputElement>();
+export const controlledTextField = <TextField ref={textFieldRef} label="Name" type={textFieldType} value="a" onValueChange={(value: string) => value} onChange={() => {}} />;
+export const uncontrolledTextField = <TextField label="City" defaultValue="Kyoto" readOnly disabled id="city" />;
+function TextFieldWrapper(props: TextFieldProps) { return <TextField {...props} />; }
+export const wrappedTextField = <TextFieldWrapper label="Nickname" placeholder="utakata" maxLength={20} />;
 `,
   );
   run(process.execPath, [
@@ -1337,12 +1433,42 @@ export const wrappedIconButton = <IconButtonWrapper icon={<svg />} label="Add" /
   } finally {
     writeFileSync(iconButtonDeclaration, iconButtonOriginal);
   }
+  // The same control for TextField: an optional label and an accepted
+  // aria-describedby must each be caught by their own negative fixtures.
+  const textFieldDeclaration = join(
+    packageDirectory,
+    'dist/components/TextField.d.ts',
+  );
+  const textFieldOriginal = readFileSync(textFieldDeclaration, 'utf8');
+  for (const [pattern, weakened, expected] of [
+    [/\blabel: string;/, 'label?: string;', /TextField without label/],
+    [
+      /'aria-describedby'\?: never;/,
+      "'aria-describedby'?: string;",
+      /TextField aria-describedby/,
+    ],
+  ]) {
+    assert.match(textFieldOriginal, pattern);
+    writeFileSync(
+      textFieldDeclaration,
+      textFieldOriginal.replace(pattern, weakened),
+    );
+    try {
+      assert.throws(
+        verifyExpectedDiagnostics,
+        expected,
+        `A weakened TextField contract must be detected: ${weakened}`,
+      );
+    } finally {
+      writeFileSync(textFieldDeclaration, textFieldOriginal);
+    }
+  }
   writeFileSync(
     join(directory, 'consumer.mjs'),
     `import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, Carousel } from '@utakata-ui/react';
+import { Button, Carousel, TextField } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 assert.ok(componentManifest);
 assert.ok(componentManifest.components.Button.verificationStates.includes('disabled'));
@@ -1356,6 +1482,14 @@ const carousel = renderToStaticMarkup(createElement(Carousel, {
 assert.match(carousel, /aria-label="Featured articles"/);
 assert.match(carousel, /role="status">1 of 2/);
 assert.match(carousel, /aria-hidden="true">Second slide/);
+// The server markup already labels the input; Base UI links the description
+// and error with aria-describedby after hydration.
+const textField = renderToStaticMarkup(createElement(TextField, { label: 'Email', description: 'Used for receipts.', error: 'Enter an address.' }));
+const textFieldId = /<input[^>]* id="([^"]+)"/.exec(textField)?.[1];
+assert.ok(textFieldId);
+assert.match(textField, new RegExp('<label[^>]* for="' + textFieldId + '"[^>]*>Email</label>'));
+assert.match(textField, /<input[^>]* aria-invalid="true"/);
+assert.match(textField, />Enter an address.</);
 assert.ok(import.meta.resolve('@utakata-ui/react/styles.css').endsWith('.css'));
 `,
   );

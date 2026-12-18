@@ -66,6 +66,7 @@ import { switchChecks } from './quality/Switch.checks.js';
 import { tableChecks } from './quality/Table.checks.js';
 import { tabsChecks } from './quality/Tabs.checks.js';
 import { textareaChecks } from './quality/Textarea.checks.js';
+import { textFieldChecks } from './quality/TextField.checks.js';
 import { toastChecks } from './quality/Toast.checks.js';
 import { toggleChecks } from './quality/Toggle.checks.js';
 import { toggleGroupChecks } from './quality/ToggleGroup.checks.js';
@@ -179,6 +180,7 @@ describe('accessibility regression checks', () => {
       ...sidebarChecks,
       ...inputChecks,
       ...textareaChecks,
+      ...textFieldChecks,
       ...nativeSelectChecks,
       ...checkboxChecks,
       ...switchChecks,

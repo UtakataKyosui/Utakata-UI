@@ -2,7 +2,7 @@ import { Breadcrumb } from '@utakata-ui/react';
 
 export default function BreadcrumbExample() {
   return (
-    <Breadcrumb.Root>
+    <Breadcrumb.Root aria-label="Breadcrumb">
       <Breadcrumb.List>
         <Breadcrumb.Item>
           <Breadcrumb.Link href="#">Home</Breadcrumb.Link>
