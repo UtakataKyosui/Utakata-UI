@@ -7,6 +7,16 @@ import { useAccessibilityRef } from './accessibility.js';
 import { withClassName } from './classNames.js';
 import { type WithLismProps, withLism } from './lism.js';
 
+/**
+ * Props for {@link Textarea}: native textarea props plus the visual `size` and Lism props.
+ *
+ * @remarks
+ * Needs an accessible name: use Field.Label inside Field.Root, or a label
+ * element, `aria-label` or `aria-labelledby`. State length limits as visible
+ * text; `maxLength` is forwarded to the native element.
+ *
+ * @defaultValue `size` is `'md'`, `rows` is `3`.
+ */
 export type TextareaProps = WithLismProps<
   Omit<ComponentPropsWithoutRef<'textarea'>, 'className'> & {
     className?: string;

@@ -60,6 +60,13 @@ export type InputOTPSlotProps = WithLismProps<
   }
 >;
 
+/**
+ * Props for {@link InputOTP}.Separator: Base UI OTPField Separator props plus Lism props.
+ *
+ * @remarks
+ * A decorative divider between groups of slots. It is `aria-hidden` by default,
+ * so put no information in it.
+ */
 export type InputOTPSeparatorProps = WithLismProps<
   Omit<ComponentPropsWithoutRef<typeof BaseOTPField.Separator>, 'className'> & {
     className?: string;
@@ -71,6 +78,7 @@ const slotTarget = {
   fix: 'Place InputOTP.Root in Field.Root with a Field.Label, or pass aria-labelledby to Root.',
 };
 
+/** Container that owns the code value, length and validation; requires `getSlotLabel`. */
 const Root = withLism(
   forwardRef<HTMLDivElement, InputOTPRootProps>(function InputOTPRoot(
     { className, getSlotLabel, ...props },
@@ -94,6 +102,7 @@ const Root = withLism(
   }),
 );
 
+/** One character input; render exactly `length` of them inside Root. */
 const Slot = withLism(
   forwardRef<HTMLInputElement, InputOTPSlotProps>(function InputOTPSlot(
     {
@@ -134,6 +143,7 @@ const Slot = withLism(
   }),
 );
 
+/** Decorative, assistive-technology-hidden divider between slot groups. */
 const Separator = withLism(
   forwardRef<HTMLDivElement, InputOTPSeparatorProps>(function InputOTPSeparator(
     { className, ...props },
@@ -150,4 +160,32 @@ const Separator = withLism(
   }),
 );
 
+/**
+ * A one-time-code field made of one input per character, built on Base UI OTPField.
+ *
+ * @remarks
+ * Compose `Root > Slot[] (+ Separator)` inside Field.Root with a Field.Label;
+ * the label (or Root `aria-labelledby`) names the first slot and `getSlotLabel`
+ * names the rest. Render exactly `length` Slots. Filling the last slot only
+ * reports completion through `onValueComplete`; provide an explicit submit
+ * control and verify the code on the server.
+ *
+ * @example
+ * ```tsx
+ * <Field.Root>
+ *   <Field.Label>Verification code</Field.Label>
+ *   <InputOTP.Root
+ *     name="code"
+ *     length={4}
+ *     getSlotLabel={(position, length) => `Digit ${position} of ${length}`}
+ *   >
+ *     <InputOTP.Slot />
+ *     <InputOTP.Slot />
+ *     <InputOTP.Separator />
+ *     <InputOTP.Slot />
+ *     <InputOTP.Slot />
+ *   </InputOTP.Root>
+ * </Field.Root>
+ * ```
+ */
 export const InputOTP = { Root, Slot, Separator };

@@ -84,4 +84,5 @@ export const inputManifest = {
     'Keeps native input semantics. Field.Label, Field.Description and Field.Error are associated with the single input and Field validation sets aria-invalid. Consumers provide a visible label, input purpose (autoComplete) and error text explaining the fix.',
 } as const;
 
+/** Visual sizes accepted by Input's `size` prop; derived from the manifest. */
 export type InputSize = (typeof inputManifest.sizes)[number];
