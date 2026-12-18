@@ -19,8 +19,10 @@ type ToastPartProps<T extends ElementType> = WithLismProps<
  *
  * @remarks
  * Render one Viewport per Provider and name it in the page language with
- * `aria-label`. The manifest lists a default label of "Notifications", but this
- * component does not set one, so supply your own.
+ * `aria-label`. Without one, Base UI names the region with its English default
+ * "Notifications", which does not match a page in another language.
+ *
+ * @defaultValue `aria-label` is `'Notifications'` (set by Base UI).
  */
 export type ToastViewportProps = WithLismProps<
   ToastPartProps<typeof BaseToast.Viewport>

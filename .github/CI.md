@@ -33,7 +33,11 @@ Keeping a newest-first prefix preserves the order of passes and failures.
 For a PR, the newest main push for the exact merge base can be opened as
 one additional record. It can establish the baseline only, never gate reuse.
 When GitHub reports a rate limit, lookup stops starting new requests and uses
-the records it could verify. Each run's head commit is fingerprinted locally
+the records it could verify. The run listing and each record's API reads and
+artifact download are retried up to three times, with a short wait, only for
+HTTP 5xx and network errors; 4xx errors, identity mismatches and malformed
+artifacts fail at once, and a lookup that still fails falls back as before.
+Test results are never retried here. Each run's head commit is fingerprinted locally
 and fetched by SHA when its branch was deleted. The scope log lists which
 gates each record authenticated. Older records outside the lookup limit
 expire from consideration even if their artifacts are still available.

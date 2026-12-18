@@ -17,7 +17,10 @@ import { type WithLismProps, withLism } from './lism.js';
  * element, `aria-label` or `aria-labelledby`; development builds warn when no name
  * source is found. `name` and `value` are submitted through Base UI's own hidden
  * input, so do not add another input. Form reset restores `defaultChecked` unless
- * the reset event is canceled.
+ * the reset event is canceled. The reset remounts that hidden input, so `inputRef`
+ * is released for the old input and then attached to the new one; a callback
+ * `inputRef` that returns a cleanup has the cleanup run once instead of being
+ * called with `null`.
  *
  * @defaultValue `defaultChecked` is `false`, `indeterminate` is `false`, `disabled` is `false`.
  */
