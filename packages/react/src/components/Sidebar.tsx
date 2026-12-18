@@ -186,7 +186,13 @@ export type SidebarRootProps = WithLismProps<
     'className' | 'aria-label' | 'aria-labelledby' | 'id' | 'hidden'
   > & {
     className?: string;
-    /** Visible label of the close control in the narrow-viewport sheet. */
+    /**
+     * Visible label of the close control in the narrow-viewport sheet. The
+     * default "閉じる" is Japanese; on a page in another language, pass the
+     * label in the page language.
+     *
+     * @defaultValue `"閉じる"`
+     */
     closeLabel?: ReactNode;
   } & (
       | { 'aria-label': string; 'aria-labelledby'?: never }

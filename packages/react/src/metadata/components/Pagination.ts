@@ -89,6 +89,7 @@ export const paginationManifest = {
     'Do not mark more than one Link active.',
     'Do not place Button inside a link or use buttons for URL-based pagination.',
     'Do not keep href on a disabled Previous/Next.',
+    'Do not keep the Japanese defaults (the Root name, the Previous/Next text and the Ellipsis label) on a page in another language; pass aria-label, children and label in the page language.',
   ],
   example:
     '<Pagination.Root aria-label="検索結果のページ"><Pagination.List><Pagination.Item><Pagination.Previous disabled /></Pagination.Item><Pagination.Item><Pagination.Link href="?page=1" active>1</Pagination.Link></Pagination.Item><Pagination.Item><Pagination.Link href="?page=2">2</Pagination.Link></Pagination.Item><Pagination.Item><Pagination.Ellipsis /></Pagination.Item><Pagination.Item><Pagination.Next href="?page=2" /></Pagination.Item></Pagination.List></Pagination.Root>',
