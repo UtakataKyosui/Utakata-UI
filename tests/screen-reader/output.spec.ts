@@ -35,11 +35,21 @@ async function readerState(page: Page, reader: ScreenReaderPlaywright) {
   });
 }
 
+// Everything the reader said for one key press, joined in order. The reader
+// can follow the control's name and role with a separate usage hint (VoiceOver
+// says "You are currently on a text field..."), and the hint is often the last
+// phrase, so checking only the last phrase misses the announcement (#312).
+async function pressAndCapture(reader: ScreenReaderPlaywright, key: string) {
+  const before = (await reader.spokenPhraseLog()).length;
+  await reader.press(key, { capture: true });
+  return (await reader.spokenPhraseLog()).slice(before).join(' | ');
+}
+
 async function tabToControl(reader: ScreenReaderPlaywright, target: Locator) {
   for (let count = 0; count < 32; count++) {
-    await reader.press('Tab', { capture: true });
+    const spoken = await pressAndCapture(reader, 'Tab');
     if (await target.evaluate((node) => node === document.activeElement))
-      return;
+      return spoken;
   }
   throw new Error(
     `Reader keyboard did not reach the target control within 32 Tab presses: ${await readerState(target.page(), reader)}`,
@@ -112,10 +122,9 @@ test('[assistive.control-name] reader navigation announces the email control nam
 }) => {
   const input = page.getByLabel('Contact email / 連絡先', { exact: true });
   await expect(input).toBeVisible();
-  await tabToControl(screenReader, input);
-  const phrase = await screenReader.lastSpokenPhrase();
-  expect(phrase).toContain('Contact email');
-  expect(phrase).toMatch(/edit|text.*field/i);
+  const spoken = await tabToControl(screenReader, input);
+  expect(spoken).toContain('Contact email');
+  expect(spoken).toMatch(/edit|text.*field/i);
 });
 
 test('[assistive.dialog-output] opening and closing the dialog announces context and returns focus', async ({
@@ -127,12 +136,10 @@ test('[assistive.dialog-output] opening and closing the dialog announces context
     exact: true,
   });
   await tabToControl(screenReader, trigger);
-  await screenReader.press('Enter', { capture: true });
-  const opened = await screenReader.lastSpokenPhrase();
+  const opened = await pressAndCapture(screenReader, 'Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(opened).toContain('設定確認');
-  await screenReader.press('Escape', { capture: true });
-  const closed = await screenReader.lastSpokenPhrase();
+  const closed = await pressAndCapture(screenReader, 'Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(trigger).toBeFocused();
   expect(closed).toContain('Review');
@@ -153,9 +160,8 @@ test('output detector rejects a control whose accessible name was replaced', asy
     node.removeAttribute('aria-labelledby');
     node.setAttribute('aria-label', 'Negative control');
   });
-  await tabToControl(screenReader, input);
-  const phrase = await screenReader.lastSpokenPhrase();
-  expect(phrase).toContain('Negative control');
-  expect(phrase).toMatch(/edit|text.*field/i);
-  expect(() => expect(phrase).toContain('Contact email')).toThrow();
+  const spoken = await tabToControl(screenReader, input);
+  expect(spoken).toContain('Negative control');
+  expect(spoken).toMatch(/edit|text.*field/i);
+  expect(() => expect(spoken).toContain('Contact email')).toThrow();
 });
