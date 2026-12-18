@@ -48,6 +48,43 @@ function fixture(required) {
   };
 }
 
+test('suite exclusions require matching, unexpired evidence and a passing job', () => {
+  const jobs = fixture(true);
+  const scope = jobs.scope.outputs;
+  const fingerprint = 'a'.repeat(64);
+  const proof = {
+    fingerprint,
+    runId: 10,
+    attempt: 1,
+    sha: 'b'.repeat(40),
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+  };
+  scope.fingerprints = JSON.stringify({
+    suites: { browser: { badge: fingerprint } },
+  });
+  const configure = (project, name, source) => {
+    scope.suite_reuse = JSON.stringify({ [project]: { [name]: source } });
+  };
+  configure('chromium-light', 'badge', proof);
+  assert.equal(gatesPassed(jobs, 'pull_request'), true);
+  for (const [project, suite, source] of [
+    ['chromium-light', 'coverage', proof],
+    ['firefox-light', 'badge', proof],
+    [
+      'chromium-light',
+      'badge',
+      { ...proof, expiresAt: new Date(0).toISOString() },
+    ],
+    ['chromium-light', 'badge', { ...proof, fingerprint: 'c'.repeat(64) }],
+  ]) {
+    configure(project, suite, source);
+    assert.equal(gatesPassed(jobs, 'pull_request'), false);
+  }
+  configure('chromium-light', 'badge', proof);
+  jobs['browser-accessibility'].result = 'skipped';
+  assert.equal(gatesPassed(jobs, 'pull_request'), false);
+});
+
 test('aggregate CLI identifies the failing job without blaming irrelevant browser skips', () => {
   const jobs = fixture(false);
   jobs.scope.outputs.checks = 'true';

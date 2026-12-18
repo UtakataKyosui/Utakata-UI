@@ -2,6 +2,12 @@ name: Browser accessibility
 on:
   workflow_call:
     inputs:
+      suite_reuse:
+        type: string
+        default: "{}"
+      suite_inputs:
+        type: string
+        default: ""
       cache_mode:
         type: string
         default: warm
@@ -79,6 +85,8 @@ jobs:
         id: browser-tests
         env:
           CI_BROWSER_PROJECT: ${{ matrix.project }}
+          CI_SUITE_REUSE: ${{ inputs.suite_reuse }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/chromium-suites.json
           STARTED: ${{ steps.budget.outputs.started }}
         run: |
           # GitHub mounts HOME and the checkout with the host runner's UID.
@@ -88,11 +96,18 @@ jobs:
           echo "- Checkout through test setup: $(( tests_started - STARTED ))s" >> "$GITHUB_STEP_SUMMARY"
           trap 'echo "- Playwright run: $(( $(date +%s) - tests_started ))s" >> "$GITHUB_STEP_SUMMARY"' EXIT
           pnpm test:a11y:browser --config="$PLAYWRIGHT_CONFIG" --project=${{ matrix.project }}
+      - name: Verify component suite reports
+        if: startsWith(matrix.project, 'chromium-') && inputs.suite_inputs != ''
+        env:
+          CI_SUITE_REUSE: ${{ inputs.suite_reuse }}
+          CI_SUITE_INPUTS: ${{ inputs.suite_inputs }}
+          CI_BROWSER_PROJECT: ${{ matrix.project }}
+        run: node scripts/ci-suites.mjs verify "$CI_BROWSER_PROJECT" test-results/chromium-suites.json
       - name: Upload browser evidence
         if: always() && (steps.browser-tests.outcome == 'success' || steps.browser-tests.outcome == 'failure')
         uses: actions/upload-artifact@v4.6.2
         with:
-          name: browser-accessibility-${{ github.sha }}-${{ matrix.project }}
+          name: browser-accessibility-${{ github.sha }}-${{ matrix.project }}-attempt-${{ github.run_attempt }}
           path: |
             playwright-report/
             test-results/
