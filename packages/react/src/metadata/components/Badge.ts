@@ -62,4 +62,5 @@ export const badgeManifest = {
     'A plain span with no role or tabindex; its text is read in document order. Decorative icons need aria-hidden="true". Consumers supply text that states the status without color.',
 } as const;
 
+/** Visual emphasis variants accepted by Badge's `variant` prop; derived from the manifest. */
 export type BadgeVariant = (typeof badgeManifest.variants)[number];
