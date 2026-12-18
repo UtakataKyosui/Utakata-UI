@@ -8,6 +8,12 @@ Utakata UI の標準の導入方法は npm パッケージ `@utakata-ui/react` �
 
 利用先の導入方式と実際の版は、読み取り専用の `utakata-ui info [--json] [--cwd path]` で確認できます。npm、ソースコピー、併用（`mixed`）、未検出（`none`）、判断できない状態（`unknown`）を区別し、依存の宣言範囲とは別に実際に解決した版、manifest・型・コピー先の場所を返します。ネットワーク接続、依存の導入、ファイルの書き込み、利用先コードや manifest の実行は行いません。JSON は `schemaVersion: 1` で、`info.schema.json` に形式を同梱しています。終了コードは 0＝調査完了、1＝一部または全部の調査失敗、2＝引数の誤りです。コピー版の来歴・変更有無は記録されていないため `null` / `unknown` を返し、registry URL から版を推測しません。出力には絶対パスが含まれます。
 
+```sh
+npx -y @utakata-ui/cli info --json --cwd apps/web
+```
+
+出力例は `info.schema.json` の `examples` にあります。参照先は `references.order` の順に使い、`per-import` は各 import が指す npm 版またはコピー版を参照するという意味です。公開ドキュメントの版は検証しないため、`references.public.versionMatch` は `unknown` です。出力の絶対パスは、公開する前に加工してください。
+
 `init` で配信済み registry の URL と配置先を保存すると、以後の `list` / `add` で指定を省略できます。
 
 ```sh
