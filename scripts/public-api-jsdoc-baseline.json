@@ -10,8 +10,6 @@
     "type:BadgeProps",
     "type:BadgeVariant",
     "type:CalendarLabels",
-    "type:CheckboxIndicatorProps",
-    "type:CheckboxRootProps",
     "type:DatePickerLabels",
     "type:DatePickerProps",
     "type:InputOTPSeparatorProps",
@@ -23,19 +21,15 @@
     "type:ScrollAreaProps",
     "type:SeparatorOrientation",
     "type:SidebarProviderProps",
-    "type:SwitchRootProps",
-    "type:SwitchThumbProps",
     "type:TextareaProps",
     "type:TextareaSize",
     "type:TooltipPopupProps",
     "value:AlertDialog",
-    "value:Checkbox",
     "value:DatePicker",
     "value:InputOTP",
     "value:Popover",
     "value:Resizable",
     "value:Sidebar",
-    "value:Switch",
     "value:Tooltip"
   ]
 }
