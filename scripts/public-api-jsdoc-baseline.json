@@ -5,9 +5,6 @@
     "type:InputSize",
     "type:TextareaProps",
     "type:TextareaSize",
-    "type:TooltipPopupProps",
-    "value:InputOTP",
-    "value:Popover",
-    "value:Tooltip"
+    "value:InputOTP"
   ]
 }

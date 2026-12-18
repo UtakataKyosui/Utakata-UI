@@ -27,6 +27,16 @@ export type TooltipRootProps = Omit<
 /** Tooltips contain short plain text only; interactive content belongs in Popover. */
 export type TooltipText = string | number | readonly (string | number)[];
 
+/**
+ * Props for {@link Tooltip}.Popup: Base UI Tooltip popup props plus Lism props.
+ *
+ * @remarks
+ * `children` is required and must be plain text (string, number or an array of
+ * them); links, buttons and form controls belong in Popover. `role` is fixed to
+ * `"tooltip"` and cannot be set. The popup gets a generated `id` (or yours) that
+ * the Trigger references through `aria-describedby` while it is mounted. Keep
+ * essential information visible elsewhere; touch users may never see it.
+ */
 export type TooltipPopupProps = WithLismProps<
   Omit<FloatingPartProps<typeof BaseTooltip.Popup>, 'children' | 'role'> & {
     children: TooltipText;
@@ -106,17 +116,53 @@ const Popup = withLism(
   }),
 );
 
+/**
+ * A short supplementary text label shown on hover and keyboard focus, built on Base UI Tooltip.
+ *
+ * @remarks
+ * Compose `Provider? > Root > Trigger + Portal > Positioner > Popup (+ Arrow)`.
+ * Base UI opens it on hover and focus, keeps it open while the pointer is on the
+ * popup and closes it with Escape; Utakata-UI adds `role="tooltip"` and
+ * `aria-describedby` on the Trigger while the popup is mounted. The consumer
+ * provides the trigger's accessible name. Do not attach it to a natively disabled
+ * button (it cannot receive focus) or put interactive content in it; use Popover.
+ *
+ * @defaultValue Hover `delay` is 600ms, `closeDelay` 0, `side` `"top"`.
+ *
+ * @example
+ * ```tsx
+ * <Tooltip.Provider>
+ *   <Tooltip.Root>
+ *     <Tooltip.Trigger render={<Button iconOnly aria-label="Copy" />}>⧉</Tooltip.Trigger>
+ *     <Tooltip.Portal>
+ *       <Tooltip.Positioner sideOffset={6}>
+ *         <Tooltip.Popup>Copy to clipboard</Tooltip.Popup>
+ *       </Tooltip.Positioner>
+ *     </Tooltip.Portal>
+ *   </Tooltip.Root>
+ * </Tooltip.Provider>
+ * ```
+ */
 export const Tooltip = {
-  /** Shares delays between tooltips. Hover delay defaults to 600ms. */
+  /** Shares open delays between tooltips (`delay`, `closeDelay`, `timeout`). Hover delay defaults to 600ms. */
   Provider: BaseTooltip.Provider,
+  /** Owns open state; accepts Base UI Root props except `disableHoverablePopup`. */
   Root,
+  /**
+   * Element that opens the tooltip on hover and keyboard focus; compose it onto an
+   * existing control with `render`. Needs its own accessible name; the tooltip only describes it.
+   */
   Trigger,
+  /** Renders the positioned popup outside the trigger's DOM subtree. */
   Portal: BaseTooltip.Portal,
+  /** Positions the popup relative to the trigger (`side`, `align`, `sideOffset`). */
   Positioner: classedPart(
     BaseTooltip.Positioner,
     'ui-tooltip__positioner',
     'Tooltip.Positioner',
   ),
+  /** Short plain-text bubble with `role="tooltip"` that describes the trigger. */
   Popup,
+  /** Optional pointer to the trigger; place it inside Positioner next to Popup. */
   Arrow: classedPart(BaseTooltip.Arrow, 'ui-tooltip__arrow', 'Tooltip.Arrow'),
 };
