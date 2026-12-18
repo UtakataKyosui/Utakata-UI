@@ -78,6 +78,14 @@ function useIsMobile(breakpoint: number) {
   );
 }
 
+/**
+ * Props for {@link Sidebar}.Provider: wrapper that owns the sidebar state.
+ *
+ * @remarks
+ * Use `open` with `onOpenChange` for controlled wide-viewport expansion, or
+ * `defaultOpen` for uncontrolled. On narrow viewports the sidebar is a modal
+ * sheet whose open state is internal and starts closed.
+ */
 export type SidebarProviderProps = WithLismProps<
   Omit<ComponentPropsWithoutRef<'div'>, 'className'> & {
     className?: string;
@@ -95,6 +103,7 @@ export type SidebarProviderProps = WithLismProps<
   }
 >;
 
+/** Wrapper that holds the open state and wide/narrow layout switch; place the Trigger and Root inside it. */
 const Provider = withLism(
   forwardRef<HTMLDivElement, SidebarProviderProps>(function SidebarProvider(
     {
@@ -250,6 +259,7 @@ const Root = withLism(
  */
 export type SidebarTriggerProps = ButtonProps;
 
+/** Button that toggles the sidebar and exposes `aria-expanded`. */
 const Trigger = forwardRef<HTMLElement, SidebarTriggerProps>(
   function SidebarTrigger({ onClick, className, ...props }, ref) {
     const { expanded, toggle, isMobile, id, triggerRef } = useSidebar();
@@ -294,8 +304,11 @@ function part(Tag: 'div', baseClassName: string, displayName: string) {
   return withLism(Component);
 }
 
+/** Top region of the sidebar surface. */
 const Header = part('div', 'ui-sidebar__header', 'Sidebar.Header');
+/** Main region of the sidebar surface for groups and menus. */
 const Content = part('div', 'ui-sidebar__content', 'Sidebar.Content');
+/** Bottom region of the sidebar surface. */
 const Footer = part('div', 'ui-sidebar__footer', 'Sidebar.Footer');
 
 const GroupContext = createContext<((id: string | undefined) => void) | null>(
@@ -356,6 +369,7 @@ const GroupLabel = withLism(
   }),
 );
 
+/** List (`ul`) of menu items. */
 const Menu = withLism(
   forwardRef<HTMLUListElement, PartProps<'ul'>>(function SidebarMenu(
     { className, children, ...props },
@@ -373,6 +387,7 @@ const Menu = withLism(
   }),
 );
 
+/** List item (`li`) holding one MenuButton. */
 const MenuItem = withLism(
   forwardRef<HTMLLIElement, PartProps<'li'>>(function SidebarMenuItem(
     { className, ...props },
@@ -405,6 +420,7 @@ export type SidebarMenuButtonProps = WithLismProps<
     )
 >;
 
+/** Link or action element for a destination; use `current` for the current page. */
 const MenuButton = withLism(
   forwardRef<HTMLAnchorElement, SidebarMenuButtonProps>(
     function SidebarMenuButton({ className, render, current, ...props }, ref) {
@@ -423,6 +439,34 @@ const MenuButton = withLism(
   ),
 );
 
+/**
+ * Collapsible navigation sidebar; a modal Sheet on narrow viewports.
+ *
+ * @remarks
+ * Compose `Provider > (Trigger + Root > Header/Content/Footer)`, with
+ * `Group`, `GroupLabel`, `Menu`, `MenuItem` and `MenuButton` inside Content.
+ * Root is a `nav` landmark that must be named by `aria-label` or
+ * `aria-labelledby`. Collapsing hides it from the accessibility tree and Tab
+ * order; the Trigger keeps a constant name and exposes `aria-expanded`. Mark
+ * only the current page link with `current`. Use `useSidebar` for state.
+ * Dialog focus and dismissal on narrow viewports come from Sheet.
+ *
+ * @example
+ * ```tsx
+ * <Sidebar.Provider>
+ *   <Sidebar.Trigger aria-label="Toggle sidebar" iconOnly>☰</Sidebar.Trigger>
+ *   <Sidebar.Root aria-label="Main">
+ *     <Sidebar.Content>
+ *       <Sidebar.Menu>
+ *         <Sidebar.MenuItem>
+ *           <Sidebar.MenuButton href="/" current>Home</Sidebar.MenuButton>
+ *         </Sidebar.MenuItem>
+ *       </Sidebar.Menu>
+ *     </Sidebar.Content>
+ *   </Sidebar.Root>
+ * </Sidebar.Provider>
+ * ```
+ */
 export const Sidebar = {
   Provider,
   Root,
