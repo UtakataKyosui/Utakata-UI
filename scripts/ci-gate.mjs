@@ -1,6 +1,7 @@
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { browserJobs } from './ci-policy.mjs';
+import { suiteHashes, suiteJob, suiteProjects } from './ci-suites.mjs';
 
 const reusableKeys = [
   'checks',
@@ -51,7 +52,38 @@ export function evaluateGates(jobs, event) {
   );
   if (Object.keys(reuse).some((key) => !reusableKeys.includes(key)))
     return { passed: false, error: 'Unknown reused gate.', gates };
+  if (!validSuiteReuse(scope, fingerprints, plan, jobs))
+    return { passed: false, error: 'Invalid reused suite evidence.', gates };
   return { passed: gates.every((gate) => gate.passed), gates };
+}
+
+function isRecord(value) {
+  return value !== null && !Array.isArray(value) && typeof value === 'object';
+}
+
+function validSuiteReuse(scope, fingerprints, plan, jobs) {
+  try {
+    const reuse = JSON.parse(scope.suite_reuse ?? '{}');
+    if (!isRecord(reuse)) return false;
+    return Object.entries(reuse).every(([project, suites]) => {
+      if (!suiteProjects.includes(project) || !isRecord(suites)) return false;
+      const executed =
+        project === 'unit'
+          ? scope.tests === 'true' && jobs.unit?.result === 'success'
+          : plan.includes(suiteJob(project)) &&
+            jobs['browser-accessibility']?.result === 'success';
+      return (
+        executed &&
+        Object.entries(suites).every(
+          ([name, proof]) =>
+            proof &&
+            validReuse(proof, suiteHashes(fingerprints, project)[name]),
+        )
+      );
+    });
+  } catch {
+    return false;
+  }
 }
 
 function parseEvidence(scope) {
@@ -59,8 +91,7 @@ function parseEvidence(scope) {
   const fingerprints = JSON.parse(scope.fingerprints ?? '{}');
   const plan = JSON.parse(scope.browser_plan ?? '[]');
   for (const value of [reuse, fingerprints]) {
-    if (!value || Array.isArray(value) || typeof value !== 'object')
-      throw new Error('Invalid evidence object.');
+    if (!isRecord(value)) throw new Error('Invalid evidence object.');
   }
   if (!Array.isArray(plan) || !matrixMatchesPlan(scope, plan))
     throw new Error('Invalid browser plan.');
@@ -100,6 +131,10 @@ function evaluateGate(job, required, jobs, reuse, fingerprints) {
 // The called workflow reports one result for all its jobs, so the plan is
 // checked here: every browser job is either executed or validly reused, never
 // both, and the workflow succeeds exactly when it had jobs to run.
+function browserSkipped(reused, plan, result) {
+  return !reused.length && !plan.length && result === 'skipped';
+}
+
 function evaluateBrowser(required, jobs, reuse, fingerprint, plan) {
   const job = 'browser-accessibility';
   const result = jobs[job]?.result ?? 'missing';
@@ -114,7 +149,7 @@ function evaluateBrowser(required, jobs, reuse, fingerprint, plan) {
         validReuse(reuse[`browser:${item.id}`], fingerprint),
       ) &&
       result === (plan.length ? 'success' : 'skipped')
-    : !reused.length && !plan.length && result === 'skipped';
+    : browserSkipped(reused, plan, result);
   return {
     job,
     required,

@@ -5,11 +5,16 @@ import {
   findWholeProof,
   fingerprints,
   manifestChanges,
-  readEvidence,
+  readScopeEvidence,
   restoreEvidenceCache,
   selectEvidence,
 } from './ci-evidence.mjs';
 import { browserJobs, requiredJobs, selectScope } from './ci-policy.mjs';
+import {
+  selectSuiteEvidence,
+  suiteHashes,
+  suiteProjects,
+} from './ci-suites.mjs';
 import { lookupVerifiedBase } from './verified-runs.mjs';
 
 export { selectScope } from './ci-policy.mjs';
@@ -29,6 +34,27 @@ export function browserPlan(required, reuse) {
     browser_projects: ids('browser'),
     screen_readers: ids('screen-reader'),
   };
+}
+
+export function validateWholeJobReuse(inputs, projects, reuse, suiteReuse) {
+  for (const project of projects) {
+    const key = project === 'unit' ? project : `browser:${project}`;
+    const job = reuse[key];
+    if (!job) continue;
+    const names = Object.keys(suiteHashes(inputs, project));
+    // A newer suite failure can match even when the whole-job inputs differ.
+    if (
+      names.length &&
+      names.every((name) => {
+        const suite = suiteReuse[project]?.[name];
+        return suite?.runId === job.runId && suite.attempt === job.attempt;
+      })
+    ) {
+      delete suiteReuse[project];
+    } else {
+      delete reuse[key];
+    }
+  }
 }
 
 export function changedFiles(base) {
@@ -84,17 +110,25 @@ if (
         ? `CI evidence cache: reusing same-ref run ${cached[0].runId}, attempt ${cached[0].attempt}.`
         : 'CI evidence cache: the latest matching run failed; run fresh gates.',
     );
-  } else if (event !== 'workflow_dispatch') {
+  }
+  let suiteRecords = [];
+  if (event !== 'workflow_dispatch') {
     try {
-      records = await readEvidence(process.env.GITHUB_REPOSITORY);
+      const evidence = await readScopeEvidence(
+        process.env.GITHUB_REPOSITORY,
+        event === 'pull_request' ? base : undefined,
+      );
+      suiteRecords = evidence.records;
+      if (!cached) records = evidence.records;
       for (const record of records)
         console.log(
           `Evidence run ${record.runId}: authenticated ${record.authenticated.join(', ')}`,
         );
-      if (base) baseline = findWholeProof(fingerprints(base), records);
+      if (base)
+        baseline = findWholeProof(fingerprints(base), evidence.baselineRecords);
     } catch (error) {
       console.log(`CI evidence lookup failed; run gates: ${error.message}`);
-      records = [];
+      if (!cached) records = [];
     }
   }
   const files = base ? changedFiles(base) : [];
@@ -106,6 +140,12 @@ if (
     event === 'workflow_dispatch'
       ? {}
       : selectEvidence(requiredJobs(scope), inputs, records);
+  const projects = [
+    ...(scope.tests ? ['unit'] : []),
+    ...(scope.browser ? suiteProjects.slice(1) : []),
+  ];
+  const suiteReuse = selectSuiteEvidence(inputs, suiteRecords, projects);
+  validateWholeJobReuse(inputs, projects, reuse, suiteReuse);
   const plan = browserPlan(requiredJobs(scope).browser, reuse);
   const run = Object.fromEntries(
     Object.entries(requiredJobs(scope)).map(([gate, needed]) => [
@@ -115,6 +155,7 @@ if (
   );
   const output = Object.entries({
     ...scope,
+    suite_reuse: JSON.stringify(suiteReuse),
     ...run,
     base: scope.full ? '' : base,
     baseline_expires: baseline?.expiresAt ?? '',
@@ -138,7 +179,14 @@ if (
         )
         .map(
           ([label, key, needed]) =>
-            `- ${label}: ${reuse[key] ? `reused [run ${reuse[key].runId}](${reuse[key].url}), attempt ${reuse[key].attempt}, identical committed inputs` : needed ? 'run' : 'unaffected by this change'}`,
+            `- ${label}: ${reuse[key] ? `reused SHA \`${reuse[key].sha}\` from [run ${reuse[key].runId}](${reuse[key].url}), attempt ${reuse[key].attempt}` : needed ? 'run' : 'unaffected by this change'}`,
+        )
+        .join('\n')}\n${Object.entries(suiteReuse)
+        .flatMap(([project, suites]) =>
+          Object.entries(suites).map(
+            ([name, proof]) =>
+              `- ${project}/${name}: reused SHA \`${proof.sha}\` from [run ${proof.runId}, attempt ${proof.attempt}](https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${proof.runId}/attempts/${proof.attempt})`,
+          ),
         )
         .join('\n')}\n`,
     );
