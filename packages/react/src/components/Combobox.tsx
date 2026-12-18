@@ -72,6 +72,7 @@ const clearTarget = {
   nameFromContent: true,
 };
 
+/** Owns the selected item, input text and open state; single selection only. */
 function Root<Value, Item = Value>(props: ComboboxRootProps<Value, Item>) {
   return (
     <BaseCombobox.Root
@@ -84,6 +85,7 @@ function Root<Value, Item = Value>(props: ComboboxRootProps<Value, Item>) {
   );
 }
 
+/** Visual frame around the Input and its Clear and Trigger buttons. */
 const InputGroup = withLism(
   forwardRef<HTMLDivElement, ComboboxPartProps<typeof BaseCombobox.InputGroup>>(
     function ComboboxInputGroup({ className, ...props }, ref) {
@@ -98,6 +100,7 @@ const InputGroup = withLism(
   ),
 );
 
+/** Text input with `role="combobox"` that filters the options; focus stays here while options are highlighted. */
 const Input = withLism(
   forwardRef<HTMLInputElement, ComboboxInputProps>(function ComboboxInput(
     { className, ...props },
@@ -114,6 +117,7 @@ const Input = withLism(
   }),
 );
 
+/** Named, pointer-only button (outside the Tab order) that opens the options. */
 const Trigger = withLism(
   forwardRef<HTMLButtonElement, ComboboxTriggerProps>(function ComboboxTrigger(
     { className, ...props },
@@ -132,6 +136,7 @@ const Trigger = withLism(
   }),
 );
 
+/** Named, pointer-only button (outside the Tab order) shown while a value exists; clears the selection. */
 const Clear = withLism(
   forwardRef<HTMLButtonElement, ComboboxClearProps>(function ComboboxClear(
     { className, children = null, ...props },
@@ -154,6 +159,7 @@ const Clear = withLism(
   }),
 );
 
+/** Positions the Popup relative to the input (`side`, `align`, `sideOffset`). */
 const Positioner = withLism(
   forwardRef<HTMLDivElement, ComboboxPartProps<typeof BaseCombobox.Positioner>>(
     function ComboboxPositioner({ className, ...props }, ref) {
@@ -168,6 +174,7 @@ const Positioner = withLism(
   ),
 );
 
+/** Surface that contains the Empty message and the List. */
 const Popup = withLism(
   forwardRef<HTMLDivElement, ComboboxPartProps<typeof BaseCombobox.Popup>>(
     function ComboboxPopup({ className, ...props }, ref) {
@@ -182,6 +189,7 @@ const Popup = withLism(
   ),
 );
 
+/** Listbox of options; accepts a render function over the filtered items. */
 const List = withLism(
   forwardRef<HTMLDivElement, ComboboxPartProps<typeof BaseCombobox.List>>(
     function ComboboxList({ className, ...props }, ref) {
@@ -211,6 +219,7 @@ const Empty = withLism(
   ),
 );
 
+/** One selectable option (`role="option"`); `value` is the item object. */
 const Item = withLism(
   forwardRef<HTMLDivElement, ComboboxPartProps<typeof BaseCombobox.Item>>(
     function ComboboxItem({ className, ...props }, ref) {
@@ -225,6 +234,7 @@ const Item = withLism(
   ),
 );
 
+/** Glyph marking the selected Item, so selection is not shown by color alone. */
 const ItemIndicator = withLism(
   forwardRef<
     HTMLSpanElement,
@@ -246,6 +256,7 @@ const ItemIndicator = withLism(
   }),
 );
 
+/** Section of related Items, named by a GroupLabel. */
 const Group = withLism(
   forwardRef<HTMLDivElement, ComboboxPartProps<typeof BaseCombobox.Group>>(
     function ComboboxGroup({ className, ...props }, ref) {
@@ -260,6 +271,7 @@ const Group = withLism(
   ),
 );
 
+/** Visible heading that names its Group. */
 const GroupLabel = withLism(
   forwardRef<HTMLDivElement, ComboboxPartProps<typeof BaseCombobox.GroupLabel>>(
     function ComboboxGroupLabel({ className, ...props }, ref) {
@@ -274,6 +286,50 @@ const GroupLabel = withLism(
   ),
 );
 
+/**
+ * A single-selection searchable combobox built on Base UI Combobox: a text
+ * input that filters a portalled listbox of options.
+ *
+ * @remarks
+ * Compose `Root > InputGroup > Input` (+ optional `Clear` and `Trigger`), then
+ * `Portal > Positioner > Popup > Empty + List > Item (+ ItemIndicator)`. Pass
+ * `items` as value/label objects to Root and render List children as a function
+ * over the filtered items. Selection is single only; typed text that matches no
+ * item is not a value. The consumer names the Input (Field.Label, a label
+ * element, `aria-label` or `aria-labelledby`), names Trigger and Clear (required
+ * by types), and provides the localized no-results text in Empty and any
+ * asynchronous loading announcements. Do not add Enter, Escape or arrow-key
+ * handlers; Base UI keeps focus in the input and ignores Enter during IME
+ * composition. Use Select for a fixed list without search and NativeSelect for
+ * the native picker.
+ *
+ * @example
+ * ```tsx
+ * <Field.Root>
+ *   <Field.Label>Fruit</Field.Label>
+ *   <Combobox.Root name="fruit" items={[{ value: 'apple', label: 'Apple' }]}>
+ *     <Combobox.InputGroup>
+ *       <Combobox.Input placeholder="Search fruit" />
+ *       <Combobox.Trigger aria-label="Show options" />
+ *     </Combobox.InputGroup>
+ *     <Combobox.Portal>
+ *       <Combobox.Positioner>
+ *         <Combobox.Popup>
+ *           <Combobox.Empty>No fruit found</Combobox.Empty>
+ *           <Combobox.List>
+ *             {(item) => (
+ *               <Combobox.Item key={item.value} value={item}>
+ *                 {item.label}
+ *               </Combobox.Item>
+ *             )}
+ *           </Combobox.List>
+ *         </Combobox.Popup>
+ *       </Combobox.Positioner>
+ *     </Combobox.Portal>
+ *   </Combobox.Root>
+ * </Field.Root>
+ * ```
+ */
 export const Combobox = {
   Root,
   InputGroup,
