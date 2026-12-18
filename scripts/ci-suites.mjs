@@ -78,6 +78,13 @@ function digest(value) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
 
+// Chart's quality checks render Table. InputGroup's checks render Textarea.
+// Keep both implementations in the common inputs for composition coverage.
+const sharedImplementations = new Set([
+  'packages/react/src/components/Table.tsx',
+  'packages/react/src/components/Textarea.tsx',
+]);
+
 export function suiteFingerprints(entries, readBlob) {
   const paths = new Map(entries.map((entry) => [entry.path, entry]));
   const owned = suites.filter(
@@ -89,11 +96,11 @@ export function suiteFingerprints(entries, readBlob) {
   // Dedicated test files are independent entry points. All common code,
   // fixtures, CSS, dependency manifests and execution policy stay in the hash.
   const dedicatedPaths = new Set(
-    owned.flatMap(({ unit, browser, implementation }) => [
-      unit,
-      browser,
-      implementation,
-    ]),
+    owned.flatMap(({ unit, browser, implementation }) =>
+      sharedImplementations.has(implementation)
+        ? [unit, browser]
+        : [unit, browser, implementation],
+    ),
   );
   const common = digest(
     entries.filter(

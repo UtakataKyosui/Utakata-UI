@@ -94,12 +94,14 @@ const browserKeys = browserJobs.map((job) => `browser:${job.id}`);
 
 test('suite inputs retain shared implementation, CSS and environment and isolate dedicated specs', () => {
   const entry = (path, oid = 'original') => ({ path, oid, mode: '100644' });
-  const entries = ['Alert', 'Badge']
+  const entries = ['Alert', 'Badge', 'Chart', 'InputGroup', 'Table', 'Textarea']
     .flatMap((name) => [
       entry(`.ael/react-components/${name}.k`),
       entry(`packages/react/src/components/${name}.tsx`),
       entry(`packages/react/src/tests/${name}.test.tsx`),
-      entry(`tests/browser/${name.toLowerCase()}.spec.ts`),
+      entry(
+        `tests/browser/${name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}.spec.ts`,
+      ),
     ])
     .concat([
       entry('packages/react/src/styles/base.css'),
@@ -127,6 +129,18 @@ test('suite inputs retain shared implementation, CSS and environment and isolate
   assert.equal(unitEdit.unit.alert, original.unit.alert);
   assert.notEqual(unitEdit.unit.badge, original.unit.badge);
   const implementation = calculate('packages/react/src/components/Alert.tsx');
+  for (const [dependency, consumer] of [
+    ['Table', 'chart'],
+    ['Textarea', 'input-group'],
+  ]) {
+    const changed = calculate(
+      `packages/react/src/components/${dependency}.tsx`,
+    );
+    for (const type of ['unit', 'browser']) {
+      assert.ok(original[type][consumer]);
+      assert.notEqual(changed[type][consumer], original[type][consumer]);
+    }
+  }
   for (const type of ['unit', 'browser']) {
     assert.notEqual(implementation[type].alert, original[type].alert);
     assert.equal(implementation[type].badge, original[type].badge);
