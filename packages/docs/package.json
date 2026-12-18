@@ -7,6 +7,8 @@
     "dev": "pnpm generate:reference && blume dev",
     "build": "pnpm test:registry && pnpm test:reference && pnpm generate:reference && blume build && pnpm test:agent-markdown && node scripts/set-example-lang.mjs && pnpm generate:registry",
     "test:agent-markdown": "node --test scripts/verify-agent-markdown.test.mjs",
+    "test:delivery-routes": "node --test scripts/verify-delivery-routes.test.mjs",
+    "verify:delivery-routes": "node scripts/verify-delivery-routes.mjs",
     "generate:registry": "node scripts/generate-registry.mjs",
     "test:registry": "node --test scripts/generate-registry.test.mjs",
     "test:reference": "node --test scripts/generate-reference.test.mjs scripts/recipes.test.mjs",
