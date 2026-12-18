@@ -14,6 +14,15 @@ type DisplayOnlyProps = {
   onKeyPressCapture?: never;
 };
 
+/**
+ * Props for {@link Kbd}: native kbd props plus `size`.
+ *
+ * @remarks
+ * Display only: `tabIndex`, `contentEditable` and keyboard event handlers are
+ * rejected by the type. Register shortcuts in application code.
+ *
+ * @defaultValue `size` is `'md'`.
+ */
 export type KbdProps = WithLismProps<
   Omit<ComponentPropsWithoutRef<'kbd'>, 'className'> &
     DisplayOnlyProps & {
@@ -22,6 +31,13 @@ export type KbdProps = WithLismProps<
     }
 >;
 
+/**
+ * Props for {@link KbdGroup}: native span props; `role` is fixed to `group`.
+ *
+ * @remarks
+ * Display only: `tabIndex`, `contentEditable` and keyboard event handlers are
+ * rejected by the type. Add `aria-label` when the key symbols read poorly.
+ */
 export type KbdGroupProps = WithLismProps<
   Omit<ComponentPropsWithoutRef<'span'>, 'className' | 'role'> &
     DisplayOnlyProps & {
@@ -29,7 +45,15 @@ export type KbdGroupProps = WithLismProps<
     }
 >;
 
-/** Displays one key. Consumers supply the platform-specific key label. */
+/**
+ * Displays one key with the native `kbd` element.
+ *
+ * @remarks
+ * Consumers supply the platform-specific key label; no OS detection or
+ * shortcut registration is performed. Not focusable and handles no key events.
+ *
+ * @see {@link KbdGroup}
+ */
 export const Kbd = withLism(
   forwardRef<HTMLElement, KbdProps>(function Kbd(
     { className, size = 'md', ...props },
@@ -46,8 +70,20 @@ export const Kbd = withLism(
 );
 
 /**
- * Groups keys pressed together. When symbols read poorly, give the group an
- * aria-label and hide the visual key list with aria-hidden.
+ * Groups keys pressed together; renders a span with `role="group"`.
+ *
+ * @remarks
+ * When symbols read poorly, give the group an `aria-label` and hide the visual
+ * key list with `aria-hidden`.
+ *
+ * @example
+ * ```tsx
+ * <KbdGroup aria-label="Control and K">
+ *   <span aria-hidden="true">
+ *     <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>
+ *   </span>
+ * </KbdGroup>
+ * ```
  */
 export const KbdGroup = withLism(
   forwardRef<HTMLSpanElement, KbdGroupProps>(function KbdGroup(
