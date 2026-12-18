@@ -92,6 +92,12 @@ For icon-only actions you can also use `IconButton`, which requires an `icon` an
 <IconButton icon={<CloseIcon />} label="Close" variant="ghost" />;
 ```
 
+To go to another page, use `LinkButton` instead of Button. It looks like a Button and renders a native link. `href` and visible text are required, and the types reject Button-only Props such as `type` and `disabled`. With `target="_blank"`, `noopener` is added to `rel`.
+
+```tsx
+<LinkButton href="/signup">Create an account</LinkButton>;
+```
+
 For a labeled single-line input you can also use `TextField`, which requires a string `label`. It links the label, description and error internally, and the types reject `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-invalid`. A non-blank `error` marks the input invalid.
 
 ```tsx

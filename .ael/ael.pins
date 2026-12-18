@@ -44,7 +44,7 @@
       "verifier_symbols": {
         "packages::react::src::tests::manifest-contract.test::public_manifest_contract::lists_every_public_component": {
           "file": "packages/react/src/tests/manifest-contract.test.tsx",
-          "body_hash": "a4bf6b180e5b606b4c55cd2bb6e1cf2276c0e9a34c87e254b3edd4be1cedebb3"
+          "body_hash": "f4b946f15a332251b5a668a0efdc31a447e5e2df598f2544d868bb4a5f5ea050"
         }
       }
     },

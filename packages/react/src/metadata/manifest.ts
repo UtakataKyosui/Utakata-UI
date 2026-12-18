@@ -26,6 +26,7 @@ import { inputGroupManifest } from './components/InputGroup.js';
 import { inputOTPManifest } from './components/InputOTP.js';
 import { itemManifest } from './components/Item.js';
 import { kbdManifest } from './components/Kbd.js';
+import { linkButtonManifest } from './components/LinkButton.js';
 import { menubarManifest } from './components/Menubar.js';
 import { nativeSelectManifest } from './components/NativeSelect.js';
 import { navigationMenuManifest } from './components/NavigationMenu.js';
@@ -179,6 +180,7 @@ const manifest = {
         'Base UI manages modal focus, dismissal, and dialog semantics; provide a Title and an optional useful Description. Development diagnostics warn about missing name sources and dangling label/description references.',
     },
     IconButton: iconButtonManifest,
+    LinkButton: linkButtonManifest,
     Item: itemManifest,
     Kbd: kbdManifest,
     ScrollArea: scrollAreaManifest,

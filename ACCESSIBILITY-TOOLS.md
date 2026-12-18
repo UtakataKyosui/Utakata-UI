@@ -125,6 +125,12 @@ Chromium のライト・ダーク両プロジェクトで、有効な全 variant
 
 実際の 200% ブラウザーズーム、アイコンのコントラスト、フォーカス表示の視認性、OS の強制配色での表示は `icon-button.manual-rendering` に残ります。
 
+### LinkButton の必須ブラウザー証拠
+
+Chromium のライト・ダーク両プロジェクトで、全 variant × size のリンクを検証します。`link-button.target-size` は 24 × 24 CSS px 以上の矩形と中心・四辺のヒットテスト、`link-button.focus-visible` は実際の Shift+Tab・Tab で到達したときの算出されたフォーカスリング、`link-button.forced-colors-focus` は強制配色エミュレーションでの 2 CSS px 以上の実線アウトラインを検査します。各ルールに対応する既知の不良スタイルで検出を確認し、実測値をルール ID 名の添付ファイルとしてコミット付き CI 成果物に記録します。リンクとしての role・`href`・名前は rendered axe のベースラインでも確認します。
+
+`target="_blank"` の `rel` と Button 専用属性がないことは jsdom の自動ルール（`link-button.new-window`、`link-button.no-button-semantics`）で確認します。文字と境界のコントラスト、リンクとして認識できるか、新しいタブの文言、実際の 200% ブラウザーズーム、OS の強制配色での表示、スクリーンリーダーの読み上げは `link-button.manual-rendering` に残り、未検証です。
+
 ### Input の必須ブラウザー証拠
 
 `input.visual-theme` は `verification: 'browser'` の必須自動ルールです。jsdom の検査対象から明示的に分離し、Playwright で `evaluateQuality` に実測チェックを渡します。チェック未提供なら `unverified` となり `automatedPassed` は失敗します。reporter は manifest の全 browser rule ID を読み、Chromium light/dark の各プロジェクトに対応するテストがなければ失敗します。`pnpm test:ci` に、欠落・片テーマのみ・skip を検出する否定例があります。

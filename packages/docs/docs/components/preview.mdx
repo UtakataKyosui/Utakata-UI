@@ -22,6 +22,14 @@ APIの詳細は[コンポーネント仕様](/components)を参照してくだ�
 
 <Component path="iconbutton" />
 
+## LinkButton [#linkbutton]
+
+詳しい使い方とAPIは[LinkButton](/components/linkbutton)を参照してください。
+
+Buttonと同じ見た目で、別のページへ移動するリンクです。`href`と表示される文字（`children`）が必須で、`type`・`disabled`などButton専用のPropsは型で拒否します。今のページで完結する操作にはButtonを使ってください。`target="_blank"`では`rel`に`noopener`が付きます。新しいタブで開くことは、リンクの文字で伝えてください。
+
+<Component path="linkbutton" />
+
 ## Field [#field]
 
 詳しい使い方とAPIは[Field](/components/field)を参照してください。

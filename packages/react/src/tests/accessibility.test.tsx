@@ -47,6 +47,7 @@ import { inputGroupChecks } from './quality/InputGroup.checks.js';
 import { inputOTPChecks } from './quality/InputOTP.checks.js';
 import { itemChecks } from './quality/Item.checks.js';
 import { kbdChecks } from './quality/Kbd.checks.js';
+import { linkButtonChecks } from './quality/LinkButton.checks.js';
 import { menubarChecks } from './quality/Menubar.checks.js';
 import { nativeSelectChecks } from './quality/NativeSelect.checks.js';
 import { navigationMenuChecks } from './quality/NavigationMenu.checks.js';
@@ -160,6 +161,7 @@ describe('accessibility regression checks', () => {
         await waitFor(() => expect(trigger).toHaveFocus());
       },
       ...iconButtonChecks,
+      ...linkButtonChecks,
       ...itemChecks,
       ...kbdChecks,
       ...separatorChecks,

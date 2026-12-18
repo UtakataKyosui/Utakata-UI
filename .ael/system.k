@@ -135,6 +135,7 @@ ael.Component("react_entry") {
         ael.Use(ref.component("react_input_otp")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_item")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_kbd")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_link_button")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_menubar")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_native_select")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_navigation_menu")) { purpose = "Re-exports the public API." }

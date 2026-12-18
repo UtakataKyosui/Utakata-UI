@@ -54,6 +54,17 @@ test('[baseline.rendered-axe] [theme.rendered-contrast] all button variants/size
       ).toBeVisible();
     }
   }
+  // LinkButtons are links named by their visible text, in every variant and size.
+  for (const variant of componentManifest.components.LinkButton.variants) {
+    for (const size of componentManifest.components.LinkButton.sizes) {
+      await expect(
+        page.getByRole('link', {
+          name: `link ${variant} ${size}`,
+          exact: true,
+        }),
+      ).toBeVisible();
+    }
+  }
   await expect(
     page.getByRole('textbox', { name: 'Email' }),
   ).toHaveAccessibleDescription('Enter your contact email.');
@@ -207,8 +218,14 @@ function iconButtons(page: Page) {
 }
 
 async function verifyIconButtonTargets(page: Page) {
+  return verifyTargets(iconButtons(page));
+}
+
+async function verifyTargets(
+  controls: { name: string; button: ReturnType<Page['locator']> }[],
+) {
   const measurements = [];
-  for (const { name, button } of iconButtons(page)) {
+  for (const { name, button } of controls) {
     await button.scrollIntoViewIfNeeded();
     const target = await button.evaluate((node) => {
       const { x, y, width, height } = node.getBoundingClientRect();
@@ -278,6 +295,81 @@ const iconButtonChecks = [
     failure: /icon solid sm forced-colors outline/,
   },
 ];
+
+function linkButtons(page: Page) {
+  const region = page.getByRole('region', { name: 'LinkButton states' });
+  const { variants, sizes } = componentManifest.components.LinkButton;
+  return variants.flatMap((variant) =>
+    sizes.map((size) => {
+      const name = `link ${variant} ${size}`;
+      return {
+        name,
+        button: region.getByRole('link', { name, exact: true }),
+      };
+    }),
+  );
+}
+
+async function verifyLinkButtonFocus(page: Page, forcedColors: boolean) {
+  await page.emulateMedia({ forcedColors: forcedColors ? 'active' : 'none' });
+  const measurements = [];
+  for (const { name, button } of linkButtons(page)) {
+    // Reach each link with real Tab presses so :focus-visible applies.
+    await button.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    const outline = await forcedOutline(button);
+    if (forcedColors) {
+      expect(outline.style, `${name} forced-colors outline`).toBe('solid');
+      expect(
+        outline.width,
+        `${name} forced-colors outline width`,
+      ).toBeGreaterThanOrEqual(2);
+    } else {
+      expect(outline.shadow, `${name} standard focus ring`).not.toBe('none');
+    }
+    measurements.push({ name, ...outline });
+  }
+  return measurements;
+}
+
+const linkButtonChecks = [
+  {
+    id: 'link-button.target-size',
+    check: (page: Page) => verifyTargets(linkButtons(page)),
+    invalid:
+      '.ui-link-button { height: 16px !important; min-height: 16px !important; padding-block: 0 !important; }',
+    failure: /link solid sm target height/,
+  },
+  {
+    id: 'link-button.focus-visible',
+    check: (page: Page) => verifyLinkButtonFocus(page, false),
+    invalid: '.ui-link-button:focus-visible { box-shadow: none !important; }',
+    failure: /link solid sm standard focus ring/,
+  },
+  {
+    id: 'link-button.forced-colors-focus',
+    check: (page: Page) => verifyLinkButtonFocus(page, true),
+    invalid:
+      '@media (forced-colors: active) { .ui-link-button:focus-visible { outline: none !important; } }',
+    failure: /link solid sm forced-colors outline/,
+  },
+];
+
+for (const { id, check, invalid, failure } of linkButtonChecks) {
+  test(`[${id}] verifies every variant and size`, async ({ page }) => {
+    const measurements = await check(page);
+    await test.info().attach(id, {
+      body: JSON.stringify(measurements),
+      contentType: 'application/json',
+    });
+  });
+
+  test(`LinkButton rejects a broken ${id} fixture`, async ({ page }) => {
+    await page.addStyleTag({ content: invalid });
+    await expect(check(page)).rejects.toThrow(failure);
+  });
+}
 
 for (const { id, check, invalid, failure } of iconButtonChecks) {
   test(`[${id}] verifies every enabled variant and size`, async ({ page }) => {

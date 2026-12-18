@@ -130,6 +130,15 @@
     pointer-events: none;
   }
 
+  /* LinkButton is an anchor styled as a Button; only the link variant keeps the underline. */
+  .ui-link-button {
+    text-align: center;
+  }
+
+  .ui-link-button:not(.ui-button--link) {
+    text-decoration: none;
+  }
+
   .ui-button--solid {
     background: var(--ui-color-primary);
     color: var(--ui-color-on-primary);

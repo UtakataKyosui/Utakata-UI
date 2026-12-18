@@ -33,6 +33,7 @@ import {
   Item,
   Kbd,
   KbdGroup,
+  LinkButton,
   Menubar,
   NativeSelect,
   NavigationMenu,
@@ -2080,6 +2081,20 @@ function Fixture() {
                 </svg>
               }
             />
+          )),
+        )}
+      </section>
+      <section aria-label="LinkButton states">
+        {componentManifest.components.LinkButton.variants.flatMap((variant) =>
+          componentManifest.components.LinkButton.sizes.map((size) => (
+            <LinkButton
+              key={`${variant}-${size}`}
+              href={`#link-${variant}-${size}`}
+              variant={variant}
+              size={size}
+            >
+              {`link ${variant} ${size}`}
+            </LinkButton>
           )),
         )}
       </section>

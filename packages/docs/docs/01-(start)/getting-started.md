@@ -92,6 +92,12 @@ UI コンポーネントは用途別に[コンポーネント一覧](/components
 <IconButton icon={<CloseIcon />} label="閉じる" variant="ghost" />;
 ```
 
+ほかのページへ移動する操作には、Button ではなく `LinkButton` を使います。見た目は Button と同じで、ネイティブのリンクを描画します。`href` と表示される文字が必須で、`type`・`disabled` などの Button 専用の Props は型で拒否されます。`target="_blank"` のときは `rel` に `noopener` が付きます。
+
+```tsx
+<LinkButton href="/signup">アカウントを作成</LinkButton>;
+```
+
 ラベル付きの 1 行入力欄では、文字列の `label` を必須にする `TextField` も使えます。ラベル・補足・エラーの関連付けは内部で生成され、`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid` は型で拒否されます。空でない `error` は入力欄を無効な値の状態にします。
 
 ```tsx

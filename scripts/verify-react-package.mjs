@@ -182,8 +182,52 @@ const expectedDiagnostics = [
     code: 'TS2322',
     message: /Property 'title' is missing/,
   },
+  {
+    name: 'LinkButton without href',
+    line: 37,
+    code: 'TS2322',
+    message: /Property 'href' is missing/,
+  },
+  {
+    name: 'LinkButton without children',
+    line: 38,
+    code: 'TS2322',
+    message: /Property 'children' is missing/,
+  },
+  ...[
+    ['type', 39],
+    ['disabled', 40],
+    ['aria-disabled', 41],
+    ['formAction', 42],
+    ['name', 43],
+    ['value', 44],
+    ['role', 45],
+  ].map(([prop, line]) => ({
+    name: `LinkButton ${prop}`,
+    line,
+    code: 'TS2322',
+    message: /is not assignable to type '(?:undefined|never)'/,
+  })),
+  {
+    name: 'LinkButton spread with button Props',
+    line: 47,
+    code: 'TS2322',
+    message: /is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'LinkButton spread without href',
+    line: 49,
+    code: 'TS2741',
+    message: /Property 'href' is missing/,
+  },
+  {
+    name: 'LinkButton wrapper disabled',
+    line: 51,
+    code: 'TS2322',
+    message: /is not assignable to type '(?:undefined|never)'/,
+  },
 ];
-const negativeSource = `import { ConfirmDialog, IconButton, TextField, type ConfirmDialogProps, type IconButtonProps, type TextFieldProps } from '@utakata-ui/react';
+const negativeSource = `import { ConfirmDialog, IconButton, LinkButton, TextField, type ConfirmDialogProps, type IconButtonProps, type LinkButtonProps, type TextFieldProps } from '@utakata-ui/react';
 const icon = <svg />;
 export const noLabel: IconButtonProps = { icon };
 export const noIcon: IconButtonProps = { label: 'Save' };
@@ -219,6 +263,21 @@ export const confirmAriaLabel: ConfirmDialogProps = { ...text, trigger, 'aria-la
 export const confirmLabelledBy: ConfirmDialogProps = { ...text, trigger, 'aria-labelledby': 'x' };
 const confirmSpreadProps = { trigger, description: 'd', confirmLabel: 'c', cancelLabel: 'x', errorMessage: 'e', onConfirm: () => {} };
 export const confirmSpread = <ConfirmDialog {...confirmSpreadProps} />;
+export const linkNoHref: LinkButtonProps = { children: 'Docs' };
+export const linkNoChildren: LinkButtonProps = { href: '/docs' };
+export const linkType: LinkButtonProps = { href: '/', children: 'Home', type: 'submit' };
+export const linkDisabled: LinkButtonProps = { href: '/', children: 'Home', disabled: true };
+export const linkAriaDisabled: LinkButtonProps = { href: '/', children: 'Home', 'aria-disabled': true };
+export const linkFormAction: LinkButtonProps = { href: '/', children: 'Home', formAction: '/save' };
+export const linkName: LinkButtonProps = { href: '/', children: 'Home', name: 'go' };
+export const linkValue: LinkButtonProps = { href: '/', children: 'Home', value: 'go' };
+export const linkRole: LinkButtonProps = { href: '/', children: 'Home', role: 'button' };
+const linkButtonProps = { type: 'button' as const, disabled: true };
+export const linkSpreadButton = <LinkButton href="/" {...linkButtonProps}>Home</LinkButton>;
+const linkNoHrefProps = { children: 'Home' };
+export const linkSpreadNoHref = <LinkButton {...linkNoHrefProps} />;
+function LinkWrapper(props: LinkButtonProps) { return <LinkButton {...props} />; }
+export const linkWrapped = <LinkWrapper href="/" disabled>Home</LinkWrapper>;
 `;
 function verifyExpectedDiagnostics() {
   writeFileSync(join(directory, 'negative.tsx'), negativeSource);
@@ -497,7 +556,7 @@ try {
   writeFileSync(
     join(directory, 'consumer.tsx'),
     `import { type ComponentProps, createRef } from 'react';
-import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ConfirmDialog, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, TextField, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ConfirmDialogProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type TextFieldProps, type TextFieldType, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
+import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ConfirmDialog, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, LinkButton, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, TextField, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ConfirmDialogProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type LinkButtonProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type TextFieldProps, type TextFieldType, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 export const view = <><Button>Save</Button><Field.Root><Field.Label>Email</Field.Label><Field.Control /></Field.Root><Dialog.Root><Dialog.Trigger>Open</Dialog.Trigger></Dialog.Root></>;
 export const manifest = componentManifest;
@@ -1467,6 +1526,13 @@ function ConfirmDialogWrapper(props: ConfirmDialogProps) { return <ConfirmDialog
 export const wrappedConfirmDialog = <ConfirmDialogWrapper trigger={<Button>Discard</Button>} defaultOpen title="Discard draft?" description="Unsaved text is lost." cancelLabel="Keep editing" confirmLabel="Discard" errorMessage="Could not discard." onConfirm={() => {}} />;
 // @ts-expect-error A wrapper preserves the required title.
 export const wrappedConfirmDialogInvalid = <ConfirmDialogWrapper trigger={<Button>Discard</Button>} description="Unsaved text is lost." cancelLabel="Keep editing" confirmLabel="Discard" errorMessage="Could not discard." onConfirm={() => {}} />;
+export const linkButtonProps: LinkButtonProps = { href: '/docs', children: 'Read the docs', variant: 'outline', size: 'sm', w: '100%' };
+export const linkButton = <LinkButton {...linkButtonProps} />;
+export const externalLinkButton = <LinkButton href="https://example.com" target="_blank" rel="noreferrer" download onClick={() => {}}>Example (new tab)</LinkButton>;
+export const routedLinkButton = <LinkButton href="/settings" render={(props) => <a {...props} data-router="" />}>Settings</LinkButton>;
+export const elementLinkButton = <LinkButton href="/settings" render={<a data-router="" />}>Settings</LinkButton>;
+function LinkButtonWrapper(props: LinkButtonProps) { return <LinkButton {...props} />; }
+export const wrappedLinkButton = <LinkButtonWrapper href="/" variant="link">Home</LinkButtonWrapper>;
 `,
   );
   run(process.execPath, [
@@ -1555,12 +1621,38 @@ export const wrappedConfirmDialogInvalid = <ConfirmDialogWrapper trigger={<Butto
       writeFileSync(textFieldDeclaration, textFieldOriginal);
     }
   }
+  // The same control for LinkButton: an optional href and an accepted
+  // disabled Prop must each be caught by their own negative fixtures.
+  const linkButtonDeclaration = join(
+    packageDirectory,
+    'dist/components/LinkButton.d.ts',
+  );
+  const linkButtonOriginal = readFileSync(linkButtonDeclaration, 'utf8');
+  for (const [pattern, weakened, expected] of [
+    [/\bhref: string;/, 'href?: string;', /LinkButton without href/],
+    [/\bdisabled\?: never;/, 'disabled?: boolean;', /LinkButton disabled/],
+  ]) {
+    assert.match(linkButtonOriginal, pattern);
+    writeFileSync(
+      linkButtonDeclaration,
+      linkButtonOriginal.replace(pattern, weakened),
+    );
+    try {
+      assert.throws(
+        verifyExpectedDiagnostics,
+        expected,
+        `A weakened LinkButton contract must be detected: ${weakened}`,
+      );
+    } finally {
+      writeFileSync(linkButtonDeclaration, linkButtonOriginal);
+    }
+  }
   writeFileSync(
     join(directory, 'consumer.mjs'),
     `import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, Carousel, ConfirmDialog, TextField } from '@utakata-ui/react';
+import { Button, Carousel, ConfirmDialog, LinkButton, TextField } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 assert.ok(componentManifest);
 assert.ok(componentManifest.components.Button.verificationStates.includes('disabled'));
@@ -1587,6 +1679,12 @@ const confirm = renderToStaticMarkup(createElement(ConfirmDialog, {
   title: 'Delete file?', description: 'This cannot be undone.', cancelLabel: 'Cancel', confirmLabel: 'Delete', errorMessage: 'Failed.', onConfirm: () => {},
 }));
 assert.match(confirm, /<button[^>]*>Delete file/);
+const link = renderToStaticMarkup(createElement(LinkButton, { href: '/docs', target: '_blank', rel: 'noreferrer' }, 'Docs (new tab)'));
+assert.match(link, /^<a /);
+assert.ok(link.includes('href="/docs"'));
+assert.match(link, /rel="noreferrer noopener"/);
+assert.match(link, /class="ui-button ui-button--solid ui-button--md ui-link-button/);
+assert.doesNotMatch(link, /type=|disabled|role=/);
 assert.ok(import.meta.resolve('@utakata-ui/react/styles.css').endsWith('.css'));
 `,
   );
