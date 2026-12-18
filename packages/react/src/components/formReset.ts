@@ -38,16 +38,14 @@ export function useFormResetKey(inputRef: Ref<HTMLInputElement> | undefined) {
       } else if (inputRef) inputRef.current = input;
       const form = input?.form;
       if (!form) return;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      // The reset event fires before the form restores its controls.
-      const onReset = (event: Event) => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          timer = undefined;
+      // The reset event fires before the form restores its controls. Each
+      // reset is checked on its own, so a later canceled reset never drops
+      // an earlier one that went through.
+      const onReset = (event: Event) =>
+        setTimeout(() => {
           // Ancestor/React reset handlers run after this native listener.
           if (!event.defaultPrevented) setKey((value) => value + 1);
         }, 0);
-      };
       form.addEventListener('reset', onReset);
       // A pending reset is kept when the ref is only re-attached (for example
       // an inline inputRef re-created by a render from an onReset handler);

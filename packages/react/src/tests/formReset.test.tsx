@@ -109,6 +109,23 @@ describe.each(controls)('$name inputRef lifecycle', (control) => {
     expect(probe.nulls).toBe(0);
   });
 
+  it('keeps a completed reset when a later reset in the same task is canceled', async () => {
+    const formRef = createRef<HTMLFormElement>();
+    render(control.render(createRef<HTMLInputElement>(), formRef));
+    control.toggle();
+    expect(control.checked()).toBe('true');
+    const form = formRef.current;
+    if (!form) throw new Error('form missing');
+    act(() => {
+      form.reset();
+      const cancel = (event: Event) => event.preventDefault();
+      form.addEventListener('reset', cancel, { once: true });
+      form.reset();
+    });
+    await settle();
+    expect(control.checked()).toBe('false');
+  });
+
   it('cleans up once when the ref is replaced', () => {
     const first = cleanupProbe();
     const second = cleanupProbe();
