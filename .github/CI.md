@@ -437,6 +437,23 @@ use server, still use the default logger. Public library files are emitted by
 tsc without bundling; packed consumer verification checks that every source client
 boundary is present in its shipped JS. No directive is removed from the package.
 
+## Automatic issue labels
+
+Issue forms set their category label at submission. **Label new issues** also
+reads the title of newly opened issues, including those created without a form.
+It matches these prefixes case-insensitively:
+
+| Title prefix      | Label           |
+| ----------------- | --------------- |
+| `[Bug]`           | `bug`           |
+| `[Feature]`       | `enhancement`   |
+| `[Docs]`          | `documentation` |
+| `[Accessibility]` | `accessibility` |
+
+The workflow adds the matching label while preserving existing labels. Issues
+without a matching prefix stay available for manual triage. The workflow uses
+the built-in token with `issues: write` and runs from the default branch.
+
 ## Automatic PR branch updates
 
 Update PR branches runs on pushes to `main` and can be dispatched manually

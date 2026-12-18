@@ -1,0 +1,19 @@
+name: アクセシビリティの問題
+description: キーボード、支援技術、表示設定などで操作や情報取得に支障がある場合はこちら
+title: "[Accessibility] "
+labels: [accessibility]
+body:
+  - type: textarea
+    id: barrier
+    attributes:
+      label: 再現手順と利用上の支障
+      description: 対象のコンポーネントを挙げ、操作手順、実際の結果、期待する結果を書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 発生環境
+      description: Utakata UI のバージョンと、関連する OS、ブラウザー、支援技術、入力方法や表示設定を書いてください。
+    validations:
+      required: true
