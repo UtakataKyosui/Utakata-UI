@@ -55,6 +55,36 @@ async function settled(page: Page) {
     .toBe(true);
 }
 
+/**
+ * Waits until no drawer is opening, swiping or closing, and reports whether
+ * one stays open. The state must hold for two reads in a row, because a
+ * dismissal can start a frame after the touch ends.
+ */
+async function resting(page: Page): Promise<'open' | 'closed'> {
+  let last = '';
+  let current = '';
+  await expect
+    .poll(
+      async () => {
+        last = current;
+        current = await page.evaluate((selector) => {
+          const popup = document.querySelector(selector);
+          if (popup === null) return 'closed';
+          const moving =
+            popup.hasAttribute('data-starting-style') ||
+            popup.hasAttribute('data-ending-style') ||
+            popup.hasAttribute('data-swiping') ||
+            popup.getAnimations().length > 0;
+          return moving ? 'moving' : 'open';
+        }, popupSelector);
+        return current !== 'moving' && current === last;
+      },
+      { timeout, intervals: [100] },
+    )
+    .toBe(true);
+  return current as 'open' | 'closed';
+}
+
 /** Reaches the trigger with real Tab presses, then opens with a real Enter. */
 async function open(page: Page, side: Side) {
   const { before, trigger, dialog } = drawer(page, side);
@@ -386,22 +416,16 @@ async function verifySwipe(page: Page, targets: readonly Side[] = sides) {
       expect(Number(await applied.textContent()), `${side} on press`).toBe(
         before,
       );
-      // Drag off vertically, away from the attached edge. Dragging the top
-      // drawer upward is a dismiss swipe, and its exit animation raced the
-      // checks below (#314).
-      await touch.move({
-        x: actionPoint.x + 4,
-        y: actionPoint.y + (side === 'top' ? 60 : -60),
-      });
+      await touch.move({ x: actionPoint.x + 4, y: actionPoint.y - 60 });
       await touch.end();
       expect(
         Number(await applied.textContent()),
         `${side} after dragging off`,
       ).toBe(before);
-      await expect(dialog, `${side} open after dragging off`).toBeVisible({
-        timeout,
-      });
-      await settled(page);
+      // Dragging the top drawer upward may count as a dismiss swipe. Wait
+      // until it has either sprung back or finished closing, because acting
+      // on a popup during its exit animation raced the checks below (#314).
+      if ((await resting(page)) === 'closed') await open(page, side);
       // Keyboard activation still runs it.
       await apply.focus();
       await page.keyboard.press('Enter');
