@@ -11,8 +11,6 @@
     "type:BadgeVariant",
     "type:ButtonGroupOrientation",
     "type:CalendarLabels",
-    "type:CheckboxIndicatorProps",
-    "type:CheckboxRootProps",
     "type:DatePickerLabels",
     "type:DatePickerProps",
     "type:InputOTPSeparatorProps",
@@ -23,13 +21,10 @@
     "type:NativeSelectSize",
     "type:SkeletonShape",
     "type:SpinnerSize",
-    "type:SwitchRootProps",
-    "type:SwitchThumbProps",
     "type:TextareaProps",
     "type:TextareaSize",
     "type:TooltipPopupProps",
     "value:AlertDialog",
-    "value:Checkbox",
     "value:Combobox",
     "value:Command",
     "value:DatePicker",
@@ -37,7 +32,6 @@
     "value:Popover",
     "value:Select",
     "value:Slider",
-    "value:Switch",
     "value:Tooltip"
   ]
 }
