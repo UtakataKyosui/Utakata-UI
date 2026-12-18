@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "exitCodes": {
+    "complete": 0,
+    "partial": 1,
+    "error": 1,
+    "invalidArguments": 2
+  },
+  "requiredKeys": {
+    "": [
+      "schemaVersion",
+      "status",
+      "project",
+      "mode",
+      "npm",
+      "source",
+      "references",
+      "diagnostics"
+    ],
+    "project": ["requestedCwd", "root", "packageJsonPath"],
+    "npm": [
+      "declarations",
+      "resolvedVersion",
+      "packageRoot",
+      "packageRealPath",
+      "entryPath",
+      "typesPath",
+      "manifestPath",
+      "resolutionStatus"
+    ],
+    "npm.declarations[]": ["field", "range"],
+    "source": [
+      "configPath",
+      "configStatus",
+      "registry",
+      "configuredDirectory",
+      "directoryStatus",
+      "files",
+      "originVersion",
+      "revision",
+      "localChanges"
+    ],
+    "references": ["npm", "source", "public", "order"],
+    "references.npm": ["manifest", "types", "entry"],
+    "references.source": ["directory", "files"],
+    "references.public": ["docs", "mcp", "versionMatch"],
+    "diagnostics[]": ["code", "severity", "source", "message", "nextAction"]
+  },
+  "enums": {
+    "status": ["complete", "partial", "error"],
+    "mode": ["npm", "source", "mixed", "none", "unknown"],
+    "npm.resolutionStatus": ["resolved", "not-resolved", "error"],
+    "npm.declarations[].field": [
+      "dependencies",
+      "devDependencies",
+      "peerDependencies",
+      "optionalDependencies"
+    ],
+    "source.configStatus": [
+      "absent",
+      "valid",
+      "invalid",
+      "unsupported",
+      "unreadable"
+    ],
+    "source.directoryStatus": [
+      "unknown",
+      "present",
+      "empty",
+      "missing",
+      "unscanned"
+    ],
+    "source.localChanges": ["unknown", "modified", "unchanged"],
+    "references.order[]": ["npm", "source", "per-import", "public"],
+    "diagnostics[].severity": ["info", "warning", "error"],
+    "diagnostics[].code": [
+      "PACKAGE_DECLARED_NOT_RESOLVED",
+      "PACKAGE_RESOLVED_UNDECLARED",
+      "MANIFEST_UNAVAILABLE",
+      "CONFIG_INVALID",
+      "SOURCE_MISSING",
+      "SOURCE_PROVENANCE_UNKNOWN",
+      "MIXED_INSTALLATION",
+      "REFERENCE_VERSION_UNKNOWN",
+      "PROJECT_UNREADABLE",
+      "UNSUPPORTED_SCHEMA"
+    ]
+  }
+}
