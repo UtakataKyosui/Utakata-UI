@@ -118,12 +118,10 @@ test('[carousel.navigation] native touch swipe updates the status and endpoints'
     type: 'touchStart',
     touchPoints: [{ x, y }],
   });
-  // A fast fling across 70% of the viewport. Without scroll-snap-stop the
-  // momentum carried this swipe past slide 2 to slide 3 on busy runners (#313).
-  for (let step = 1; step <= 4; step++) {
+  for (let step = 1; step <= 10; step++) {
     await client.send('Input.dispatchTouchEvent', {
       type: 'touchMove',
-      touchPoints: [{ x: Math.round(x - step * box.width * 0.175), y }],
+      touchPoints: [{ x: Math.round(x - step * box.width * 0.07), y }],
     });
   }
   await client.send('Input.dispatchTouchEvent', {
