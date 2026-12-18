@@ -208,9 +208,31 @@ try {
   await assert.rejects(readFile(join(cwd, 'components.json')), {
     code: 'ENOENT',
   });
+  const infoSchema = JSON.parse(
+    await readFile(
+      join(cwd, 'node_modules/@utakata-ui/cli/info.schema.json'),
+      'utf8',
+    ),
+  );
+  const infoRun = spawnSync(
+    process.execPath,
+    [cli, 'info', '--json', '--cwd', cwd],
+    { cwd, encoding: 'utf8', timeout: 30_000 },
+  );
+  assert.equal(infoRun.status, 0, infoRun.stderr);
+  const infoReport = JSON.parse(infoRun.stdout);
+  assert.deepEqual(Object.keys(infoReport), infoSchema.required);
+  assert.equal(
+    infoReport.schemaVersion,
+    infoSchema.properties.schemaVersion.const,
+  );
+  assert.equal(infoReport.mode, 'source');
+  assert.ok(
+    infoReport.source.files.some((file) => file.endsWith('Button.tsx')),
+  );
   await verifyHTTP(cwd, registry, metadata.version);
   console.log(
-    'Packed CLI: package-name execution, init, saved defaults, list, dry-run, source installation, repeat installation, HTTP download and a11y exit codes passed.',
+    'Packed CLI: package-name execution, init, saved defaults, list, dry-run, source installation, repeat installation, info JSON with its shipped schema, HTTP download and a11y exit codes passed.',
   );
 } finally {
   await rm(cwd, { recursive: true, force: true });
