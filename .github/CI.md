@@ -392,6 +392,16 @@ Output tests retain the actual reader transcript, reader/browser/OS versions,
 commit and source fingerprint. WebKit is not Safari; no iOS or comprehension
 claim follows. The broad residual manual rules remain unverified.
 
+Output assertions read every phrase the reader spoke for the key press under
+test, not only the last one. VoiceOver often follows the name and role with a
+usage hint ("You are currently on a text field..."), so the last phrase alone
+missed the announcement (#312). Known runner-side failures that the tests do
+not hide or retry: VoiceOver failing to start (`osascript` ETIMEDOUT), NVDA
+unable to focus the Firefox window from `navigateToWebContent` (another window
+such as Performance Options in front), and Firefox hanging while the page closes
+in `afterEach`. Each one fails the job; rerun the job and record the run ID in
+#210 (NVDA) or #312 (VoiceOver).
+
 Local extension verification: WebKit light/dark foundation and negative controls
 passed (34 cases). Firefox could not launch its temporary profile on this Mac;
 Firefox behavior and the OS screen reader jobs remain unverified until executed
