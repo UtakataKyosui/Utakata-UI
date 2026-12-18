@@ -23,6 +23,7 @@ export const categories = [
     components: [
       'Field',
       'Input',
+      'TextField',
       'InputGroup',
       'DatePicker',
       'Textarea',
