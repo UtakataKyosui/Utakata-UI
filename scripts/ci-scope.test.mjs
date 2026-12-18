@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fingerprints, manifestChanges } from './ci-evidence.mjs';
+import { inputGates, requiredJobs } from './ci-policy.mjs';
 import {
   browserPlan,
   selectScope,
@@ -246,6 +247,8 @@ test('dependencies, shared configuration, unknown code and unverified bases use 
     'packages/react/src/tests/test-setup.ts',
     '.markuplintrc.json',
     '.github/workflows/quality.yml',
+    '.github/workflows/new-workflow.yml',
+    'scripts/ci-policy.mjs',
     'scripts/ci-scope.mjs',
     'new-tool.mjs',
   ]) {
@@ -253,6 +256,36 @@ test('dependencies, shared configuration, unknown code and unverified bases use 
     assert.ok(Object.values(scope).every(Boolean), file);
   }
   assert.ok(Object.values(selectScope([], true)).every(Boolean));
+});
+
+test('GitHub templates and label automation select static checks only', () => {
+  const files = [
+    '.github/ISSUE_TEMPLATE/accessibility.yml',
+    '.github/ISSUE_TEMPLATE/config.yml',
+    '.github/pull_request_template.md',
+    '.github/workflows/actions.lock',
+    '.github/workflows/label-issues.yml',
+    '.github/workflows/label-pull-requests.yml',
+    '.github/CI.md',
+  ];
+  const checksOnly = {
+    checks: true,
+    unit: false,
+    build: false,
+    docs: false,
+    browser: false,
+  };
+  for (const file of files) {
+    const scope = selectScope([file]);
+    assert.equal(scope.full, false, file);
+    assert.deepEqual(requiredJobs(scope), checksOnly, file);
+    assert.equal(inputGates(file).includes('browser'), false, file);
+  }
+  assert.deepEqual(requiredJobs(selectScope(files)), checksOnly);
+  assert.equal(browserPlan(selectScope(files).browser, {}).browser_plan, '[]');
+  assert.equal(selectScope(files, true).browser, true);
+  const mixed = selectScope([...files, 'packages/react/src/styles/styles.css']);
+  assert.equal(mixed.browser, true);
 });
 
 test('multi-commit/deletion/rename path lists preserve all affected areas', () => {

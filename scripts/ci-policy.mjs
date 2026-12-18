@@ -13,7 +13,7 @@ const flags = [
 ];
 const rules = [
   [
-    /(^|\/)package\.json$|^(pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.json|biome\.json|vitest\.config\.ts|vite\.config\.ts|\.markuplintrc\.json|\.fallowrc\.json|\.github\/workflows\/(quality|browser|release)\.yml)$|(^|\/)test-setup\.[cm]?[jt]s$|^scripts\/(ci-scope|ci-policy|ci-evidence|lint-markup|prior-verification|verified-runs)/,
+    /(^|\/)package\.json$|^(pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.json|biome\.json|vitest\.config\.ts|vite\.config\.ts|\.markuplintrc\.json|\.fallowrc\.json)$|(^|\/)test-setup\.[cm]?[jt]s$|^scripts\/(ci-scope|ci-policy|ci-evidence|lint-markup|prior-verification|verified-runs)/,
     ['full'],
   ],
   [
@@ -48,10 +48,7 @@ const rules = [
     ['react', 'tests', 'fallow'],
   ],
   [/^scripts\/accessibility-lint\.test\.mjs$/, ['markup', 'fallow']],
-  [
-    /\.(md|txt)$|^\.github\/workflows\/(actions\.lock|verify-lockfile\.yml|release\.yml)$|^\.gitignore$/,
-    [],
-  ],
+  [/\.(md|txt)$|^\.github\/ISSUE_TEMPLATE\/[^/]+\.ya?ml$|^\.gitignore$/, []],
 ];
 
 export const evidenceGates = ['checks', 'unit', 'build', 'docs', 'browser'];
@@ -93,6 +90,12 @@ export function selectScope(
 }
 
 function fileScope(file, versionOnly, filesOnly) {
+  if (
+    /^\.github\/workflows\/(actions\.lock|label-(issues|pull-requests)\.yml)$/.test(
+      file,
+    )
+  )
+    return [];
   if (file.startsWith('.github/workflows/')) return ['full'];
   if (filesOnly.has(file) && file === 'packages/react/package.json')
     return ['react'];
