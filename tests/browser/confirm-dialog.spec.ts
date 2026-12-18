@@ -72,13 +72,24 @@ async function verifyContainment(page: Page) {
 }
 
 async function verifyDismissal(page: Page) {
-  const { dialog, trigger, confirm, pending, alert, attempts, removals } =
-    confirmDialog(page);
+  const {
+    dialog,
+    trigger,
+    cancel,
+    confirm,
+    pending,
+    alert,
+    attempts,
+    removals,
+  } = confirmDialog(page);
   await open(page);
   // A pointer press outside the popup does not close it.
   await page.mouse.click(2, 2);
   await expect(dialog).toBeVisible();
-  // Cancel (focused first) closes without confirming and restores focus.
+  // Chromium moves focus off Cancel when the backdrop is pressed, as in the
+  // AlertDialog test, so focus Cancel again before activating it by keyboard.
+  // Cancel closes without confirming and restores focus.
+  await cancel.focus();
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveCount(0, { timeout });
   await expect(trigger).toBeFocused({ timeout });
