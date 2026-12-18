@@ -5,12 +5,9 @@
     "type:NativeSelectSize",
     "type:SkeletonShape",
     "type:SpinnerSize",
-    "type:TooltipPopupProps",
     "value:Combobox",
     "value:Command",
-    "value:Popover",
     "value:Select",
-    "value:Slider",
-    "value:Tooltip"
+    "value:Slider"
   ]
 }
