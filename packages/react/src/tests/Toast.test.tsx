@@ -106,6 +106,22 @@ describe('Toast', () => {
     expect(toast.querySelector('.ui-toast__content')).toHaveClass('c');
   });
 
+  it("names the Viewport with Base UI's default until a localized aria-label is given", () => {
+    const { rerender } = render(
+      <Toast.Provider>
+        <Toast.Viewport />
+      </Toast.Provider>,
+    );
+    expect(screen.getByRole('region', { name: 'Notifications' })).toBeVisible();
+    rerender(
+      <Toast.Provider>
+        <Toast.Viewport aria-label="通知" />
+      </Toast.Provider>,
+    );
+    expect(screen.getByRole('region', { name: '通知' })).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Notifications' })).toBeNull();
+  });
+
   it('defaults to a 5000 ms timeout', async () => {
     vi.useFakeTimers();
     try {
