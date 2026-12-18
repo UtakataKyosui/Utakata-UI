@@ -158,8 +158,13 @@ try {
   const initializedPackage = JSON.parse(
     await readFile(join(cwd, 'package.json'), 'utf8'),
   );
-  assert.equal(initializedPackage.dependencies['lism-css'], '^1.1.0');
-  assert.equal(initializedPackage.dependencies['@base-ui/react'], '^1.9.0');
+  // npm saves the version it resolved, so a newer release in the same major
+  // (for example ^1.10.0 for a ^1.9.0 request) is still a correct install.
+  assertCaretAtLeast(initializedPackage.dependencies['lism-css'], '1.1.0');
+  assertCaretAtLeast(
+    initializedPackage.dependencies['@base-ui/react'],
+    '1.9.0',
+  );
   assert.ok(
     (await readFile(join(cwd, 'node_modules/lism-css/package.json'))).length >
       0,
@@ -236,4 +241,16 @@ try {
   );
 } finally {
   await rm(cwd, { recursive: true, force: true });
+}
+
+function assertCaretAtLeast(actual, minimum) {
+  const parse = (version) => version.split('.').map(Number);
+  assert.match(actual, /^\^\d+\.\d+\.\d+$/);
+  const [major, minor, patch] = parse(actual.slice(1));
+  const [minMajor, minMinor, minPatch] = parse(minimum);
+  assert.equal(major, minMajor, `${actual} must stay on major ${minMajor}`);
+  assert.ok(
+    minor > minMinor || (minor === minMinor && patch >= minPatch),
+    `${actual} must be at least ^${minimum}`,
+  );
 }
