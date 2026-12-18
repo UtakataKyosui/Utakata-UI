@@ -52,6 +52,21 @@ export function ProfileForm() {
 
 Each page in the [component list](/en/components) lists the Props a component accepts, how its parts are composed and the names to import.
 
+### Import components and hooks separately [#subpaths]
+
+Components and public hooks can also be imported from entries for each purpose. Imports from `@utakata-ui/react` keep working as before.
+
+```tsx
+import { Button, Toast } from '@utakata-ui/react/components';
+import { useToastManager } from '@utakata-ui/react/hooks';
+```
+
+- `@utakata-ui/react/components` exports the components, their parts, types such as Props, and the Lism CSS layout components. It does not export hooks.
+- `@utakata-ui/react/hooks` exports `useToastManager` and `useSidebar`. When you import only hooks, the component code is not bundled.
+- Every entry exports the same declarations. Call `useToastManager` inside `Toast.Provider` and `useSidebar` inside `Sidebar.Provider`. Mixing entries still shares the provider state.
+- Import `componentManifest`, the quality rules and `matchRequest` from `@utakata-ui/react` (the manifest is also available from `@utakata-ui/react/manifest`).
+- Use `moduleResolution: "Bundler"` to resolve the types. Internal files that the package `exports` field does not list cannot be imported.
+
 ## 4. Give the specification to your agent [#agents]
 
 Utakata UI is designed for Agent Coding, where you build interfaces together with AI agents. Let your agent look up the public API and accessibility requirements through [MCP](/en/mcp) and implement according to the component specification.

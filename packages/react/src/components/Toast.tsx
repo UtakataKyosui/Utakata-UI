@@ -246,5 +246,4 @@ export const Toast = {
   Close,
 };
 
-/** Adds, updates and closes toasts rendered under the nearest Toast.Provider. */
-export const useToastManager = BaseToast.useToastManager;
+export { useToastManager } from './toastManager.js';
