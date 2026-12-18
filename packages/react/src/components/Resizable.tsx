@@ -150,6 +150,7 @@ function mergeRefs<T>(...refs: (Ref<T> | undefined)[]) {
   };
 }
 
+/** Container that owns the layout; sizes are percentages shared by its Panels. */
 const Group = withLism(
   forwardRef<HTMLDivElement, ResizableGroupProps>(function ResizableGroup(
     {
@@ -250,6 +251,7 @@ const Group = withLism(
   }),
 );
 
+/** One resizable region, identified by `panelId`; size is set through `--ui-resizable-panel-size`. */
 const Panel = withLism(
   forwardRef<HTMLDivElement, ResizablePanelProps>(function ResizablePanel(
     {
@@ -421,6 +423,7 @@ function useSplitterEvents(
   };
 }
 
+/** Focusable `role="separator"` between two Panels; drag it or use the arrow keys, Home and End. */
 const Handle = withLism(
   forwardRef<HTMLDivElement, ResizableHandleProps>(function ResizableHandle(
     {
@@ -476,4 +479,31 @@ const Handle = withLism(
   }),
 );
 
+/**
+ * Resizable panel layout with keyboard-operable splitter handles.
+ *
+ * @remarks
+ * Compose `Group > Panel + Handle + Panel`. Every Handle sits directly between
+ * two Panels and needs `aria-label` or `aria-labelledby` (required by types);
+ * a development warning reports a Handle without neighbouring Panels. Handles
+ * resize with pointer drag and the arrow keys, Home and End (an APG window
+ * splitter without collapse). `panelId` values must be unique within a Group,
+ * which types cannot check. Sizes are uncontrolled percentages; persisting a
+ * layout, collapsible panels, pixel units, a single-pointer alternative where
+ * WCAG 2.5.7 applies, and not shrinking content below its needs are the
+ * consumer's responsibility.
+ *
+ * @example
+ * ```tsx
+ * <Resizable.Group orientation="horizontal" style={{ blockSize: 240 }}>
+ *   <Resizable.Panel panelId="nav" defaultSize={30} minSize={15} maxSize={50}>
+ *     Navigation
+ *   </Resizable.Panel>
+ *   <Resizable.Handle aria-label="Navigation width" />
+ *   <Resizable.Panel panelId="main" defaultSize={70}>
+ *     Content
+ *   </Resizable.Panel>
+ * </Resizable.Group>
+ * ```
+ */
 export const Resizable = { Group, Panel, Handle };
