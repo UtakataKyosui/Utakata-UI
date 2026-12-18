@@ -51,6 +51,7 @@ import {
   Table,
   Tabs,
   Textarea,
+  TextField,
   Toast,
   Toggle,
   ToggleGroup,
@@ -2103,6 +2104,31 @@ function Fixture() {
               <Input size={size} defaultValue="Invalid value" />
               <Field.Error match>Enter a valid contact value.</Field.Error>
             </Field.Root>
+          </div>
+        ))}
+      </section>
+      <section aria-label="TextField states">
+        {componentManifest.components.TextField.sizes.map((size) => (
+          <div key={size} className="fixture-inputs">
+            <TextField
+              size={size}
+              label={`Text field ${size}`}
+              type="email"
+              autoComplete="email"
+              description="Used only for receipts."
+            />
+            <TextField
+              size={size}
+              label={`Invalid text field ${size}`}
+              defaultValue="Invalid value"
+              error="Enter an address such as name@example.com."
+            />
+            <TextField
+              size={size}
+              label={`Disabled text field ${size}`}
+              disabled
+              defaultValue="Unavailable"
+            />
           </div>
         ))}
       </section>

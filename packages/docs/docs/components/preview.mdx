@@ -194,6 +194,14 @@ APIの詳細は[コンポーネント仕様](/components)を参照してくだ�
 
 <Component path="input" />
 
+## TextField [#textfield]
+
+詳しい使い方とAPIは[TextField](/components/textfield)を参照してください。
+
+ラベル付きの1行入力欄です。見えるラベルを`label`（文字列）で必ず渡します。`description`の補足と`error`のエラー文は入力欄に自動で関連付けられ、空でない`error`を渡すと入力欄が無効な値の状態になります。`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid`と、`value`と`defaultValue`の同時指定は型で拒否します。文言が適切かどうかは型では確認できないため、エラーには直し方を書いてください。複数行の入力やラベルを独自に組み立てる場合は`Field`と`Input`・`Textarea`を使います。
+
+<Component path="textfield" />
+
 ## Textarea [#textarea]
 
 詳しい使い方とAPIは[Textarea](/components/textarea)を参照してください。

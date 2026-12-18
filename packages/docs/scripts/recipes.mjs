@@ -120,6 +120,7 @@ export const pendingComponents = [
   'Table',
   'Tabs',
   'Textarea',
+  'TextField',
   'Toast',
   'Toggle',
   'ToggleGroup',

@@ -214,6 +214,16 @@ export const coverage = {
       invalid: 'input.visual-theme',
     },
   },
+  TextField: {
+    axes: { sizes: ['sm', 'md', 'lg'] },
+    selector: '.ui-text-field',
+    states: {
+      labelled: 'baseline.rendered-axe',
+      described: 'baseline.rendered-axe',
+      invalid: 'baseline.rendered-axe',
+      disabled: 'baseline.rendered-axe',
+    },
+  },
   Textarea: {
     axes: { sizes: ['sm', 'md', 'lg'] },
     selector: '.ui-textarea',
