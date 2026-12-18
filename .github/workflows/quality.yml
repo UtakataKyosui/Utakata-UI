@@ -273,6 +273,8 @@ jobs:
         run: node scripts/check-docs-compiler.mjs
       - name: Build React and Docs
         run: pnpm build:docs
+      - name: Verify packed release against Docs and MCP over local HTTP
+        run: pnpm test:delivery-routes
 
   browser-accessibility:
     needs: scope

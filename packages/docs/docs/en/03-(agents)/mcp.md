@@ -48,6 +48,7 @@ Every component page (the same in HTML, Markdown and the MCP `get_page` tool) op
 - If `version` differs from the version you installed, prefer the installed `@utakata-ui/react/manifest` and type declarations over the hosted docs.
 - The hosted site serves only the latest specification. For an earlier version, read the source at the commit of the release that published it.
 - When a page cannot be fetched or a search finds nothing, do not guess an API; check the installed types and manifest.
+- When the MCP endpoint cannot be reached, fetch the same content as Markdown by adding `.md` to a page URL; `/llms.txt` lists the pages. When neither is available, rely only on the installed types and manifest.
 - The manifest carries `package.name` and `package.version`. The existing `version` (format version) and `framework` are unchanged; these fields are additive.
 
 ## Check the version your app uses [#installed-version]
