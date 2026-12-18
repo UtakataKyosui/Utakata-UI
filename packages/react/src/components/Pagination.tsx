@@ -24,7 +24,11 @@ type AnchorProps = Omit<
   role?: never;
 };
 
-/** Defaults to aria-label="ページ送り"; aria-labelledby replaces it. */
+/**
+ * Defaults to aria-label="ページ送り"; aria-labelledby replaces it. The
+ * default name is Japanese; on a page in another language, pass `aria-label`
+ * or `aria-labelledby` in the page language.
+ */
 export type PaginationRootProps = WithLismProps<PaginationPartProps<'nav'>>;
 
 /**
@@ -60,7 +64,8 @@ export type PaginationDirectionProps = WithLismProps<
  *
  * @remarks
  * Takes no children or `role`. The visual "…" is hidden from assistive
- * technology and `label` is read instead; adapt it to the context.
+ * technology and `label` is read instead; adapt it to the context. The default
+ * is Japanese; on a page in another language, pass `label` in the page language.
  *
  * @defaultValue `label` is `"省略されたページ"`.
  */
@@ -170,7 +175,10 @@ function DirectionLink({
   );
 }
 
-/** Link to the previous page; text defaults to "前のページ". Use `disabled` on the first page. */
+/**
+ * Link to the previous page; text defaults to "前のページ" (Japanese, so pass
+ * children in the page language on other pages). Use `disabled` on the first page.
+ */
 const Previous = withLism(
   forwardRef<HTMLAnchorElement, PaginationDirectionProps>(
     function PaginationPrevious({ children = '前のページ', ...props }, ref) {
@@ -183,7 +191,10 @@ const Previous = withLism(
   ),
 );
 
-/** Link to the next page; text defaults to "次のページ". Use `disabled` on the last page. */
+/**
+ * Link to the next page; text defaults to "次のページ" (Japanese, so pass
+ * children in the page language on other pages). Use `disabled` on the last page.
+ */
 const Next = withLism(
   forwardRef<HTMLAnchorElement, PaginationDirectionProps>(
     function PaginationNext({ children = '次のページ', ...props }, ref) {

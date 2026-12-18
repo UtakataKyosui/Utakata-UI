@@ -69,6 +69,7 @@ export const spinnerManifest = {
   avoid: [
     'Do not pass an empty label; the type system cannot reject empty strings.',
     'Do not render a non-decorative Spinner inside a Button; it duplicates the name.',
+    'Do not keep the Japanese default label ("読み込み中") on a page in another language; pass label in the page language.',
   ],
   example: '<Button disabled><Spinner size="sm" decorative />保存中</Button>',
   accessibility:

@@ -136,6 +136,7 @@ export const sidebarManifest = {
     'Do not mark more than the current location with current, and do not rely on color to show the current page.',
     'Do not re-implement dialog focus, dismissal or the breakpoint behavior; Sidebar.Root reuses Sheet.',
     'Do not restore a persisted expanded state after first paint; persistence is the consumer responsibility.',
+    'Do not keep the Japanese default closeLabel ("閉じる") on a page in another language; pass closeLabel in the page language.',
   ],
   example:
     '<Sidebar.Provider><Sidebar.Root aria-label="Main"><Sidebar.Content><Sidebar.Group><Sidebar.GroupLabel>Project</Sidebar.GroupLabel><Sidebar.Menu><Sidebar.MenuItem><Sidebar.MenuButton href="/" current>Overview</Sidebar.MenuButton></Sidebar.MenuItem></Sidebar.Menu></Sidebar.Group></Sidebar.Content></Sidebar.Root><main><Sidebar.Trigger aria-label="Main menu" iconOnly>Menu</Sidebar.Trigger></main></Sidebar.Provider>',
