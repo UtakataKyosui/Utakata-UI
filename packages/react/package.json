@@ -32,6 +32,14 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./components": {
+      "types": "./dist/components.d.ts",
+      "import": "./dist/components.js"
+    },
+    "./hooks": {
+      "types": "./dist/hooks.d.ts",
+      "import": "./dist/hooks.js"
+    },
     "./styles.css": "./src/styles/styles.css",
     "./manifest": {
       "types": "./dist/metadata/manifest.d.ts",

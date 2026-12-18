@@ -22,6 +22,9 @@ import { Button, type ButtonProps } from './Button.js';
 import { withClassName } from './classNames.js';
 import { type WithLismProps, withLism } from './lism.js';
 import { Sheet } from './Sheet.js';
+import { SidebarContext, useSidebar } from './sidebarState.js';
+
+export { useSidebar } from './sidebarState.js';
 
 type PartProps<Tag extends keyof JSX.IntrinsicElements> = WithLismProps<
   Omit<ComponentPropsWithoutRef<Tag>, 'className'> & { className?: string }
@@ -29,33 +32,6 @@ type PartProps<Tag extends keyof JSX.IntrinsicElements> = WithLismProps<
 
 /** Narrow-viewport breakpoint in CSS pixels used when none is given. */
 export const sidebarMobileBreakpoint = 768;
-
-interface SidebarContextValue {
-  /** Desktop expansion, and whether the narrow-viewport sheet is open. */
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  /** True while the viewport is narrower than the breakpoint. */
-  isMobile: boolean;
-  /** Expanded (desktop) or open (narrow-viewport sheet) state of the sidebar. */
-  expanded: boolean;
-  toggle: () => void;
-  id: string;
-  triggerRef: { current: HTMLElement | null };
-}
-
-const SidebarContext = createContext<SidebarContextValue | null>(null);
-
-/**
- * Reads the sidebar state. `open` is the persistent (wide viewport) state,
- * `isMobile` tells whether the sheet is shown, and `expanded` is the state the
- * trigger currently controls.
- */
-export function useSidebar() {
-  const context = useContext(SidebarContext);
-  if (!context)
-    throw new Error('Sidebar parts must be used inside Sidebar.Provider.');
-  return context;
-}
 
 function useIsMobile(breakpoint: number) {
   const query = `(max-width: ${breakpoint - 0.02}px)`;

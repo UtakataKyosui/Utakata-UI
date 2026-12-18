@@ -99,7 +99,7 @@ ael.Component("react") {
 ael.Component("react_entry") {
     parent = ref.component("react")
     title = "Package entry point"
-    statement = "index.ts defines the public export surface; styling.ts re-exports Lism style types; request.ts provides RequestState and matchRequest."
+    statement = "index.ts defines the root public export surface; components.ts and hooks.ts define the @utakata-ui/react/components and @utakata-ui/react/hooks subpaths, re-exporting the same declarations as the root; styling.ts re-exports Lism style types; request.ts provides RequestState and matchRequest."
     satisfies = [ref.requirement("typed_request_feedback")]
     preserves = [ref.invariant("manifest_lists_public_components"), ref.invariant("jsdoc_baseline_only_shrinks")]
     uses = [
@@ -210,7 +210,13 @@ ael.Component("repo_tooling") {
 # ---------------------------------------------------------------------------
 
 impl.Bind(ref.component("react_entry")) {
-    owns = [impl.glob("packages/react/src/index.ts"), impl.glob("packages/react/src/styling.ts"), impl.glob("packages/react/src/request.ts")]
+    owns = [
+        impl.glob("packages/react/src/index.ts")
+        impl.glob("packages/react/src/components.ts")
+        impl.glob("packages/react/src/hooks.ts")
+        impl.glob("packages/react/src/styling.ts")
+        impl.glob("packages/react/src/request.ts")
+    ]
 }
 impl.Bind(ref.component("react_components")) {
     owns = [
@@ -220,6 +226,8 @@ impl.Bind(ref.component("react_components")) {
         impl.glob("packages/react/src/components/formReset.ts")
         impl.glob("packages/react/src/components/lism.tsx")
         impl.glob("packages/react/src/components/parts.ts")
+        impl.glob("packages/react/src/components/sidebarState.ts")
+        impl.glob("packages/react/src/components/toastManager.ts")
     ]
 }
 impl.Bind(ref.component("react_metadata")) { owns = [impl.glob("packages/react/src/metadata/**")] }

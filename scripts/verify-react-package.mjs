@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -124,6 +125,147 @@ function verifyExpectedDiagnostics() {
   );
 }
 
+// #195: `@utakata-ui/react/components` and `@utakata-ui/react/hooks` must
+// resolve through package exports to the same declarations as the root, with
+// hooks and components kept apart and no internal module exposed.
+const subpathTypesSource = `import { Button, Sidebar, Toast, type ButtonProps } from '@utakata-ui/react/components';
+import { useSidebar, useToastManager } from '@utakata-ui/react/hooks';
+import { Button as RootButton, useSidebar as rootUseSidebar, useToastManager as rootUseToastManager } from '@utakata-ui/react';
+// @ts-expect-error Hooks are not exported from the components entry.
+import { useToastManager as hookFromComponents } from '@utakata-ui/react/components';
+// @ts-expect-error Components are not exported from the hooks entry.
+import { Button as componentFromHooks } from '@utakata-ui/react/hooks';
+// @ts-expect-error The manifest stays on the root and the manifest entry.
+import { componentManifest as manifestFromComponents } from '@utakata-ui/react/components';
+// @ts-expect-error Internal modules are not part of the package exports.
+import { SidebarContext } from '@utakata-ui/react/components/sidebarState';
+void [hookFromComponents, componentFromHooks, manifestFromComponents, SidebarContext];
+export const sameButton: typeof RootButton = Button;
+export const sameToastManager: typeof rootUseToastManager = useToastManager;
+export const sameSidebar: typeof rootUseSidebar = useSidebar;
+export const buttonProps: ButtonProps = { variant: 'outline', children: 'Save' };
+function Notify() {
+  const manager = useToastManager();
+  return <Button onClick={() => manager.add({ title: 'Saved' })}>Save</Button>;
+}
+export const toasts = <Toast.Provider><Notify /></Toast.Provider>;
+function SidebarState() {
+  const { open, toggle, isMobile } = useSidebar();
+  const expanded: boolean = open && !isMobile;
+  return <Button onClick={toggle}>{expanded ? 'Hide' : 'Show'}</Button>;
+}
+export const sidebar = <Sidebar.Provider><SidebarState /></Sidebar.Provider>;
+function UnknownSidebarMember() {
+  // @ts-expect-error The sidebar state has no member outside its declared contract.
+  return useSidebar().collapsed;
+}
+void UnknownSidebarMember;
+`;
+function verifySubpathTypes() {
+  writeFileSync(join(directory, 'subpaths.tsx'), subpathTypesSource);
+  run(process.execPath, [
+    'node_modules/typescript/bin/tsc',
+    '--noEmit',
+    '--strict',
+    '--jsx',
+    'react-jsx',
+    '--module',
+    'ESNext',
+    '--moduleResolution',
+    'Bundler',
+    '--target',
+    'ES2022',
+    'subpaths.tsx',
+  ]);
+}
+const subpathRuntimeSource = `import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import * as root from '@utakata-ui/react';
+import * as components from '@utakata-ui/react/components';
+import * as hooks from '@utakata-ui/react/hooks';
+assert.deepEqual(Object.keys(hooks).sort(), ['useSidebar', 'useToastManager']);
+assert.deepEqual(Object.keys(components).filter((name) => /^use[A-Z]/.test(name)), []);
+for (const [name, value] of Object.entries(components)) assert.equal(value, root[name], name);
+for (const [name, value] of Object.entries(hooks)) assert.equal(value, root[name], name);
+assert.deepEqual(
+  Object.keys(root).sort(),
+  [...Object.keys(components), ...Object.keys(hooks), 'componentManifest', 'evaluateQuality', 'formatQualityReport', 'matchRequest', 'qualityRules'].sort(),
+);
+function Count() {
+  const { toasts } = hooks.useToastManager();
+  return createElement('output', null, 'toasts:' + toasts.length);
+}
+assert.match(renderToStaticMarkup(createElement(components.Toast.Provider, null, createElement(Count))), /toasts:0/);
+assert.match(renderToStaticMarkup(createElement(root.Toast.Provider, null, createElement(Count))), /toasts:0/);
+function SidebarState() {
+  return createElement('output', null, hooks.useSidebar().open ? 'sidebar:open' : 'sidebar:closed');
+}
+assert.match(renderToStaticMarkup(createElement(components.Sidebar.Provider, null, createElement(SidebarState))), /sidebar:open/);
+assert.throws(() => renderToStaticMarkup(createElement(SidebarState)), /Sidebar.Provider/);
+`;
+// A hook-only browser build must not bundle component parts. The control
+// build imports a component and must contain the marker, proving that the
+// check can fail.
+function verifyHookOnlyBuild() {
+  const marker = /ui-(?:button|sidebar|toast)\b/;
+  const build = (name, source) => {
+    const app = join(directory, name);
+    rmSync(app, { recursive: true, force: true });
+    mkdirSync(app, { recursive: true });
+    writeFileSync(
+      join(app, 'index.html'),
+      '<html lang="en"><head><title>Consumer</title></head><body><div id="root"></div><script type="module" src="./app.tsx"></script></body></html>',
+    );
+    writeFileSync(join(app, 'app.tsx'), source);
+    run(process.execPath, [
+      'node_modules/vite/bin/vite.js',
+      'build',
+      name,
+      '--config',
+      'vite.config.mjs',
+      '--outDir',
+      join(directory, `${name}-dist`),
+      '--emptyOutDir',
+    ]);
+    const assets = join(directory, `${name}-dist`, 'assets');
+    return readdirSync(assets)
+      .filter((file) => file.endsWith('.js'))
+      .map((file) => readFileSync(join(assets, file), 'utf8'))
+      .join('\n');
+  };
+  const hooksOnly = build(
+    'hooks-app',
+    `import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { useSidebar, useToastManager } from '@utakata-ui/react/hooks';
+function Count() {
+  const { toasts } = useToastManager();
+  return createElement('output', null, String(toasts.length) + String(typeof useSidebar));
+}
+createRoot(document.getElementById('root')!).render(createElement(Count));
+`,
+  );
+  assert.doesNotMatch(
+    hooksOnly,
+    marker,
+    'A hook-only import must not bundle component parts',
+  );
+  const control = build(
+    'components-app',
+    `import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Button } from '@utakata-ui/react/components';
+createRoot(document.getElementById('root')!).render(createElement(Button, null, 'Save'));
+`,
+  );
+  assert.match(
+    control,
+    marker,
+    'Control: a components import must bundle the component',
+  );
+}
+
 try {
   writeFileSync(
     join(directory, 'package.json'),
@@ -160,7 +302,7 @@ try {
   // tsc must preserve each client boundary in the archive consumed by Next/RSC.
   const sources = new URL('../packages/react/src/components/', import.meta.url);
   for (const file of readdirSync(sources).filter((name) =>
-    name.endsWith('.tsx'),
+    /\.tsx?$/.test(name),
   )) {
     const source = readFileSync(new URL(file, sources), 'utf8');
     if (/^['"]use client['"];/.test(source.trimStart())) {
@@ -168,7 +310,7 @@ try {
         join(
           packageDirectory,
           'dist/components',
-          file.replace(/\.tsx$/, '.js'),
+          file.replace(/\.tsx?$/, '.js'),
         ),
         'utf8',
       );
@@ -1252,6 +1394,10 @@ export default {
 `,
   );
   run(process.execPath, ['node_modules/vite/bin/vite.js', 'build']);
+  writeFileSync(join(directory, 'subpaths.mjs'), subpathRuntimeSource);
+  verifySubpathTypes();
+  run(process.execPath, ['subpaths.mjs']);
+  verifyHookOnlyBuild();
   // The published peer range includes React 18. Check the same full positive /
   // negative declaration fixture, SSR and production build against both major
   // versions, using exact versions rather than a floating latest type package.
@@ -1284,8 +1430,11 @@ export default {
   verifyExpectedDiagnostics();
   run(process.execPath, ['consumer.mjs']);
   run(process.execPath, ['node_modules/vite/bin/vite.js', 'build']);
+  verifySubpathTypes();
+  run(process.execPath, ['subpaths.mjs']);
+  verifyHookOnlyBuild();
   console.log(
-    'Packed declarations / SSR / CSS / manifest / Vite verified: TypeScript 5.9.3; React 18.3.1 + types 18.3.31; React 19.3.1 + types 19.3.0.',
+    'Packed declarations / SSR / CSS / manifest / components and hooks subpaths / Vite verified: TypeScript 5.9.3; React 18.3.1 + types 18.3.31; React 19.3.1 + types 19.3.0.',
   );
 } finally {
   rmSync(directory, { recursive: true, force: true });
