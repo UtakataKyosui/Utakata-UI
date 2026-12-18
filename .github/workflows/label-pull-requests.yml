@@ -1,0 +1,57 @@
+name: Label pull requests from closing issues
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions: {}
+
+jobs:
+  label:
+    if: github.event.pull_request.state == 'open' && github.base_ref == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: read
+      pull-requests: write
+    steps:
+      - name: Add labels from same-repository closing issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          # Ask GitHub to resolve closing keywords such as Closes and Fixes.
+          # The quoted variables belong to GraphQL and jq.
+          # shellcheck disable=SC2016
+          issue_numbers=$(gh api graphql --paginate --slurp \
+            -f owner="${GITHUB_REPOSITORY%/*}" -f repo="${GITHUB_REPOSITORY#*/}" -F number="$PR_NUMBER" \
+            -f query='
+              query($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequest(number: $number) {
+                    closingIssuesReferences(first: 100, after: $endCursor, excludeUserLinked: true) {
+                      nodes { number repository { nameWithOwner } }
+                      pageInfo { hasNextPage endCursor }
+                    }
+                  }
+                }
+              }' |
+            jq -r --arg repo "$GITHUB_REPOSITORY" '
+              [.[] | .data.repository.pullRequest.closingIssuesReferences.nodes[]
+                | select((.repository.nameWithOwner | ascii_downcase) == ($repo | ascii_downcase))
+                | .number] | unique[]
+            ')
+
+          if [[ -z "$issue_numbers" ]]; then
+            exit 0
+          fi
+
+          labels=$(while IFS= read -r issue_number; do
+            gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$issue_number/labels?per_page=100" || exit 1
+          done <<< "$issue_numbers" | jq -cs '{labels: ([.[][] | .name] | unique)}')
+
+          if jq -e '.labels | length > 0' <<< "$labels" >/dev/null; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" \
+              --input - <<< "$labels" >/dev/null
+          fi

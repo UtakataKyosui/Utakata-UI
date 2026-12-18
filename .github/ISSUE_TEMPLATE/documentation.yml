@@ -1,0 +1,19 @@
+name: ドキュメントの改善
+description: 説明や使用例の誤り、不足を報告する場合はこちら
+title: "[Docs] "
+labels: [documentation]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: 対象ページ
+      description: ページの URL またはファイルパスを書いてください。新規ページの提案なら掲載先を書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: 課題と改善案
+      description: 該当箇所と、何が誤っているか、またはどの情報が必要かを書いてください。
+    validations:
+      required: true

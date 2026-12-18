@@ -1,0 +1,19 @@
+name: 機能提案
+description: 新機能や既存機能の改善を提案する場合はこちら
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: ユースケースと課題
+      description: どのような場面で何を実現したいか、現在は何が難しいかを書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案する挙動
+      description: 利用者にとってどう動くとよいかを書いてください。使用例や検討した代替案があれば添えてください。
+    validations:
+      required: true

@@ -1,0 +1,26 @@
+name: 不具合報告
+description: コンポーネントやツールが期待どおりに動作しない場合はこちら
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 再現手順
+      description: 対象のコンポーネントや機能と、再現に必要な操作を書いてください。最小構成のコードや再現 URL があれば添えてください。
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 実際の挙動と期待する挙動
+      description: エラーメッセージや関連するログがあれば添えてください。
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 発生環境
+      description: Utakata UI のバージョンと、関連する React、ブラウザー、OS などのバージョンを書いてください。
+    validations:
+      required: true

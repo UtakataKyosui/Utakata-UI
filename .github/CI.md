@@ -102,6 +102,7 @@ because a component was not added.
 | Change                                                       | Required work                                                                                      |
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | Root README/accessibility policy                             | Changed-file Biome; agent checks if instructions changed                                           |
+| GitHub Issue/PR templates, label workflows and Actions lock  | Changed-file Biome; workflow changes also trigger lockfile verification                            |
 | Docs content/examples                                        | Docs build; types/Markuplint for source examples                                                   |
 | React component/API/metadata                                 | Types, related unit tests, React build/packed consumers, Docs, browser, fallow; Markuplint for TSX |
 | React CSS                                                    | React/Docs build, rendered browser checks, fallow                                                  |
@@ -436,6 +437,33 @@ the known MODULE_LEVEL_DIRECTIVE warning for use client. Other warnings, includi
 use server, still use the default logger. Public library files are emitted by
 tsc without bundling; packed consumer verification checks that every source client
 boundary is present in its shipped JS. No directive is removed from the package.
+
+## Automatic issue labels
+
+Issue forms set their category label at submission. **Label new issues** also
+reads the title of newly opened issues, including those created without a form.
+It matches these prefixes case-insensitively:
+
+| Title prefix      | Label           |
+| ----------------- | --------------- |
+| `[Bug]`           | `bug`           |
+| `[Feature]`       | `enhancement`   |
+| `[Docs]`          | `documentation` |
+| `[Accessibility]` | `accessibility` |
+
+The workflow adds the matching label while preserving existing labels. Issues
+without a matching prefix stay available for manual triage. The workflow uses
+the built-in token with `issues: write` and runs from the default branch.
+
+## Automatic PR labeling
+
+When a PR targeting the default branch is opened, edited, or reopened, GitHub
+resolves closing keywords such as `Closes #123` and `Fixes #456`. The workflow
+adds the labels from all matching issues in this repository, deduplicates
+shared labels, and preserves existing PR labels. Removing a closing reference
+or changing an issue label does not remove labels already added to the PR.
+`pull_request_target` lets the default-branch workflow label fork PRs. The job
+uses only the GitHub API and never checks out PR code.
 
 ## Automatic PR branch updates
 
