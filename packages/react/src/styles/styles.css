@@ -4302,6 +4302,9 @@
     padding: var(--ui-carousel-slide-padding, 0.75rem);
     overflow-wrap: anywhere;
     scroll-snap-align: center;
+    /* A fast swipe must stop at the adjacent slide instead of flinging past
+       it, so each swipe moves one position like the buttons and keys. */
+    scroll-snap-stop: always;
   }
 
   /* Before hydration, hide inactive slides until the inert attribute is set. */
