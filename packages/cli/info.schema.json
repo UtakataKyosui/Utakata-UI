@@ -141,7 +141,64 @@
       }
     },
     "references": {
-      "type": ["object", "null"]
+      "type": ["object", "null"],
+      "description": "Where to read the API from. Local references come first; public docs/MCP are supplementary. null when the project could not be inspected.",
+      "required": ["npm", "source", "public", "order"],
+      "properties": {
+        "npm": {
+          "type": ["object", "null"],
+          "required": ["manifest", "types", "entry"],
+          "properties": {
+            "manifest": {
+              "type": ["string", "null"]
+            },
+            "types": {
+              "type": ["string", "null"]
+            },
+            "entry": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "source": {
+          "type": ["object", "null"],
+          "required": ["directory", "files"],
+          "properties": {
+            "directory": {
+              "type": ["string", "null"]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "public": {
+          "type": "object",
+          "required": ["docs", "mcp", "versionMatch"],
+          "properties": {
+            "docs": {
+              "type": ["string", "null"]
+            },
+            "mcp": {
+              "type": ["string", "null"]
+            },
+            "versionMatch": {
+              "type": "string",
+              "description": "Whether the public docs/MCP describe the locally resolved version. info works offline and cannot verify it, so this is currently always unknown."
+            }
+          }
+        },
+        "order": {
+          "type": "array",
+          "description": "Reference kinds in the order to consult them. per-import means: check each import, then use the npm or source reference it points to.",
+          "items": {
+            "enum": ["npm", "source", "per-import", "public"]
+          }
+        }
+      }
     },
     "diagnostics": {
       "type": "array",
@@ -179,5 +236,66 @@
         }
       }
     }
-  }
+  },
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "status": "complete",
+      "project": {
+        "requestedCwd": "/path/to/app",
+        "root": "/path/to/app",
+        "packageJsonPath": "/path/to/app/package.json"
+      },
+      "mode": "npm",
+      "npm": {
+        "declarations": [
+          {
+            "field": "dependencies",
+            "range": "^1.1.0"
+          }
+        ],
+        "resolvedVersion": "1.1.0",
+        "packageRoot": "/path/to/app/node_modules/@utakata-ui/react",
+        "packageRealPath": "/path/to/app/node_modules/.pnpm/@utakata-ui+react@1.1.0/node_modules/@utakata-ui/react",
+        "entryPath": "/path/to/app/node_modules/.pnpm/@utakata-ui+react@1.1.0/node_modules/@utakata-ui/react/dist/index.js",
+        "typesPath": "/path/to/app/node_modules/.pnpm/@utakata-ui+react@1.1.0/node_modules/@utakata-ui/react/dist/index.d.ts",
+        "manifestPath": "/path/to/app/node_modules/.pnpm/@utakata-ui+react@1.1.0/node_modules/@utakata-ui/react/dist/metadata/manifest.js",
+        "resolutionStatus": "resolved"
+      },
+      "source": {
+        "configPath": "/path/to/app/utakata.json",
+        "configStatus": "absent",
+        "registry": null,
+        "configuredDirectory": null,
+        "directoryStatus": "unknown",
+        "files": [],
+        "originVersion": null,
+        "revision": null,
+        "localChanges": "unknown"
+      },
+      "references": {
+        "npm": {
+          "manifest": "/path/to/app/node_modules/.pnpm/@utakata-ui+react@1.1.0/node_modules/@utakata-ui/react/dist/metadata/manifest.js",
+          "types": "/path/to/app/node_modules/.pnpm/@utakata-ui+react@1.1.0/node_modules/@utakata-ui/react/dist/index.d.ts",
+          "entry": "/path/to/app/node_modules/.pnpm/@utakata-ui+react@1.1.0/node_modules/@utakata-ui/react/dist/index.js"
+        },
+        "source": null,
+        "public": {
+          "docs": null,
+          "mcp": null,
+          "versionMatch": "unknown"
+        },
+        "order": ["npm", "public"]
+      },
+      "diagnostics": [
+        {
+          "code": "REFERENCE_VERSION_UNKNOWN",
+          "severity": "info",
+          "source": "references",
+          "message": "The public docs/MCP version cannot be verified from this command.",
+          "nextAction": "Prefer the local references; use public docs only as supplementary, and never for APIs absent locally."
+        }
+      ]
+    }
+  ]
 }
