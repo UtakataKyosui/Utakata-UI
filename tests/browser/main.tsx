@@ -2451,13 +2451,27 @@ const paletteLocale = new URLSearchParams(location.search).get('palette');
 const effectRuntime = new URLSearchParams(location.search).get(
   'effect-recipes',
 );
+const effectSaveReaderLocale = new URLSearchParams(location.search).get(
+  'effect-save-reader',
+);
+const EffectSaveReader = lazy(() =>
+  import('./effect-save-reader-fixture.js').then(
+    ({ EffectSaveReaderFixture }) => ({ default: EffectSaveReaderFixture }),
+  ),
+);
 const EffectRecipes = lazy(() =>
   import('./effect-recipes-fixture.js').then(({ EffectRecipesFixture }) => ({
     default: EffectRecipesFixture,
   })),
 );
 createRoot(root).render(
-  effectRuntime ? (
+  effectSaveReaderLocale === 'en' || effectSaveReaderLocale === 'ja' ? (
+    <StrictMode>
+      <Suspense>
+        <EffectSaveReader locale={effectSaveReaderLocale} />
+      </Suspense>
+    </StrictMode>
+  ) : effectRuntime ? (
     <StrictMode>
       <Suspense>
         <EffectRecipes runtime={effectRuntime} />

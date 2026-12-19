@@ -7,6 +7,12 @@
 | macOS / VoiceOver / WebKit 系（Safari 製品版を使う場合は製品名を記録） | 未検証 | 未検証  |
 | Windows / NVDA / Firefox                                               | 未検証 | 未検証  |
 
+## CI での発話記録
+
+[`tests/screen-reader/effect-save.spec.ts`](../../tests/screen-reader/effect-save.spec.ts) が、既存の screen-reader ジョブ（macOS の VoiceOver + WebKit、Windows の NVDA + Firefox）で下の手順を日英それぞれ実行し、OS のスクリーンリーダーが出力した文言を `screen-reader-output` 成果物に残す。対象は公開レシピと同じ `SaveRecipe` で、`slow` の応答だけをテストが解放する（`/?effect-save-reader=en|ja`）。ライブリージョンを外した対照では発話が検出されないことを確認する。
+
+CI の記録は読み上げの出力の証拠で、利用者が理解できたかの確認ではない。Safari 製品版、NVDA の実際の音声設定、公開 Docs のページそのものでの確認は手動の記録として上の表に残す。
+
 ## 手順・期待値
 
 ブラウザーで対象ページを開き、スクリーンリーダーを Web コンテンツに移す。翻訳に対応する音声を設定し、Tab で表示名の入力へ移動する。入力欄にフォーカスを残して Enter で送信する。操作前に発話ログを消去し、各ケースはページ再読み込みで初期状態に戻す。

@@ -7,8 +7,10 @@ export default defineConfig({
   testIgnore: [],
   workers: 1,
   fullyParallel: false,
-  timeout: 90_000,
-  globalTimeout: 300_000,
+  // Each reader key press waits for speech to settle; the Effect save cases
+  // (#219) press keys and wait for live region output in two languages.
+  timeout: 150_000,
+  globalTimeout: 900_000,
   projects: [
     {
       name: process.platform === 'win32' ? 'nvda-firefox' : 'voiceover-webkit',
@@ -27,7 +29,12 @@ export default defineConfig({
       './scripts/required-browser-checks.mjs',
       {
         ...base.reporter?.[2]?.[1],
-        requiredIds: ['assistive.control-name', 'assistive.dialog-output'],
+        requiredIds: [
+          'assistive.control-name',
+          'assistive.dialog-output',
+          'assistive.effect-save-status',
+          'assistive.effect-save-error',
+        ],
         coverage: {},
         projects: [
           process.platform === 'win32' ? 'nvda-firefox' : 'voiceover-webkit',

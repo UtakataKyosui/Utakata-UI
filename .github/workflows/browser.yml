@@ -132,7 +132,7 @@ jobs:
       matrix:
         reader: ${{ fromJSON(inputs.screen_readers) }}
     runs-on: ${{ matrix.reader == 'voiceover-webkit' && 'macos-15' || 'windows-2025' }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       CI: "true"
       DEBUG: guidepup:*
