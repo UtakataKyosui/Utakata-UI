@@ -73,12 +73,7 @@ function Example() {
 
 開発を応援していただける場合は、[OFUSE](https://ofuse.me/o?uid=89996) から応援できます。
 
-<a href="https://ofuse.me/o?uid=89996">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/ofuse-bubble-dark.svg">
-    <img src=".github/assets/ofuse-bubble-light.svg" alt="OFUSEで応援する" width="300" height="84">
-  </picture>
-</a>
+<a href="https://ofuse.me/o?uid=89996"><img src=".github/assets/ofuse-button.png" alt="OFUSEで応援する" width="360" height="100"></a>
 
 ## ライセンス
 
