@@ -296,3 +296,42 @@ test('the packaged SKILL.md is never removed even with --global', async () =>
       true,
     );
   }));
+
+test('a lock entry does not claim a copy from another repository', async () =>
+  temp(async (root) => {
+    const { app, home } = await project(root);
+    const canonical = await skill(join(app, '.agents/skills/utakata-ui'));
+    const other = await skill(
+      join(app, '.claude/skills/utakata-ui'),
+      ghMetadata('https://github.com/someone/fork-of-utakata'),
+    );
+    await writeFile(
+      join(app, 'skills-lock.json'),
+      JSON.stringify({
+        skills: { 'utakata-ui': { source: 'UtakataKyosui/Utakata-UI' } },
+      }),
+    );
+    const result = cli(['skills', 'clean', '--cwd', app, '--yes'], { home });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(await exists(canonical), false);
+    assert.equal(await exists(other), true);
+  }));
+
+test('links to a removed canonical copy are removed first', async () =>
+  temp(async (root) => {
+    const { app, home } = await project(root);
+    const canonical = await skill(join(app, '.agents/skills/utakata-ui'));
+    await writeFile(
+      join(app, 'skills-lock.json'),
+      JSON.stringify({
+        skills: { 'utakata-ui': { source: 'UtakataKyosui/Utakata-UI' } },
+      }),
+    );
+    await mkdir(join(app, '.codex/skills'), { recursive: true });
+    const link = join(app, '.codex/skills/utakata-ui');
+    await symlink(canonical, link);
+    const result = cli(['skills', 'clean', '--cwd', app, '--yes'], { home });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(await exists(link), false);
+    assert.equal(await exists(canonical), false);
+  }));

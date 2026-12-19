@@ -179,6 +179,15 @@ function ghRevision(meta) {
   return meta['github-pinned'] || meta['github-ref'] || null;
 }
 
+// gh skill records where a copy came from; a copy from another repository is
+// never removable, even if a lock file also names utakata-ui.
+function githubProvenance(meta) {
+  if (meta['github-repo'] === undefined) return undefined;
+  return fromRepository(meta['github-repo'])
+    ? { kind: 'gh-skill', revision: ghRevision(meta), removable: true }
+    : { kind: 'untracked' };
+}
+
 async function classifyTarget(target, base) {
   if (`${target}${sep}`.includes(packagePath))
     return { kind: 'package', version: await packageVersion(target) };
@@ -186,8 +195,9 @@ async function classifyTarget(target, base) {
   if (unreadable) return { kind: 'unreadable' };
   if (!meta) return { kind: 'untracked' };
   if (meta.name && meta.name !== skillName) return undefined;
-  if (fromRepository(meta['github-repo']))
-    return { kind: 'gh-skill', revision: ghRevision(meta), removable: true };
+  const github = githubProvenance(meta);
+  if (github) return github;
+  // A lock entry attributes only copies that carry no other provenance.
   const locked = await lockedBy(base);
   return locked
     ? { kind: 'skills-cli', ...locked, removable: true }
@@ -346,10 +356,22 @@ async function confirmed(count, { yes, stdin, stdout, stderr, confirm }) {
   return approved;
 }
 
+// Links go first: removing a canonical copy before a link to it would leave
+// the link dangling, and a dangling link is no longer removable.
+async function linksFirst(items) {
+  const links = [];
+  const others = [];
+  for (const item of items) {
+    const entry = await lstatIfPresent(item.path);
+    (entry?.isSymbolicLink() ? links : others).push(item);
+  }
+  return [...links, ...others];
+}
+
 async function removeAll(selected, { stdout, stderr }) {
   let failed = 0;
   const locks = new Set();
-  for (const item of selected) {
+  for (const item of await linksFirst(selected)) {
     try {
       await removeCopy(item);
       stdout.write(`removed\t${item.path}\n`);
