@@ -11,6 +11,8 @@
 
 [`tests/screen-reader/effect-save.spec.ts`](../../tests/screen-reader/effect-save.spec.ts) が、既存の screen-reader ジョブ（macOS の VoiceOver + WebKit、Windows の NVDA + Firefox）で下の手順を日英それぞれ実行し、OS のスクリーンリーダーが出力した文言を `screen-reader-output` 成果物に残す。対象は公開レシピと同じ `SaveRecipe` で、`slow` の応答だけをテストが解放する（`/?effect-save-reader=en|ja`）。ライブリージョンを外した対照では発話が検出されないことを確認する。
 
+コミット `d871609` の CI で、macOS 15 の VoiceOver + WebKit 27.2 と Windows Server 2025 の NVDA + Firefox 157.0 の両方で、日英各 3 ケースとライブリージョンの対照が通過した（Playwright 1.64.1、guidepup 0.40.0）。
+
 CI の記録は読み上げの出力の証拠で、利用者が理解できたかの確認ではない。Safari 製品版、NVDA の実際の音声設定、公開 Docs のページそのものでの確認は手動の記録として上の表に残す。
 
 ## 手順・期待値
