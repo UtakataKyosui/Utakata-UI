@@ -107,24 +107,50 @@ function nameSource(element: HTMLElement, target: DiagnosticTarget): string {
 // aria-hidden text and ignores descendant aria-labels, which are not what
 // sighted users read. Inline elements join without a separator so a word split
 // across spans ("<span>Sign</span>up") stays one word.
-function visibleText(element: Element): string {
+// With `withAlt`, images contribute their alt text, as in a computed name.
+function visibleText(element: Element, withAlt = false): string {
   return Array.from(element.childNodes)
     .map((child) => {
       if (child.nodeType === 3) return child.textContent ?? '';
       if (child.nodeType !== 1) return '';
       const node = child as Element;
       if (node.tagName === 'BR') return ' ';
-      if (node.tagName === 'IMG' || node.hasAttribute('hidden')) return '';
+      if (node.tagName === 'IMG')
+        return withAlt ? ` ${node.getAttribute('alt') ?? ''} ` : '';
+      if (node.hasAttribute('hidden')) return '';
       const display =
         node.ownerDocument.defaultView?.getComputedStyle(node).display ??
         'inline';
       if (display === 'none') return '';
-      const text = visibleText(node);
+      const text = visibleText(node, withAlt);
       return display === 'inline' || display === 'contents'
         ? text
         : ` ${text} `;
     })
     .join('');
+}
+
+// The explicit name as compared with the visible text. Referenced labels are
+// read with the same inline joining as the visible text, so a label split
+// across spans ("<span>新規</span><span>登録</span>") matches the same text
+// shown in the control.
+function comparableName(element: HTMLElement, name: string): string {
+  const doc = element.ownerDocument;
+  const references = (element.getAttribute('aria-labelledby') ?? '')
+    .trim()
+    .split(/\s+/)
+    .map((id) => doc.getElementById(id))
+    .filter((node): node is HTMLElement => node !== null);
+  if (!references.length) return name;
+  return references
+    .map(
+      (node) =>
+        node.getAttribute('aria-label')?.trim() ||
+        (node.tagName === 'IMG'
+          ? (node.getAttribute('alt') ?? '')
+          : visibleText(node, true)),
+    )
+    .join(' ');
 }
 
 function normalized(text: string): string {
@@ -153,7 +179,10 @@ function diagnose(element: HTMLElement, target: DiagnosticTarget): string {
     // Only an explicit name can drift from the visible text; a name computed
     // from the content is the content.
     const visible = visibleText(element).replace(/\s+/g, ' ').trim();
-    if (visible && !normalized(name).includes(normalized(visible)))
+    if (
+      visible &&
+      !normalized(comparableName(element, name)).includes(normalized(visible))
+    )
       issues.push(
         `The accessible name "${name}" does not contain the visible text "${visible}". Start aria-label or aria-labelledby with the visible text, or remove it, so people who use speech input can activate the control by what they see (WCAG 2.5.3).`,
       );

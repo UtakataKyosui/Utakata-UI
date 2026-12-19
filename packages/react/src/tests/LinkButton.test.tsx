@@ -232,6 +232,24 @@ describe('LinkButton', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('reads a referenced label with the same inline joining as the visible text', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <>
+        <span id="signup-label">
+          <span>新規</span>
+          <span>登録</span>
+        </span>
+        <LinkButton href="/ja/signup" aria-labelledby="signup-label">
+          <span>新規</span>
+          <span>登録</span>
+        </LinkButton>
+      </>,
+    );
+    await settle();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('does not warn when a visible word is split across inline elements', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
