@@ -1,7 +1,7 @@
 ---
 
 title: npm リリース
-description: @utakata-ui/react と @utakata-ui/cli を npm に公開する手順と初回設定
+description: '@utakata-ui/react と @utakata-ui/cli を npm に公開する手順と初回設定'
 ---
 
 `packages/react` と `packages/cli` を MIT ライセンスで npm に公開します。ルート・docs は公開の対象外です。画面ごとの設定値、初回公開、Token が必要な場合の権限と GitHub Secrets の扱いは [npm 公開の設定手順](https://github.com/UtakataKyosui/Utakata-UI/blob/main/.github/NPM-PUBLISHING.md) を参照してください。
