@@ -36,11 +36,11 @@ npx -y @utakata-ui/cli skills clean
 `init` で配信済み registry の URL と配置先を保存すると、以後の `list` / `add` で指定を省略できます。
 
 ```sh
-npx -y @utakata-ui/cli@0.2.0 init --registry https://example.com/registry/v1 --dry-run
-npx -y @utakata-ui/cli@0.2.0 init --registry https://example.com/registry/v1
-npx -y @utakata-ui/cli@0.2.0 list
-npx -y @utakata-ui/cli@0.2.0 add button --dry-run
-npx -y @utakata-ui/cli@0.2.0 add button
+npx -y @utakata-ui/cli@0.3.0 init --registry https://example.com/registry/v1 --dry-run
+npx -y @utakata-ui/cli@0.3.0 init --registry https://example.com/registry/v1
+npx -y @utakata-ui/cli@0.3.0 list
+npx -y @utakata-ui/cli@0.3.0 add button --dry-run
+npx -y @utakata-ui/cli@0.3.0 add button
 ```
 
 example.com は例示用です。実際の配信 URL に置き換えてください。
@@ -60,7 +60,7 @@ example.com は例示用です。実際の配信 URL に置き換えてくださ
 - `init --palette '<JSON>'`: 任意の配色を保存し、配置先に `theme.css` を生成。
 
 ```sh
-npx -y @utakata-ui/cli@0.2.0 init --registry https://example.com/registry/v1 --palette '{"light":{"primary":"#6d28d9","on-primary":"#ffffff"},"dark":{"primary":"#c4b5fd","on-primary":"#1e1535"}}'
+npx -y @utakata-ui/cli@0.3.0 init --registry https://example.com/registry/v1 --palette '{"light":{"primary":"#6d28d9","on-primary":"#ffffff"},"dark":{"primary":"#c4b5fd","on-primary":"#1e1535"}}'
 ```
 
 `palette` は任意の `light` / `dark` オブジェクトです。各配色には `primary`、`on-primary`、`surface`、`text`、`muted`、`border`、`danger` を部分指定でき、値は不透明な `#RGB` / `#RRGGBB` に限ります。省略した色はregistryの標準色を使います。未知のキー・空の配色・透過色・CSS式は書き込み前に拒否します。比率による自動調整は行わず、指定色の実画面での検証は利用側で行います。
