@@ -204,6 +204,40 @@ describe('LinkButton', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('compares against displayed text, also when it is aria-hidden', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <LinkButton href="/pricing" aria-label="Plans">
+        <span aria-hidden="true">See pricing</span>
+      </LinkButton>,
+    );
+    await settle();
+    expect(
+      warn.mock.calls.some(([message]) =>
+        String(message).includes(
+          'does not contain the visible text "See pricing"',
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it('does not warn when a visible word is split across inline elements', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <>
+        <LinkButton href="/signup" aria-label="Signup now">
+          <span>Sign</span>up
+        </LinkButton>
+        <LinkButton href="/ja/signup" aria-label="新規登録はこちら">
+          <span>新規</span>
+          <span>登録</span>
+        </LinkButton>
+      </>,
+    );
+    await settle();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('does not warn for meaningful link text', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(<LinkButton href="/docs">Read the docs</LinkButton>);
