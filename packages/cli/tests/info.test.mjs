@@ -519,6 +519,8 @@ test('--json stdout is a single JSON document with stable top-level keys', async
       'source',
       'references',
       'diagnostics',
+      // Optional, additive within schemaVersion 1.
+      'skills',
     ]);
     assert.ok(Array.isArray(report.diagnostics));
   }));
@@ -553,7 +555,11 @@ test('shipped schema matches the output contract', async () =>
     await installPackage(cwd);
     await installSource(cwd);
     const { report } = info(['--cwd', cwd]);
-    assert.deepEqual(Object.keys(report), schema.required);
+    // Required keys come first; any later key must be a declared optional one.
+    const keys = Object.keys(report);
+    assert.deepEqual(keys.slice(0, schema.required.length), schema.required);
+    for (const key of keys.slice(schema.required.length))
+      assert.ok(key in schema.properties, `undeclared key ${key}`);
     assert.equal(report.schemaVersion, schema.properties.schemaVersion.const);
     assert.ok(schema.properties.status.enum.includes(report.status));
     assert.ok(schema.properties.mode.enum.includes(report.mode));

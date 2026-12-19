@@ -3,6 +3,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { configName, projectDirectory } from './config.mjs';
 import { parsePalette } from './palette.mjs';
+import { describeCopy, findSkillCopies } from './skills.mjs';
 
 const schemaVersion = 1;
 const packageName = '@utakata-ui/react';
@@ -473,6 +474,29 @@ function modeDiagnostics(mode) {
   return items;
 }
 
+// Lists Skill copies agents may read. Additive to schemaVersion 1, so it adds
+// no diagnostic codes; the text output prints a warning instead.
+async function inspectSkills(root) {
+  try {
+    const copies = await findSkillCopies({ projectRoot: root });
+    return { status: 'scanned', copies };
+  } catch {
+    return { status: 'unscanned', copies: [] };
+  }
+}
+
+function skillLines(skills) {
+  if (!skills) return [];
+  if (skills.status !== 'scanned')
+    return ['skills: not scanned (a skill directory could not be read)'];
+  const lines = skills.copies.map((item) => `skill: ${describeCopy(item)}`);
+  if (skills.copies.some((item) => item.removable))
+    lines.push(
+      'warning: utakata-ui Skill copies installed from GitHub remain. Agents may read them instead of the Skill packaged with @utakata-ui/react. Run utakata-ui skills clean to remove them.',
+    );
+  return lines;
+}
+
 function projectError(diagnostics, message, nextAction) {
   diagnostics.push(
     diagnostic('PROJECT_UNREADABLE', 'error', 'project', message, nextAction),
@@ -536,6 +560,7 @@ async function inspectProject(cwd) {
   }
   result.npm = await inspectNpm(root, metadata, diagnostics);
   result.source = await inspectSource(root, diagnostics);
+  result.skills = await inspectSkills(root);
   result.mode = summarize(result.npm, result.source);
   result.references = buildReferences(result.mode, result.npm, result.source);
   diagnostics.push(...modeDiagnostics(result.mode));
@@ -559,6 +584,7 @@ function describe(result) {
     lines.push(
       `source: ${result.source.configStatus}, ${result.source.files.length} component file(s)`,
     );
+  lines.push(...skillLines(result.skills));
   for (const item of result.diagnostics)
     lines.push(
       `${item.severity} ${item.code}: ${item.message} ${item.nextAction}`,
