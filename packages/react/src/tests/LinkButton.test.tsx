@@ -250,6 +250,28 @@ describe('LinkButton', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('keeps descendant names inside a referenced label', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <>
+        <span id="plans-label">
+          <span role="img" aria-label="Plans">
+            See pricing
+          </span>
+        </span>
+        <LinkButton href="/pricing" aria-labelledby="plans-label">
+          See pricing
+        </LinkButton>
+      </>,
+    );
+    await settle();
+    expect(
+      warn.mock.calls.some(([message]) =>
+        String(message).includes('does not contain the visible text'),
+      ),
+    ).toBe(true);
+  });
+
   it('does not warn when a visible word is split across inline elements', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
