@@ -673,6 +673,47 @@ async function verifyMcpPage(mcp, page, release, published) {
 }
 
 /**
+ * Multi-word recipe queries, in both locales, that must find their component
+ * page in the top five `search_docs` results. English queries guard against
+ * the all-tokens pass a Japanese-default index ran for Latin text too.
+ */
+export const recipeQueries = [
+  {
+    query: 'アイコンだけの保存ボタン',
+    locale: 'ja',
+    route: '/components/iconbutton',
+  },
+  { query: '入力エラーを表示', locale: 'ja', route: '/components/field' },
+  { query: '削除する前に確認', locale: 'ja', route: '/components/alertdialog' },
+  {
+    query: 'icon-only save button',
+    locale: 'en',
+    route: '/en/components/iconbutton',
+  },
+  {
+    query: 'show form validation errors',
+    locale: 'en',
+    route: '/en/components/field',
+  },
+  {
+    query: 'confirm before deleting',
+    locale: 'en',
+    route: '/en/components/alertdialog',
+  },
+];
+
+async function verifyRecipeSearch(mcp, queries) {
+  for (const { query, locale, route } of queries) {
+    const results = await mcp.search(query, { locale, limit: 5 });
+    if (!results.some((result) => result.route === route))
+      throw new DeliveryError(
+        'search-no-hit',
+        `search_docs "${query}" (${locale}) does not return ${route} in the top 5: ${results.map((result) => result.route).join(', ')}.`,
+      );
+  }
+}
+
+/**
  * Walks every delivery route of the served build for `components` (all
  * manifest components by default) and compares it with the packed release.
  */
@@ -695,6 +736,9 @@ export async function verifyDeliveryRoutes(
   const mcp = await connectDocsMcp(origin);
   for (const page of targets)
     await verifyMcpPage(mcp, page, release, published);
+  // Only for the full check: a partial run (`components`) may omit these pages.
+  if (components.length === Object.keys(release.manifest.components).length)
+    await verifyRecipeSearch(mcp, recipeQueries);
   return {
     ...published,
     markdownPages: targets.length,
