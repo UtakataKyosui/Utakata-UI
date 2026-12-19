@@ -14,6 +14,25 @@ npx -y @utakata-ui/cli info --json --cwd apps/web
 
 出力例は `info.schema.json` の `examples` にあります。参照先は `references.order` の順に使い、`per-import` は各 import が指す npm 版またはコピー版を参照するという意味です。公開ドキュメントの版は検証しないため、`references.public.versionMatch` は `unknown` です。出力の絶対パスは、公開する前に加工してください。
 
+## GitHub から入れた古い Skill を消す
+
+利用者向け Skill `utakata-ui` は `@utakata-ui/react` に同梱され、`node_modules` から入るものを使います。以前の手順で `gh skill install` や `npx skills add` を使って GitHub から入れたコピーが残っていると、エージェントが古い方を読むことがあります。`utakata-ui skills clean` はそのようなコピーを探し、確認してから消します。
+
+```sh
+npx -y @utakata-ui/cli skills clean --dry-run
+npx -y @utakata-ui/cli skills clean
+```
+
+- 探す場所は、プロジェクトルートから git のルートまでの各ディレクトリにある `.claude/skills`、`.agents/skills`、`.codex/skills` と、ホームディレクトリの `.claude/skills`、`.agents/skills`、`.codex/skills`、`.config/agents/skills` です。
+- 消すのは、`gh skill install` が SKILL.md に記録した取得元、または `npx skills` の `skills-lock.json` が、Utakata-UI リポジトリを指すコピーだけです。`node_modules` の同梱 Skill とそこへのリンク、記録のないコピー（手動でコピーしたものなど）、壊れたリンクは消さずに一覧に表示します。
+- シンボリックリンクはリンクだけを消し、リンク先はたどりません。
+- 消す前に一覧を表示して確認します。端末以外から実行するときは `--yes` が必要です。`--dry-run` は一覧だけを表示します。
+- ホームディレクトリのコピーは一覧に表示しますが、`--global` を付けたときだけ消します。
+- `npx skills` のコピーを消した後も `skills-lock.json` に記録が残ります。復元されないよう、`npx skills remove utakata-ui` を実行するか、その記録を削除してください。
+- 終了コードは 0＝完了（消す対象なしを含む）、1＝確認しなかった・削除に失敗した、2＝引数の誤りです。
+
+`info` も同じ場所を読み取り、JSON の `skills.copies` に各コピーの種類（`package`、`gh-skill`、`skills-cli`、`untracked`、`broken`、`unreadable`）を返します。GitHub から入れたコピーがあるときは、テキスト出力に警告を表示します。`info` はファイルを消しません。
+
 `init` で配信済み registry の URL と配置先を保存すると、以後の `list` / `add` で指定を省略できます。
 
 ```sh
