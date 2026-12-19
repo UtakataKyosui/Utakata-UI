@@ -27,6 +27,7 @@ export const categories = [
       'InputGroup',
       'DatePicker',
       'Textarea',
+      'TextareaField',
       'NativeSelect',
       'Select',
       'Combobox',

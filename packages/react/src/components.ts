@@ -262,6 +262,8 @@ export type {
 export { Tabs } from './components/Tabs.js';
 export type { TextareaProps } from './components/Textarea.js';
 export { Textarea } from './components/Textarea.js';
+export type { TextareaFieldProps } from './components/TextareaField.js';
+export { TextareaField } from './components/TextareaField.js';
 export type {
   TextFieldProps,
   TextFieldType,

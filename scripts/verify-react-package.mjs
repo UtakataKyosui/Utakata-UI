@@ -226,8 +226,74 @@ const expectedDiagnostics = [
     code: 'TS2322',
     message: /is not assignable to type '(?:undefined|never)'/,
   },
+  {
+    name: 'TextareaField without label',
+    line: 52,
+    code: 'TS2322',
+    message: /Property 'label' is missing/,
+  },
+  {
+    name: 'TextareaField aria-label',
+    line: 53,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextareaField aria-labelledby',
+    line: 54,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextareaField aria-describedby',
+    line: 55,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextareaField aria-invalid',
+    line: 56,
+    code: 'TS2322',
+    message: /Type 'true' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextareaField children',
+    line: 57,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextareaField render',
+    line: 58,
+    code: 'TS2322',
+    message: /is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextareaField value with defaultValue',
+    line: 59,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextareaField spread without label',
+    line: 61,
+    code: 'TS2322',
+    message: /Property 'label' is missing/,
+  },
+  {
+    name: 'TextareaField spread with value and defaultValue',
+    line: 63,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TextareaField wrapper aria-describedby',
+    line: 65,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
 ];
-const negativeSource = `import { ConfirmDialog, IconButton, LinkButton, TextField, type ConfirmDialogProps, type IconButtonProps, type LinkButtonProps, type TextFieldProps } from '@utakata-ui/react';
+const negativeSource = `import { ConfirmDialog, IconButton, LinkButton, TextareaField, TextField, type ConfirmDialogProps, type IconButtonProps, type LinkButtonProps, type TextareaFieldProps, type TextFieldProps } from '@utakata-ui/react';
 const icon = <svg />;
 export const noLabel: IconButtonProps = { icon };
 export const noIcon: IconButtonProps = { label: 'Save' };
@@ -278,6 +344,20 @@ const linkNoHrefProps = { children: 'Home' };
 export const linkSpreadNoHref = <LinkButton {...linkNoHrefProps} />;
 function LinkWrapper(props: LinkButtonProps) { return <LinkButton {...props} />; }
 export const linkWrapped = <LinkWrapper href="/" disabled>Home</LinkWrapper>;
+export const areaNoLabel: TextareaFieldProps = { name: 'message' };
+export const areaAriaLabel: TextareaFieldProps = { label: 'Message', 'aria-label': 'x' };
+export const areaLabelledBy: TextareaFieldProps = { label: 'Message', 'aria-labelledby': 'x' };
+export const areaDescribedBy: TextareaFieldProps = { label: 'Message', 'aria-describedby': 'x' };
+export const areaInvalid: TextareaFieldProps = { label: 'Message', 'aria-invalid': true };
+export const areaChildren: TextareaFieldProps = { label: 'Message', children: 'x' };
+export const areaRender: TextareaFieldProps = { label: 'Message', render: <input /> };
+export const areaBoth: TextareaFieldProps = { label: 'Note', value: 'a', defaultValue: 'b' };
+const areaSpreadProps = { name: 'message' };
+export const areaSpread = <TextareaField {...areaSpreadProps} />;
+const areaBothProps = { label: 'Note', value: 'a', defaultValue: 'b' };
+export const areaBothSpread = <TextareaField {...areaBothProps} />;
+function AreaWrapper(props: TextareaFieldProps) { return <TextareaField {...props} />; }
+export const areaWrapped = <AreaWrapper label="Message" aria-describedby="x" />;
 `;
 function verifyExpectedDiagnostics() {
   writeFileSync(join(directory, 'negative.tsx'), negativeSource);
@@ -556,7 +636,7 @@ try {
   writeFileSync(
     join(directory, 'consumer.tsx'),
     `import { type ComponentProps, createRef } from 'react';
-import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ConfirmDialog, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, LinkButton, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, TextField, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ConfirmDialogProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type LinkButtonProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaProps, type TextFieldProps, type TextFieldType, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
+import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ConfirmDialog, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, LinkButton, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, TextareaField, TextField, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ConfirmDialogProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type LinkButtonProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaFieldProps, type TextareaProps, type TextFieldProps, type TextFieldType, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 export const view = <><Button>Save</Button><Field.Root><Field.Label>Email</Field.Label><Field.Control /></Field.Root><Dialog.Root><Dialog.Trigger>Open</Dialog.Trigger></Dialog.Root></>;
 export const manifest = componentManifest;
@@ -1519,6 +1599,13 @@ export const controlledTextField = <TextField ref={textFieldRef} label="Name" ty
 export const uncontrolledTextField = <TextField label="City" defaultValue="Kyoto" readOnly disabled id="city" />;
 function TextFieldWrapper(props: TextFieldProps) { return <TextField {...props} />; }
 export const wrappedTextField = <TextFieldWrapper label="Nickname" placeholder="utakata" maxLength={20} />;
+export const textareaFieldProps: TextareaFieldProps = { label: 'Message', name: 'message', rows: 5, maxLength: 500, required: true, description: <>Up to 500 characters.</>, error: 'Write more.', size: 'lg', w: '100%' };
+export const textareaField = <TextareaField {...textareaFieldProps} />;
+const textareaFieldRef = createRef<HTMLTextAreaElement>();
+export const controlledTextareaField = <TextareaField ref={textareaFieldRef} label="Note" value="a" onValueChange={(value: string) => value} onChange={() => {}} />;
+export const uncontrolledTextareaField = <TextareaField label="Address" defaultValue="Kyoto" readOnly disabled id="address" />;
+function TextareaFieldWrapper(props: TextareaFieldProps) { return <TextareaField {...props} />; }
+export const wrappedTextareaField = <TextareaFieldWrapper label="Comment" placeholder="utakata" />;
 export const confirmDialogProps: ConfirmDialogProps = { trigger: <Button variant="outline">Delete file</Button>, title: 'Delete file?', description: 'This cannot be undone.', cancelLabel: 'Cancel', confirmLabel: 'Delete', pendingLabel: 'Deleting…', errorMessage: (error) => String(error), variant: 'destructive', onConfirm: async () => {} };
 export const confirmDialog = <ConfirmDialog {...confirmDialogProps} />;
 export const controlledConfirmDialog = <ConfirmDialog open={false} onOpenChange={() => {}} title="Remove member?" description="They lose access." cancelLabel="Keep" confirmLabel="Remove" errorMessage="Could not remove." onConfirm={() => {}} />;
@@ -1621,6 +1708,35 @@ export const wrappedLinkButton = <LinkButtonWrapper href="/" variant="link">Home
       writeFileSync(textFieldDeclaration, textFieldOriginal);
     }
   }
+  // The same control for TextareaField.
+  const textareaFieldDeclaration = join(
+    packageDirectory,
+    'dist/components/TextareaField.d.ts',
+  );
+  const textareaFieldOriginal = readFileSync(textareaFieldDeclaration, 'utf8');
+  for (const [pattern, weakened, expected] of [
+    [/\blabel: string;/, 'label?: string;', /TextareaField without label/],
+    [
+      /'aria-describedby'\?: never;/,
+      "'aria-describedby'?: string;",
+      /TextareaField aria-describedby/,
+    ],
+  ]) {
+    assert.match(textareaFieldOriginal, pattern);
+    writeFileSync(
+      textareaFieldDeclaration,
+      textareaFieldOriginal.replace(pattern, weakened),
+    );
+    try {
+      assert.throws(
+        verifyExpectedDiagnostics,
+        expected,
+        `A weakened TextareaField contract must be detected: ${weakened}`,
+      );
+    } finally {
+      writeFileSync(textareaFieldDeclaration, textareaFieldOriginal);
+    }
+  }
   // The same control for LinkButton: an optional href and an accepted
   // disabled Prop must each be caught by their own negative fixtures.
   const linkButtonDeclaration = join(
@@ -1652,7 +1768,7 @@ export const wrappedLinkButton = <LinkButtonWrapper href="/" variant="link">Home
     `import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, Carousel, ConfirmDialog, LinkButton, TextField } from '@utakata-ui/react';
+import { Button, Carousel, ConfirmDialog, LinkButton, TextareaField, TextField } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 assert.ok(componentManifest);
 assert.ok(componentManifest.components.Button.verificationStates.includes('disabled'));
@@ -1674,6 +1790,13 @@ assert.ok(textFieldId);
 assert.match(textField, new RegExp('<label[^>]* for="' + textFieldId + '"[^>]*>Email</label>'));
 assert.match(textField, /<input[^>]* aria-invalid="true"/);
 assert.match(textField, />Enter an address.</);
+const textareaField = renderToStaticMarkup(createElement(TextareaField, { label: 'Message', defaultValue: 'line 1\\nline 2', error: 'Write more.' }));
+const textareaFieldId = /<textarea[^>]* id="([^"]+)"/.exec(textareaField)?.[1];
+assert.ok(textareaFieldId);
+assert.match(textareaField, new RegExp('<label[^>]* for="' + textareaFieldId + '"[^>]*>Message</label>'));
+assert.match(textareaField, /<textarea[^>]* aria-invalid="true"/);
+assert.match(textareaField, /<textarea[^>]* rows="3"/);
+assert.match(textareaField, />Write more.</);
 const confirm = renderToStaticMarkup(createElement(ConfirmDialog, {
   trigger: createElement(Button, { variant: 'outline' }, 'Delete file'),
   title: 'Delete file?', description: 'This cannot be undone.', cancelLabel: 'Cancel', confirmLabel: 'Delete', errorMessage: 'Failed.', onConfirm: () => {},
