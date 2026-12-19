@@ -312,8 +312,15 @@ search_docs → get_page name the packed version and the same source commit, and
 keep the packed manifest's Props, composition and recipe code. Known-invalid
 controls (tampered versions or commits, removed pages and links, empty search,
 static-only hosting, a stopped server, dropped Props/composition/code) must
-fail with a distinct reason. It does not contact the deployed site, so Vercel
-routing differences and the public endpoint remain unverified.
+fail with a distinct reason. It does not contact the deployed site.
+
+`docs-production.yml` runs the same checks daily (06:17 JST, and on demand)
+against the deployed site and its MCP endpoint: it packs `packages/react` from
+main and sets `UTAKATA_DOCS_ORIGIN=https://utakata-ui-docs.vercel.app`, which
+makes `verify-delivery-routes.mjs` skip the local server. Only https origins
+(or loopback http) are accepted. A failure means production serves another
+version or commit than main, for example after a failed or rate-limited
+deployment, or that Vercel's routing or functions differ from the local build.
 
 The dedicated registry CLI has dependency-free Node tests (`pnpm test:cli`) in
 the unit job. The build job also packs and installs it into an isolated

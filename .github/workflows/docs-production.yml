@@ -1,0 +1,44 @@
+# Checks the deployed Docs site and its MCP endpoint against a React package
+# packed from main, so a deployment that failed or fell behind is noticed.
+# The same checks run against the local build on every PR (quality.yml).
+
+name: docs-production
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 06:17 JST, away from the top of the hour.
+    - cron: "17 21 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      UTAKATA_DOCS_ORIGIN: https://utakata-ui-docs.vercel.app
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4.3.0
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: "24.16.0"
+          cache: pnpm
+      - name: Install dependencies with native diagnostics
+        run: |
+          pnpm install --frozen-lockfile --reporter=ndjson > "$RUNNER_TEMP/pnpm-install.ndjson" || {
+            tail -n 30 "$RUNNER_TEMP/pnpm-install.ndjson"
+            exit 1
+          }
+      - name: Build React
+        run: pnpm --filter @utakata-ui/react build
+      - name: Verify the deployed Docs and MCP against the packed release
+        run: pnpm --filter @utakata-ui/docs verify:delivery-routes

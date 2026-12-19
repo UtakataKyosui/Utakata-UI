@@ -59,6 +59,15 @@ MCP 専用の npm パッケージをインストールする必要はありま�
 2. npm 版は、インストール済みの `@utakata-ui/react/manifest` と型定義を読みます。コピー版は `utakata.json` が指すローカルのソースを読みます。併用している場合は、画面ごとの import に合わせて判断します。
 3. 公開 MCP とドキュメントは補助として使います。`info` はネットワークに接続せず公開サイトの版を検証しないため、`references.public.versionMatch` は常に `unknown` です。公開側の対象版は前の節の `/version.json` やページ冒頭の `version` で確認し、`npm.resolvedVersion` と比べてください。ローカルにない API を公開ドキュメントだけを根拠に使わないでください。
 
+   たとえば次のように比べます。`DOCS_URL` は、このページを開いている公開サイトの URL です。
+
+   ```bash
+   npx -y @utakata-ui/cli info --json --cwd apps/web | jq -r '.npm.resolvedVersion'
+   curl -fsS "$DOCS_URL/version.json" | jq -r '.version'
+   ```
+
+   2 つの版が違うときは、インストール済みの manifest と型定義を優先します。
+
 `info` の出力は `schemaVersion: 1` で、`diagnostics` の `code` は安定した識別子です。依存の宣言のみ・未導入・壊れた `utakata.json`・manifest のない旧版も JSON で返し、終了コードは 0（調査完了）、1（一部または全部の調査に失敗）、2（引数の誤り）です。コピー版の来歴やローカル変更は記録されていないため、`originVersion` と `revision` は `null`、`localChanges` は `unknown` になります。出力には絶対パスが含まれるため、公開する場合は加工してください。出力形式と出力例は `@utakata-ui/cli` に同梱の `info.schema.json`（出力例は `examples`）で確認できます。参照先は `references.order` の順に使います。`per-import` は、各 import が指す npm 版またはコピー版を参照するという意味です。
 
 

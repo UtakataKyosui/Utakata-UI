@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import {
   connectMcp,
   defaultOutput,
   fetchMarkdown,
   packReact,
   readPackedRelease,
+  remoteOrigin,
   startDeliveryServer,
   verifyDeliveryRoutes,
 } from './verify-delivery-routes.mjs';
@@ -249,4 +252,30 @@ test('code, Props and composition lost on one route are detected', async () => {
     (origin) =>
       rejectsAt(origin, 'content-missing', /\/components\/button\.md/),
   );
+});
+
+test('UTAKATA_DOCS_ORIGIN checks a deployed site instead of the local build', async () => {
+  assert.equal(remoteOrigin(undefined), undefined);
+  assert.equal(
+    remoteOrigin('https://docs.example.com/en/components'),
+    'https://docs.example.com',
+  );
+  assert.equal(remoteOrigin('http://127.0.0.1:4321'), 'http://127.0.0.1:4321');
+  assert.throws(() => remoteOrigin('http://docs.example.com'), /must be https/);
+  // The command-line entry, pointed at an already running server, verifies
+  // that origin and starts no server of its own.
+  // execFile, not execFileSync: the server runs in this process.
+  const { stdout: output } = await promisify(execFile)(
+    process.execPath,
+    [
+      fileURLToPath(new URL('./verify-delivery-routes.mjs', import.meta.url)),
+      archive,
+    ],
+    {
+      encoding: 'utf8',
+      env: { ...process.env, UTAKATA_DOCS_ORIGIN: server.origin },
+      timeout: 120_000,
+    },
+  );
+  assert.match(output, new RegExp(`at ${server.origin} over HTTP`));
 });

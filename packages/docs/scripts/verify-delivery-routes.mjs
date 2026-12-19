@@ -691,16 +691,32 @@ export async function verifyDeliveryRoutes(
   };
 }
 
+/**
+ * The deployed site to check instead of the local build, from
+ * `UTAKATA_DOCS_ORIGIN`. Only an https origin (or a loopback http one) is
+ * accepted, and any path is dropped.
+ */
+export function remoteOrigin(value) {
+  if (!value) return undefined;
+  const url = new URL(value);
+  const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback))
+    throw new Error(`UTAKATA_DOCS_ORIGIN must be https: ${value}`);
+  return url.origin;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const archive = process.argv[2] ?? packReact();
   const release = await readPackedRelease(archive);
-  const server = await startDeliveryServer();
+  const remote = remoteOrigin(process.env.UTAKATA_DOCS_ORIGIN);
+  const server = remote ? undefined : await startDeliveryServer();
   try {
-    const result = await verifyDeliveryRoutes(server.origin, release);
+    const origin = remote ?? server.origin;
+    const result = await verifyDeliveryRoutes(origin, release);
     console.log(
-      `Verified ${release.name}@${release.version} (commit ${result.commit}) over HTTP: ${result.markdownPages} Markdown/HTML pages and ${result.mcpPages} MCP get_page results (ja/en).`,
+      `Verified ${release.name}@${release.version} (commit ${result.commit}) at ${remote ?? 'the local build'} over HTTP: ${result.markdownPages} Markdown/HTML pages and ${result.mcpPages} MCP get_page results (ja/en).`,
     );
   } finally {
-    await server.close();
+    await server?.close();
   }
 }
