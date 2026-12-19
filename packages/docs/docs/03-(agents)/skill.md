@@ -1,7 +1,7 @@
 ---
 
 title: 利用者向け Skill
-description: アプリに Utakata-UI の利用者向け Skill を導入、更新、削除する
+description: アプリで Utakata-UI の利用者向け Skill を使う
 ---
 
 利用者向け Skill（`utakata-ui`）は、AI エージェントがアプリの導入方式を確認し、インストール済みの manifest・型・ドキュメントを順に参照して UI を実装するための手順書です。API の一覧は含みません。版によって変わる仕様は、アプリにインストールされた `@utakata-ui/react` の manifest と型を読ませます。
@@ -9,8 +9,8 @@ description: アプリに Utakata-UI の利用者向け Skill を導入、更新
 ## 対象 [#scope]
 
 - 対応するのは `@utakata-ui/react` 1.x です。Skill の冒頭に同じ範囲を記載しています。
-- Skill は npm 版とコピー版（`@utakata-ui/cli` で配置したソース）の両方を対象にします。
-- 配布するのは `packages/react/skills/utakata-ui/` だけです。このリポジトリの開発用 Skill は含みません。全 Skill を一括で導入しないでください。
+- Skill は `@utakata-ui/react` のパッケージに同梱されています。`node_modules` から入るものだけを配布し、GitHub から個別に導入する方法は案内しません。パッケージを更新すると Skill も同じ版になります。
+- 同梱されるのは利用者向けの `utakata-ui` Skill だけです。このリポジトリの開発用 Skill は含みません。
 
 ## pnpm で導入する [#pnpm]
 
@@ -26,33 +26,35 @@ pnpm approve
 - 連携されるのは直接依存だけです。間接依存、`pnpm dlx`、`pnpm deploy` は対象外で、`pnpm install --prod` では devDependencies の Skill も対象外です。
 - 連携はシンボリックリンクです。pnpm が各ディレクトリの `.gitignore` に追記するため、リンク自体は commit されません。
 - `skills: true` で承認すると、以後のバージョンで同梱される Skill もすべて連携されます。更新後は差分を確認してください。`skills: [utakata-ui]` のように名前を指定することもできます。
-- 下の `npx skills` / `gh skill` と併用すると、同じ Skill が二重に配置されることがあります。どちらか一方に決めてください。
+- 以前に `npx skills` / `gh skill` で GitHub から入れた `utakata-ui` が残っていると、エージェントがそちらを読むことがあります。[古いコピーを消す](#remove-github)手順で消してください。
 
-## 導入する [#install]
+## pnpm 以外で使う [#other-package-managers]
 
-アプリのプロジェクトルートで実行します。`<ref>` には、導入するリリースのタグまたは完全なコミット SHA を指定します。リポジトリを clone する必要はありません。
+npm や yarn など、Skill を連携しない package manager では、エージェントの Skill ディレクトリから同梱の Skill をシンボリックリンクで参照できます。次は macOS・Linux で、プロジェクトルートに `.claude/skills` を使う例です。
 
 ```sh
-npx skills add UtakataKyosui/Utakata-UI@<ref> --skill utakata-ui -a codex
-npx skills add UtakataKyosui/Utakata-UI@<ref> --skill utakata-ui -a claude-code
-
-gh skill install UtakataKyosui/Utakata-UI packages/react/skills/utakata-ui --pin <ref> --agent codex --scope project
-gh skill install UtakataKyosui/Utakata-UI packages/react/skills/utakata-ui --pin <ref> --agent claude-code --scope project
+mkdir -p .claude/skills
+ln -s ../../node_modules/@utakata-ui/react/skills/utakata-ui .claude/skills/utakata-ui
 ```
 
-これらのコマンドは各配布ツールの公開ドキュメントに基づく手順です。Utakata-UI 側では、特定のツール版・エージェント版での導入、認識、更新、削除をまだ検証していません。実行前に各ツールの最新のヘルプを確認し、導入後にエージェントが Skill を認識したかをアプリで確認してください。ツールを途中で切り替えると同じ Skill が二重に配置されることがあるため、配置先と追跡ファイルを確認してください。
+Codex では `.agents/skills` を使います。リンクは `node_modules` を指すため、パッケージを更新すると Skill も同じ版になります。依存を入れ直す前はリンク先がないことがあります。
 
-## 手動でコピーする [#manual]
+## 古いコピーを消す [#remove-github]
 
-配布ツールを使えない場合は、導入したいタグまたはコミットの `packages/react/skills/utakata-ui/` を、エージェントのプロジェクト用 Skill ディレクトリにコピーします。コピー元の `<ref>` を控えておき、更新時にも同じ方法で差し替えてください。
+以前は `npx skills` や `gh skill` で GitHub から Skill を導入する手順を案内していました。そのコピーは `node_modules` の Skill とは別に残り、パッケージを更新しても古いままです。次の場所に `utakata-ui` があれば確認してください。monorepo では git のルートも確認します。
 
-## 更新する [#update]
+- プロジェクト: `.claude/skills/utakata-ui`、`.agents/skills/utakata-ui`、`.codex/skills/utakata-ui`
+- ホームディレクトリ: `~/.claude/skills/utakata-ui`、`~/.agents/skills/utakata-ui`、`~/.codex/skills/utakata-ui`、`~/.config/agents/skills/utakata-ui`
 
-固定する版を変える場合は、新しい `<ref>` を指定して導入し直します。更新後に、Skill 冒頭の対応範囲とアプリの `@utakata-ui/react` の版が合っているか確認してください。変更済みの Skill や、同名の管理されていない Skill がある場合は、差分を確認して退避してから上書きしてください。無条件の強制上書きは推奨しません。
+見分け方と消し方は次のとおりです。
 
-## 削除する [#remove]
+- `node_modules/@utakata-ui/react/skills/utakata-ui` を指すシンボリックリンクは同梱の Skill です。消さないでください。
+- `npx skills add` で入れたものは、`npx skills remove utakata-ui` で消します。ホームディレクトリに入れた場合は `-g` を付けます。
+- `gh skill install` で入れたものは、`SKILL.md` の `metadata` に `github-repo` が記録されています。`gh skill` に削除コマンドはないため、その `utakata-ui` ディレクトリを削除します。
+- どちらの記録もないコピーは手動でコピーしたものです。中身を確認してから削除してください。
+- `utakata-ui` 以外の Skill、AGENTS.md、CLAUDE.md には触れないでください。
 
-配布ツールに削除機能がある場合は、そのツールの手順を使います。ない場合は、Skill の配置先と追跡ファイルを確認し、`utakata-ui` の分だけを手動で削除してください。存在しない削除コマンドは使わないでください。AGENTS.md、CLAUDE.md、他の Skill には触れません。
+消した後に同梱の Skill を連携していなければ、[pnpm で導入する](#pnpm)か、[pnpm 以外で使う](#other-package-managers)手順で参照させてください。
 
 ## 参照の順序 [#order]
 
