@@ -73,7 +73,7 @@ export const coverage = {
     selector: '.ui-action-button',
     states: {
       enabled: 'baseline.rendered-axe',
-      keyboard: 'baseline.keyboard-focus',
+      keyboard: 'action-button.browser-keyboard',
       disabled: 'coverage.public-configurations',
     },
   },

@@ -133,7 +133,7 @@ Chromium のライト・ダーク両プロジェクトで、全 variant × size 
 
 ### ActionButton と TitledDialog のブラウザー証拠
 
-`ActionButton` は Button と同じクラスとフォーカスリングを使います。全 variant × size の名前は rendered axe のベースラインで、描画と無効状態は `coverage.public-configurations` で確認します。名前・装飾アイコンの `aria-hidden`・ボタンの挙動は jsdom の自動ルール（`action-button.name`、`action-button.decorative-icons`、`action-button.behavior`）で確認します。コントラスト、長いラベルや翻訳したラベルの折り返し、実際の 200% ブラウザーズーム、OS の強制配色での表示は `action-button.manual-rendering` に残り、未検証です。
+`ActionButton` は Button と同じクラスとフォーカスリングを使います。全 variant × size の名前は rendered axe のベースラインで、描画と無効状態は `coverage.public-configurations` で確認します。`action-button.browser-keyboard` は Chromium のライト・ダークで、無効なボタンを Tab で飛ばして有効なボタンに止まること、Enter と Space でそれぞれ 1 回ずつ実行されることを実キー操作で検証します。名前・装飾アイコンの `aria-hidden`・ボタンの挙動は jsdom の自動ルール（`action-button.name`、`action-button.decorative-icons`、`action-button.behavior`）で確認します。コントラスト、長いラベルや翻訳したラベルの折り返し、実際の 200% ブラウザーズーム、OS の強制配色での表示は `action-button.manual-rendering` に残り、未検証です。
 
 `titled-dialog.browser-keyboard` は Chromium のライト・ダークで、キーボードで開いたときのポップアップ内へのフォーカス、Tab と Shift+Tab の閉じ込め、Escape と閉じるボタンでのフォーカスの戻りを実キー操作で検証し、開いたポップアップに axe を実行します。スクリーンリーダーの読み上げ、実際のブラウザーズーム、実際のハイコントラストモードは `titled-dialog.platform-manual` に残り、未検証です。
 

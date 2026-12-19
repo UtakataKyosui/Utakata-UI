@@ -1567,6 +1567,19 @@ function AlertDialogStates() {
   );
 }
 
+function ActionButtonPresses() {
+  const [presses, setPresses] = useState(0);
+  return (
+    <>
+      <ActionButton
+        label="Add to cart"
+        onClick={() => setPresses((count) => count + 1)}
+      />
+      <output aria-label="Action presses">{presses}</output>
+    </>
+  );
+}
+
 function TitledDialogStates() {
   return (
     <section aria-label="TitledDialog states">
@@ -2144,6 +2157,7 @@ function Fixture() {
           )),
         )}
         <ActionButton label="Action unavailable" disabled />
+        <ActionButtonPresses />
       </section>
       <Field.Root>
         <Field.Label>Email</Field.Label>

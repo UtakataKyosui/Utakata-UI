@@ -161,7 +161,9 @@ confirmation. Screen-reader output, real zoom and high-contrast modes are
 For `ActionButton`, unit tests check the name and classes in every variant and
 size, the hidden icons, click/disabled/focusableWhenDisabled/type/ref and axe;
 the browser fixture renders every variant and size for the rendered axe
-baseline and the public-configuration check. For `TitledDialog`, unit tests
+baseline and the public-configuration check, and the real-browser rule
+`action-button.browser-keyboard` checks that Tab skips a disabled ActionButton
+and that Enter and Space each activate an enabled one once. For `TitledDialog`, unit tests
 check the dialog name and description, the action order, close and Escape with
 focus return, controlled `open` with `initialFocus`/`finalFocus`, and axe; the
 real-browser rule `titled-dialog.browser-keyboard` runs real Enter, Space, Tab,

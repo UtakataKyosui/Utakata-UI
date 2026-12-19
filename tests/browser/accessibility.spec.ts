@@ -159,6 +159,23 @@ test('[baseline.keyboard-focus] [dialog.browser-keyboard] keyboard activates but
   await expect(trigger).toBeFocused();
 });
 
+test('[action-button.browser-keyboard] ActionButton is a Tab stop that Enter and Space activate', async ({
+  page,
+}) => {
+  await page
+    .getByRole('button', { name: 'action link lg', exact: true })
+    .focus();
+  // The disabled ActionButton between them is skipped.
+  await page.keyboard.press('Tab');
+  const button = page.getByRole('button', { name: 'Add to cart', exact: true });
+  await expect(button).toBeFocused();
+  const presses = page.getByLabel('Action presses');
+  await page.keyboard.press('Enter');
+  await expect(presses).toHaveText('1');
+  await page.keyboard.press('Space');
+  await expect(presses).toHaveText('2');
+});
+
 test('[titled-dialog.browser-keyboard] TitledDialog traps focus and returns it on Escape and close', async ({
   page,
 }) => {

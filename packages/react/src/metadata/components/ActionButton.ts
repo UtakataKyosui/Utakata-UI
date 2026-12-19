@@ -29,6 +29,15 @@ export const actionButtonQualityRules = [
       'Keep the Base UI button as the rendered element and do not add tabIndex or key handlers.',
   },
   {
+    id: 'action-button.browser-keyboard',
+    requirement:
+      'In a real browser Tab reaches an enabled ActionButton and skips a disabled one, and Enter and Space each activate it once.',
+    verification: 'browser',
+    severity: 'error',
+    remediation:
+      'Keep the native button element and do not add tabIndex or key handlers.',
+  },
+  {
     id: 'action-button.manual-rendering',
     requirement:
       'Verify text and icon contrast, that long or translated labels wrap without clipping, actual 200% browser zoom and appearance in operating system forced-color modes.',
