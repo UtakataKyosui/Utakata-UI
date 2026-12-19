@@ -12,6 +12,7 @@ workflows:
         - 'actions/checkout@v4.4.0'
         - 'actions/setup-node@v4.4.0'
         - 'pnpm/action-setup@v4.3.0'
+    '.github/workflows/label-issue-comments.yml': []
     '.github/workflows/label-issues.yml': []
     '.github/workflows/label-pull-requests.yml': []
     '.github/workflows/quality.yml':

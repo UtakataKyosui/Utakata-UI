@@ -91,7 +91,7 @@ export function selectScope(
 
 function fileScope(file, versionOnly, filesOnly) {
   if (
-    /^\.github\/workflows\/(actions\.lock|label-(issues|pull-requests)\.yml)$/.test(
+    /^\.github\/workflows\/(actions\.lock|label-(issues|issue-comments|pull-requests)\.yml)$/.test(
       file,
     )
   )
