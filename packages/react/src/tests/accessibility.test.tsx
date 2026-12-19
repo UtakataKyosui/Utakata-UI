@@ -20,6 +20,7 @@ import {
 } from '../metadata/quality.js';
 import { audit } from './audit.js';
 import { accordionChecks } from './quality/Accordion.checks.js';
+import { actionButtonChecks } from './quality/ActionButton.checks.js';
 import { alertChecks } from './quality/Alert.checks.js';
 import { alertDialogChecks } from './quality/AlertDialog.checks.js';
 import { avatarChecks } from './quality/Avatar.checks.js';
@@ -70,6 +71,7 @@ import { tabsChecks } from './quality/Tabs.checks.js';
 import { textareaChecks } from './quality/Textarea.checks.js';
 import { textareaFieldChecks } from './quality/TextareaField.checks.js';
 import { textFieldChecks } from './quality/TextField.checks.js';
+import { titledDialogChecks } from './quality/TitledDialog.checks.js';
 import { toastChecks } from './quality/Toast.checks.js';
 import { toggleChecks } from './quality/Toggle.checks.js';
 import { toggleGroupChecks } from './quality/ToggleGroup.checks.js';
@@ -163,6 +165,7 @@ describe('accessibility regression checks', () => {
       },
       ...iconButtonChecks,
       ...linkButtonChecks,
+      ...actionButtonChecks,
       ...itemChecks,
       ...kbdChecks,
       ...separatorChecks,
@@ -209,6 +212,7 @@ describe('accessibility regression checks', () => {
       ...navigationMenuChecks,
       ...alertDialogChecks,
       ...confirmDialogChecks,
+      ...titledDialogChecks,
       ...toastChecks,
       ...inputGroupChecks,
       ...toggleGroupChecks,

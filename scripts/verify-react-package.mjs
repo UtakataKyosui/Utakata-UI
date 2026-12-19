@@ -292,8 +292,154 @@ const expectedDiagnostics = [
     code: 'TS2322',
     message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
   },
+  {
+    name: 'IconButton wrapper aria-label',
+    line: 67,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'ConfirmDialog without cancelLabel',
+    line: 68,
+    code: 'TS2322',
+    message: /Property 'cancelLabel' is missing/,
+  },
+  {
+    name: 'ConfirmDialog without errorMessage',
+    line: 69,
+    code: 'TS2322',
+    message: /Property 'errorMessage' is missing/,
+  },
+  {
+    name: 'ConfirmDialog open without onOpenChange',
+    line: 70,
+    code: 'TS2322',
+    message:
+      /onOpenChange|Type 'true' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'ConfirmDialog aria-describedby',
+    line: 71,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'ActionButton without label',
+    line: 72,
+    code: 'TS2322',
+    message: /Property 'label' is missing/,
+  },
+  {
+    name: 'ActionButton non-string label',
+    line: 73,
+    code: 'TS2322',
+    message: /is not assignable to type 'string'/,
+  },
+  {
+    name: 'ActionButton children',
+    line: 74,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'ActionButton aria-label',
+    line: 75,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'ActionButton aria-labelledby',
+    line: 76,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'ActionButton iconOnly',
+    line: 77,
+    code: 'TS2322',
+    message: /Type 'true' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'ActionButton spread without label',
+    line: 79,
+    code: 'TS2741',
+    message: /Property 'label' is missing/,
+  },
+  {
+    name: 'ActionButton wrapper aria-label',
+    line: 81,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TitledDialog without title',
+    line: 83,
+    code: 'TS2322',
+    message: /Property 'title' is missing/,
+  },
+  {
+    name: 'TitledDialog non-string title',
+    line: 84,
+    code: 'TS2322',
+    message: /is not assignable to type 'string'/,
+  },
+  {
+    name: 'TitledDialog without closeLabel',
+    line: 85,
+    code: 'TS2322',
+    message: /Property 'closeLabel' is missing/,
+  },
+  {
+    name: 'TitledDialog without children',
+    line: 86,
+    code: 'TS2322',
+    message: /Property 'children' is missing/,
+  },
+  {
+    name: 'TitledDialog without trigger or controlled open',
+    line: 87,
+    code: 'TS2322',
+    message: /Property 'trigger' is missing/,
+  },
+  {
+    name: 'TitledDialog open without onOpenChange',
+    line: 88,
+    code: 'TS2322',
+    message:
+      /onOpenChange|Type 'true' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TitledDialog aria-label',
+    line: 89,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TitledDialog aria-describedby',
+    line: 90,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TitledDialog role',
+    line: 91,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
+  {
+    name: 'TitledDialog spread without title',
+    line: 93,
+    code: 'TS2322',
+    message: /Property 'title' is missing/,
+  },
+  {
+    name: 'TitledDialog wrapper aria-label',
+    line: 95,
+    code: 'TS2322',
+    message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
+  },
 ];
-const negativeSource = `import { ConfirmDialog, IconButton, LinkButton, TextareaField, TextField, type ConfirmDialogProps, type IconButtonProps, type LinkButtonProps, type TextareaFieldProps, type TextFieldProps } from '@utakata-ui/react';
+const negativeSource = `import { ActionButton, ConfirmDialog, IconButton, LinkButton, TextareaField, TextField, TitledDialog, type ActionButtonProps, type ConfirmDialogProps, type IconButtonProps, type LinkButtonProps, type TextareaFieldProps, type TextFieldProps, type TitledDialogProps } from '@utakata-ui/react';
 const icon = <svg />;
 export const noLabel: IconButtonProps = { icon };
 export const noIcon: IconButtonProps = { label: 'Save' };
@@ -358,6 +504,36 @@ const areaBothProps = { label: 'Note', value: 'a', defaultValue: 'b' };
 export const areaBothSpread = <TextareaField {...areaBothProps} />;
 function AreaWrapper(props: TextareaFieldProps) { return <TextareaField {...props} />; }
 export const areaWrapped = <AreaWrapper label="Message" aria-describedby="x" />;
+function IconWrapper(props: IconButtonProps) { return <IconButton {...props} />; }
+export const iconWrapped = <IconWrapper icon={icon} label="Save" aria-label="x" />;
+export const confirmNoCancelLabel: ConfirmDialogProps = { trigger, title: 't', description: 'd', confirmLabel: 'c', errorMessage: 'e', onConfirm: () => {} };
+export const confirmNoErrorMessage: ConfirmDialogProps = { trigger, title: 't', description: 'd', confirmLabel: 'c', cancelLabel: 'x', onConfirm: () => {} };
+export const confirmOpenOnly: ConfirmDialogProps = { ...text, trigger, open: true };
+export const confirmDescribedBy: ConfirmDialogProps = { ...text, trigger, 'aria-describedby': 'x' };
+export const actionNoLabel: ActionButtonProps = { startIcon: icon };
+export const actionNodeLabel: ActionButtonProps = { label: <b>Save</b> };
+export const actionChildren: ActionButtonProps = { label: 'Save', children: 'Save' };
+export const actionAriaLabel: ActionButtonProps = { label: 'Save', 'aria-label': 'x' };
+export const actionLabelledBy: ActionButtonProps = { label: 'Save', 'aria-labelledby': 'x' };
+export const actionIconOnly: ActionButtonProps = { label: 'Save', iconOnly: true };
+const actionSpreadProps = { startIcon: icon };
+export const actionSpread = <ActionButton {...actionSpreadProps} />;
+function ActionWrapper(props: ActionButtonProps) { return <ActionButton {...props} />; }
+export const actionWrapped = <ActionWrapper label="Save" aria-label="x" />;
+const body = <p>Body</p>;
+export const titledNoTitle: TitledDialogProps = { trigger, closeLabel: 'Close', children: body };
+export const titledNodeTitle: TitledDialogProps = { trigger, title: <b>t</b>, closeLabel: 'Close', children: body };
+export const titledNoClose: TitledDialogProps = { trigger, title: 't', children: body };
+export const titledNoBody: TitledDialogProps = { trigger, title: 't', closeLabel: 'Close' };
+export const titledNoTrigger: TitledDialogProps = { title: 't', closeLabel: 'Close', children: body };
+export const titledOpenOnly: TitledDialogProps = { trigger, open: true, title: 't', closeLabel: 'Close', children: body };
+export const titledAriaLabel: TitledDialogProps = { trigger, title: 't', closeLabel: 'Close', children: body, 'aria-label': 'x' };
+export const titledDescribedBy: TitledDialogProps = { trigger, title: 't', closeLabel: 'Close', children: body, 'aria-describedby': 'x' };
+export const titledRole: TitledDialogProps = { trigger, title: 't', closeLabel: 'Close', children: body, role: 'alertdialog' };
+const titledSpreadProps = { trigger, closeLabel: 'Close', children: body };
+export const titledSpread = <TitledDialog {...titledSpreadProps} />;
+function TitledWrapper(props: TitledDialogProps) { return <TitledDialog {...props} />; }
+export const titledWrapped = <TitledWrapper trigger={trigger} title="t" closeLabel="Close" aria-label="x"><p>Body</p></TitledWrapper>;
 `;
 function verifyExpectedDiagnostics() {
   writeFileSync(join(directory, 'negative.tsx'), negativeSource);
@@ -636,7 +812,7 @@ try {
   writeFileSync(
     join(directory, 'consumer.tsx'),
     `import { type ComponentProps, createRef } from 'react';
-import { Accordion, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ConfirmDialog, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, LinkButton, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, TextareaField, TextField, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ConfirmDialogProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type LinkButtonProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaFieldProps, type TextareaProps, type TextFieldProps, type TextFieldType, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
+import { Accordion, ActionButton, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ConfirmDialog, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, LinkButton, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, TextareaField, TextField, TitledDialog, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type ActionButtonProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ConfirmDialogProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type LinkButtonProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaFieldProps, type TextareaProps, type TextFieldProps, type TextFieldType, type TitledDialogProps, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 export const view = <><Button>Save</Button><Field.Root><Field.Label>Email</Field.Label><Field.Control /></Field.Root><Dialog.Root><Dialog.Trigger>Open</Dialog.Trigger></Dialog.Root></>;
 export const manifest = componentManifest;
@@ -1620,6 +1796,17 @@ export const routedLinkButton = <LinkButton href="/settings" render={(props) => 
 export const elementLinkButton = <LinkButton href="/settings" render={<a data-router="" />}>Settings</LinkButton>;
 function LinkButtonWrapper(props: LinkButtonProps) { return <LinkButton {...props} />; }
 export const wrappedLinkButton = <LinkButtonWrapper href="/" variant="link">Home</LinkButtonWrapper>;
+export const actionButtonProps: ActionButtonProps = { label: 'Save draft', startIcon: <svg aria-hidden="true" />, endIcon: '→', variant: 'outline', size: 'sm', 'aria-describedby': 'save-help', w: '100%' };
+export const actionButton = <ActionButton {...actionButtonProps} />;
+export const controlledActionButton = <ActionButton label="Publish" type="submit" disabled focusableWhenDisabled onClick={() => {}} />;
+function ActionButtonWrapper(props: ActionButtonProps) { return <ActionButton {...props} />; }
+export const wrappedActionButton = <ActionButtonWrapper label="Next" endIcon="→" />;
+export const titledDialogProps: TitledDialogProps = { trigger: <Button variant="outline">Edit profile</Button>, title: 'Edit profile', description: <>Visible to your team.</>, closeLabel: 'Cancel', actions: <Button type="submit" form="profile">Save</Button>, children: <form id="profile" /> };
+export const titledDialog = <TitledDialog {...titledDialogProps} />;
+export const controlledTitledDialog = <TitledDialog open={false} onOpenChange={(open: boolean) => open} title="Rename file" closeLabel="Close" initialFocus={{ current: null }}><p>Body</p></TitledDialog>;
+export const controlledTitledDialogWithTrigger = <TitledDialog open onOpenChange={() => {}} trigger={<Button>Open</Button>} title="Details" closeLabel="Close"><p>Body</p></TitledDialog>;
+function TitledDialogWrapper(props: TitledDialogProps) { return <TitledDialog {...props} />; }
+export const wrappedTitledDialog = <TitledDialogWrapper trigger={<Button>Help</Button>} defaultOpen title="Help" closeLabel="Close"><p>Body</p></TitledDialogWrapper>;
 `,
   );
   run(process.execPath, [
@@ -1763,13 +1950,60 @@ export const wrappedLinkButton = <LinkButtonWrapper href="/" variant="link">Home
       writeFileSync(linkButtonDeclaration, linkButtonOriginal);
     }
   }
+  // The same control for ActionButton and TitledDialog: weakening a required
+  // name or accepting a rejected naming attribute must be caught.
+  for (const [file, cases] of [
+    [
+      'dist/components/ActionButton.d.ts',
+      [
+        [/\blabel: string;/, 'label?: string;', /ActionButton without label/],
+        [
+          /'aria-label'\?: never;/,
+          "'aria-label'?: string;",
+          /ActionButton aria-label/,
+        ],
+      ],
+    ],
+    [
+      'dist/components/TitledDialog.d.ts',
+      [
+        [/\btitle: string;/, 'title?: string;', /TitledDialog without title/],
+        [
+          /\bcloseLabel: string;/,
+          'closeLabel?: string;',
+          /TitledDialog without closeLabel/,
+        ],
+      ],
+    ],
+  ]) {
+    const declaration = join(packageDirectory, file);
+    const original = readFileSync(declaration, 'utf8');
+    for (const [pattern, weakened, expected] of cases) {
+      assert.match(original, pattern);
+      writeFileSync(declaration, original.replace(pattern, weakened));
+      try {
+        assert.throws(
+          verifyExpectedDiagnostics,
+          expected,
+          `A weakened contract in ${file} must be detected: ${weakened}`,
+        );
+      } finally {
+        writeFileSync(declaration, original);
+      }
+    }
+  }
   writeFileSync(
     join(directory, 'consumer.mjs'),
     `import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, Carousel, ConfirmDialog, LinkButton, TextareaField, TextField } from '@utakata-ui/react';
+import { ActionButton, Button, Carousel, ConfirmDialog, LinkButton, TextareaField, TextField } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
+const action = renderToStaticMarkup(createElement(ActionButton, { label: 'Save draft', startIcon: createElement('svg'), endIcon: '→' }));
+assert.match(action, /<button[^>]*class="[^"]*ui-action-button/);
+assert.ok(action.includes('<span class="ui-action-button__label">Save draft</span>'));
+assert.equal(action.match(/aria-hidden="true"/g)?.length, 2);
+assert.doesNotMatch(action, /aria-label=/);
 assert.ok(componentManifest);
 assert.ok(componentManifest.components.Button.verificationStates.includes('disabled'));
 assert.match(renderToStaticMarkup(createElement(Button, null, 'Save')), /Save/);

@@ -378,24 +378,24 @@ export const recipes = [
   },
   {
     id: 'confirm-before-delete',
-    components: ['AlertDialog'],
+    components: ['ConfirmDialog'],
     title: { ja: '削除する前に確認する', en: 'Confirm before deleting' },
     description: {
-      ja: '削除の前に確認ダイアログを出し、処理中の二重実行を防ぎ、失敗したときは開いたまま再試行できる例です。',
-      en: 'Ask for confirmation before deleting, block double execution while the request runs, and keep the dialog open for a retry when it fails.',
+      ja: '削除の前に ConfirmDialog で確認し、処理中の二重実行を防ぎ、失敗したときは開いたまま再試行できる例です。',
+      en: 'Ask for confirmation with ConfirmDialog before deleting, block double execution while the request runs, and keep the dialog open for a retry when it fails.',
     },
     responsibilities: {
       ja: [
-        '`AlertDialog.Title` と `AlertDialog.Description` で結果を具体的に伝えます。開く・キャンセル・Escape では削除しません。',
-        'キャンセルを確定ボタンより前に置き、最初のフォーカスを受け取らせます（`initialFocus` でも指定できます）。',
-        '削除リクエスト、認可、失敗時の扱いはアプリが用意します。この例のモックは 1 回目に失敗します。',
-        '本番でトリガー自体が削除により消える場合、閉じた後のフォーカス先はアプリが決めます。',
+        '`title` に操作、`description` に結果を具体的に書きます。開く・キャンセル・Escape では削除しません。',
+        '最初のフォーカスはキャンセルに置かれます。確定ボタンは `onConfirm` の処理中に `aria-disabled` になり、二重には実行されません。',
+        '削除リクエスト、認可、失敗時の文言はアプリが用意します。`onConfirm` から Promise を返すと、失敗したときに `errorMessage` を示して開いたままになります。この例のモックは 1 回目に失敗します。',
+        '本番でトリガー自体が削除により消える場合は、`open` を制御し、閉じた後のフォーカス先をアプリが決めます。',
       ],
       en: [
-        'State the consequence concretely with `AlertDialog.Title` and `AlertDialog.Description`. Opening, cancelling and Escape never delete.',
-        'Place Cancel before the confirm button so it receives the initial focus (you can also use `initialFocus`).',
-        'Your app provides the delete request, authorization and failure handling. The mock here fails on the first attempt.',
-        'If deleting removes the trigger in production, your app decides where focus goes after the dialog closes.',
+        'Name the action in `title` and the consequence in `description`. Opening, cancelling and Escape never delete.',
+        'Initial focus goes to Cancel. While `onConfirm` runs the confirm button is `aria-disabled` and cannot run twice.',
+        'Your app provides the delete request, authorization and failure wording. Return a Promise from `onConfirm` so a failure shows `errorMessage` and keeps the dialog open. The mock here fails on the first attempt.',
+        'If deleting removes the trigger in production, control `open` and decide where focus goes after the dialog closes.',
       ],
     },
   },
@@ -405,7 +405,9 @@ export const recipes = [
 // table stays complete; the unit test fails when a component is in neither.
 export const pendingComponents = [
   'Accordion',
+  'ActionButton',
   'Alert',
+  'AlertDialog',
   'Avatar',
   'Badge',
   'Breadcrumb',
@@ -418,7 +420,6 @@ export const pendingComponents = [
   'Collapsible',
   'Combobox',
   'Command',
-  'ConfirmDialog',
   'ContextMenu',
   'DatePicker',
   'Drawer',
@@ -449,6 +450,7 @@ export const pendingComponents = [
   'Tabs',
   'TextField',
   'TextareaField',
+  'TitledDialog',
   'Toast',
   'Toggle',
   'ToggleGroup',
@@ -548,9 +550,9 @@ export const coverage = {
     composition: ['dialog-long-content'],
     naming: ['dialog-long-content'],
   },
-  AlertDialog: {
+  ConfirmDialog: {
     basic: ['confirm-before-delete'],
-    variants: { na: 'AlertDialog has no public variant or size.' },
+    variants: 'pending',
     states: ['confirm-before-delete'],
     control: ['confirm-before-delete'],
     composition: ['confirm-before-delete'],

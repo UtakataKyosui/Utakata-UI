@@ -1,4 +1,5 @@
 import { accordionManifest } from './components/Accordion.js';
+import { actionButtonManifest } from './components/ActionButton.js';
 import { alertManifest } from './components/Alert.js';
 import { alertDialogManifest } from './components/AlertDialog.js';
 import { avatarManifest } from './components/Avatar.js';
@@ -49,6 +50,7 @@ import { tabsManifest } from './components/Tabs.js';
 import { textareaManifest } from './components/Textarea.js';
 import { textareaFieldManifest } from './components/TextareaField.js';
 import { textFieldManifest } from './components/TextField.js';
+import { titledDialogManifest } from './components/TitledDialog.js';
 import { toastManifest } from './components/Toast.js';
 import { toggleManifest } from './components/Toggle.js';
 import { toggleGroupManifest } from './components/ToggleGroup.js';
@@ -182,6 +184,7 @@ const manifest = {
     },
     IconButton: iconButtonManifest,
     LinkButton: linkButtonManifest,
+    ActionButton: actionButtonManifest,
     Item: itemManifest,
     Kbd: kbdManifest,
     ScrollArea: scrollAreaManifest,
@@ -228,6 +231,7 @@ const manifest = {
     Menubar: menubarManifest,
     AlertDialog: alertDialogManifest,
     ConfirmDialog: confirmDialogManifest,
+    TitledDialog: titledDialogManifest,
     Toast: toastManifest,
     InputGroup: inputGroupManifest,
     ToggleGroup: toggleGroupManifest,

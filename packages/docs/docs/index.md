@@ -28,7 +28,7 @@ Base UI の挙動と Lism CSS によるスタイルを Utakata UI のコンポ�
 - はじめに: [導入方法](/getting-started)、[テーマカラー](/theming)
 - コンポーネント: [コンポーネント一覧](/components)、[UIプレビュー](/components/preview)
 - AI エージェント: [MCP の利用方法](/mcp)
-- 応用: [ソースを取り込んで改変する](/registry)
+- 応用: [用途別の入口と型の保証](/purpose-built-apis)、[ソースを取り込んで改変する](/registry)
 
 ## アクセシビリティ [#accessibility]
 

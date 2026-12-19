@@ -58,6 +58,25 @@ export const coverage = {
       forcedColors: 'link-button.forced-colors-focus',
     },
   },
+  ActionButton: {
+    axes: {
+      variants: [
+        'solid',
+        'secondary',
+        'outline',
+        'ghost',
+        'destructive',
+        'link',
+      ],
+      sizes: ['sm', 'md', 'lg'],
+    },
+    selector: '.ui-action-button',
+    states: {
+      enabled: 'baseline.rendered-axe',
+      keyboard: 'baseline.keyboard-focus',
+      disabled: 'coverage.public-configurations',
+    },
+  },
   Field: {
     axes: {},
     selector: '.ui-field',
@@ -444,6 +463,14 @@ export const coverage = {
     states: {
       open: 'confirm-dialog.initial-focus-containment',
       closed: 'confirm-dialog.dismissal-focus-return',
+    },
+  },
+  TitledDialog: {
+    axes: {},
+    selector: '.ui-titled-dialog',
+    states: {
+      open: 'titled-dialog.browser-keyboard',
+      closed: 'titled-dialog.browser-keyboard',
     },
   },
   Toast: {

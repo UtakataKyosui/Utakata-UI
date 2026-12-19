@@ -131,6 +131,12 @@ Chromium のライト・ダーク両プロジェクトで、全 variant × size 
 
 `target="_blank"` の `rel` と Button 専用属性がないことは jsdom の自動ルール（`link-button.new-window`、`link-button.no-button-semantics`）で確認します。文字と境界のコントラスト、リンクとして認識できるか、新しいタブの文言、実際の 200% ブラウザーズーム、OS の強制配色での表示、スクリーンリーダーの読み上げは `link-button.manual-rendering` に残り、未検証です。
 
+### ActionButton と TitledDialog のブラウザー証拠
+
+`ActionButton` は Button と同じクラスとフォーカスリングを使います。全 variant × size の名前は rendered axe のベースラインで、描画と無効状態は `coverage.public-configurations` で確認します。名前・装飾アイコンの `aria-hidden`・ボタンの挙動は jsdom の自動ルール（`action-button.name`、`action-button.decorative-icons`、`action-button.behavior`）で確認します。コントラスト、長いラベルや翻訳したラベルの折り返し、実際の 200% ブラウザーズーム、OS の強制配色での表示は `action-button.manual-rendering` に残り、未検証です。
+
+`titled-dialog.browser-keyboard` は Chromium のライト・ダークで、キーボードで開いたときのポップアップ内へのフォーカス、Tab と Shift+Tab の閉じ込め、Escape と閉じるボタンでのフォーカスの戻りを実キー操作で検証し、開いたポップアップに axe を実行します。スクリーンリーダーの読み上げ、実際のブラウザーズーム、実際のハイコントラストモードは `titled-dialog.platform-manual` に残り、未検証です。
+
 ### Input の必須ブラウザー証拠
 
 `input.visual-theme` は `verification: 'browser'` の必須自動ルールです。jsdom の検査対象から明示的に分離し、Playwright で `evaluateQuality` に実測チェックを渡します。チェック未提供なら `unverified` となり `automatedPassed` は失敗します。reporter は manifest の全 browser rule ID を読み、Chromium light/dark の各プロジェクトに対応するテストがなければ失敗します。`pnpm test:ci` に、欠落・片テーマのみ・skip を検出する否定例があります。

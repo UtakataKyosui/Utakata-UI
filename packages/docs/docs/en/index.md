@@ -28,7 +28,7 @@ Utakata UI packages Base UI behavior and Lism CSS styling as Utakata UI componen
 - Getting started: [Installation](/en/getting-started), [Theme colors](/en/theming)
 - Components: [Component list](/en/components), [UI preview](/en/components/preview)
 - AI agents: [Using MCP](/en/mcp)
-- Advanced: [Copying and modifying source](/en/registry)
+- Advanced: [Purpose-built entries and type guarantees](/en/purpose-built-apis), [Copying and modifying source](/en/registry)
 
 ## Accessibility [#accessibility]
 

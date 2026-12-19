@@ -157,7 +157,10 @@ describe.each(['ja', 'en'] as const)('usage recipes (%s)', (locale) => {
     fireEvent.click(confirm);
     fireEvent.keyDown(confirm, { key: 'Escape' });
     // The mock fails only on its first attempt: a second run would delete.
-    expect(await screen.findByRole('alert')).toHaveTextContent(t.failed);
+    // The alert region exists before a failure, so wait for its message.
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(t.failed),
+    );
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
     expect(screen.getByRole('status', { hidden: true })).toBeEmptyDOMElement();
   });
@@ -167,7 +170,10 @@ describe.each(['ja', 'en'] as const)('usage recipes (%s)', (locale) => {
     fireEvent.click(screen.getByRole('button', { name: t.trigger }));
     const confirm = await screen.findByRole('button', { name: t.confirm });
     fireEvent.click(confirm);
-    expect(await screen.findByRole('alert')).toHaveTextContent(t.failed);
+    // The alert region exists before a failure, so wait for its message.
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(t.failed),
+    );
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
     expect(screen.getByRole('status', { hidden: true })).toBeEmptyDOMElement();
     fireEvent.click(screen.getByRole('button', { name: t.confirm }));

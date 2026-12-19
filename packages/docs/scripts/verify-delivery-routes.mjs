@@ -684,7 +684,11 @@ export const recipeQueries = [
     route: '/components/iconbutton',
   },
   { query: '入力エラーを表示', locale: 'ja', route: '/components/field' },
-  { query: '削除する前に確認', locale: 'ja', route: '/components/alertdialog' },
+  {
+    query: '削除する前に確認',
+    locale: 'ja',
+    route: '/components/confirmdialog',
+  },
   {
     query: 'icon-only save button',
     locale: 'en',
@@ -698,7 +702,7 @@ export const recipeQueries = [
   {
     query: 'confirm before deleting',
     locale: 'en',
-    route: '/en/components/alertdialog',
+    route: '/en/components/confirmdialog',
   },
 ];
 
