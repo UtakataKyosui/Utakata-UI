@@ -32,14 +32,14 @@ Replace `REGISTRY_URL` with `/registry/v1` under the URL where these docs are pu
 ```sh
 REGISTRY_URL="https://example.com/registry/v1"
 
-npx -y @utakata-ui/cli@0.2.0 init --registry "$REGISTRY_URL" --dry-run
-npx -y @utakata-ui/cli@0.2.0 init --registry "$REGISTRY_URL"
-npx -y @utakata-ui/cli@0.2.0 list
-npx -y @utakata-ui/cli@0.2.0 add button dialog field --dry-run
-npx -y @utakata-ui/cli@0.2.0 add button dialog field
+npx -y @utakata-ui/cli@0.3.0 init --registry "$REGISTRY_URL" --dry-run
+npx -y @utakata-ui/cli@0.3.0 init --registry "$REGISTRY_URL"
+npx -y @utakata-ui/cli@0.3.0 list
+npx -y @utakata-ui/cli@0.3.0 add button dialog field --dry-run
+npx -y @utakata-ui/cli@0.3.0 add button dialog field
 ```
 
-With pnpm, you can replace `npx -y @utakata-ui/cli@0.2.0` with `pnpm dlx @utakata-ui/cli@0.2.0`. Specify a published CLI version.
+With pnpm, you can replace `npx -y @utakata-ui/cli@0.3.0` with `pnpm dlx @utakata-ui/cli@0.3.0`. Specify a published CLI version.
 
 `init` saves `schemaVersion: 1`, `registry` and `directory` in `utakata.json`, copies shared CSS and LICENSE, and automatically installs Base UI and Lism CSS. It does not add components yet. Add the CSS import as described below. Existing application entry files are not edited automatically.
 
@@ -66,7 +66,7 @@ Your app provides React, React DOM and their type definitions. When you copy sou
 The default location is `src/components/utakata/`. You can change it with `--dir` and set the project root with `--cwd`. The location is restricted to paths under the project root.
 
 ```sh
-npx -y @utakata-ui/cli@0.2.0 add button --registry "$REGISTRY_URL" --cwd ./my-app --dir src/components/utakata
+npx -y @utakata-ui/cli@0.3.0 add button --registry "$REGISTRY_URL" --cwd ./my-app --dir src/components/utakata
 ```
 
 In apps where `@/` maps to `src/`, import as follows. If you use another alias or relative paths, match your actual location.
@@ -91,7 +91,7 @@ Files with identical content are left unchanged, and the add stops if an existin
 `--dry-run` prints the plan without writing. Specify `--overwrite` only when you have compared your local edits with the source and want to update. You can check what will be overwritten first.
 
 ```sh
-npx -y @utakata-ui/cli@0.2.0 add button --registry "$REGISTRY_URL" --overwrite --dry-run
+npx -y @utakata-ui/cli@0.3.0 add button --registry "$REGISTRY_URL" --overwrite --dry-run
 ```
 
 Copied source is not updated by npm package updates. The registry records the UI version at build time in `packageVersion`. If you need a reproducible source, keep the same build output at a versioned URL.
@@ -125,7 +125,7 @@ The CLI is the `packages/cli` package with no extra runtime dependencies. Compon
 ```sh
 pnpm check
 pnpm --filter @utakata-ui/cli pack --pack-destination /tmp
-node scripts/verify-cli-package.mjs /tmp/utakata-ui-cli-0.2.0.tgz
+node scripts/verify-cli-package.mjs /tmp/utakata-ui-cli-0.3.0.tgz
 ```
 
 The first release can also be published from the GitHub Actions `Release CLI` workflow. Confirm publish rights for the `@utakata-ui` npm scope, and set a Granular Access Token with publish rights for the scope and Bypass 2FA as the `NPM_TOKEN` secret in the GitHub `npm` environment.
