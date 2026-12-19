@@ -15,6 +15,7 @@ import {
   remoteOrigin,
   startDeliveryServer,
   verifyDeliveryRoutes,
+  verifyPublishedRelease,
 } from './verify-delivery-routes.mjs';
 
 // UTAKATA_REACT_TARBALL reuses an archive CI already packed.
@@ -278,4 +279,25 @@ test('UTAKATA_DOCS_ORIGIN checks a deployed site instead of the local build', as
     },
   );
   assert.match(output, new RegExp(`at ${server.origin} over HTTP`));
+});
+
+test('an expected source commit that the deployment does not serve is detected', async () => {
+  const published = await verifyPublishedRelease(server.origin, release);
+  // Full and abbreviated forms of the served commit both match.
+  await verifyPublishedRelease(server.origin, {
+    ...release,
+    commit: published.commit,
+  });
+  await verifyPublishedRelease(server.origin, {
+    ...release,
+    commit: published.commit.slice(0, 7),
+  });
+  await assert.rejects(
+    verifyPublishedRelease(server.origin, { ...release, commit: '0000000' }),
+    (error) => {
+      assert.equal(error.code, 'version-mismatch');
+      assert.match(error.message, /expected source commit is 0000000/);
+      return true;
+    },
+  );
 });

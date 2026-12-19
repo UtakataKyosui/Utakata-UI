@@ -600,6 +600,17 @@ export async function verifyPublishedRelease(origin, release) {
       'version-mismatch',
       `/version.json has no source commit (${published.commit}).`,
     );
+  // `release.commit` is set when the expected source commit is known, as for
+  // a deployed site checked against main. Either side may be abbreviated.
+  if (
+    release.commit &&
+    !release.commit.startsWith(published.commit) &&
+    !published.commit.startsWith(release.commit)
+  )
+    throw new DeliveryError(
+      'version-mismatch',
+      `/version.json commit is ${published.commit} but the expected source commit is ${release.commit}.`,
+    );
   return published;
 }
 
@@ -708,6 +719,14 @@ export function remoteOrigin(value) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const archive = process.argv[2] ?? packReact();
   const release = await readPackedRelease(archive);
+  const expectedCommit = process.env.UTAKATA_EXPECTED_COMMIT?.trim();
+  if (expectedCommit) {
+    if (!/^[0-9a-f]{7,40}$/.test(expectedCommit))
+      throw new Error(
+        `UTAKATA_EXPECTED_COMMIT is not a commit: ${expectedCommit}`,
+      );
+    release.commit = expectedCommit;
+  }
   const remote = remoteOrigin(process.env.UTAKATA_DOCS_ORIGIN);
   const server = remote ? undefined : await startDeliveryServer();
   try {

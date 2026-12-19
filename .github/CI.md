@@ -317,7 +317,9 @@ fail with a distinct reason. It does not contact the deployed site.
 `docs-production.yml` runs the same checks daily (06:17 JST, and on demand)
 against the deployed site and its MCP endpoint: it packs `packages/react` from
 main and sets `UTAKATA_DOCS_ORIGIN=https://utakata-ui-docs.vercel.app`, which
-makes `verify-delivery-routes.mjs` skip the local server. Only https origins
+makes `verify-delivery-routes.mjs` skip the local server, and
+`UTAKATA_EXPECTED_COMMIT` to the checked-out commit, which `/version.json`
+must match (either side may be abbreviated). Only https origins
 (or loopback http) are accepted. A failure means production serves another
 version or commit than main, for example after a failed or rate-limited
 deployment, or that Vercel's routing or functions differ from the local build.

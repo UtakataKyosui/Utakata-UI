@@ -23,6 +23,9 @@ jobs:
     timeout-minutes: 15
     env:
       UTAKATA_DOCS_ORIGIN: https://utakata-ui-docs.vercel.app
+      # Production must serve the commit this run packed, not only a
+      # consistent older deployment.
+      UTAKATA_EXPECTED_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4.4.0
         with:
