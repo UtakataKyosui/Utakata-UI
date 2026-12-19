@@ -494,6 +494,20 @@ The workflow adds the matching label while preserving existing labels. Issues
 without a matching prefix stay available for manual triage. The workflow uses
 the built-in token with `issues: write` and runs from the default branch.
 
+## Outside comment labels
+
+**Label issues with outside comments** adds `external-comment` to an issue
+when someone outside the project comments on it. GitHub's
+`author_association` decides who is outside: comments from `OWNER`, `MEMBER`
+and `COLLABORATOR` are ignored, and so are bot accounts such as Codex and
+Vercel. Comments on PRs are ignored. The workflow creates the label on first
+use and never removes it, so remove it by hand once the comment is handled.
+
+Run the workflow manually from `main` to check existing open issues. Without
+the **apply** input it only lists matching issues in the run summary; with
+**apply** checked it also adds the label. It uses the built-in token with
+`issues: write` and never checks out repository code.
+
 ## Automatic PR labeling
 
 When a PR targeting the default branch is opened, edited, or reopened, GitHub

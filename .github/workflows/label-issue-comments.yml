@@ -1,0 +1,107 @@
+name: Label issues with outside comments
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Add the label to the matching open issues (unchecked lists them only)
+        type: boolean
+        default: false
+
+permissions: {}
+
+env:
+  LABEL_NAME: external-comment
+  LABEL_COLOR: 1d76db
+  LABEL_DESCRIPTION: リポジトリ外の人がコメントした Issue
+
+jobs:
+  label-comment:
+    # Outside commenters are people GitHub does not report as the owner,
+    # an organization member or a collaborator. Bots are never counted.
+    if: >-
+      github.event_name == 'issue_comment' &&
+      !github.event.issue.pull_request &&
+      github.event.comment.user.type != 'Bot' &&
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Add the outside comment label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        shell: bash
+        run: |
+          if jq -e --arg label "$LABEL_NAME" 'any(.issue.labels[]; .name == $label)' "$GITHUB_EVENT_PATH" >/dev/null; then
+            exit 0
+          fi
+
+          # Create the label on first use. A concurrent run may create it first.
+          if ! gh api "repos/$GITHUB_REPOSITORY/labels/$LABEL_NAME" >/dev/null 2>&1; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/labels" \
+              -f name="$LABEL_NAME" -f color="$LABEL_COLOR" -f description="$LABEL_DESCRIPTION" >/dev/null ||
+              gh api "repos/$GITHUB_REPOSITORY/labels/$LABEL_NAME" >/dev/null
+          fi
+
+          gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/labels" \
+            -f "labels[]=$LABEL_NAME" >/dev/null
+
+  backfill:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - name: Find open issues with outside comments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPLY: ${{ inputs.apply }}
+        shell: bash
+        run: |
+          # Open issues (not PRs) that do not have the label yet.
+          candidates=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request | not) | select(any(.labels[]; .name == env.LABEL_NAME) | not) | .number' |
+            sort -u)
+
+          # Issue numbers that have a comment from an outside, non-bot account.
+          commented=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/comments?per_page=100" \
+            --jq '.[] | select(.user.type != "Bot")
+              | select(.author_association as $a | ["OWNER", "MEMBER", "COLLABORATOR"] | index($a) | not)
+              | .issue_url | split("/") | last' |
+            sort -u)
+
+          matches=$(comm -12 <(printf '%s\n' "$candidates") <(printf '%s\n' "$commented") | sed '/^$/d')
+
+          {
+            echo "## Open issues with outside comments"
+            if [[ -z "$matches" ]]; then
+              echo "None found."
+            else
+              while IFS= read -r number; do echo "- #$number"; done <<< "$matches"
+            fi
+            if [[ "$APPLY" != "true" ]]; then
+              echo
+              echo "Listed only. Run again with apply checked to add \`$LABEL_NAME\`."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$APPLY" != "true" || -z "$matches" ]]; then
+            exit 0
+          fi
+
+          if ! gh api "repos/$GITHUB_REPOSITORY/labels/$LABEL_NAME" >/dev/null 2>&1; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/labels" \
+              -f name="$LABEL_NAME" -f color="$LABEL_COLOR" -f description="$LABEL_DESCRIPTION" >/dev/null ||
+              gh api "repos/$GITHUB_REPOSITORY/labels/$LABEL_NAME" >/dev/null
+          fi
+
+          while IFS= read -r number; do
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$number/labels" \
+              -f "labels[]=$LABEL_NAME" >/dev/null
+          done <<< "$matches"

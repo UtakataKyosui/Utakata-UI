@@ -264,6 +264,7 @@ test('GitHub templates and label automation select static checks only', () => {
     '.github/ISSUE_TEMPLATE/config.yml',
     '.github/pull_request_template.md',
     '.github/workflows/actions.lock',
+    '.github/workflows/label-issue-comments.yml',
     '.github/workflows/label-issues.yml',
     '.github/workflows/label-pull-requests.yml',
     '.github/CI.md',
