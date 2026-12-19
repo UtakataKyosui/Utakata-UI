@@ -221,6 +221,17 @@ describe('LinkButton', () => {
     ).toBe(true);
   });
 
+  it('does not compare a name that comes from the content itself', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <LinkButton href="/signup">
+        <span>Sign</span>up
+      </LinkButton>,
+    );
+    await settle();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('does not warn when a visible word is split across inline elements', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(

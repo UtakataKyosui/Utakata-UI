@@ -145,7 +145,13 @@ function diagnose(element: HTMLElement, target: DiagnosticTarget): string {
   }
   const name = nameSource(element, target);
   if (!name) issues.push(`No accessible name source was found. ${target.fix}`);
-  else if (target.labelInName) {
+  else if (
+    target.labelInName &&
+    (element.hasAttribute('aria-label') ||
+      element.hasAttribute('aria-labelledby'))
+  ) {
+    // Only an explicit name can drift from the visible text; a name computed
+    // from the content is the content.
     const visible = visibleText(element).replace(/\s+/g, ' ').trim();
     if (visible && !normalized(name).includes(normalized(visible)))
       issues.push(
