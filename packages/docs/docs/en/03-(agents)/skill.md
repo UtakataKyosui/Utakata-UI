@@ -1,7 +1,7 @@
 ---
 
 title: Consumer Skill
-description: Install, update and remove the Utakata-UI consumer Skill in your app
+description: Use the Utakata-UI consumer Skill in your app
 ---
 
 The consumer Skill (`utakata-ui`) is a procedure that lets an AI agent identify how your app uses Utakata-UI, then read the installed manifest, types and documentation in order before implementing UI. It contains no API list. Version-specific details come from the manifest and types of the `@utakata-ui/react` installed in your app.
@@ -9,8 +9,8 @@ The consumer Skill (`utakata-ui`) is a procedure that lets an AI agent identify 
 ## Scope [#scope]
 
 - It targets `@utakata-ui/react` 1.x. The same range is stated at the top of the Skill.
-- It covers both the npm package and copied source placed with `@utakata-ui/cli`.
-- Only `packages/react/skills/utakata-ui/` is distributed. The repository's development Skills are not included. Do not install every Skill at once.
+- The Skill ships inside the `@utakata-ui/react` package. Only the copy that comes from `node_modules` is distributed; installing it separately from GitHub is not supported. Updating the package updates the Skill to the same version.
+- Only the consumer `utakata-ui` Skill is shipped. The repository's development Skills are not included.
 
 ## Install with pnpm [#pnpm]
 
@@ -26,33 +26,35 @@ pnpm approve
 - Only direct dependencies are linked. Transitive dependencies, `pnpm dlx` and `pnpm deploy` are not, and `pnpm install --prod` skips the Skills of devDependencies.
 - The links are symbolic links. pnpm lists them in a `.gitignore` in each directory, so they are not committed.
 - Approving with `skills: true` also links every Skill that later versions ship. Review the differences after updating. You can instead name the Skill, for example `skills: [utakata-ui]`.
-- Combining this with `npx skills` or `gh skill` below can leave the same Skill installed twice. Choose one.
+- If a `utakata-ui` copy installed earlier from GitHub with `npx skills` or `gh skill` remains, the agent may read it instead. Remove it as described in [Remove old copies](#remove-github).
 
-## Install [#install]
+## Other package managers [#other-package-managers]
 
-Run these in the project root of your app. Replace `<ref>` with the tag or full commit SHA of the release you want. You do not need to clone the repository.
+With npm, yarn or another package manager that does not link Skills, point your agent's Skill directory at the bundled Skill with a symbolic link. This example uses `.claude/skills` in the project root on macOS or Linux.
 
 ```sh
-npx skills add UtakataKyosui/Utakata-UI@<ref> --skill utakata-ui -a codex
-npx skills add UtakataKyosui/Utakata-UI@<ref> --skill utakata-ui -a claude-code
-
-gh skill install UtakataKyosui/Utakata-UI packages/react/skills/utakata-ui --pin <ref> --agent codex --scope project
-gh skill install UtakataKyosui/Utakata-UI packages/react/skills/utakata-ui --pin <ref> --agent claude-code --scope project
+mkdir -p .claude/skills
+ln -s ../../node_modules/@utakata-ui/react/skills/utakata-ui .claude/skills/utakata-ui
 ```
 
-These commands follow each tool's public documentation. Utakata-UI has not yet verified installation, recognition, update or removal with specific tool or agent versions. Check each tool's current help before running them, and confirm in your app that the agent actually recognizes the Skill. Switching tools midway can leave the same Skill installed twice, so check the install location and tracking files.
+Codex uses `.agents/skills`. The link points into `node_modules`, so updating the package updates the Skill to the same version. The link has no target until dependencies are installed.
 
-## Copy manually [#manual]
+## Remove old copies [#remove-github]
 
-If you cannot use an installer, copy `packages/react/skills/utakata-ui/` at the tag or commit you want into your agent's project Skill directory. Record the `<ref>` you copied from and replace the files the same way when updating.
+Earlier versions of this guide installed the Skill from GitHub with `npx skills` or `gh skill`. Those copies stay separate from the Skill in `node_modules` and do not change when you update the package. Look for `utakata-ui` in these places. In a monorepo, check the git root as well.
 
-## Update [#update]
+- Project: `.claude/skills/utakata-ui`, `.agents/skills/utakata-ui`, `.codex/skills/utakata-ui`
+- Home directory: `~/.claude/skills/utakata-ui`, `~/.agents/skills/utakata-ui`, `~/.codex/skills/utakata-ui`, `~/.config/agents/skills/utakata-ui`
 
-To change the pinned version, install again with the new `<ref>`. Afterwards, check that the supported range at the top of the Skill matches the `@utakata-ui/react` version in your app. If a modified Skill or an unmanaged Skill with the same name exists, review the differences and back it up first; forced overwriting is not recommended.
+To tell them apart and remove them:
 
-## Remove [#remove]
+- A symbolic link to `node_modules/@utakata-ui/react/skills/utakata-ui` is the bundled Skill. Keep it.
+- A copy installed with `npx skills add` is removed with `npx skills remove utakata-ui`. Add `-g` if you installed it in your home directory.
+- A copy installed with `gh skill install` records `github-repo` under `metadata` in its `SKILL.md`. `gh skill` has no removal command, so delete that `utakata-ui` directory.
+- A copy with neither record was copied by hand. Check its contents before deleting it.
+- Leave other Skills, AGENTS.md and CLAUDE.md untouched.
 
-If your installer provides a removal feature, use its documented procedure. If it does not, check where the Skill was placed and its tracking file, then delete only the `utakata-ui` entries by hand. Do not use a removal command that does not exist, and leave AGENTS.md, CLAUDE.md and other Skills untouched.
+If the bundled Skill is not linked afterwards, link it with [pnpm](#pnpm) or as described in [Other package managers](#other-package-managers).
 
 ## Reference order [#order]
 

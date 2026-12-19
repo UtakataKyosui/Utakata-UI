@@ -4,8 +4,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-// The consumer Skill is installed on its own into other applications by
-// `npx skills` / `gh skill`, so it must not depend on this repository.
+// The consumer Skill ships in @utakata-ui/react and is read from other
+// applications' node_modules, so it must not depend on this repository.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const skillDirectory = join(root, 'packages/react/skills/utakata-ui');
 
