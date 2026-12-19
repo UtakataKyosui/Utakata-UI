@@ -46,7 +46,16 @@ Codex では `.agents/skills` を使います。リンクは `node_modules` を�
 - プロジェクト: `.claude/skills/utakata-ui`、`.agents/skills/utakata-ui`、`.codex/skills/utakata-ui`
 - ホームディレクトリ: `~/.claude/skills/utakata-ui`、`~/.agents/skills/utakata-ui`、`~/.codex/skills/utakata-ui`、`~/.config/agents/skills/utakata-ui`
 
-見分け方と消し方は次のとおりです。
+`@utakata-ui/cli` 0.3.0 以降では、`skills clean` で上の場所を探し、GitHub から入れたコピーを一覧にして、確認してから消せます。`node_modules` の同梱の Skill と、記録のないコピーは消しません。ホームディレクトリのコピーは `--global` を付けたときだけ消します。
+
+```sh
+npx -y @utakata-ui/cli@0.3.0 skills clean --dry-run
+npx -y @utakata-ui/cli@0.3.0 skills clean
+```
+
+`npx skills add` で入れたコピーを消した後は、`skills-lock.json` に記録が残ります。`npx skills remove utakata-ui` を実行するか、その記録を削除してください。
+
+手作業で確認する場合の見分け方と消し方は次のとおりです。
 
 - `node_modules/@utakata-ui/react/skills/utakata-ui` を指すシンボリックリンクは同梱の Skill です。消さないでください。
 - `npx skills add` で入れたものは、`npx skills remove utakata-ui` で消します。ホームディレクトリに入れた場合は `-g` を付けます。
