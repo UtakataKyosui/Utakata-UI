@@ -1,0 +1,30 @@
+diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
+index 6023fdd59861df0bcc90889cb03610c7e24d33ff..2eb28bd400134d56ac1bd36c3d1dc088a0375d2d 100644
+--- a/src/search/orama-index.ts
++++ b/src/search/orama-index.ts
+@@ -167,6 +167,15 @@ const isBigramLanguage = (language: string): boolean => {
+ const BIGRAM_SCRIPTS =
+   /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆〇ーﾞﾟ]+$/u;
+ 
++/**
++ * Whether a query holds any bigrammed character. The strict all-tokens pass is
++ * meant for bigram windows; a Latin-only query skips it, because with Orama's
++ * prefix matching it can keep only pages that hold every expanded term and drop
++ * the page the query is about. (Local patch, reported upstream.)
++ */
++const HAS_BIGRAM_SCRIPT =
++  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆〇ーﾞﾟ]/u;
++
+ /**
+  * One index term inside a word-like segment. Being word-like does not make a
+  * segment all letters: UAX #29 keeps connector punctuation, format characters
+@@ -456,7 +465,8 @@ const rankedHits = async (
+   // The result-document generic is OramaDoc because `buildOramaIndex` is the
+   // only writer to this database and inserts OramaDoc records (plus the
+   // derived `facetTerms`).
+-  const strict = bigrammed
++  const strict =
++    bigrammed && HAS_BIGRAM_SCRIPT.test(params.term ?? "")
+     ? await search<AnyOrama, OramaDoc>(
+         db,
+         { ...params, threshold: ALL_TOKENS },
