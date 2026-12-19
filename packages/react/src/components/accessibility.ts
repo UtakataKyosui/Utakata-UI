@@ -103,6 +103,30 @@ function nameSource(element: HTMLElement, target: DiagnosticTarget): string {
   );
 }
 
+// Text as displayed: skips visually hidden elements and images, but keeps
+// aria-hidden text and ignores descendant aria-labels, which are not what
+// sighted users read. Inline elements join without a separator so a word split
+// across spans ("<span>Sign</span>up") stays one word.
+function visibleText(element: Element): string {
+  return Array.from(element.childNodes)
+    .map((child) => {
+      if (child.nodeType === 3) return child.textContent ?? '';
+      if (child.nodeType !== 1) return '';
+      const node = child as Element;
+      if (node.tagName === 'BR') return ' ';
+      if (node.tagName === 'IMG' || node.hasAttribute('hidden')) return '';
+      const display =
+        node.ownerDocument.defaultView?.getComputedStyle(node).display ??
+        'inline';
+      if (display === 'none') return '';
+      const text = visibleText(node);
+      return display === 'inline' || display === 'contents'
+        ? text
+        : ` ${text} `;
+    })
+    .join('');
+}
+
 function normalized(text: string): string {
   return text.replace(/\s+/g, ' ').trim().toLowerCase();
 }
@@ -122,10 +146,10 @@ function diagnose(element: HTMLElement, target: DiagnosticTarget): string {
   const name = nameSource(element, target);
   if (!name) issues.push(`No accessible name source was found. ${target.fix}`);
   else if (target.labelInName) {
-    const visible = contentText(element);
+    const visible = visibleText(element).replace(/\s+/g, ' ').trim();
     if (visible && !normalized(name).includes(normalized(visible)))
       issues.push(
-        `The accessible name "${name}" does not contain the visible text "${visible.replace(/\s+/g, ' ')}". Start aria-label or aria-labelledby with the visible text, or remove it, so people who use speech input can activate the control by what they see (WCAG 2.5.3).`,
+        `The accessible name "${name}" does not contain the visible text "${visible}". Start aria-label or aria-labelledby with the visible text, or remove it, so people who use speech input can activate the control by what they see (WCAG 2.5.3).`,
       );
   }
   return issues.join(' ');
