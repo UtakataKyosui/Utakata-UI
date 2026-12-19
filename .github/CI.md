@@ -309,7 +309,12 @@ table, `/api/mcp` through the built server function). Over real HTTP it checks
 that `/version.json`, every ja/en component page reached from `llms.txt` (`.md`,
 `Accept: text/markdown` and HTML), and MCP initialize → tools/list →
 search_docs → get_page name the packed version and the same source commit, and
-keep the packed manifest's Props, composition and recipe code. Known-invalid
+keep the packed manifest's Props, composition and recipe code. Fixed multi-word recipe queries in Japanese and English
+(`recipeQueries`) must return their component page in the top five
+`search_docs` results. `patches/blume@2.2.6.patch` makes Blume skip its
+all-tokens pass for queries without Japanese or Chinese characters, which
+otherwise dropped the right page for English queries; remove the patch once
+Blume ships the same fix. Known-invalid
 controls (tampered versions or commits, removed pages and links, empty search,
 static-only hosting, a stopped server, dropped Props/composition/code) must
 fail with a distinct reason. It does not contact the deployed site.
