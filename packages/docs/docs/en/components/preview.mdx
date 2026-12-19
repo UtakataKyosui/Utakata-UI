@@ -210,6 +210,14 @@ A labeled single-line input. Always pass the visible label as the `label` string
 
 <Component path="en/textfield" />
 
+## TextareaField [#textareafield]
+
+See [TextareaField](/en/components/textareafield) for detailed usage and the API.
+
+A labeled multi-line input. Always pass the visible label as the `label` string. The `description` help and the `error` message are linked to the textarea automatically, and a non-blank `error` marks the value invalid. Line breaks stay in the value. The types reject `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid` and passing both `value` and `defaultValue`. State a `maxLength` limit in visible text such as `description` too. Use `TextField` for single-line text, and `Field` with `Textarea` for a custom label layout.
+
+<Component path="en/textareafield" />
+
 ## Textarea [#textarea]
 
 See [Textarea](/en/components/textarea) for detailed usage and the API.

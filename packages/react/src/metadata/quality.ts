@@ -46,6 +46,7 @@ import { switchQualityRules } from './components/Switch.js';
 import { tableQualityRules } from './components/Table.js';
 import { tabsQualityRules } from './components/Tabs.js';
 import { textareaQualityRules } from './components/Textarea.js';
+import { textareaFieldQualityRules } from './components/TextareaField.js';
 import { textFieldQualityRules } from './components/TextField.js';
 import { toastQualityRules } from './components/Toast.js';
 import { toggleQualityRules } from './components/Toggle.js';
@@ -187,6 +188,7 @@ export const qualityRules = {
   Input: inputQualityRules,
   Textarea: textareaQualityRules,
   TextField: textFieldQualityRules,
+  TextareaField: textareaFieldQualityRules,
   NativeSelect: nativeSelectQualityRules,
   Checkbox: checkboxQualityRules,
   Switch: switchQualityRules,

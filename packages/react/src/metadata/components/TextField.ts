@@ -89,13 +89,13 @@ export const textFieldManifest = {
   },
   sizes: ['sm', 'md', 'lg'],
   composition:
-    'TextField renders Field.Root with a visible Field.Label, one input, an optional Field.Description and a Field.Error, and Base UI generates the IDs that connect them, so you pass no aria attributes and no children. A non-blank `error` shows the message and sets aria-invalid; without it, Field validation such as `required` still shows the browser message after submit. `ref` targets the input, while className, style and Lism Props style the field container. Use Field with Input, Textarea or another control when the label, help or control need custom markup or multi-line text.',
+    'TextField renders Field.Root with a visible Field.Label, one input, an optional Field.Description and a Field.Error, and Base UI generates the IDs that connect them, so you pass no aria attributes and no children. A non-blank `error` shows the message and sets aria-invalid; without it, Field validation such as `required` still shows the browser message after submit. `ref` targets the input, while className, style and Lism Props style the field container. Use TextareaField for multi-line text, and Field with Input or another control when the label, help or control need custom markup.',
   avoid: [
     'Do not pass aria-label, aria-labelledby, aria-describedby, aria-errormessage or aria-invalid; use `label`, `description` and `error`.',
     'Do not use placeholder text instead of `label`, and do not hide the label.',
     'Do not pass both `value` and `defaultValue`.',
     'Do not show an error only with color; write how to fix the value in `error`.',
-    'Do not use it for multi-line text, numbers, dates or choices; compose Field with Textarea or the matching control.',
+    'Do not use it for multi-line text, numbers, dates or choices; use TextareaField for multi-line text and compose Field with the matching control otherwise.',
   ],
   example:
     '<TextField label="メールアドレス" type="email" name="email" autoComplete="email" required description="領収書の送付にのみ使います。" />',
