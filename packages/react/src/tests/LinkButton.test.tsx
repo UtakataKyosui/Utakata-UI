@@ -156,6 +156,54 @@ describe('LinkButton', () => {
     ).toBe(true);
   });
 
+  it('warns in development when aria-label does not contain the visible text', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <LinkButton href="/pricing" aria-label="Plans">
+        See pricing
+      </LinkButton>,
+    );
+    await settle();
+    expect(
+      warn.mock.calls.some(
+        ([message]) =>
+          String(message).includes('LinkButton') &&
+          String(message).includes(
+            'does not contain the visible text "See pricing"',
+          ),
+      ),
+    ).toBe(true);
+  });
+
+  it('warns in development when aria-labelledby does not contain the visible text', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <>
+        <span id="other-name">Documentation home</span>
+        <LinkButton href="/docs" aria-labelledby="other-name">
+          Read the docs
+        </LinkButton>
+      </>,
+    );
+    await settle();
+    expect(
+      warn.mock.calls.some(([message]) =>
+        String(message).includes('does not contain the visible text'),
+      ),
+    ).toBe(true);
+  });
+
+  it('does not warn when aria-label starts with the visible text, ignoring case and spaces', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <LinkButton href="/pricing" aria-label="see  PRICING for teams">
+        See pricing
+      </LinkButton>,
+    );
+    await settle();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('does not warn for meaningful link text', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(<LinkButton href="/docs">Read the docs</LinkButton>);

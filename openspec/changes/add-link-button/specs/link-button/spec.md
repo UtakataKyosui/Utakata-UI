@@ -14,6 +14,16 @@
 - **WHEN** 利用者が `href` または `children` を渡さずに `LinkButton` を使う
 - **THEN** TypeScript の型検査が失敗する
 
+#### Scenario: aria-label が表示文字を含まない
+
+- **WHEN** 開発時に、`aria-label` または `aria-labelledby` による名前が表示文字を含まない `LinkButton` を描画する（大文字小文字と空白の違いは無視する）
+- **THEN** 名前と表示文字を示し、表示文字で始めるよう案内する警告をコンソールに出す（WCAG 2.5.3）
+
+#### Scenario: aria-label が表示文字で始まる
+
+- **WHEN** 開発時に、表示文字を含む `aria-label` を付けた `LinkButton` を描画する
+- **THEN** 警告を出さない
+
 ### Requirement: ボタン専用の Props を型で拒否する
 
 `LinkButtonProps` は `type`、`disabled`、`aria-disabled`、`form`、`formAction`、`formEncType`、`formMethod`、`formNoValidate`、`formTarget`、`name`、`value`、`role` を、直接指定・spread・`LinkButtonProps` を受け取るラッパーのいずれでも拒否しなければならない（SHALL）。描画された要素は button の役割やボタンの属性を持ってはならない（SHALL NOT）。

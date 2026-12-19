@@ -71,6 +71,7 @@ const linkButtonTarget = {
   name: 'LinkButton',
   fix: 'Provide visible link text that describes the destination.',
   nameFromContent: true,
+  labelInName: true,
 };
 
 /** Adds `noopener` to `rel` for `target="_blank"`, keeping the given tokens. */
@@ -90,7 +91,9 @@ function linkRel(target: string | undefined, rel: string | undefined) {
  * @remarks
  * Use it when activating the control goes to another page or location. Use
  * Button for actions on the current page. Its children are the visible text
- * and the accessible name. With `target="_blank"` the component adds
+ * and the accessible name. If you add `aria-label` or `aria-labelledby`,
+ * start it with the visible text; development builds warn when the name does
+ * not contain it (WCAG 2.5.3). With `target="_blank"` the component adds
  * `noopener` to `rel`. Tell people in the visible text when the link opens a
  * new window or downloads a file. Button-only Props such as `disabled` and
  * `type` are rejected by type.

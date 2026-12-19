@@ -11,6 +11,11 @@ interface DiagnosticTarget {
   fix: string;
   /** Whether visible text content is a valid name source, as for buttons. */
   nameFromContent?: boolean;
+  /**
+   * Whether an explicit name (`aria-label`, `aria-labelledby`) must contain
+   * the visible text content (WCAG 2.5.3 Label in Name).
+   */
+  labelInName?: boolean;
 }
 
 const builtInTargets = {
@@ -49,6 +54,11 @@ function textAlternative(element: Element, referenced = false): string {
   const explicit = element.getAttribute('aria-label')?.trim();
   if (explicit) return explicit;
   if (element.tagName === 'IMG') return element.getAttribute('alt') ?? '';
+  return contentText(element, referenced);
+}
+
+// Text of the children only, ignoring the element's own aria-label.
+function contentText(element: Element, referenced = false): string {
   return Array.from(element.childNodes)
     .map((child) =>
       child.nodeType === 3
@@ -93,6 +103,10 @@ function nameSource(element: HTMLElement, target: DiagnosticTarget): string {
   );
 }
 
+function normalized(text: string): string {
+  return text.replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
 function diagnose(element: HTMLElement, target: DiagnosticTarget): string {
   const issues: string[] = [];
   const doc = element.ownerDocument;
@@ -107,6 +121,13 @@ function diagnose(element: HTMLElement, target: DiagnosticTarget): string {
   }
   const name = nameSource(element, target);
   if (!name) issues.push(`No accessible name source was found. ${target.fix}`);
+  else if (target.labelInName) {
+    const visible = contentText(element);
+    if (visible && !normalized(name).includes(normalized(visible)))
+      issues.push(
+        `The accessible name "${name}" does not contain the visible text "${visible.replace(/\s+/g, ' ')}". Start aria-label or aria-labelledby with the visible text, or remove it, so people who use speech input can activate the control by what they see (WCAG 2.5.3).`,
+      );
+  }
   return issues.join(' ');
 }
 
