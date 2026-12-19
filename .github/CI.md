@@ -309,11 +309,25 @@ table, `/api/mcp` through the built server function). Over real HTTP it checks
 that `/version.json`, every ja/en component page reached from `llms.txt` (`.md`,
 `Accept: text/markdown` and HTML), and MCP initialize → tools/list →
 search_docs → get_page name the packed version and the same source commit, and
-keep the packed manifest's Props, composition and recipe code. Known-invalid
+keep the packed manifest's Props, composition and recipe code. Fixed multi-word recipe queries in Japanese and English
+(`recipeQueries`) must return their component page in the top five
+`search_docs` results. `patches/blume@2.2.6.patch` makes Blume skip its
+all-tokens pass for queries without Japanese or Chinese characters, which
+otherwise dropped the right page for English queries; remove the patch once
+Blume ships the same fix. Known-invalid
 controls (tampered versions or commits, removed pages and links, empty search,
 static-only hosting, a stopped server, dropped Props/composition/code) must
-fail with a distinct reason. It does not contact the deployed site, so Vercel
-routing differences and the public endpoint remain unverified.
+fail with a distinct reason. It does not contact the deployed site.
+
+`docs-production.yml` runs the same checks daily (06:17 JST, and on demand)
+against the deployed site and its MCP endpoint: it packs `packages/react` from
+main and sets `UTAKATA_DOCS_ORIGIN=https://utakata-ui-docs.vercel.app`, which
+makes `verify-delivery-routes.mjs` skip the local server, and
+`UTAKATA_EXPECTED_COMMIT` to the checked-out commit, which `/version.json`
+must match (either side may be abbreviated). Only https origins
+(or loopback http) are accepted. A failure means production serves another
+version or commit than main, for example after a failed or rate-limited
+deployment, or that Vercel's routing or functions differ from the local build.
 
 The dedicated registry CLI has dependency-free Node tests (`pnpm test:cli`) in
 the unit job. The build job also packs and installs it into an isolated

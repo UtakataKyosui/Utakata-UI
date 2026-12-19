@@ -30,6 +30,7 @@ const verificationStates = {
   Input: ['enabled', 'disabled', 'readOnly', 'invalid'],
   Textarea: ['enabled', 'disabled', 'readOnly', 'invalid'],
   TextField: ['labelled', 'described', 'invalid', 'disabled'],
+  TextareaField: ['labelled', 'described', 'invalid', 'disabled'],
   NativeSelect: ['enabled', 'disabled', 'invalid'],
   Checkbox: ['checked', 'unchecked', 'resetCanceled'],
   Switch: ['enabled', 'disabled', 'readOnly'],

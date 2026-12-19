@@ -1,2 +1,5 @@
 packages:
   - packages/*
+
+patchedDependencies:
+  blume@2.2.6: patches/blume@2.2.6.patch

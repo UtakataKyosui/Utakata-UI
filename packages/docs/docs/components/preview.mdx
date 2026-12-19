@@ -210,6 +210,14 @@ Buttonと同じ見た目で、別のページへ移動するリンクです。`h
 
 <Component path="textfield" />
 
+## TextareaField [#textareafield]
+
+詳しい使い方とAPIは[TextareaField](/components/textareafield)を参照してください。
+
+ラベル付きの複数行入力欄です。見えるラベルを`label`（文字列）で必ず渡します。`description`の補足と`error`のエラー文は入力欄に自動で関連付けられ、空でない`error`を渡すと入力欄が無効な値の状態になります。改行は値にそのまま残ります。`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid`と、`value`と`defaultValue`の同時指定は型で拒否します。`maxLength`の上限は`description`などの見える文字でも伝えてください。1行の入力には`TextField`、ラベルを独自に組み立てる場合は`Field`と`Textarea`を使います。
+
+<Component path="textareafield" />
+
 ## Textarea [#textarea]
 
 詳しい使い方とAPIは[Textarea](/components/textarea)を参照してください。

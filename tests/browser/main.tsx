@@ -53,6 +53,7 @@ import {
   Table,
   Tabs,
   Textarea,
+  TextareaField,
   TextField,
   Toast,
   Toggle,
@@ -2179,6 +2180,29 @@ function Fixture() {
             <TextField
               size={size}
               label={`Disabled text field ${size}`}
+              disabled
+              defaultValue="Unavailable"
+            />
+          </div>
+        ))}
+      </section>
+      <section aria-label="TextareaField states">
+        {componentManifest.components.TextareaField.sizes.map((size) => (
+          <div key={size} className="fixture-inputs">
+            <TextareaField
+              size={size}
+              label={`Textarea field ${size}`}
+              description="Up to 500 characters."
+            />
+            <TextareaField
+              size={size}
+              label={`Invalid textarea field ${size}`}
+              defaultValue="Hi"
+              error="Write at least 10 characters."
+            />
+            <TextareaField
+              size={size}
+              label={`Disabled textarea field ${size}`}
               disabled
               defaultValue="Unavailable"
             />

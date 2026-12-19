@@ -88,6 +88,29 @@ test('[baseline.rendered-axe] [theme.rendered-contrast] all button variants/size
       }),
     ).toBeDisabled();
   }
+  // TextareaField generates the same relationships for a textarea.
+  for (const size of componentManifest.components.TextareaField.sizes) {
+    await expect(
+      page.getByRole('textbox', {
+        name: `Textarea field ${size}`,
+        exact: true,
+      }),
+    ).toHaveAccessibleDescription('Up to 500 characters.');
+    const invalid = page.getByRole('textbox', {
+      name: `Invalid textarea field ${size}`,
+      exact: true,
+    });
+    await expect(invalid).toHaveAttribute('aria-invalid', 'true');
+    await expect(invalid).toHaveAccessibleDescription(
+      'Write at least 10 characters.',
+    );
+    await expect(
+      page.getByRole('textbox', {
+        name: `Disabled textarea field ${size}`,
+        exact: true,
+      }),
+    ).toBeDisabled();
+  }
   await audit(page, 'default-axe');
 });
 

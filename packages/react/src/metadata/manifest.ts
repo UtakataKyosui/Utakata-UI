@@ -47,6 +47,7 @@ import { switchManifest } from './components/Switch.js';
 import { tableManifest } from './components/Table.js';
 import { tabsManifest } from './components/Tabs.js';
 import { textareaManifest } from './components/Textarea.js';
+import { textareaFieldManifest } from './components/TextareaField.js';
 import { textFieldManifest } from './components/TextField.js';
 import { toastManifest } from './components/Toast.js';
 import { toggleManifest } from './components/Toggle.js';
@@ -205,6 +206,7 @@ const manifest = {
     Input: inputManifest,
     Textarea: textareaManifest,
     TextField: textFieldManifest,
+    TextareaField: textareaFieldManifest,
     NativeSelect: nativeSelectManifest,
     Checkbox: checkboxManifest,
     Switch: switchManifest,
