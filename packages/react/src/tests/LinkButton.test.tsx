@@ -204,6 +204,91 @@ describe('LinkButton', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('compares against displayed text, also when it is aria-hidden', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <LinkButton href="/pricing" aria-label="Plans">
+        <span aria-hidden="true">See pricing</span>
+      </LinkButton>,
+    );
+    await settle();
+    expect(
+      warn.mock.calls.some(([message]) =>
+        String(message).includes(
+          'does not contain the visible text "See pricing"',
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it('does not compare a name that comes from the content itself', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <LinkButton href="/signup">
+        <span>Sign</span>up
+      </LinkButton>,
+    );
+    await settle();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('reads a referenced label with the same inline joining as the visible text', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <>
+        <span id="signup-label">
+          <span>新規</span>
+          <span>登録</span>
+        </span>
+        <LinkButton href="/ja/signup" aria-labelledby="signup-label">
+          <span>新規</span>
+          <span>登録</span>
+        </LinkButton>
+      </>,
+    );
+    await settle();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('keeps descendant names inside a referenced label', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <>
+        <span id="plans-label">
+          <span role="img" aria-label="Plans">
+            See pricing
+          </span>
+        </span>
+        <LinkButton href="/pricing" aria-labelledby="plans-label">
+          See pricing
+        </LinkButton>
+      </>,
+    );
+    await settle();
+    expect(
+      warn.mock.calls.some(([message]) =>
+        String(message).includes('does not contain the visible text'),
+      ),
+    ).toBe(true);
+  });
+
+  it('does not warn when a visible word is split across inline elements', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <>
+        <LinkButton href="/signup" aria-label="Signup now">
+          <span>Sign</span>up
+        </LinkButton>
+        <LinkButton href="/ja/signup" aria-label="新規登録はこちら">
+          <span>新規</span>
+          <span>登録</span>
+        </LinkButton>
+      </>,
+    );
+    await settle();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('does not warn for meaningful link text', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(<LinkButton href="/docs">Read the docs</LinkButton>);

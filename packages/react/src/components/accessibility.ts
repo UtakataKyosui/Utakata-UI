@@ -103,6 +103,68 @@ function nameSource(element: HTMLElement, target: DiagnosticTarget): string {
   );
 }
 
+// Text as displayed: skips visually hidden elements and images, but keeps
+// aria-hidden text and ignores descendant aria-labels, which are not what
+// sighted users read. Inline elements join without a separator so a word split
+// across spans ("<span>Sign</span>up") stays one word.
+function visibleText(element: Element): string {
+  return Array.from(element.childNodes)
+    .map((child) => {
+      if (child.nodeType === 3) return child.textContent ?? '';
+      if (child.nodeType !== 1) return '';
+      const node = child as Element;
+      if (node.tagName === 'BR') return ' ';
+      if (node.tagName === 'IMG' || node.hasAttribute('hidden')) return '';
+      const display =
+        node.ownerDocument.defaultView?.getComputedStyle(node).display ??
+        'inline';
+      if (display === 'none') return '';
+      const text = visibleText(node);
+      return display === 'inline' || display === 'contents'
+        ? text
+        : ` ${text} `;
+    })
+    .join('');
+}
+
+// A referenced label's name, as textAlternative(node, true) reads it (own and
+// descendant aria-labels, image alt, hidden text), but with inline elements
+// joined without a separator, as in visibleText. A label split across spans
+// ("<span>新規</span><span>登録</span>") then matches the same text shown in
+// the control.
+function referencedText(element: Element): string {
+  const explicit = element.getAttribute('aria-label')?.trim();
+  if (explicit) return explicit;
+  if (element.tagName === 'IMG') return element.getAttribute('alt') ?? '';
+  return Array.from(element.childNodes)
+    .map((child) => {
+      if (child.nodeType === 3) return child.textContent ?? '';
+      if (child.nodeType !== 1) return '';
+      const node = child as Element;
+      if (node.tagName === 'BR') return ' ';
+      const display =
+        node.ownerDocument.defaultView?.getComputedStyle(node).display ??
+        'inline';
+      const text = referencedText(node);
+      return display === 'inline' || display === 'contents'
+        ? text
+        : ` ${text} `;
+    })
+    .join('');
+}
+
+// The explicit name as compared with the visible text.
+function comparableName(element: HTMLElement, name: string): string {
+  const doc = element.ownerDocument;
+  const references = (element.getAttribute('aria-labelledby') ?? '')
+    .trim()
+    .split(/\s+/)
+    .map((id) => doc.getElementById(id))
+    .filter((node): node is HTMLElement => node !== null);
+  if (!references.length) return name;
+  return references.map(referencedText).join(' ');
+}
+
 function normalized(text: string): string {
   return text.replace(/\s+/g, ' ').trim().toLowerCase();
 }
@@ -121,11 +183,20 @@ function diagnose(element: HTMLElement, target: DiagnosticTarget): string {
   }
   const name = nameSource(element, target);
   if (!name) issues.push(`No accessible name source was found. ${target.fix}`);
-  else if (target.labelInName) {
-    const visible = contentText(element);
-    if (visible && !normalized(name).includes(normalized(visible)))
+  else if (
+    target.labelInName &&
+    (element.hasAttribute('aria-label') ||
+      element.hasAttribute('aria-labelledby'))
+  ) {
+    // Only an explicit name can drift from the visible text; a name computed
+    // from the content is the content.
+    const visible = visibleText(element).replace(/\s+/g, ' ').trim();
+    if (
+      visible &&
+      !normalized(comparableName(element, name)).includes(normalized(visible))
+    )
       issues.push(
-        `The accessible name "${name}" does not contain the visible text "${visible.replace(/\s+/g, ' ')}". Start aria-label or aria-labelledby with the visible text, or remove it, so people who use speech input can activate the control by what they see (WCAG 2.5.3).`,
+        `The accessible name "${name}" does not contain the visible text "${visible}". Start aria-label or aria-labelledby with the visible text, or remove it, so people who use speech input can activate the control by what they see (WCAG 2.5.3).`,
       );
   }
   return issues.join(' ');
