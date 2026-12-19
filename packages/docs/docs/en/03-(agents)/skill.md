@@ -46,7 +46,16 @@ Earlier versions of this guide installed the Skill from GitHub with `npx skills`
 - Project: `.claude/skills/utakata-ui`, `.agents/skills/utakata-ui`, `.codex/skills/utakata-ui`
 - Home directory: `~/.claude/skills/utakata-ui`, `~/.agents/skills/utakata-ui`, `~/.codex/skills/utakata-ui`, `~/.config/agents/skills/utakata-ui`
 
-To tell them apart and remove them:
+With `@utakata-ui/cli` 0.3.0 or later, `skills clean` searches these places, lists the copies installed from GitHub and removes them after you confirm. It keeps the bundled Skill in `node_modules` and copies without an installer record. Copies in your home directory are removed only with `--global`.
+
+```sh
+npx -y @utakata-ui/cli@0.3.0 skills clean --dry-run
+npx -y @utakata-ui/cli@0.3.0 skills clean
+```
+
+After a copy installed with `npx skills add` is removed, `skills-lock.json` still lists it. Run `npx skills remove utakata-ui` or delete that entry.
+
+To check by hand, tell them apart and remove them as follows:
 
 - A symbolic link to `node_modules/@utakata-ui/react/skills/utakata-ui` is the bundled Skill. Keep it.
 - A copy installed with `npx skills add` is removed with `npx skills remove utakata-ui`. Add `-g` if you installed it in your home directory.
