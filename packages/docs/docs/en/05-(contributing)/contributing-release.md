@@ -10,8 +10,8 @@ description: How @utakata-ui/react and @utakata-ui/cli are published to npm, and
 
 Normal publishing runs automatically on a push to main when the `version` in the target package's `package.json` increases. `packages/react/package.json` is the single version source for React and `packages/cli/package.json` for the CLI; tags do not trigger publishing. Dependency or metadata changes without a version change do not publish.
 
-| Package             | Workflow                                          |
-| ------------------- | ------------------------------------------------- |
+| Package             | Workflow                                            |
+| ------------------- | --------------------------------------------------- |
 | `@utakata-ui/react` | `Release React` (`.github/workflows/release.yml`)   |
 | `@utakata-ui/cli`   | `Release CLI` (`.github/workflows/release-cli.yml`) |
 

@@ -35,11 +35,11 @@ Colors and sizes can be overridden with CSS custom properties, and no runtime CS
 
 `packages` is split into the following workspaces.
 
-| Directory        | Package                       | Role                                                          |
-| ---------------- | ----------------------------- | ------------------------------------------------------------- |
-| `packages/docs`  | `@utakata-ui/docs` (private)  | Public documentation site                                     |
-| `packages/react` | `@utakata-ui/react`           | UI library and public manifest (the standard install method)  |
-| `packages/cli`   | `@utakata-ui/cli`             | CLI for fetching source and checking color contracts (contrast etc.) |
+| Directory        | Package                      | Role                                                                 |
+| ---------------- | ---------------------------- | -------------------------------------------------------------------- |
+| `packages/docs`  | `@utakata-ui/docs` (private) | Public documentation site                                            |
+| `packages/react` | `@utakata-ui/react`          | UI library and public manifest (the standard install method)         |
+| `packages/cli`   | `@utakata-ui/cli`            | CLI for fetching source and checking color contracts (contrast etc.) |
 
 The docs reference the UI library as a workspace dependency and serve documentation through Blume's HTTP MCP. The UI library does not depend on the docs.
 

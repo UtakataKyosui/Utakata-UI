@@ -12,11 +12,11 @@ The consumer skill for using Utakata-UI in an application is a different thing. 
 
 The skills live in `skills/` and are shared through relative symbolic links from `.agents/skills/` (Codex) and `.claude/skills/` (Claude Code).
 
-| Skill             | Purpose                                              | Claude Code          | Codex                |
-| ----------------- | ---------------------------------------------------- | -------------------- | -------------------- |
-| utakata-ui        | Implementing UI with the public components           | `/utakata-ui`        | `$utakata-ui`        |
-| utakata-component | Developing components, the public API and manifest   | `/utakata-component` | `$utakata-component` |
-| utakata-verify    | Verification and review for the scope of a change    | `/utakata-verify`    | `$utakata-verify`    |
+| Skill             | Purpose                                            | Claude Code          | Codex                |
+| ----------------- | -------------------------------------------------- | -------------------- | -------------------- |
+| utakata-ui        | Implementing UI with the public components         | `/utakata-ui`        | `$utakata-ui`        |
+| utakata-component | Developing components, the public API and manifest | `/utakata-component` | `$utakata-component` |
+| utakata-verify    | Verification and review for the scope of a change  | `/utakata-verify`    | `$utakata-verify`    |
 
 Use the Node and pnpm versions specified in `package.json`. Reopen the repository to load the skills, and check the configuration with `/hooks` in Claude Code and Codex. Codex requires trusting the project and its hooks, and you approve that trust yourself. In environments without hook support, such as older clients, the shared guide, skills and manual verification commands still work.
 

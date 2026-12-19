@@ -10,8 +10,8 @@ description: @utakata-ui/react と @utakata-ui/cli を npm に公開する手順
 
 通常の公開は main への push で、対象パッケージの `package.json` の `version` が増加したときに自動実行します。React は `packages/react/package.json`、CLI は `packages/cli/package.json` を唯一のバージョン基準とし、タグは公開トリガーにしません。バージョンが変わらない依存・メタデータ変更では公開しません。
 
-| パッケージ          | workflow                                         |
-| ------------------- | ------------------------------------------------ |
+| パッケージ          | workflow                                             |
+| ------------------- | ---------------------------------------------------- |
 | `@utakata-ui/react` | `Release React`（`.github/workflows/release.yml`）   |
 | `@utakata-ui/cli`   | `Release CLI`（`.github/workflows/release-cli.yml`） |
 
