@@ -286,12 +286,9 @@ test('the packaged SKILL.md is never removed even with --global', async () =>
   temp(async (root) => {
     const { app, home } = await project(root);
     const link = await packagedLink(app, '.claude/skills');
-    const result = cli(
-      ['skills', 'clean', '--cwd', app, '--yes', '--global'],
-      {
-        home,
-      },
-    );
+    const result = cli(['skills', 'clean', '--cwd', app, '--yes', '--global'], {
+      home,
+    });
     assert.equal(result.status, 0, result.stderr);
     assert.equal(await exists(link), true);
     assert.equal(
