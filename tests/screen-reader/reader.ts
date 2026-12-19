@@ -70,9 +70,20 @@ export async function tabToControl(
   );
 }
 
-// Live region updates are spoken after the key press that caused them, often
-// after its capture window closed. Wait for the reader's own output to contain
-// the text instead of reading the DOM, which would only prove the ARIA tree.
+// Readers speak punctuation their own way: NVDA turns "…" into "...." and
+// "。" into "ideographic period". Compare the words, not the punctuation.
+export function speechText(text: string) {
+  return text
+    .replace(/\bideographic (?:period|comma|full stop)\b/gi, '')
+    .replace(/[\s\p{P}]/gu, '');
+}
+
+// Live region updates are spoken after the key press that caused them, or
+// with no key press at all. The adapters only record speech while a command
+// captures it (VoiceOver's last-phrase query runs inside the capture), so
+// sample with a lone Shift press: it moves no focus and types nothing. Wait
+// for the reader's own output instead of reading the DOM, which would only
+// prove the ARIA tree.
 export async function waitForSpeech(
   reader: ScreenReaderPlaywright,
   since: number,
@@ -81,11 +92,12 @@ export async function waitForSpeech(
 ) {
   const deadline = Date.now() + timeout;
   let spoken = '';
-  while (Date.now() < deadline) {
-    const log = (await reader.spokenPhraseLog()).slice(since);
-    spoken = [...log, await reader.lastSpokenPhrase()].join(' | ');
-    if (spoken.includes(expected)) return spoken;
-    await new Promise((resolve) => setTimeout(resolve, 250));
+  for (;;) {
+    spoken = (await reader.spokenPhraseLog()).slice(since).join(' | ');
+    if (speechText(spoken).includes(speechText(expected))) return spoken;
+    if (Date.now() >= deadline) break;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await reader.press('Shift', { capture: true });
   }
   throw new Error(
     `The reader did not speak ${JSON.stringify(expected)} within ${timeout} ms. Spoken: ${JSON.stringify(spoken)}`,

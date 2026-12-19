@@ -4,6 +4,7 @@ import {
   enterWebContent,
   pressAndCapture,
   recordAndStop,
+  speechText,
   tabToControl,
   test,
   waitForSpeech,
@@ -46,7 +47,7 @@ for (const locale of ['en', 'ja'] as const) {
       const name = page.getByLabel(copy.save.label, { exact: true });
       const status = page.getByRole('status');
       const reached = await tabToControl(screenReader, name);
-      expect(reached).toContain(copy.save.label);
+      expect(speechText(reached)).toContain(speechText(copy.save.label));
 
       await name.fill('slow');
       let since = await spokenCount(screenReader);
@@ -93,7 +94,7 @@ for (const locale of ['en', 'ja'] as const) {
       await tabToControl(screenReader, submit);
       since = await spokenCount(screenReader);
       const back = await tabToControl(screenReader, name, 'Shift+Tab');
-      expect(back).toContain(copy.save.label);
+      expect(speechText(back)).toContain(speechText(copy.save.label));
       await waitForSpeech(screenReader, since, copy.errors.ReservedName);
     });
 
@@ -136,8 +137,8 @@ for (const locale of ['en', 'ja'] as const) {
       const after = (await screenReader.spokenPhraseLog())
         .slice(since)
         .join(' | ');
-      expect(after).not.toContain(copy.save.success);
-      expect(after).not.toContain(copy.save.cancelled);
+      expect(speechText(after)).not.toContain(speechText(copy.save.success));
+      expect(speechText(after)).not.toContain(speechText(copy.save.cancelled));
     });
   });
 }
