@@ -11,15 +11,20 @@ import { SaveRecipe } from '../../packages/docs/recipes/effect/recipes.js';
 
 declare global {
   interface Window {
-    /** Releases every `slow` save that is still waiting for its response. */
-    deliverSlowSaves?: () => number;
+    /**
+     * Releases every `slow` save that is still waiting for its response,
+     * after `delay` ms. Returns how many saves will be released.
+     */
+    deliverSlowSaves?: (delay?: number) => number;
   }
 }
 
 const waiting: Array<() => void> = [];
-window.deliverSlowSaves = () => {
+window.deliverSlowSaves = (delay = 0) => {
   const released = waiting.splice(0);
-  for (const deliver of released) deliver();
+  setTimeout(() => {
+    for (const deliver of released) deliver();
+  }, delay);
   return released.length;
 };
 

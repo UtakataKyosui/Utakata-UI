@@ -1,3 +1,4 @@
+import type { ScreenReaderPlaywright } from '@guidepup/playwright';
 import { expect, type Page } from '@playwright/test';
 import { labels } from '../../packages/docs/recipes/effect/operations.js';
 import {
@@ -15,8 +16,17 @@ import {
 // design/v2/effect-save-screen-reader.md. The reader's captured output is the
 // evidence; DOM text checks only locate the controls and guard the scenario.
 
-async function deliverSlowSaves(page: Page) {
-  return page.evaluate(() => window.deliverSlowSaves?.() ?? 0);
+// The adapters record speech only while a command captures it, so release
+// the response shortly after a capturing key press has started.
+async function deliverSlowSaves(
+  page: Page,
+  screenReader: ScreenReaderPlaywright,
+) {
+  const released = await page.evaluate(
+    () => window.deliverSlowSaves?.(300) ?? 0,
+  );
+  await pressAndCapture(screenReader, 'Shift');
+  return released;
 }
 
 async function spokenCount(screenReader: {
@@ -56,7 +66,7 @@ for (const locale of ['en', 'ja'] as const) {
       await waitForSpeech(screenReader, since, copy.save.pending);
 
       since = await spokenCount(screenReader);
-      expect(await deliverSlowSaves(page)).toBe(1);
+      expect(await deliverSlowSaves(page, screenReader)).toBe(1);
       await expect(status).toHaveText(copy.save.success);
       await waitForSpeech(screenReader, since, copy.save.success);
       await expect(name).toBeFocused();
@@ -128,7 +138,7 @@ for (const locale of ['en', 'ja'] as const) {
       await waitForSpeech(screenReader, since, copy.errors.ReservedName);
 
       since = await spokenCount(screenReader);
-      expect(await deliverSlowSaves(page)).toBe(1);
+      expect(await deliverSlowSaves(page, screenReader)).toBe(1);
       // The released transport response belongs to the cancelled save. Give
       // the reader time to speak anything it would cause, then check nothing
       // older replaced the newer error on screen or in speech.
