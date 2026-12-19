@@ -168,7 +168,7 @@ export default function PaletteEditor({ locale }: { locale: 'ja' | 'en' }) {
     .join('\n\n');
   const validRegistry = registryIsValid(registry);
   const command = validRegistry
-    ? `npx -y @utakata-ui/cli@0.1.0 init --registry ${quote(registry)} --palette ${quote(JSON.stringify(palette))}`
+    ? `npx -y @utakata-ui/cli@0.2.0 init --registry ${quote(registry)} --palette ${quote(JSON.stringify(palette))}`
     : '';
   const message =
     copied?.command === command

@@ -32,14 +32,14 @@ CLI には Node.js 22 以降が必要です。利用先は React 18.3.1 以降�
 ```sh
 REGISTRY_URL="https://example.com/registry/v1"
 
-npx -y @utakata-ui/cli@0.1.0 init --registry "$REGISTRY_URL" --dry-run
-npx -y @utakata-ui/cli@0.1.0 init --registry "$REGISTRY_URL"
-npx -y @utakata-ui/cli@0.1.0 list
-npx -y @utakata-ui/cli@0.1.0 add button dialog field --dry-run
-npx -y @utakata-ui/cli@0.1.0 add button dialog field
+npx -y @utakata-ui/cli@0.2.0 init --registry "$REGISTRY_URL" --dry-run
+npx -y @utakata-ui/cli@0.2.0 init --registry "$REGISTRY_URL"
+npx -y @utakata-ui/cli@0.2.0 list
+npx -y @utakata-ui/cli@0.2.0 add button dialog field --dry-run
+npx -y @utakata-ui/cli@0.2.0 add button dialog field
 ```
 
-pnpm なら `npx -y @utakata-ui/cli@0.1.0` を `pnpm dlx @utakata-ui/cli@0.1.0` に置き換えられます。CLI のバージョンは公開済みの番号を指定してください。
+pnpm なら `npx -y @utakata-ui/cli@0.2.0` を `pnpm dlx @utakata-ui/cli@0.2.0` に置き換えられます。CLI のバージョンは公開済みの番号を指定してください。
 
 `init` はプロジェクトルートの `utakata.json` に `schemaVersion: 1`・`registry`・`directory` を保存し、配置先に共有 CSS と LICENSE を用意して、Base UI と Lism CSS を自動インストールします。コンポーネントはまだ追加しません。CSS の import は後述のとおり追加してください。既存のエントリーファイルは自動編集しません。
 
@@ -66,7 +66,7 @@ React・React DOM とその型定義はアプリ側で用意します。ソー�
 既定の配置先は `src/components/utakata/` です。`--dir` で変更でき、`--cwd` で利用先のプロジェクトルートを指定できます。配置先はプロジェクトルートの下に限定しています。
 
 ```sh
-npx -y @utakata-ui/cli@0.1.0 add button --registry "$REGISTRY_URL" --cwd ./my-app --dir src/components/utakata
+npx -y @utakata-ui/cli@0.2.0 add button --registry "$REGISTRY_URL" --cwd ./my-app --dir src/components/utakata
 ```
 
 `@/` が `src/` に対応するアプリでは、次のように読み込みます。別の alias や相対パスを使う場合は、実際の配置先に合わせてください。
@@ -91,7 +91,7 @@ CSS はグローバルエントリー（Next.js ならルート layout 等）で
 `--dry-run` は書き込みを行わず予定を表示します。ローカルの編集と取得元の内容を比較して更新する場合だけ `--overwrite` を指定してください。上書きの対象を先に確認できます。
 
 ```sh
-npx -y @utakata-ui/cli@0.1.0 add button --registry "$REGISTRY_URL" --overwrite --dry-run
+npx -y @utakata-ui/cli@0.2.0 add button --registry "$REGISTRY_URL" --overwrite --dry-run
 ```
 
 コピーしたソースは npm パッケージの更新では更新されません。registry はそのビルド時点の UI バージョンを `packageVersion` に記録しています。再現可能な取得先が必要な場合は、同じビルド成果物をバージョン別の URL で保持してください。
@@ -125,7 +125,7 @@ CLI は追加の実行時依存を持たない `packages/cli` パッケージで
 ```sh
 pnpm check
 pnpm --filter @utakata-ui/cli pack --pack-destination /tmp
-node scripts/verify-cli-package.mjs /tmp/utakata-ui-cli-0.1.0.tgz
+node scripts/verify-cli-package.mjs /tmp/utakata-ui-cli-0.2.0.tgz
 ```
 
 初回も GitHub Actions の `Release CLI` から公開できます。npm の `@utakata-ui` スコープの公開権限を確認し、対象スコープへの公開権限と Bypass 2FA を持つ Granular Access Token を GitHub の `npm` Environment の Secret `NPM_TOKEN` に設定します。
