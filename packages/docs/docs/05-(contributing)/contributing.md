@@ -70,7 +70,11 @@ Fallow は CI と同じ 3.38.1 を使い、`origin/main` との差分を検査�
 
 DOM を描画する部品・パーツは Lism の `p`・`g`・`w`・`fz`・`bgc`・`layout` を受け取ります。レスポンシブ値は `Box isContainer` の内側で使います。`LismProps`・`LismStyleProps`・`WithLismProps` も再公開します。状態管理だけの Root・Provider・Portal・Collection はスタイル対象外で、既存の部品 Props と名前の型制約が優先します。
 
-公開コンポーネントを変更するときは、`index.ts`、`manifest.ts`、関連する品質ルール、テスト、ドキュメントを一緒に更新します。手順と確認項目は [品質チェックと CI](/contributing-quality) を参照してください。
+公開コンポーネントを変更するときは、`index.ts`、`manifest.ts`、関連する品質ルール、テスト、ドキュメントを一緒に更新します。手順と確認項目は[品質チェック](/contributing-quality)を参照してください。
+
+## CI とリリース [#ci-release]
+
+CI の実行方針は [.github/CI.md](https://github.com/UtakataKyosui/Utakata-UI/blob/main/.github/CI.md)、`@utakata-ui/react` と `@utakata-ui/cli` の npm 公開手順は [.github/NPM-PUBLISHING.md](https://github.com/UtakataKyosui/Utakata-UI/blob/main/.github/NPM-PUBLISHING.md) にまとめています。公開は、対象の `package.json` の `version` を上げて main にマージすると自動で行われます。
 
 ## リポジトリ内の資料 [#repository-docs]
 

@@ -1,7 +1,7 @@
 ---
 
-title: Quality checks and CI
-description: Accessibility quality rules, automated checks, GitHub Actions quality gates and static analysis
+title: Quality checks
+description: Accessibility quality rules, automated checks and what to check when changing components
 ---
 
 ## Accessibility quality rules [#quality-rules]
@@ -24,16 +24,6 @@ The public `evaluateQuality(rules, checks)` API returns each rule as `passed`, `
 
 For requirements and verification design, see [ACCESSIBILITY.md](https://github.com/UtakataKyosui/Utakata-UI/blob/main/ACCESSIBILITY.md) and [ACCESSIBILITY-VERIFICATION.md](https://github.com/UtakataKyosui/Utakata-UI/blob/main/ACCESSIBILITY-VERIFICATION.md).
 
-## GitHub Actions quality gates [#ci]
+## CI [#ci]
 
-GitHub Actions `Quality / accessibility` runs lint, type checks, a11y tests, all tests and the build on PRs to main, pushes to main and manual runs. It does not start on pushes to working branches or tags. To always block merges, make this check required in the repository's branch protection. Quality has no path filter so that the required check is never missing.
-
-A PR selects the gates its full diff from the merge base needs, and main and manual runs run all gates. Unit tests, distribution verification, Docs and light/dark browser verification are split, and dependency and browser downloads are cached. A skipped, failed or cancelled required job fails the aggregate gate. The browser evidence ledger and the list of unverified manual items are saved as artifacts. See [.github/CI.md](https://github.com/UtakataKyosui/Utakata-UI/blob/main/.github/CI.md) for the execution policy and guarantees.
-
-## Static analysis and Action lock [#static-analysis]
-
-Biome runs `pnpm exec biome ci .` in CI. fallow runs `audit` on PRs and detects new problems compared with the base branch. Both the Action and the CLI are pinned to 3.38.1. No PR comments are posted.
-
-Action dependencies are recorded in `.github/workflows/actions.lock`. When you change `uses:` in a workflow, update it with `gh actions-lock` and commit the workflow and lock file together. `gh actions-lock --verify` verifies online, and `--verify-local` checks reference coverage offline. CI verifies online on PRs to main and pushes to main that change `.github/workflows/**`, and on weekly and manual runs. Older runs for the same ref are cancelled.
-
-`verify-lockfile` does not start for every changed path, so do not make it a required check. A required check that a path filter skipped stays Pending ([GitHub's explanation](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)).
+On PRs to main, GitHub Actions `Quality` runs lint, type checks, a11y tests, all tests and the build. For gate selection, guarantees, static analysis and the Action lock, see [.github/CI.md](https://github.com/UtakataKyosui/Utakata-UI/blob/main/.github/CI.md).

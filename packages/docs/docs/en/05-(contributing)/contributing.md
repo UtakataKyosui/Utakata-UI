@@ -70,7 +70,11 @@ Fallow uses 3.38.1, the same as CI, and checks the diff against `origin/main`. R
 
 Parts that render DOM accept Lism `p`, `g`, `w`, `fz`, `bgc` and `layout`. Use responsive values inside `Box isContainer`. `LismProps`, `LismStyleProps` and `WithLismProps` are also re-exported. Roots, Providers, Portals and Collections that only manage state are not styling targets, and the existing part Props and name type constraints take precedence.
 
-When changing a public component, update `index.ts`, `manifest.ts`, the related quality rules, tests and documentation together. See [Quality checks and CI](/en/contributing-quality) for the steps and checks.
+When changing a public component, update `index.ts`, `manifest.ts`, the related quality rules, tests and documentation together. See [Quality checks](/en/contributing-quality) for the steps and checks.
+
+## CI and releases [#ci-release]
+
+The CI execution policy is in [.github/CI.md](https://github.com/UtakataKyosui/Utakata-UI/blob/main/.github/CI.md), and the npm publishing steps for `@utakata-ui/react` and `@utakata-ui/cli` are in [.github/NPM-PUBLISHING.md](https://github.com/UtakataKyosui/Utakata-UI/blob/main/.github/NPM-PUBLISHING.md). Publishing runs automatically when the `version` in the target `package.json` is raised and merged to main.
 
 ## Documents in the repository [#repository-docs]
 

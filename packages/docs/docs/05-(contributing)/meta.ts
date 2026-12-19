@@ -6,7 +6,6 @@ export default defineMeta({
     'contributing',
     'contributing-docs',
     'contributing-quality',
-    'contributing-release',
     'contributing-agents',
   ],
 });

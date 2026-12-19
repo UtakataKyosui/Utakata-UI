@@ -3,6 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@utakata-ui/react?label=%40utakata-ui%2Freact)](https://www.npmjs.com/package/@utakata-ui/react)
 [![Quality](https://github.com/UtakataKyosui/Utakata-UI/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/UtakataKyosui/Utakata-UI/actions/workflows/quality.yml)
 [![License: MIT](https://img.shields.io/github/license/UtakataKyosui/Utakata-UI)](LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/utakatakyosui)
 
 Lism CSS と Base UI を基盤にした、React・TypeScript 向けの AI-Native UI フレームワークです。
 
@@ -68,6 +69,12 @@ function Example() {
 - 不具合の報告: [Issues](https://github.com/UtakataKyosui/Utakata-UI/issues)
 - 開発に参加する: [コントリビュータ向けページ](https://utakata-ui-docs.vercel.app/contributing)（開発環境、品質チェック、リリース、エージェントでの開発）
 
+## 支援
+
+開発を応援していただける場合は、[Buy Me a Coffee](https://buymeacoffee.com/utakatakyosui) からコーヒー 1 杯分の支援ができます。
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-utakatakyosui-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/utakatakyosui)
+
 ## ライセンス
 
 [MIT](LICENSE)
@@ -86,3 +93,4 @@ pnpm add @utakata-ui/react lism-css
 - [Installation](https://utakata-ui-docs.vercel.app/en/getting-started)
 - [Contributing](https://utakata-ui-docs.vercel.app/en/contributing)
 - [Discussions](https://github.com/UtakataKyosui/Utakata-UI/discussions)
+- [Support on Buy Me a Coffee](https://buymeacoffee.com/utakatakyosui)
