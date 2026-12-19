@@ -10,6 +10,9 @@ import {
 if (process.argv[2] === 'info') {
   const { runInfo } = await import('../src/info.mjs');
   process.exitCode = await runInfo(process.argv.slice(3));
+} else if (process.argv[2] === 'skills') {
+  const { runSkills } = await import('../src/skills.mjs');
+  process.exitCode = await runSkills(process.argv.slice(3));
 } else if (process.argv[2] === 'a11y') {
   const { runA11y } = await import('../dist/a11y/cli.js');
   process.exitCode = await runA11y(process.argv.slice(3));
@@ -31,7 +34,7 @@ if (process.argv[2] === 'info') {
     });
     if (values.help || !positionals.length) {
       console.log(
-        'Utakata UI (Base UI + Lism CSS)\n\n  utakata-ui init --registry <URL or directory> [--dir src/components/utakata] [--cwd path] [--palette <JSON>] [--dry-run] [--overwrite] [--no-install] [--package-manager npm|pnpm|yarn|bun]\n  utakata-ui list [--registry <URL or directory>] [--cwd path]\n  utakata-ui add <name...> [--registry <URL or directory>] [--dir path] [--cwd path] [--dry-run] [--overwrite]\n  utakata-ui info [--json] [--cwd path]\n  utakata-ui a11y --config <path> [--json]\n\ninit saves registry and directory defaults in utakata.json.\ninit installs Base UI and Lism CSS with the detected package manager. Use --no-install to only generate files; --dry-run never installs.',
+        'Utakata UI (Base UI + Lism CSS)\n\n  utakata-ui init --registry <URL or directory> [--dir src/components/utakata] [--cwd path] [--palette <JSON>] [--dry-run] [--overwrite] [--no-install] [--package-manager npm|pnpm|yarn|bun]\n  utakata-ui list [--registry <URL or directory>] [--cwd path]\n  utakata-ui add <name...> [--registry <URL or directory>] [--dir path] [--cwd path] [--dry-run] [--overwrite]\n  utakata-ui info [--json] [--cwd path]\n  utakata-ui skills clean [--cwd path] [--global] [--dry-run] [--yes]\n  utakata-ui a11y --config <path> [--json]\n\ninit saves registry and directory defaults in utakata.json.\ninit installs Base UI and Lism CSS with the detected package manager. Use --no-install to only generate files; --dry-run never installs.',
       );
     } else {
       const [command, ...names] = positionals;

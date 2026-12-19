@@ -235,6 +235,75 @@
           }
         }
       }
+    },
+    "skills": {
+      "type": "object",
+      "description": "Optional, present when the project root was found. utakata-ui Skill copies that agents may read, searched in .claude/skills, .agents/skills and .codex/skills from the project root up to the git root, and in the home directory.",
+      "required": ["status", "copies"],
+      "properties": {
+        "status": {
+          "enum": ["scanned", "unscanned"]
+        },
+        "copies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "scope",
+              "base",
+              "kind",
+              "realPath",
+              "version",
+              "revision",
+              "lockFile",
+              "removable"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "The utakata-ui entry inside a skill directory."
+              },
+              "scope": {
+                "enum": ["project", "user"]
+              },
+              "base": {
+                "type": "string",
+                "description": "Directory that holds the skill directory: the project root, an ancestor up to the git root, or the home directory."
+              },
+              "kind": {
+                "enum": [
+                  "package",
+                  "gh-skill",
+                  "skills-cli",
+                  "untracked",
+                  "broken",
+                  "unreadable"
+                ],
+                "description": "package: shipped in node_modules/@utakata-ui/react. gh-skill and skills-cli: installed from the Utakata-UI repository by gh skill install or npx skills add. untracked: no installer record. broken: a dangling symlink. unreadable: could not be inspected."
+              },
+              "realPath": {
+                "type": ["string", "null"]
+              },
+              "version": {
+                "type": ["string", "null"],
+                "description": "@utakata-ui/react version of the packaged copy."
+              },
+              "revision": {
+                "type": ["string", "null"],
+                "description": "Ref or commit recorded by the GitHub installer."
+              },
+              "lockFile": {
+                "type": ["string", "null"]
+              },
+              "removable": {
+                "type": "boolean",
+                "description": "True only for copies recorded by a GitHub installer; utakata-ui skills clean removes these."
+              }
+            }
+          }
+        }
+      }
     }
   },
   "examples": [
