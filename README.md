@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@utakata-ui/react?label=%40utakata-ui%2Freact)](https://www.npmjs.com/package/@utakata-ui/react)
 [![Quality](https://github.com/UtakataKyosui/Utakata-UI/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/UtakataKyosui/Utakata-UI/actions/workflows/quality.yml)
 [![License: MIT](https://img.shields.io/github/license/UtakataKyosui/Utakata-UI)](LICENSE)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/utakatakyosui)
+[![OFUSE](https://img.shields.io/badge/OFUSE-%E5%BF%9C%E6%8F%B4%E3%81%99%E3%82%8B-7fb8ff)](https://ofuse.me/o?uid=89996)
 
 Lism CSS と Base UI を基盤にした、React・TypeScript 向けの AI-Native UI フレームワークです。
 
@@ -71,9 +71,14 @@ function Example() {
 
 ## 支援
 
-開発を応援していただける場合は、[Buy Me a Coffee](https://buymeacoffee.com/utakatakyosui) からコーヒー 1 杯分の支援ができます。
+開発を応援していただける場合は、[OFUSE](https://ofuse.me/o?uid=89996) から応援できます。
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-utakatakyosui-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/utakatakyosui)
+<a href="https://ofuse.me/o?uid=89996">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/ofuse-bubble-dark.svg">
+    <img src=".github/assets/ofuse-bubble-light.svg" alt="OFUSEで応援する" width="300" height="84">
+  </picture>
+</a>
 
 ## ライセンス
 
@@ -93,4 +98,4 @@ pnpm add @utakata-ui/react lism-css
 - [Installation](https://utakata-ui-docs.vercel.app/en/getting-started)
 - [Contributing](https://utakata-ui-docs.vercel.app/en/contributing)
 - [Discussions](https://github.com/UtakataKyosui/Utakata-UI/discussions)
-- [Support on Buy Me a Coffee](https://buymeacoffee.com/utakatakyosui)
+- [Support on OFUSE](https://ofuse.me/o?uid=89996)
