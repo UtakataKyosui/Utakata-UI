@@ -30,6 +30,14 @@ A link to another page that looks like a Button. `href` and visible text (`child
 
 <Component path="en/linkbutton" />
 
+## ActionButton [#actionbutton]
+
+See [ActionButton](/en/components/actionbutton) for detailed usage and the API.
+
+An action whose visible text is a required `label` string. Put decorative icons in `startIcon` and `endIcon`; they are hidden from assistive technology, so only `label` names the button. The types reject `children`, `aria-label` and `aria-labelledby`.
+
+<Component path="en/actionbutton" />
+
 ## Field [#field]
 
 See [Field](/en/components/field) for detailed usage and the API.
@@ -384,6 +392,14 @@ See [ConfirmDialog](/en/components/confirmdialog) for detailed usage and the API
 A dialog built on AlertDialog that confirms actions such as deletion. Always pass `title` (the question), `description` (what confirming does), `cancelLabel`, `confirmLabel`, `onConfirm` and `errorMessage`; the component builds the title, description and buttons. Opening it focuses Cancel, and opening, Cancel and Escape never call `onConfirm`. When `onConfirm` returns a Promise, the confirm button is disabled until it settles (focus stays on it) to prevent a second run, and the dialog closes and returns focus to the original button only when it succeeds. On failure it stays open, announces `errorMessage` and lets you confirm again. Types cannot check that the wording is meaningful, so name the action and its consequence.
 
 <Component path="en/confirmdialog" />
+
+## TitledDialog [#titleddialog]
+
+See [TitledDialog](/en/components/titleddialog) for detailed usage and the API.
+
+A general modal dialog that requires its title, body and close button text. `title` names the dialog and `description` describes it; the component places the close button and `actions` at the bottom. The types reject `aria-label`, `aria-labelledby`, `aria-describedby` and `role`. Use ConfirmDialog to confirm an action.
+
+<Component path="en/titleddialog" />
 
 ## Command [#command]
 

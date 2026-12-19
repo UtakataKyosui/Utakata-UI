@@ -1,4 +1,5 @@
 import { accordionQualityRules } from './components/Accordion.js';
+import { actionButtonQualityRules } from './components/ActionButton.js';
 import { alertQualityRules } from './components/Alert.js';
 import { alertDialogQualityRules } from './components/AlertDialog.js';
 import { avatarQualityRules } from './components/Avatar.js';
@@ -48,6 +49,7 @@ import { tabsQualityRules } from './components/Tabs.js';
 import { textareaQualityRules } from './components/Textarea.js';
 import { textareaFieldQualityRules } from './components/TextareaField.js';
 import { textFieldQualityRules } from './components/TextField.js';
+import { titledDialogQualityRules } from './components/TitledDialog.js';
 import { toastQualityRules } from './components/Toast.js';
 import { toggleQualityRules } from './components/Toggle.js';
 import { toggleGroupQualityRules } from './components/ToggleGroup.js';
@@ -166,6 +168,7 @@ export const qualityRules = {
   ],
   IconButton: iconButtonQualityRules,
   LinkButton: linkButtonQualityRules,
+  ActionButton: actionButtonQualityRules,
   Item: itemQualityRules,
   Kbd: kbdQualityRules,
   ScrollArea: scrollAreaQualityRules,
@@ -211,6 +214,7 @@ export const qualityRules = {
   NavigationMenu: navigationMenuQualityRules,
   AlertDialog: alertDialogQualityRules,
   ConfirmDialog: confirmDialogQualityRules,
+  TitledDialog: titledDialogQualityRules,
   Toast: toastQualityRules,
   InputGroup: inputGroupQualityRules,
   ToggleGroup: toggleGroupQualityRules,

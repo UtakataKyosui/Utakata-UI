@@ -2,9 +2,8 @@
 
 This is a maintainer record for the "purpose-built components and public Props
 that make accessibility requirements type constraints" work. It is not user
-documentation: the public behavior is described in the component reference.
-Candidate names below are design candidates; only the rows marked **adopted**
-exist in the public API.
+documentation: the public behavior is described in the component reference
+and in the public guide on purpose-built entries.
 
 ## Scope of the guarantee
 
@@ -18,14 +17,26 @@ runtime diagnostics supplement types and are not type warnings.
 
 ## Initial targets
 
-| Use                  | Candidate                                                              | Required information                                                                                                                | Forbidden combinations                                                                                                                           | Generated structure                                                                                   | Existing API                                                      | Status                                                 |
-| -------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ |
-| Action with text     | `Button` (existing)                                                    | Visible text as children                                                                                                            | none enforced beyond Base UI                                                                                                                     | none                                                                                                  | Unchanged; visible text is a valid name                           | Existing                                               |
-| Icon-only action     | `IconButton`                                                           | `icon`, string `label`                                                                                                              | `children`, `aria-label`, `aria-labelledby` (also through spreads)                                                                               | `aria-label` from `label`; `aria-hidden` icon wrapper; square target                                  | Complements `Button iconOnly` (name from an existing element)     | **Adopted**                                            |
-| Action vs navigation | `LinkButton`                                                           | `href`, visible text as `children`                                                                                                  | `type`, `disabled`, `aria-disabled`, `form*`, `name`, `value`, `role` (also through spreads)                                                     | native `a` with Button classes; `noopener` added for `_blank`                                         | `Button` stays a `button`; plain anchors and part links unchanged | **Adopted**                                            |
-| Labeled input        | `TextField`                                                            | string `label`; optional description, error, required, value                                                                        | `aria-label`/`-labelledby`/`-describedby`/`-errormessage`/`-invalid`, `children`, `render`, non-text `type`, `value` + `defaultValue`            | Label, input, description and error IDs and associations; `aria-invalid` from `error`                 | `Field` + `Input` remain the flexible composition                 | **Adopted**                                            |
-| Labeled multi-line   | `TextareaField`                                                        | string `label`; optional description, error, rows, maxLength, value                                                                 | `aria-label`/`-labelledby`/`-describedby`/`-errormessage`/`-invalid`, `children`, `render`, `value` + `defaultValue`                             | Label, textarea, description and error IDs and associations; `aria-invalid` from `error`              | `Field` + `Textarea` remain the flexible composition              | **Adopted**                                            |
-| Named dialog         | `ConfirmDialog` (confirm variant); general title-required Dialog entry | `title`, `description`, `cancelLabel`, `confirmLabel`, `onConfirm`, `errorMessage`; `trigger` or controlled `open` + `onOpenChange` | Missing title/description/labels/handler, no way to open, `children`, `aria-label`, `aria-labelledby`, `aria-describedby` (also through spreads) | AlertDialog Title, Description, `role="alert"` error area, Cancel (initial focus) and confirm actions | `Dialog` / `AlertDialog` parts remain the flexible composition    | **Confirm variant adopted**; general entry not started |
+Every row below is **adopted** and exported from `@utakata-ui/react`. The
+public guide is `packages/docs/docs/04-(advanced)/purpose-built-apis.md`
+(`/purpose-built-apis`).
+
+| Use                  | Entry           | Required information                                                                                                     | Forbidden combinations                                                                                                                | Generated structure                                                                           | Public Props                                                                                                          | Existing API                                      | Misuse caught by types                                                       | Remaining dynamic checks                                                             |
+| -------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Action with text     | `ActionButton`  | string `label`                                                                                                           | `children`, `aria-label`, `aria-labelledby`, `iconOnly`, `square`                                                                     | `label` as text (the name); `aria-hidden` wrappers for `startIcon`/`endIcon`                  | `label`, `startIcon`, `endIcon`, `variant`, `size`, Base UI button Props, Lism Props                                  | `Button` unchanged (free children)                | missing or non-string label, icon or ARIA as the name, icon-only flags       | blank label (dev warning), wording, translation, wrapping, contrast, zoom            |
+| Icon-only action     | `IconButton`    | `icon`, string `label`                                                                                                   | `children`, `aria-label`, `aria-labelledby`                                                                                           | `aria-label` from `label`; `aria-hidden` icon wrapper; square target                          | `icon`, `label`, `variant`, `size`, Base UI button Props                                                              | `Button iconOnly` (name from an existing element) | missing name or icon, competing name sources                                 | blank label (dev warning), wording, tooltip misuse, contrast                         |
+| Action vs navigation | `LinkButton`    | `href`, visible `children`                                                                                               | `type`, `disabled`, `aria-disabled`, `form*`, `name`, `value`, `role`                                                                 | native `a` with Button classes; `noopener` for `_blank`                                       | `href`, `children`, `variant`, `size`, `target`, `rel`, `render`, anchor Props                                        | `Button` stays a `button`; plain anchors          | missing href or text, button-only Props on a link                            | missing visible text and label-in-name (dev warnings), link wording, new-tab wording |
+| Labeled input        | `TextField`     | string `label`                                                                                                           | `aria-label`/`-labelledby`/`-describedby`/`-errormessage`/`-invalid`, `children`, `render`, non-text `type`, `value` + `defaultValue` | label, input, description and error IDs and associations; `aria-invalid` from `error`         | `label`, `description`, `error`, `type`, `size`, value Props, input Props                                             | `Field` + `Input`                                 | missing label, hand-written relationships, invalid type, mixed control state | blank label (dev warning), blank error treated as valid, required/error wording      |
+| Labeled multi-line   | `TextareaField` | string `label`                                                                                                           | as `TextField`, without `type`                                                                                                        | as `TextField`, with a native textarea                                                        | as `TextField` plus `rows`, `maxLength`                                                                               | `Field` + `Textarea`                              | as `TextField`                                                               | as `TextField`, plus stating `maxLength` in visible text                             |
+| Named dialog         | `TitledDialog`  | string `title`, `children`, `closeLabel`, `trigger` or `open` + `onOpenChange`                                           | `aria-label`, `aria-labelledby`, `aria-describedby`, `role`, `open` without `onOpenChange`, `open` with `defaultOpen`                 | Dialog Title, optional Description, body, close button then `actions`                         | `title`, `description`, `children`, `closeLabel`, `actions`, opening Props, `initialFocus`, `finalFocus`, `className` | `Dialog` parts                                    | missing title, body or close text, no way to open, competing name sources    | blank title (dev warning), meaning of body and `actions`, trigger name               |
+| Confirmation         | `ConfirmDialog` | `title`, `description`, `cancelLabel`, `confirmLabel`, `onConfirm`, `errorMessage`, `trigger` or `open` + `onOpenChange` | `children`, `aria-label`, `aria-labelledby`, `aria-describedby`, `open` without `onOpenChange`                                        | AlertDialog Title, Description, `role="alert"` error area, Cancel (initial focus) and confirm | the required Props plus `pendingLabel`, `variant`, opening Props                                                      | `AlertDialog` parts                               | missing text, handler or failure message, no way to open                     | blank title (dev warning), wording, focus when confirming removes the trigger        |
+
+Each forbidden attribute is an optional `never` member, so it is rejected when
+written directly, through an object spread and through a wrapper that takes the
+exported Props type. `render` (IconButton, LinkButton) and the elements passed
+to `trigger`, `actions` and `children` are accepted; type guarantees stop at
+those elements. Strings required as names are `string`, not `ReactNode`; use the
+composed parts for external labels or rich JSX.
 
 ## IconButton decision
 
@@ -50,7 +61,7 @@ runtime diagnostics supplement types and are not type warnings.
 - Chosen: add `TextField` and keep `Field`, `Input` and `Textarea` unchanged. This is additive, so there is no compatibility break. `TextField` renders our `Field.Root`/`Field.Label`/`Field.Description`/`Field.Error` and the Base UI Input with the existing `ui-input` classes, so Base UI generates the IDs, `for`, `aria-labelledby` and `aria-describedby`, and keeps its validation, disabled and form behavior.
 - Props: `label` is a required `string` (visible label and name). `description` is `ReactNode` (help may contain formatting or a link). `error` is a `string`, so "is there an error" has one meaning: a non-blank string sets Base UI `invalid` and renders `Field.Error match`; an omitted, empty or blank string leaves the field to Base UI's own validation, which still shows the browser message for `required` after submit. `value` and `defaultValue` are typed `string` and mutually exclusive (a discriminated union; `value` with `readOnly` or with `onChange` instead of `onValueChange` stays valid, so a change handler is not required by type). `type` is limited to `text | email | password | search | tel | url`, the types that render a single-line text box. `size` reuses `Input` sizes. `ref` targets the input; `className`, `style` and Lism Props target the field container. A consumer `id` is accepted and the label follows it (useful for error-summary links).
 - Rejected by type (also through spreads and `TextFieldProps` wrappers): missing `label`, a non-string `label`, `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-errormessage`, `aria-invalid`, `children`, `render`, other `type` values, and `value` with `defaultValue`. `render` is rejected (unlike `IconButton`) because replacing the input would drop the generated relationships.
-- Multi-line text is out of scope for this entry: `Textarea` has different sizing and limit guidance, so a separate multiline entry (or a `TextArea`-style sibling) is a later decision. Numbers, dates, choices, OTP and input groups also stay with `Field` and their own controls.
+- Multi-line text is the separate `TextareaField` (see below). Numbers, dates, choices, OTP and input groups stay with `Field` and their own controls.
 - Remaining dynamic checks: a blank `label` is only a development warning; a blank `error` is treated as no error. Required wording ("required" in label or description), error wording, translation, `autoComplete`, zoom and screen-reader output stay with the consumer and manual rule `text-field.manual-output`. In server-rendered HTML the label is already associated, while Base UI adds `aria-describedby` for the description and error after hydration.
 
 
@@ -62,7 +73,7 @@ runtime diagnostics supplement types and are not type warnings.
 ## ConfirmDialog decision
 
 - Compared options: (a) make `AlertDialog` parts stricter; (b) add a purpose-built entry. A JSX part such as `AlertDialog.Title` cannot be required by types inside free composition, so tightening the parts would not guarantee a title and would break existing code. `ConfirmDialog` takes the facts as Props and builds the structure itself.
-- Chosen: add `ConfirmDialog` on top of `AlertDialog`; `Dialog` and `AlertDialog` are unchanged (additive, no compatibility break). A general title-required entry for non-confirmation dialogs is a follow-up.
+- Chosen: add `ConfirmDialog` on top of `AlertDialog`; `Dialog` and `AlertDialog` are unchanged (additive, no compatibility break). The general title-required entry is `TitledDialog` (see below).
 - API decisions:
   - Opening: an uncontrolled `trigger` element (the common case), or controlled `open` + `onOpenChange` (the trigger is then optional). The union lists the trigger form last so a missing Prop is reported against it ("Property 'title' is missing") rather than as missing `open`/`onOpenChange`.
   - `cancelLabel` is a required string, like every other label: the library has no built-in UI text, so a default would be an untranslated English word in a Japanese UI.
@@ -71,6 +82,21 @@ runtime diagnostics supplement types and are not type warnings.
   - No Lism styling Props: the entry renders a portalled popup whose layout it owns; `className` reaches the popup. Use the AlertDialog parts for custom layouts.
 - Bypasses considered: `children` and `aria-label`/`aria-labelledby`/`aria-describedby` (rejected by optional `never` members, also through spreads), wrappers (`ConfirmDialogProps` carries the same constraints), `trigger` (any element is accepted; types cannot check that it is a named button — use `Button` with visible text).
 - Remaining dynamic checks: blank strings (a blank `title` is a development warning through the AlertDialog popup diagnostic), wording, translation, focus destination when confirming removes the trigger, and screen-reader output of the dialog and error (manual rule `confirm-dialog.platform-manual`).
+
+## ActionButton decision
+
+- Decided with the maintainer (2026-12-19, option "both"). Compared options: (a) make `Button` require text children; (b) add a text-required entry; (c) keep `Button` only and document that visible text is the name. Option (a) breaks every valid `Button` with rich children and belongs to the v2 decisions (#179, #203, #180, #183, #184). Option (c) leaves a decorative icon inside `children` able to pollute or replace the name. Chosen: (b) `ActionButton`; `Button` is unchanged, so there is no compatibility break.
+- Props: `label: string` is required and rendered as text, so it is both the visible text and the name (no redundant `aria-label`). `startIcon` and `endIcon` are wrapped in `aria-hidden` spans and render nothing when omitted. `variant`, `size` and the CSS are Button's; `.ui-action-button` adds the gap between icon and text. All Base UI button Props stay, including `type`, `disabled`, `focusableWhenDisabled` and `aria-describedby` (for a disabled reason).
+- Rejected by type (optional `never` members, also through spreads and `ActionButtonProps` wrappers): missing or non-string `label`, `children`, `aria-label`, `aria-labelledby`, `iconOnly`, `square`. `render` is not rejected (inherited from Base UI); the supplied element must stay a button that keeps the text.
+- Remaining dynamic checks: a blank `label` is a development warning; wording, translation, wrapping of long labels, contrast and zoom stay with the consumer and manual rule `action-button.manual-rendering`.
+
+## TitledDialog decision
+
+- Decided with the maintainer (2026-12-19, option "both"). Compared options: (a) make the `Dialog` parts stricter; (b) add a general purpose-built entry; (c) keep only `ConfirmDialog`. A JSX part cannot be required by types inside free composition, and tightening the parts would break valid layouts; (c) leaves non-confirmation dialogs (forms, details, settings) without a title guarantee. Chosen: (b) `TitledDialog` on top of `Dialog`; the parts are unchanged.
+- Props: `title: string` (Dialog Title and name), `children: ReactNode` (body), `closeLabel: string` (a visible `Dialog.Close` rendered as an outline Button; the library ships no built-in UI text) are required. `description` is optional `ReactNode` (rendered as Dialog Description only when given, so `aria-describedby` is not left dangling). `actions` are placed after the close button, matching the Cancel-then-confirm order of `ConfirmDialog`. Opening uses the same union as `ConfirmDialog`: uncontrolled `trigger` (+ `defaultOpen`) or controlled `open` + `onOpenChange` (trigger optional). `initialFocus` and `finalFocus` pass through to the popup; `className` reaches the popup.
+- Rejected by type (also through spreads and `TitledDialogProps` wrappers): missing `title`, `children` or `closeLabel`, a non-string `title`, no trigger without controlled `open`, `open` without `onOpenChange`, `open` with `defaultOpen`, `aria-label`, `aria-labelledby`, `aria-describedby`, `role`.
+- Bypasses considered: the elements passed to `trigger`, `actions` and `children` are accepted as any element; types cannot check that the trigger is a named button or what the body means. A second close button in the body is guidance, not a type error.
+- Remaining dynamic checks: a blank `title` is a development warning through the `Dialog.Popup` diagnostic; screen-reader output, reading order, zoom and high-contrast modes stay with manual rule `titled-dialog.platform-manual`.
 
 ## Verification of the type contract
 
@@ -92,6 +118,16 @@ fail. Server rendering checks that the `TextField` label points at the input and
 `confirmLabel`, `onConfirm`, no trigger without controlled `open`, `children`,
 `aria-label`, `aria-labelledby`, and a spread without `title`) use the same
 diagnostic matching, and a further known-invalid control makes `title` optional.
+
+`ActionButton` and `TitledDialog` follow the same pattern. Their negative
+fixtures cover missing and non-string names, missing `closeLabel`/body, no way
+to open, `open` without `onOpenChange`, each rejected attribute, a spread and a
+wrapper; their known-invalid controls make `label`, `title` or `closeLabel`
+optional or accept `aria-label`. Further negative fixtures close earlier gaps:
+`ConfirmDialog` without `cancelLabel` or `errorMessage`, controlled `open`
+without `onOpenChange`, `aria-describedby`, and an `IconButton` wrapper with
+`aria-label`. Server rendering checks that `ActionButton` renders its label as
+text with two `aria-hidden` icon wrappers and no `aria-label`.
 
 Library CI also checks the DOM that the types promise: the computed accessible
 name in every variant and size, the `aria-hidden` icon, click/disabled/type/ref
@@ -122,8 +158,23 @@ browser fixture, with a known-invalid control that turns Escape into a
 confirmation. Screen-reader output, real zoom and high-contrast modes are
 **unverified** (manual rule `confirm-dialog.platform-manual`).
 
+For `ActionButton`, unit tests check the name and classes in every variant and
+size, the hidden icons, click/disabled/focusableWhenDisabled/type/ref and axe;
+the browser fixture renders every variant and size for the rendered axe
+baseline and the public-configuration check, and the real-browser rule
+`action-button.browser-keyboard` checks that Tab skips a disabled ActionButton
+and that Enter and Space each activate an enabled one once. For `TitledDialog`, unit tests
+check the dialog name and description, the action order, close and Escape with
+focus return, controlled `open` with `initialFocus`/`finalFocus`, and axe; the
+real-browser rule `titled-dialog.browser-keyboard` runs real Enter, Space, Tab,
+Shift+Tab and Escape. Contrast, zoom, forced colors and screen-reader output
+for both stay **unverified** (`action-button.manual-rendering`,
+`titled-dialog.platform-manual`).
+
 ## Out of scope so far
 
-A multiline text entry, the general title-required Dialog entry, and the `#173` recipe, `#176` skill and `#177` JSDoc updates
-beyond what these components need. The existing confirm-before-delete recipe
-still uses the AlertDialog parts.
+Breaking changes to existing public APIs (requiring text in `Button`, removing
+`Button iconOnly`, stricter `Dialog`/`AlertDialog` parts) stay with #179, #203,
+#180, #183 and #184. The `confirm-before-delete` recipe now uses
+`ConfirmDialog`; recipes for `ActionButton` and `TitledDialog` are listed as
+pending in `packages/docs/scripts/recipes.mjs`.

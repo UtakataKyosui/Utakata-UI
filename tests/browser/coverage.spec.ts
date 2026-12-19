@@ -41,6 +41,9 @@ test('[coverage.public-configurations] every registered public axis is rendered,
   await expect(
     page.getByRole('button', { name: 'Unavailable', exact: true }),
   ).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Action unavailable', exact: true }),
+  ).toBeDisabled();
   await expect(page.locator('.ui-separator[aria-hidden="true"]')).toHaveCount(
     1,
   );

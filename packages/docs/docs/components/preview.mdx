@@ -30,6 +30,14 @@ Buttonと同じ見た目で、別のページへ移動するリンクです。`h
 
 <Component path="linkbutton" />
 
+## ActionButton [#actionbutton]
+
+詳しい使い方とAPIは[ActionButton](/components/actionbutton)を参照してください。
+
+見える文字を`label`（文字列）で必ず渡す操作です。`startIcon`・`endIcon`に装飾のアイコンを置けます。アイコンは支援技術から隠れ、名前になるのは`label`だけです。`children`と`aria-label`・`aria-labelledby`は型で拒否します。
+
+<Component path="actionbutton" />
+
 ## Field [#field]
 
 詳しい使い方とAPIは[Field](/components/field)を参照してください。
@@ -384,6 +392,14 @@ Triggerに紐づく非モーダルのポップアップです。`Popover.Title`�
 削除などの操作を確認する、AlertDialogを基にしたダイアログです。`title`（質問）・`description`（確定した結果）・`cancelLabel`・`confirmLabel`・`onConfirm`・`errorMessage`を必ず渡し、タイトルや説明、ボタンの構成はコンポーネントが組み立てます。開くとキャンセルにフォーカスし、開く・キャンセル・Escapeでは`onConfirm`を呼びません。`onConfirm`がPromiseを返すと、完了するまで確定ボタンを無効（フォーカスは残ります）にして二重実行を防ぎ、成功したときだけ閉じてフォーカスを元のボタンに戻します。失敗したときは開いたまま`errorMessage`を知らせ、もう一度確定できます。文言が適切かどうかは型では確認できないため、操作と結果を具体的に書いてください。
 
 <Component path="confirmdialog" />
+
+## TitledDialog [#titleddialog]
+
+詳しい使い方とAPIは[TitledDialog](/components/titleddialog)を参照してください。
+
+タイトル・本文・閉じるボタンの文言を必須にした、汎用のモーダルダイアログです。`title`がダイアログの名前、`description`が説明になり、閉じるボタンと`actions`はコンポーネントが下部に並べます。`aria-label`・`aria-labelledby`・`aria-describedby`・`role`は型で拒否します。操作の確認にはConfirmDialogを使ってください。
+
+<Component path="titleddialog" />
 
 ## Command [#command]
 

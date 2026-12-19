@@ -106,6 +106,7 @@ ael.Component("react_entry") {
         ael.Use(ref.component("react_components")) { purpose = "Uses shared styling types, date helpers and Lism utilities." }
         ael.Use(ref.component("react_metadata")) { purpose = "Re-exports componentManifest and quality rule types." }
         ael.Use(ref.component("react_accordion")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_action_button")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_alert")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_alert_dialog")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_avatar")) { purpose = "Re-exports the public API." }
@@ -156,6 +157,7 @@ ael.Component("react_entry") {
         ael.Use(ref.component("react_table")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_tabs")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_textarea")) { purpose = "Re-exports the public API." }
+        ael.Use(ref.component("react_titled_dialog")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_toast")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_toggle")) { purpose = "Re-exports the public API." }
         ael.Use(ref.component("react_toggle_group")) { purpose = "Re-exports the public API." }

@@ -98,6 +98,12 @@ To go to another page, use `LinkButton` instead of Button. It looks like a Butto
 <LinkButton href="/signup">Create an account</LinkButton>;
 ```
 
+For a text action with icons beside it you can also use `ActionButton`, which requires a string `label`. The `label` is both the visible text and the name, and `startIcon` and `endIcon` are hidden from assistive technology. The types reject `children`, `aria-label` and `aria-labelledby`.
+
+```tsx
+<ActionButton label="Save draft" startIcon={<SaveIcon />} />;
+```
+
 For a labeled single-line input you can also use `TextField`, which requires a string `label`. It links the label, description and error internally, and the types reject `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-invalid`. A non-blank `error` marks the input invalid.
 
 ```tsx
@@ -120,7 +126,7 @@ For multi-line text, use `TextareaField`, which takes the same Props.
 />;
 ```
 
-Combine Field with `Field.Label` and Dialog with `Dialog.Title`, and add descriptions when needed. Button, Field.Control, Dialog.Popup and other controls that need a name (form controls, triggers, popups and so on) report a missing name source or a broken `aria-labelledby` / `aria-describedby` reference with an `[Utakata-UI a11y]` warning during development. Dynamic label changes are checked again, and repeated identical warnings are suppressed. Warnings never stop the page.
+Combine Field with `Field.Label` and Dialog with `Dialog.Title`, and add descriptions when needed. For a general dialog whose title is required by type, use `TitledDialog`, which requires `title`, a body and `closeLabel`; use `ConfirmDialog` to confirm an action. [Purpose-built entries and type guarantees](/en/purpose-built-apis) lists what these entries catch by type and what they cannot. Button, Field.Control, Dialog.Popup and other controls that need a name (form controls, triggers, popups and so on) report a missing name source or a broken `aria-labelledby` / `aria-describedby` reference with an `[Utakata-UI a11y]` warning during development. Dynamic label changes are checked again, and repeated identical warnings are suppressed. Warnings never stop the page.
 
 The diagnostics are a helper that checks common name sources; they are not a complete accessible name computation. Check complex references, CSS generated content and actual assistive technology output with axe and real devices. String types do not guarantee that a name is non-blank or well worded. Icon-only content without `iconOnly` cannot be detected by types either, so it needs a DOM check.
 

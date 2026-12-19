@@ -9,6 +9,7 @@ export const categories = [
     components: [
       'Button',
       'IconButton',
+      'ActionButton',
       'ButtonGroup',
       'Toggle',
       'ToggleGroup',
@@ -45,6 +46,7 @@ export const categories = [
       'Dialog',
       'AlertDialog',
       'ConfirmDialog',
+      'TitledDialog',
       'Command',
       'Sheet',
       'Drawer',

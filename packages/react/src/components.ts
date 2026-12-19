@@ -31,6 +31,8 @@ export type {
   AccordionTriggerProps,
 } from './components/Accordion.js';
 export { Accordion } from './components/Accordion.js';
+export type { ActionButtonProps } from './components/ActionButton.js';
+export { ActionButton } from './components/ActionButton.js';
 export type {
   AlertDescriptionProps,
   AlertFeedbackProps,
@@ -269,6 +271,11 @@ export type {
   TextFieldType,
 } from './components/TextField.js';
 export { TextField } from './components/TextField.js';
+export type {
+  TitledDialogOpenProps,
+  TitledDialogProps,
+} from './components/TitledDialog.js';
+export { TitledDialog } from './components/TitledDialog.js';
 export type {
   ToastActionProps,
   ToastCloseAccessibilityProps,

@@ -2,6 +2,7 @@ import { lazy, StrictMode, Suspense, useId, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Accordion,
+  ActionButton,
   Alert,
   AlertDialog,
   Avatar,
@@ -55,6 +56,7 @@ import {
   Textarea,
   TextareaField,
   TextField,
+  TitledDialog,
   Toast,
   Toggle,
   ToggleGroup,
@@ -1565,6 +1567,40 @@ function AlertDialogStates() {
   );
 }
 
+function ActionButtonPresses() {
+  const [presses, setPresses] = useState(0);
+  return (
+    <>
+      <ActionButton
+        label="Add to cart"
+        onClick={() => setPresses((count) => count + 1)}
+      />
+      <output aria-label="Action presses">{presses}</output>
+    </>
+  );
+}
+
+function TitledDialogStates() {
+  return (
+    <section aria-label="TitledDialog states">
+      <Button>Before titled dialog</Button>
+      <TitledDialog
+        trigger={<Button variant="outline">Edit profile</Button>}
+        title="Edit profile"
+        description="Changes are visible to your team."
+        closeLabel="Cancel editing"
+        actions={<Button>Save profile</Button>}
+      >
+        <Field.Root>
+          <Field.Label>Display name</Field.Label>
+          <Field.Control defaultValue="utakata" />
+        </Field.Root>
+      </TitledDialog>
+      <Button>After titled dialog</Button>
+    </section>
+  );
+}
+
 function ConfirmDialogStates() {
   const [attempts, setAttempts] = useState(0);
   const [removed, setRemoved] = useState(0);
@@ -2099,6 +2135,30 @@ function Fixture() {
           )),
         )}
       </section>
+      <section aria-label="ActionButton states">
+        {componentManifest.components.ActionButton.variants.flatMap((variant) =>
+          componentManifest.components.ActionButton.sizes.map((size) => (
+            <ActionButton
+              key={`${variant}-${size}`}
+              variant={variant}
+              size={size}
+              label={`action ${variant} ${size}`}
+              startIcon={
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                >
+                  <path d="M3 8H13M8 3V13" stroke="currentColor" />
+                </svg>
+              }
+            />
+          )),
+        )}
+        <ActionButton label="Action unavailable" disabled />
+        <ActionButtonPresses />
+      </section>
       <Field.Root>
         <Field.Label>Email</Field.Label>
         <Field.Control type="email" />
@@ -2331,6 +2391,7 @@ function Fixture() {
       <NavigationMenuStates />
       <AlertDialogStates />
       <ConfirmDialogStates />
+      <TitledDialogStates />
       <CommandStates />
       <SheetStates />
       <SidebarStates />

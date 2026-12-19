@@ -43,27 +43,18 @@ test('[baseline.rendered-axe] [theme.rendered-contrast] all button variants/size
       ).toBeVisible();
     }
   }
-  // IconButton names come from the required `label`, in every variant and size.
-  for (const variant of componentManifest.components.IconButton.variants) {
-    for (const size of componentManifest.components.IconButton.sizes) {
-      await expect(
-        page.getByRole('button', {
-          name: `icon ${variant} ${size}`,
-          exact: true,
-        }),
-      ).toBeVisible();
-    }
-  }
+  // IconButton and ActionButton are named by their required `label`, and
   // LinkButtons are links named by their visible text, in every variant and size.
-  for (const variant of componentManifest.components.LinkButton.variants) {
-    for (const size of componentManifest.components.LinkButton.sizes) {
-      await expect(
-        page.getByRole('link', {
-          name: `link ${variant} ${size}`,
-          exact: true,
-        }),
-      ).toBeVisible();
-    }
+  for (const [component, role, prefix] of [
+    ['IconButton', 'button', 'icon'],
+    ['ActionButton', 'button', 'action'],
+    ['LinkButton', 'link', 'link'],
+  ] as const) {
+    const { variants, sizes } = componentManifest.components[component];
+    for (const name of variants.flatMap((variant) =>
+      sizes.map((size) => `${prefix} ${variant} ${size}`),
+    ))
+      await expect(page.getByRole(role, { name, exact: true })).toBeVisible();
   }
   await expect(
     page.getByRole('textbox', { name: 'Email' }),
@@ -163,6 +154,66 @@ test('[baseline.keyboard-focus] [dialog.browser-keyboard] keyboard activates but
   await page.keyboard.press('Space');
   await expect(dialog).toBeVisible();
   await page.getByRole('button', { name: 'Close settings' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('[action-button.browser-keyboard] ActionButton is a Tab stop that Enter and Space activate', async ({
+  page,
+}) => {
+  await page
+    .getByRole('button', { name: 'action link lg', exact: true })
+    .focus();
+  // The disabled ActionButton between them is skipped.
+  await page.keyboard.press('Tab');
+  const button = page.getByRole('button', { name: 'Add to cart', exact: true });
+  await expect(button).toBeFocused();
+  const presses = page.getByLabel('Action presses');
+  await page.keyboard.press('Enter');
+  await expect(presses).toHaveText('1');
+  await page.keyboard.press('Space');
+  await expect(presses).toHaveText('2');
+});
+
+test('[titled-dialog.browser-keyboard] TitledDialog traps focus and returns it on Escape and close', async ({
+  page,
+}) => {
+  const trigger = page.getByRole('button', { name: 'Edit profile' });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Edit profile' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleDescription(
+    'Changes are visible to your team.',
+  );
+  await expect
+    .poll(() =>
+      dialog.evaluate((node) => node.contains(document.activeElement)),
+    )
+    .toBe(true);
+  for (const key of [
+    'Tab',
+    'Tab',
+    'Tab',
+    'Shift+Tab',
+    'Shift+Tab',
+    'Shift+Tab',
+  ]) {
+    await page.keyboard.press(key);
+    await expect
+      .poll(() =>
+        dialog.evaluate((node) => node.contains(document.activeElement)),
+      )
+      .toBe(true);
+  }
+  await audit(page, 'titled-dialog-axe', '[role="dialog"]');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(dialog).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel editing' }).focus();
   await page.keyboard.press('Enter');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();

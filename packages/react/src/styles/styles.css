@@ -139,6 +139,20 @@
     text-decoration: none;
   }
 
+  /* ActionButton: the label is the name; icons beside it are decorative. */
+  .ui-action-button {
+    gap: 0.5em;
+    text-align: center;
+  }
+
+  .ui-action-button__icon {
+    align-items: center;
+    display: inline-flex;
+    flex: none;
+    justify-content: center;
+    pointer-events: none;
+  }
+
   .ui-button--solid {
     background: var(--ui-color-primary);
     color: var(--ui-color-on-primary);
@@ -3388,6 +3402,18 @@
   }
 
   .ui-confirm-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-block-start: 1.25rem;
+  }
+
+  .ui-titled-dialog__body {
+    margin-block-start: 1rem;
+  }
+
+  .ui-titled-dialog__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
