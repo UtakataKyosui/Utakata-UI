@@ -338,6 +338,16 @@ graph and typecheck valid/invalid consumer code installed through the CLI.
 Publisher. It does not require a published React package; sources are fetched
 from the separately hosted Utakata UI registry.
 
+Biome runs `pnpm exec biome ci .` in CI. fallow runs `audit` on PRs and reports
+new problems compared with the base branch; the fallow Action and CLI are both
+pinned to 3.38.1, and no PR comments are posted. To make `Quality / accessibility`
+block merges, set it as a required check in branch protection. Do not make
+`verify-lockfile` required: it starts only for some paths, and a required check
+that a path filter skipped stays Pending
+([GitHub's explanation](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)).
+`gh actions-lock --verify` checks online and `--verify-local` checks reference
+coverage offline; older runs for the same ref are cancelled.
+
 Run `pnpm test:ci`, `actionlint`, and `gh actions-lock --verify` after workflow
 changes. Run `gh actions-lock` whenever adding/changing an Action reference;
 commit `.github/workflows/actions.lock` together with the workflow. The lockfile
