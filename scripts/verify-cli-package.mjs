@@ -258,7 +258,14 @@ try {
   );
   assert.equal(infoRun.status, 0, infoRun.stderr);
   const infoReport = JSON.parse(infoRun.stdout);
-  assert.deepEqual(Object.keys(infoReport), infoSchema.required);
+  // Required keys come first; later keys must be declared optional ones.
+  const infoKeys = Object.keys(infoReport);
+  assert.deepEqual(
+    infoKeys.slice(0, infoSchema.required.length),
+    infoSchema.required,
+  );
+  for (const key of infoKeys.slice(infoSchema.required.length))
+    assert.ok(key in infoSchema.properties, `undeclared info key ${key}`);
   assert.equal(
     infoReport.schemaVersion,
     infoSchema.properties.schemaVersion.const,

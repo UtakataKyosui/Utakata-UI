@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 // removes the ones a GitHub installer recorded. It never touches the packaged
 // copy, links that point to it, or copies it cannot attribute.
 
-export const skillName = 'utakata-ui';
+const skillName = 'utakata-ui';
 const repository = 'utakatakyosui/utakata-ui';
 const packagePath = `${sep}node_modules${sep}@utakata-ui${sep}react${sep}`;
 const missing = ['ENOENT', 'ENOTDIR'];
@@ -79,56 +79,57 @@ const fromRepository = (value) =>
     .replace(/\.git$/, '')
     .endsWith(repository);
 
+const isObject = (value) => Boolean(value) && typeof value === 'object';
+
+const namesThisSkill = (key, child) =>
+  (key === skillName || child.name === skillName) &&
+  JSON.stringify(child).toLowerCase().includes(repository);
+
 // Finds the `utakata-ui` entry of an `npx skills` lock file without relying on
 // its exact layout, and accepts it only when it names this repository.
 function lockEntry(value) {
-  if (!value || typeof value !== 'object') return undefined;
   for (const [key, child] of Object.entries(value)) {
-    if (
-      child &&
-      typeof child === 'object' &&
-      (key === skillName || child.name === skillName) &&
-      JSON.stringify(child).toLowerCase().includes(repository)
-    )
-      return child;
+    if (!isObject(child)) continue;
+    if (namesThisSkill(key, child)) return child;
     const found = lockEntry(child);
     if (found) return found;
   }
   return undefined;
 }
 
+async function readLock(path) {
+  const text = await readIfPresent(path);
+  if (!text) return undefined;
+  try {
+    const value = JSON.parse(text);
+    return isObject(value) ? lockEntry(value) : undefined;
+  } catch {
+    // An unreadable lock file attributes nothing.
+    return undefined;
+  }
+}
+
+function lockRevision(entry) {
+  const revisions = [entry.commit, entry.ref];
+  return revisions.find((value) => typeof value === 'string') ?? null;
+}
+
 async function lockedBy(base) {
   for (const name of lockFiles) {
-    const text = await readIfPresent(join(base, name));
-    if (!text) continue;
-    try {
-      const entry = lockEntry(JSON.parse(text));
-      if (entry)
-        return {
-          lockFile: join(base, name),
-          revision:
-            typeof entry.commit === 'string'
-              ? entry.commit
-              : typeof entry.ref === 'string'
-                ? entry.ref
-                : null,
-        };
-    } catch {
-      // An unreadable lock file attributes nothing.
-    }
+    const lockFile = join(base, name);
+    const entry = await readLock(lockFile);
+    if (entry) return { lockFile, revision: lockRevision(entry) };
   }
   return undefined;
 }
 
 async function packageVersion(target) {
-  const packageRoot = resolve(target, '..', '..');
-  const text = await readIfPresent(join(packageRoot, 'package.json'));
+  const text = await readIfPresent(
+    join(resolve(target, '..', '..'), 'package.json'),
+  );
   try {
     const metadata = JSON.parse(text ?? '');
-    return metadata.name === '@utakata-ui/react' &&
-      typeof metadata.version === 'string'
-      ? metadata.version
-      : null;
+    return metadata.name === '@utakata-ui/react' ? metadata.version : null;
   } catch {
     return null;
   }
@@ -147,6 +148,52 @@ const copy = (path, scope, base, fields) => ({
   ...fields,
 });
 
+// Resolves an entry without trusting it: a dangling link is `broken`, any
+// other failure is `unreadable`.
+async function resolveEntry(path) {
+  let entry;
+  try {
+    entry = await lstatIfPresent(path);
+  } catch {
+    return { kind: 'unreadable' };
+  }
+  if (!entry) return undefined;
+  try {
+    return { target: await realpath(path) };
+  } catch (error) {
+    const dangling = entry.isSymbolicLink() && missing.includes(error.code);
+    return { kind: dangling ? 'broken' : 'unreadable' };
+  }
+}
+
+async function readSkillMeta(target) {
+  try {
+    const text = await readIfPresent(join(target, 'SKILL.md'));
+    return text === undefined ? {} : { meta: frontmatter(text) };
+  } catch {
+    return { unreadable: true };
+  }
+}
+
+function ghRevision(meta) {
+  return meta['github-pinned'] || meta['github-ref'] || null;
+}
+
+async function classifyTarget(target, base) {
+  if (`${target}${sep}`.includes(packagePath))
+    return { kind: 'package', version: await packageVersion(target) };
+  const { meta, unreadable } = await readSkillMeta(target);
+  if (unreadable) return { kind: 'unreadable' };
+  if (!meta) return { kind: 'untracked' };
+  if (meta.name && meta.name !== skillName) return undefined;
+  if (fromRepository(meta['github-repo']))
+    return { kind: 'gh-skill', revision: ghRevision(meta), removable: true };
+  const locked = await lockedBy(base);
+  return locked
+    ? { kind: 'skills-cli', ...locked, removable: true }
+    : { kind: 'untracked' };
+}
+
 // Classifies one `<directory>/utakata-ui` entry. `kind` is one of:
 // package     the copy shipped in node_modules/@utakata-ui/react (kept)
 // gh-skill    installed by `gh skill install` from this repository
@@ -155,54 +202,12 @@ const copy = (path, scope, base, fields) => ({
 // broken      a symlink whose target no longer exists
 // unreadable  the entry could not be inspected
 async function classify(path, scope, base) {
-  let entry;
-  try {
-    entry = await lstatIfPresent(path);
-  } catch {
-    return copy(path, scope, base, { kind: 'unreadable' });
-  }
-  if (!entry) return undefined;
-  let target;
-  try {
-    target = await realpath(path);
-  } catch (error) {
-    if (entry.isSymbolicLink() && missing.includes(error.code))
-      return copy(path, scope, base, { kind: 'broken' });
-    return copy(path, scope, base, { kind: 'unreadable' });
-  }
-  if (`${target}${sep}`.includes(packagePath))
-    return copy(path, scope, base, {
-      kind: 'package',
-      realPath: target,
-      version: await packageVersion(target),
-    });
-  let meta;
-  try {
-    const text = await readIfPresent(join(target, 'SKILL.md'));
-    if (text === undefined)
-      return copy(path, scope, base, { realPath: target });
-    meta = frontmatter(text);
-  } catch {
-    return copy(path, scope, base, { kind: 'unreadable', realPath: target });
-  }
-  if (meta.name && meta.name !== skillName) return undefined;
-  if (fromRepository(meta['github-repo']))
-    return copy(path, scope, base, {
-      kind: 'gh-skill',
-      realPath: target,
-      revision: meta['github-pinned'] || meta['github-ref'] || null,
-      removable: true,
-    });
-  const locked = await lockedBy(base);
-  if (locked)
-    return copy(path, scope, base, {
-      kind: 'skills-cli',
-      realPath: target,
-      revision: locked.revision,
-      lockFile: locked.lockFile,
-      removable: true,
-    });
-  return copy(path, scope, base, { realPath: target });
+  const resolved = await resolveEntry(path);
+  if (!resolved) return undefined;
+  if (resolved.kind) return copy(path, scope, base, resolved);
+  const fields = await classifyTarget(resolved.target, base);
+  if (!fields) return undefined;
+  return copy(path, scope, base, { realPath: resolved.target, ...fields });
 }
 
 async function scan(bases, directories, scope) {
@@ -221,7 +226,7 @@ async function scan(bases, directories, scope) {
 
 /**
  * Lists `utakata-ui` Skill copies an agent could read for this project.
- * Read-only: it never follows a copy outside the inspected paths for writing.
+ * Read-only.
  */
 export async function findSkillCopies({ projectRoot, home = homedir() }) {
   const project = await scan(
@@ -284,22 +289,11 @@ async function projectRootFor(cwd) {
   }
 }
 
-// Exit codes: 0 listed, nothing to remove, or every selected copy removed;
-// 1 removal not confirmed or failed; 2 invalid arguments.
-export async function runSkills(
-  args,
-  {
-    stdin = process.stdin,
-    stdout = process.stdout,
-    stderr = process.stderr,
-    home = homedir(),
-    confirm,
-  } = {},
-) {
-  let values;
-  let positionals;
+// Returns the parsed options, or an exit code when nothing more should run.
+function parseCommand(args, { stdout, stderr }) {
+  let parsed;
   try {
-    ({ values, positionals } = parseArgs({
+    parsed = parseArgs({
       args,
       allowPositionals: true,
       options: {
@@ -309,61 +303,50 @@ export async function runSkills(
         yes: { type: 'boolean', short: 'y' },
         help: { type: 'boolean', short: 'h' },
       },
-    }));
+    });
   } catch (error) {
     stderr.write(`Utakata UI: ${error.message}\n${usage}`);
     return 2;
   }
-  if (values.help) {
+  if (parsed.values.help) {
     stdout.write(usage);
     return 0;
   }
-  if (positionals.length !== 1 || positionals[0] !== 'clean') {
+  if (parsed.positionals.join(' ') !== 'clean') {
     stderr.write(`Utakata UI: expected "skills clean"\n${usage}`);
     return 2;
   }
-  const cwd = resolve(values.cwd ?? process.cwd());
-  const projectRoot = (await projectRootFor(cwd)) ?? cwd;
-  const copies = await findSkillCopies({ projectRoot, home });
-  if (!copies.length) {
-    stdout.write('No utakata-ui Skill copies found.\n');
-    return 0;
-  }
-  for (const item of copies) stdout.write(`${describeCopy(item)}\n`);
-  const selected = copies.filter(
-    (item) => item.removable && (item.scope === 'project' || values.global),
+  return parsed.values;
+}
+
+function selectCopies(copies, includeUser, stdout) {
+  const removable = copies.filter((item) => item.removable);
+  const kept = removable.filter(
+    (item) => item.scope === 'user' && !includeUser,
   );
-  const skippedUser = copies.filter(
-    (item) => item.removable && item.scope === 'user' && !values.global,
-  );
-  if (skippedUser.length)
+  if (kept.length)
     stdout.write(
-      `\n${skippedUser.length} copy(ies) in your home directory are kept; add --global to remove them.\n`,
+      `\n${kept.length} copy(ies) in your home directory are kept; add --global to remove them.\n`,
     );
-  if (!selected.length) {
-    stdout.write('\nNothing to remove.\n');
-    return 0;
-  }
-  if (values['dry-run']) {
-    stdout.write(`\n[dry-run] Would remove ${selected.length} copy(ies).\n`);
-    return 0;
-  }
-  let approved = values.yes;
-  if (!approved) {
-    if (!confirm && !stdin.isTTY) {
-      stderr.write(
-        'Utakata UI: not removing without confirmation; rerun with --yes.\n',
-      );
-      return 1;
-    }
-    approved = await (confirm ?? ((q) => askYes(q, stdin, stdout)))(
-      `\nRemove ${selected.length} copy(ies) listed above? [y/N] `,
+  return removable.filter((item) => !kept.includes(item));
+}
+
+async function confirmed(count, { yes, stdin, stdout, stderr, confirm }) {
+  if (yes) return true;
+  if (!confirm && !stdin.isTTY) {
+    stderr.write(
+      'Utakata UI: not removing without confirmation; rerun with --yes.\n',
     );
+    return false;
   }
-  if (!approved) {
-    stdout.write('Nothing removed.\n');
-    return 1;
-  }
+  const ask = confirm ?? ((question) => askYes(question, stdin, stdout));
+  const question = `\nRemove ${count} copy(ies) listed above? [y/N] `;
+  const approved = await ask(question);
+  if (!approved) stdout.write('Nothing removed.\n');
+  return approved;
+}
+
+async function removeAll(selected, { stdout, stderr }) {
   let failed = 0;
   const locks = new Set();
   for (const item of selected) {
@@ -380,9 +363,47 @@ export async function runSkills(
     stdout.write(
       `\n${lockFile} still lists utakata-ui. Run "npx skills remove utakata-ui" or delete that entry so it is not restored.\n`,
     );
+  return failed;
+}
+
+const packagedHint =
+  '\nNo packaged Skill is linked yet. With pnpm 12.11 or later, approve it with pnpm approve (or run pnpm install if it is already approved).\n';
+
+async function clean(values, io) {
+  const cwd = resolve(values.cwd ?? process.cwd());
+  const projectRoot = (await projectRootFor(cwd)) ?? cwd;
+  const copies = await findSkillCopies({ projectRoot, home: io.home });
+  if (!copies.length) {
+    io.stdout.write('No utakata-ui Skill copies found.\n');
+    return 0;
+  }
+  for (const item of copies) io.stdout.write(`${describeCopy(item)}\n`);
+  const selected = selectCopies(copies, values.global, io.stdout);
+  if (!selected.length) {
+    io.stdout.write('\nNothing to remove.\n');
+    return 0;
+  }
+  if (values['dry-run']) {
+    io.stdout.write(`\n[dry-run] Would remove ${selected.length} copy(ies).\n`);
+    return 0;
+  }
+  if (!(await confirmed(selected.length, { ...io, yes: values.yes }))) return 1;
+  const failed = await removeAll(selected, io);
   if (!copies.some((item) => item.kind === 'package'))
-    stdout.write(
-      '\nNo packaged Skill is linked yet. With pnpm 12.11 or later, approve it with pnpm approve (or run pnpm install if it is already approved).\n',
-    );
+    io.stdout.write(packagedHint);
   return failed ? 1 : 0;
+}
+
+// Exit codes: 0 listed, nothing to remove, or every selected copy removed;
+// 1 removal not confirmed or failed; 2 invalid arguments.
+export async function runSkills(args, options = {}) {
+  const io = {
+    stdin: process.stdin,
+    stdout: process.stdout,
+    stderr: process.stderr,
+    home: homedir(),
+    ...options,
+  };
+  const values = parseCommand(args, io);
+  return typeof values === 'number' ? values : clean(values, io);
 }

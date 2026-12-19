@@ -245,9 +245,12 @@ test('home-directory copies are removed only with --global', async () =>
     assert.equal(kept.status, 0, kept.stderr);
     assert.match(kept.stdout, /add --global/);
     assert.equal(await exists(user), true);
-    const removed = cli(['skills', 'clean', '--cwd', app, '--yes', '--global'], {
-      home,
-    });
+    const removed = cli(
+      ['skills', 'clean', '--cwd', app, '--yes', '--global'],
+      {
+        home,
+      },
+    );
     assert.equal(removed.status, 0, removed.stderr);
     assert.equal(await exists(user), false);
   }));
@@ -283,9 +286,12 @@ test('the packaged SKILL.md is never removed even with --global', async () =>
   temp(async (root) => {
     const { app, home } = await project(root);
     const link = await packagedLink(app, '.claude/skills');
-    const result = cli(['skills', 'clean', '--cwd', app, '--yes', '--global'], {
-      home,
-    });
+    const result = cli(
+      ['skills', 'clean', '--cwd', app, '--yes', '--global'],
+      {
+        home,
+      },
+    );
     assert.equal(result.status, 0, result.stderr);
     assert.equal(await exists(link), true);
     assert.equal(
