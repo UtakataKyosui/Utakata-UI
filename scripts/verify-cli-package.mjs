@@ -109,6 +109,38 @@ try {
   }
   const registry = join(cwd, 'registry');
   await writeRegistry(registry);
+  // The CLI runs below use --offline so @utakata-ui/cli resolves from the
+  // installed tarball, which means init installs the components' dependencies
+  // from the npm cache. Warm it here, so the check does not depend on an
+  // earlier step (or a restored CI cache) having fetched them. The warm-up
+  // lives outside the consumer project so it does not change what init sees.
+  const { items } = JSON.parse(
+    await readFile(join(registry, 'registry.json'), 'utf8'),
+  );
+  const specs = new Set();
+  for (const { name } of items) {
+    const item = JSON.parse(
+      await readFile(join(registry, `${name}.json`), 'utf8'),
+    );
+    for (const [dependency, range] of Object.entries(item.dependencies ?? {}))
+      specs.add(`${dependency}@${range}`);
+  }
+  // A throwaway install caches the whole dependency tree, which `npm cache
+  // add` does not.
+  const warm = await mkdtemp(join(tmpdir(), 'utakata-cli-cache-warm-'));
+  try {
+    await writeFile(
+      join(warm, 'package.json'),
+      JSON.stringify({ private: true }),
+    );
+    execFileSync(
+      'npm',
+      ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...specs],
+      { cwd: warm, stdio: 'inherit', timeout: 120_000 },
+    );
+  } finally {
+    await rm(warm, { recursive: true, force: true });
+  }
   const invoke = (...args) =>
     execFileSync(
       'npm',
