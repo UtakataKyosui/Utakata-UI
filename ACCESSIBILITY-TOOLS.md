@@ -26,7 +26,7 @@ fallow には HTML から起動する `tests/browser/main.tsx` をエントリ�
 
 ## 検査範囲と残る確認
 
-ページの横はみ出しは `tests/browser/overflow.ts` の `horizontalOverflow` で要素と文字の矩形から測ります。Lism の reset が `html { overflow-x: clip }` を指定するため、`documentElement.scrollWidth` は使えません。対照例は `tests/browser/overflow.spec.ts` です。接しているボタンのフォーカス表示は `tests/browser/focus-adjacent.spec.ts` が、フォーカス前後の画素の比（3:1 以上の線が各辺に 2px 以上）で検査します。
+ページの横はみ出しは `tests/browser/overflow.ts` の `horizontalOverflow` で要素と文字の矩形から測ります。Lism の reset が `html { overflow-x: clip }` を指定するため、`documentElement.scrollWidth` は使えません。対照例は `tests/browser/overflow.spec.ts` です。接しているボタンのフォーカス表示は `tests/browser/focus-adjacent.spec.ts` が、フォーカス前後の画素の比（3:1 以上の線が各辺に 2px 以上）で検査します。ボタン以外の部品のフォーカス表示は `tests/browser/focus-contrast.spec.ts` が、部品を1つずつ描画し、通常配色とエミュレートした強制配色で、フォーカス前後の画素の比が 3:1 以上の線が各辺に 1px 以上あることを検査します。primary 色の領域に重なって変化しない辺（Slider のつまみ）は spec に明示した例外です。半透明の輪だけの旧スタイルと、切り取られる輪郭を不正例として検出します。
 
 ブラウザー証拠 JSON（形式版 2）は、必須の rule ID と Playwright プロジェクトの組み合わせを保存し、全組み合わせに成功した実行記録を要求する。実行記録を取り除いた場合や別テーマの記録で置き換えた場合は、残りがすべて成功でも検証に失敗する。標準テーマのフォーカスリングとエミュレートした強制配色のアウトラインには独立した rule ID と測定結果を持たせる。
 
@@ -237,6 +237,14 @@ Quality は同じ入力で期限内の成功記録があるジョブを再実行
 そのジョブが後の実行で失敗・タイムアウトすると、以前の成功は再利用されない。
 Release がブラウザー検証を省略するのは8ジョブすべてに有効な証拠がある場合だけで、
 証拠は別々の実行から集めてよい。詳細は [.github/CI.md](.github/CI.md) を参照する。
+
+Effect 保存フォームの更新のような一度きりの発話は、NVDA では `%TEMP%\nvda.log`（`loggingLevel = IO`）の
+`Speaking` の記録で判定する。Guidepup は自分の命令が聞き取っている間の発話しか記録せず、
+実機の CI でその合間の読み上げを取りこぼしたためである。判定に使った発話は
+`screen-reader-output` の `judged` に残す。これは NVDA が読み上げに渡した文言で、音声の再生は確認しない。
+IO のログにはキー入力も残り、NVDA の起動中は他のアプリへの入力も対象になる。CI 以外では
+環境変数 `NVDA_IO_LOG=1` を指定したときだけ有効にし、指定しないと該当テストは理由を示して失敗する。
+実行後は `%TEMP%` の `nvda.log` と `nvda-old.log` を削除する。
 
 これはSafariそのもの、iOS、実機タッチ、実ズーム、全コンポーネントの読み上げ、
 通知順、利用者の理解を証明しない。既存manualルールは包括的なためunverifiedのまま残す。
