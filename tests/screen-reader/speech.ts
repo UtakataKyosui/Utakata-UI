@@ -27,7 +27,9 @@ export function speechText(text: string) {
 // whatever arrives outside a command: a key press stops listening after one
 // quiet second. An NVDA capture hears everything from before the action until
 // one quiet second after it returns. It first stops the speech in progress, and
-// what arrives during that step (about 250 ms or more) is still dropped.
+// what arrives during that step is still dropped. NVDA answers that stop only
+// if it has spoken (or paused) since the previous one, so after silence the
+// step takes its full 1 s timeout plus 250 ms.
 // VoiceOver only queries the last phrase after the action, so it just waits.
 export async function listen(
   reader: SpeechReader,
@@ -70,4 +72,21 @@ export async function waitForSpeech(
   throw new Error(
     `The reader did not speak ${JSON.stringify(expected)} within ${timeout} ms. Spoken: ${JSON.stringify(spoken)}`,
   );
+}
+
+// Collect information about a failure without ever replacing it.
+export async function diagnoseOnFailure<T>(
+  result: Promise<T>,
+  diagnose: () => Promise<unknown>,
+) {
+  try {
+    return await result;
+  } catch (error) {
+    try {
+      await diagnose();
+    } catch {
+      // The original failure is the result.
+    }
+    throw error;
+  }
 }

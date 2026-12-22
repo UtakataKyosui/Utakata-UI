@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { waitForSpeech } from './speech.js';
+import { diagnoseOnFailure, waitForSpeech } from './speech.js';
 
 const require = createRequire(import.meta.url);
 const lib = dirname(require.resolve('@guidepup/guidepup'));
@@ -23,6 +23,13 @@ const SHIFT = { keyCode: KeyCodes.Shift };
 let directory: string;
 let client: InstanceType<typeof NVDAClient>;
 let receive: (message: object) => void;
+// One TCP chunk as the client's data handler gets it.
+let deliver: (chunk: string) => void;
+let socketError: () => void;
+let socket: { destroyed: boolean };
+let connections: number;
+// NVDA answers stopSpeech only if it spoke or paused since the last one.
+let spoke: boolean;
 let keys: number[];
 // What the fake NVDA does when a key goes down.
 let onKey: (code: number) => void;
@@ -36,15 +43,24 @@ beforeEach(async () => {
     join(directory, 'nvda.exe'),
   );
   keys = [];
+  spoke = false;
+  connections = 0;
   onKey = () => {};
   vi.spyOn(tls, 'connect').mockImplementation((...args: unknown[]) => {
     let data: (chunk: string) => void = () => {};
-    receive = (message) => data(`${JSON.stringify(message)}\n`);
+    deliver = (chunk) => data(chunk);
+    receive = (message) => {
+      if ((message as { type: string }).type === 'speak') spoke = true;
+      data(`${JSON.stringify(message)}\n`);
+    };
+    connections++;
     queueMicrotask(args.at(-1) as () => void);
-    return {
+    socket = {
+      destroyed: false,
       setEncoding() {},
-      on(event: string, handler: (chunk: string) => void) {
+      on(event: string, handler: (value?: unknown) => void) {
         if (event === 'data') data = handler;
+        if (event === 'error') socketError = () => handler(new Error('reset'));
       },
       destroy() {},
       write(line: string, done: () => void) {
@@ -53,13 +69,17 @@ beforeEach(async () => {
           receive({ type: 'channel_joined' });
         if (message.type === 'key' && message.pressed) {
           keys.push(message.vk_code);
-          if (message.vk_code === KeyCodes.Control.keyCode)
+          if (message.vk_code === KeyCodes.Control.keyCode && spoke) {
+            spoke = false;
             receive({ type: 'cancel' });
+          }
+          if (message.vk_code === KeyCodes.Shift.keyCode) spoke = true;
           onKey(message.vk_code);
         }
         done();
       },
-    };
+    } as never;
+    return socket;
   });
   vi.useFakeTimers();
   client = new NVDAClient();
@@ -116,11 +136,11 @@ describe('NVDA speech that starts late', () => {
   // The control for the simulation: sampling with Shift presses, as
   // waitForSpeech did before and still does for VoiceOver.
   it('is lost between Shift samples', async () => {
-    expect(await pressEnterAndWait('VoiceOver', 1_500)).toBe('missed');
+    expect(await pressEnterAndWait('VoiceOver', 2_500)).toBe('missed');
     expect(keys).toContain(KeyCodes.Shift.keyCode);
   });
 
-  it.each([500, 1_500, 4_000, 8_000])(
+  it.each([500, 2_500, 4_000, 7_000])(
     'is recorded %i ms after the key press',
     async (ms) => {
       expect(await pressEnterAndWait('NVDA', ms)).toBe('heard');
@@ -128,13 +148,66 @@ describe('NVDA speech that starts late', () => {
     },
   );
 
-  // Known limit: a capture begins by stopping speech and does not record what
-  // arrives meanwhile. The key press stops listening 1 s after the key.
-  it('is still lost while the next capture is starting', async () => {
-    expect(await pressEnterAndWait('NVDA', 1_100)).toBe('missed');
-  });
+  // Known limit: a capture begins by stopping speech and records nothing for
+  // 1.25 s when NVDA has nothing to cancel. Here the key press's own stop also
+  // timed out, so the key went down at 1.25 s and listening ended at 2.25 s.
+  it.each([1_100, 2_000])(
+    'is still lost %i ms after the key press, while a capture starts',
+    async (ms) => {
+      expect(await pressEnterAndWait('NVDA', ms)).toBe('missed');
+    },
+  );
 
   it('that never comes still fails', async () => {
     expect(await pressEnterAndWait('NVDA', 20_000)).toBe('missed');
   });
+});
+
+// Whether the client can go permanently deaf.
+describe('NVDA client connection', () => {
+  const speak = (phrase: string) =>
+    `${JSON.stringify({ type: 'speak', sequence: [phrase] })}\n`;
+
+  async function pressHearing(...chunks: string[]) {
+    onKey = (code) => {
+      if (code !== KeyCodes.Enter.keyCode) return;
+      chunks.forEach((chunk, index) => {
+        setTimeout(() => deliver(chunk), 100 * (index + 1));
+      });
+    };
+    const result = reader('NVDA').enter();
+    await vi.advanceTimersByTimeAsync(10_000);
+    return (await result).spokenPhrase;
+  }
+
+  it('drops joined or split messages but reads the next one', async () => {
+    expect(await pressHearing(speak('one') + speak('two'))).toBe('');
+    const split = speak('three');
+    expect(
+      await pressHearing(split.slice(0, 10), split.slice(10), speak('four')),
+    ).toBe('four');
+  });
+
+  it('silently stops sending keys after a socket error', async () => {
+    socketError();
+    keys = [];
+    expect(await pressHearing(speak('unheard'))).toBe('');
+    expect(keys).toEqual([]);
+    expect(connections).toBe(1);
+  });
+
+  it('reconnects when the socket closed without an error', async () => {
+    socket.destroyed = true;
+    expect(await pressHearing(speak('again'))).toBe('again');
+    expect(connections).toBe(2);
+  });
+});
+
+it('keeps the original failure when diagnosing it fails', async () => {
+  const failure = new Error('did not speak');
+  await expect(
+    diagnoseOnFailure(Promise.reject(failure), () =>
+      Promise.reject(new Error('diagnosis broke')),
+    ),
+  ).rejects.toBe(failure);
 });

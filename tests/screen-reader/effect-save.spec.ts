@@ -4,6 +4,7 @@ import { expect, type Page } from '@playwright/test';
 import { labels } from '../../packages/docs/recipes/effect/operations.js';
 import {
   enterWebContent,
+  expectSpeech,
   listen,
   pressAndCapture,
   recordAndStop,
@@ -71,19 +72,19 @@ for (const locale of ['en', 'ja'] as const) {
       await name.fill('slow');
       let since = await spokenCount(screenReader);
       await pressAndCapture(screenReader, 'Enter');
-      await waitForSpeech(screenReader, since, copy.save.pending);
+      await expectSpeech(page, screenReader, since, copy.save.pending);
       await expect(status).toHaveText(copy.save.pending);
 
       since = await spokenCount(screenReader);
       expect(await deliverSlowSaves(page, screenReader)).toBe(1);
-      await waitForSpeech(screenReader, since, copy.save.success);
+      await expectSpeech(page, screenReader, since, copy.save.success);
       await expect(status).toHaveText(copy.save.success);
       await expect(name).toBeFocused();
 
       await name.fill('offline');
       since = await spokenCount(screenReader);
       await pressAndCapture(screenReader, 'Enter');
-      await waitForSpeech(screenReader, since, copy.failed);
+      await expectSpeech(page, screenReader, since, copy.failed);
       await expect(status).toHaveText(copy.failed);
       await expect(name).toHaveValue('offline');
     });
@@ -99,7 +100,7 @@ for (const locale of ['en', 'ja'] as const) {
       await name.fill('admin');
       let since = await spokenCount(screenReader);
       await pressAndCapture(screenReader, 'Enter');
-      await waitForSpeech(screenReader, since, copy.errors.ReservedName);
+      await expectSpeech(page, screenReader, since, copy.errors.ReservedName);
       await expect(status).toHaveText(copy.errors.ReservedName);
       await expect(name).toHaveValue('admin');
       await expect(name).toHaveAttribute('aria-invalid', 'true');
@@ -114,7 +115,7 @@ for (const locale of ['en', 'ja'] as const) {
       since = await spokenCount(screenReader);
       const back = await tabToControl(screenReader, name, 'Shift+Tab');
       expect(speechText(back)).toContain(speechText(copy.save.label));
-      await waitForSpeech(screenReader, since, copy.errors.ReservedName);
+      await expectSpeech(page, screenReader, since, copy.errors.ReservedName);
     });
 
     test(`[assistive.effect-save-status] ${locale}: cancelling announces the cancellation and a stale save never overwrites a newer result`, async ({
@@ -135,7 +136,7 @@ for (const locale of ['en', 'ja'] as const) {
       await tabToControl(screenReader, cancel);
       let since = await spokenCount(screenReader);
       await pressAndCapture(screenReader, 'Enter');
-      await waitForSpeech(screenReader, since, copy.save.cancelled);
+      await expectSpeech(page, screenReader, since, copy.save.cancelled);
       await expect(status).toHaveText(copy.save.cancelled);
 
       // Resubmit right after cancelling, then let the cancelled save finish.
@@ -143,7 +144,7 @@ for (const locale of ['en', 'ja'] as const) {
       await name.fill('admin');
       since = await spokenCount(screenReader);
       await pressAndCapture(screenReader, 'Enter');
-      await waitForSpeech(screenReader, since, copy.errors.ReservedName);
+      await expectSpeech(page, screenReader, since, copy.errors.ReservedName);
       await expect(status).toHaveText(copy.errors.ReservedName);
 
       since = await spokenCount(screenReader);

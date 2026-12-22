@@ -6,7 +6,7 @@ import {
 } from '@guidepup/guidepup';
 import {
   type ScreenReaderPlaywright,
-  screenReaderTest as test,
+  screenReaderTest,
 } from '@guidepup/playwright';
 import {
   type Browser,
@@ -14,9 +14,38 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
+import { attachNvdaLog, diagnoseSpeechFailure } from './diagnosis.js';
+import { diagnoseOnFailure, waitForSpeech } from './speech.js';
 
 export { listen, speechText, waitForSpeech } from './speech.js';
-export { test };
+
+// NVDA ships with logging off. CI keeps the input and speech log for failures.
+// Not on developer machines: the log records what is typed there.
+export const test = screenReaderTest.extend({
+  screenReaderStartOptions: async ({ screenReaderStartOptions }, use) => {
+    await use(
+      process.env.CI && nvda.default()
+        ? {
+            ...screenReaderStartOptions,
+            settings: { general: { loggingLevel: 'IO' } },
+          }
+        : screenReaderStartOptions,
+    );
+  },
+});
+
+// waitForSpeech for speech that must arrive: on failure, record why it might
+// not have. Negative controls expect the failure and call waitForSpeech.
+export async function expectSpeech(
+  page: Page,
+  reader: ScreenReaderPlaywright,
+  since: number,
+  expected: string,
+) {
+  return await diagnoseOnFailure(waitForSpeech(reader, since, expected), () =>
+    diagnoseSpeechFailure(page, reader),
+  );
+}
 
 // Where the page and the reader are when keyboard navigation goes wrong.
 export async function readerState(page: Page, reader: ScreenReaderPlaywright) {
@@ -111,6 +140,8 @@ export async function recordAndStop({
   page: Page;
   screenReader: ScreenReaderPlaywright;
 }) {
+  if (test.info().status !== test.info().expectedStatus)
+    await attachNvdaLog(screenReader).catch(() => {});
   await test.info().attach('screen-reader-output', {
     body: JSON.stringify({
       reader: screenReader.name,
