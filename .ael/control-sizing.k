@@ -20,7 +20,7 @@ ael.Invariant("control_target_floor") {
     category = "safety"
     title = "Control tokens never shrink a target below 24px"
     statement = "Every standard rule that reads --ui-control-min-sm/md/lg applies max(24px, token), and IconButton and square Buttons apply it to both axes."
-    scope = [ref.component("react_button"), ref.component("react_icon_button"), ref.component("react_field")]
+    scope = [ref.component("react_button"), ref.component("react_icon_button"), ref.component("react_field"), ref.component("react_link_button"), ref.component("react_action_button")]
 }
 
 ael.Invariant("control_tokens_owned_by_root") {
@@ -49,7 +49,7 @@ impl.Bind(ref.invariant("control_target_floor")) {
         impl.symbol("control_sizing_contract::applies_the_24px_floor_wherever_a_control_token_is_used", file="packages/react/src/tests/control-sizing.test.tsx", purpose="Reads the stylesheet and asserts every token use is wrapped in max(24px, ...).")
         impl.symbol("control_sizing_contract::keeps_iconbutton_square_at_every_size", file="packages/react/src/tests/control-sizing.test.tsx", purpose="Renders IconButton at every size and asserts the square class that sizes both axes.")
     ]
-    unverified = [impl.Gap { reason = "The vitest bindings read CSS text and classes. Rendered sizes are measured by tests/browser/control-sizing.spec.ts, which is not bound here; consumer CSS that overrides the component rules is outside the guarantee." }]
+    unverified = [impl.Gap { reason = "The vitest bindings read CSS text and classes. Rendered sizes are measured by tests/browser/control-sizing.spec.ts, which is not bound here; consumer CSS that overrides the component rules is outside the guarantee." }, impl.Gap { reason = "LinkButton and ActionButton token sizing is measured by tests/browser/control-sizing.spec.ts, which is not bound here; no anchor fails if only their rendered size regresses." }]
 }
 
 impl.Bind(ref.invariant("control_tokens_owned_by_root")) {

@@ -21,12 +21,12 @@
 
 ## 5. AEL と全体の検証
 
-- [ ] 5.1 人間の承認後、#184 の `.ael/` を適用してから本 change の `.ael/` を適用し、追加したテストを束縛して `ael pin` の差分を確認する
+- [x] 5.1 人間の承認後、#184 の `.ael/` を適用してから本 change の `.ael/` を適用し、追加したテストを束縛して `ael pin` の差分を確認する
 - [x] 5.2 `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm build`、`pnpm lint:markup`、`pnpm test:a11y`、`pnpm test:a11y:browser`、`pnpm test:ci`、`pnpm spec:validate`、`ael check --strict` を通す
 - [ ] 5.3 実機、スクリーンリーダー、OS の強制カラー、Firefox 128・Safari 17.2・Chrome 120 の製品版は未検証として記録する
 
 ## Workflow follow-up
 
 - 1.2: Firefox・WebKit はローカルにないため未検証。CI の結果を記録する。
-- 5.1: `.ael/` は人間の承認待ち。worktree には適用していない。
+- 5.1: 2026-12-22 に利用者が承認し、適用した。
 - 5.2: ブラウザー検査はローカルの Chromium 一時設定で実行した。CI の固定イメージでは未実行。
