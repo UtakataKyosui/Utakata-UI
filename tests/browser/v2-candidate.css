@@ -43,6 +43,11 @@
   gap: 0.5rem;
 }
 
+/* Keeps the focus indicator of one row's action clear of the next row's. */
+[data-candidate-row] + [data-candidate-row] {
+  margin-block-start: 0.5rem;
+}
+
 @container v2-reference (min-width: 24rem) {
   [data-candidate-row] {
     grid-template-columns: minmax(0, 1fr) auto;

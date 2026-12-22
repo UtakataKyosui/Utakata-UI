@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { horizontalOverflow } from './overflow.js';
 
 test.use({ viewport: { width: 320, height: 800 } });
 
@@ -30,9 +31,7 @@ for (const version of ['current', 'candidate']) {
       const result = await new AxeBuilder({ page }).include('main').analyze();
       expect(result.violations).toEqual([]);
       expect(result.incomplete).toEqual([]);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBe(320);
+      expect(await horizontalOverflow(page)).toEqual([]);
     });
 
     test('search, validation, cancellation and save preserve keyboard focus', async ({

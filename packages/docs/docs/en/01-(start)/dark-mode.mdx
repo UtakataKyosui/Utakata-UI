@@ -38,6 +38,14 @@ body {
 }
 ```
 
+In a dark color scheme, Utakata UI buttons (including triggers and close buttons without `Button` in `render`) and `<button>` elements inside Utakata UI components get a light tint of their text color as the background. A `<button>` anywhere else, and any `<input>`, `<select>`, or `<textarea>` element, keeps Lism CSS's fixed light background, which makes light text unreadable. Use components such as `Button` and `Input`, or add a control background to the `:root` rule above.
+
+```css
+:root {
+  --controls-bgc: light-dark(#f2f2f3, #2b3445);
+}
+```
+
 ## Apply the saved theme before rendering [#initial-theme]
 
 Put this script in the `<head>` of `index.html` so the saved theme is applied before React starts. System mode leaves the attribute unset, so colors follow changes to the system setting.

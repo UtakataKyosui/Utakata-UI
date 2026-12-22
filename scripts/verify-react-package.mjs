@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { verifyV2Candidate } from './verify-v2-candidate.mjs';
 
 const archive = resolve(process.argv[2]);
 const directory = mkdtempSync(join(tmpdir(), 'utakata-consumer-'));
@@ -1995,10 +1996,17 @@ export const wrappedTitledDialog = <TitledDialogWrapper trigger={<Button>Help</B
   writeFileSync(
     join(directory, 'consumer.mjs'),
     `import assert from 'node:assert/strict';
-import { createElement } from 'react';
+import { createElement, useLayoutEffect, version } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ActionButton, Button, Carousel, ConfirmDialog, LinkButton, TextareaField, TextField } from '@utakata-ui/react';
+import { ActionButton, Button, Carousel, ConfirmDialog, LinkButton, Resizable, Sidebar, TextareaField, TextField } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
+// Rendering shipped components on the server must not log anything.
+const problems = [];
+console.error = console.warn = (...values) => problems.push(values.join(' '));
+// Known-invalid control: React 18 warns about a layout effect on the server.
+renderToStaticMarkup(createElement(() => { useLayoutEffect(() => {}); return null; }));
+assert.equal(problems.length, version.startsWith('18.') ? 1 : 0, 'server warning detection');
+problems.length = 0;
 const action = renderToStaticMarkup(createElement(ActionButton, { label: 'Save draft', startIcon: createElement('svg'), endIcon: '→' }));
 assert.match(action, /<button[^>]*class="[^"]*ui-action-button/);
 assert.ok(action.includes('<span class="ui-action-button__label">Save draft</span>'));
@@ -2042,7 +2050,27 @@ assert.ok(link.includes('href="/docs"'));
 assert.match(link, /rel="noreferrer noopener"/);
 assert.match(link, /class="ui-button ui-button--solid ui-button--md ui-link-button/);
 assert.doesNotMatch(link, /type=|disabled|role=/);
+const resizable = renderToStaticMarkup(createElement(Resizable.Group, null,
+  createElement(Resizable.Panel, { panelId: 'nav' }, 'Navigation'),
+  createElement(Resizable.Handle, { 'aria-label': 'Resize navigation' }),
+  createElement(Resizable.Panel, { panelId: 'main' }, 'Main'),
+));
+assert.match(resizable, /role="separator"/);
+const sidebar = renderToStaticMarkup(createElement(Sidebar.Provider, null,
+  createElement(Sidebar.Trigger, null, 'Menu'),
+  createElement(Sidebar.Root, { 'aria-label': 'Main' },
+    createElement(Sidebar.Content, null,
+      createElement(Sidebar.Group, null,
+        createElement(Sidebar.GroupLabel, null, 'Projects'),
+        createElement(Sidebar.Menu, null, createElement(Sidebar.MenuItem, null,
+          createElement(Sidebar.MenuButton, { render: createElement('a', { href: '/' }) }, 'Home'))),
+      ),
+    ),
+  ),
+));
+assert.match(sidebar, />Projects</);
 assert.ok(import.meta.resolve('@utakata-ui/react/styles.css').endsWith('.css'));
+assert.deepEqual(problems, [], 'server rendering logged errors or warnings');
 `,
   );
   run(process.execPath, ['consumer.mjs']);
@@ -2084,6 +2112,7 @@ export default {
   verifySubpathTypes();
   run(process.execPath, ['subpaths.mjs']);
   verifyHookOnlyBuild();
+  verifyV2Candidate({ directory, run });
   // The published peer range includes React 18. Check the same full positive /
   // negative declaration fixture, SSR and production build against both major
   // versions, using exact versions rather than a floating latest type package.
@@ -2119,6 +2148,7 @@ export default {
   verifySubpathTypes();
   run(process.execPath, ['subpaths.mjs']);
   verifyHookOnlyBuild();
+  verifyV2Candidate({ directory, run });
   console.log(
     'Packed declarations / SSR / CSS / manifest / components and hooks subpaths / Vite verified: TypeScript 5.9.3; React 18.3.1 + types 18.3.31; React 19.3.1 + types 19.3.0.',
   );

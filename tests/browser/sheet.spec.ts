@@ -6,6 +6,7 @@ import {
   formatQualityReport,
 } from '../../packages/react/src/metadata/quality.js';
 import { coverage } from './coverage.js';
+import { horizontalOverflow } from './overflow.js';
 import { measureRenderedColors } from './rendered-colors.js';
 
 const section = 'section[aria-label="Sheet states"]';
@@ -229,14 +230,20 @@ async function verifyPlacement(page: Page, targets: readonly Side[] = sides) {
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
     });
-    const widthBefore = await page.evaluate(
-      () => document.documentElement.scrollWidth,
-    );
+    // The all-component fixture overflows in other sections at this size, so
+    // only overflow that opening adds counts.
+    const overflowBefore = await horizontalOverflow(page);
     await open(page, side);
     expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
+      await horizontalOverflow(page, '[role="dialog"]'),
+      `${side} popup outside the viewport`,
+    ).toEqual([]);
+    expect(
+      (await horizontalOverflow(page)).filter(
+        (entry) => !overflowBefore.includes(entry),
+      ),
       `${side} horizontal page overflow`,
-    ).toBeLessThanOrEqual(widthBefore);
+    ).toEqual([]);
     const narrow = await rectOf(popup);
     expect(narrow.left, `${side} narrow left`).toBeGreaterThanOrEqual(-1);
     expect(narrow.right, `${side} narrow right`).toBeLessThanOrEqual(321);

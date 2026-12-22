@@ -2,7 +2,7 @@
 
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Menubar as BaseMenubar } from '@base-ui/react/menubar';
-import { forwardRef } from 'react';
+import { type ComponentPropsWithoutRef, forwardRef } from 'react';
 import { useAccessibilityRef } from './accessibility.js';
 import { withClassName } from './classNames.js';
 import { DropdownMenu } from './DropdownMenu.js';
@@ -64,6 +64,33 @@ const Root = withLism(
   }),
 );
 
+// Base UI checks on a timer after a trigger blurs whether focus left its menu,
+// and counts only the top popup, not submenus. When the timer runs late, keys
+// typed meanwhile have already reached a submenu and every menu closes. Focus
+// moving into the trigger's own popup never leaves the menu, so skip the check.
+const OwnMenuTrigger = forwardRef<
+  HTMLButtonElement,
+  ComponentPropsWithoutRef<typeof BaseMenu.Trigger>
+>(function OwnMenuTrigger({ onBlur, ...props }, ref) {
+  return (
+    <BaseMenu.Trigger
+      {...props}
+      ref={ref}
+      onBlur={(event) => {
+        onBlur?.(event);
+        const trigger = event.currentTarget;
+        const popupId = trigger.getAttribute('aria-controls');
+        const popup = popupId
+          ? trigger.ownerDocument.getElementById(popupId)
+          : null;
+        if (popup?.contains(event.relatedTarget as Node | null)) {
+          event.preventBaseUIHandler();
+        }
+      }}
+    />
+  );
+}) as typeof BaseMenu.Trigger;
+
 /**
  * A bar of menus built on Base UI Menubar. Each Menu is a DropdownMenu-style
  * popup; the popup parts reuse DropdownMenu's markup and styles. Base UI
@@ -73,7 +100,7 @@ const Root = withLism(
 export const Menubar = {
   Root,
   Menu: BaseMenu.Root,
-  Trigger: namedPart(BaseMenu.Trigger, 'ui-menubar__trigger', triggerTarget),
+  Trigger: namedPart(OwnMenuTrigger, 'ui-menubar__trigger', triggerTarget),
   Portal: DropdownMenu.Portal,
   Positioner: DropdownMenu.Positioner,
   Popup: DropdownMenu.Popup,

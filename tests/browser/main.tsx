@@ -69,11 +69,16 @@ import '../../packages/react/src/styles/styles.css';
 import './fixture.css';
 import { CarouselFixture, CarouselPage } from './carousel-fixture.js';
 import { EmptyFixture } from './empty-fixture.js';
+import { FieldWidthFixture } from './field-width-fixture.js';
+import { FocusAdjacentFixture } from './focus-adjacent-fixture.js';
+import { FocusContrastFixture } from './focus-contrast-fixture.js';
 import { InteractionFixture } from './interaction-fixture.js';
 import { LayoutFixture } from './layout-fixture.js';
 import { LismFixture } from './lism-fixture.js';
 import { PaletteFixture } from './palette-fixture.js';
 import { ScrollAreaFixture } from './scroll-area-fixture.js';
+import { StretchResizeFixture } from './stretch-resize-fixture.js';
+import { UnstyledControlFixture } from './unstyled-control-fixture.js';
 import { V2ReferenceFixture } from './v2-reference-fixture.js';
 
 function cancelResetRef(form: HTMLFormElement | null) {
@@ -2485,6 +2490,18 @@ createRoot(root).render(
     />
   ) : new URLSearchParams(location.search).has('carousel') ? (
     <CarouselPage />
+  ) : new URLSearchParams(location.search).has('focus-contrast') ? (
+    <FocusContrastFixture
+      name={new URLSearchParams(location.search).get('focus-contrast') ?? ''}
+    />
+  ) : new URLSearchParams(location.search).has('unstyled-control') ? (
+    <UnstyledControlFixture />
+  ) : new URLSearchParams(location.search).has('focus-adjacent') ? (
+    <FocusAdjacentFixture />
+  ) : new URLSearchParams(location.search).has('stretch-resize') ? (
+    <StretchResizeFixture />
+  ) : new URLSearchParams(location.search).has('field-width') ? (
+    <FieldWidthFixture />
   ) : new URLSearchParams(location.search).has('scroll-area') ? (
     <ScrollAreaFixture />
   ) : new URLSearchParams(location.search).has('lism') ? (

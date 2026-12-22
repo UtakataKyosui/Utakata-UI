@@ -6,7 +6,7 @@ import {
   IconButton,
   Stack,
 } from '@utakata-ui/react';
-import { type SubmitEvent, useId, useState } from 'react';
+import { type SyntheticEvent, useId, useState } from 'react';
 import { candidateControls } from './v2-candidate-controls.js';
 import './v2-reference.css';
 
@@ -36,7 +36,7 @@ function Settings({
   const [invalid, setInvalid] = useState(false);
   const [message, setMessage] = useState('');
 
-  function save(event: SubmitEvent<HTMLFormElement>) {
+  function save(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const valid = name.trim().length >= 2;
     setInvalid(!valid);
@@ -115,7 +115,7 @@ function SearchAndEdit({
         name.toLowerCase().includes(normalized) || index === editing,
     );
 
-  function save(event: SubmitEvent<HTMLFormElement>, index: number) {
+  function save(event: SyntheticEvent<HTMLFormElement>, index: number) {
     event.preventDefault();
     const name = draft.trim();
     if (name.length < 2) {
@@ -189,7 +189,7 @@ function SearchAndEdit({
                       </Dialog.Description>
                       <form
                         {...{
-                          onSubmit: (event: SubmitEvent<HTMLFormElement>) =>
+                          onSubmit: (event: SyntheticEvent<HTMLFormElement>) =>
                             save(event, index),
                         }}
                       >

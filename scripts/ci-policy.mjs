@@ -42,7 +42,14 @@ const rules = [
     ['browser', 'types', 'fallow'],
   ],
   [/^tests\/browser\/.*\.(tsx|html)$/, ['markup']],
-  [/^scripts\/verify-react-package\.mjs$/, ['react', 'fallow']],
+  // Vitest covers the speech helpers (speech.unit.ts).
+  [/^tests\/screen-reader\//, ['tests']],
+  [
+    /^scripts\/verify-(?:react-package|v2-candidate)\.mjs$/,
+    ['react', 'fallow'],
+  ],
+  // The packed-package check also compiles and runs the v2 candidate.
+  [/^tests\/browser\/v2-(?:candidate|reference)[^/]*\.(?:tsx|css)$/, ['react']],
   [
     /^scripts\/(?:verify-jsdoc-dist|public-api-jsdoc)\.mjs$/,
     ['react', 'tests', 'fallow'],

@@ -81,6 +81,11 @@ jobs:
       - name: Download selected browser into the cold directory
         if: inputs.cache_mode == 'cold'
         run: pnpm exec playwright install --only-shell "$BROWSER"
+      # The real page zoom test loads an extension, which the headless shell
+      # cannot do. The warm container image already includes this build.
+      - name: Download full Chromium into the cold directory
+        if: inputs.cache_mode == 'cold' && env.BROWSER == 'chromium'
+        run: pnpm exec playwright install --no-shell chromium
       - name: Rendered accessibility and keyboard behavior
         id: browser-tests
         env:

@@ -7,7 +7,7 @@ type Width = 'hug' | 'fill';
 
 type CandidateButtonProps = Pick<
   ComponentPropsWithoutRef<typeof Button>,
-  'children' | 'type' | 'variant' | 'className'
+  'children' | 'type' | 'variant' | 'className' | 'onClick'
 > & {
   size?: Size;
   width?: Width;
@@ -29,7 +29,7 @@ const CandidateButton = forwardRef<HTMLElement, CandidateButtonProps>(
 
 type CandidateIconProps = Pick<
   ComponentPropsWithoutRef<typeof IconButton>,
-  'icon' | 'label' | 'variant' | 'className' | 'type'
+  'icon' | 'label' | 'variant' | 'className' | 'type' | 'onClick'
 > & { size?: Size };
 
 const CandidateIcon = forwardRef<HTMLElement, CandidateIconProps>(

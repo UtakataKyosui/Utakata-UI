@@ -331,3 +331,41 @@ section[aria-label="Scroll Area states"] {
   flex-direction: column;
   min-width: 0;
 }
+
+/* field-width fixture */
+[data-narrow] {
+  width: 160px;
+  margin-block-end: 8px;
+}
+
+/* A 20 character text input is wider than the box at this size in any font,
+   so the check does not depend on the installed fonts. */
+[data-narrow] :is(input, textarea) {
+  font-size: 2rem;
+}
+
+.fixture-wide {
+  width: 240px;
+}
+
+.fixture-small {
+  width: 80px;
+}
+
+/* focus-adjacent fixture: room around each set so only neighbours touch it */
+.fixture-focus-adjacent {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+  padding: 24px;
+}
+
+/* unstyled-control fixture: an application's own colors must keep winning */
+.consumer-fill {
+  background-color: #004400;
+  color: #fff;
+}
+
+.consumer-variable {
+  --controls-bgc: #220044;
+}

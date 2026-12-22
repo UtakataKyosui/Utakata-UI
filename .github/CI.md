@@ -92,6 +92,8 @@ earlier run and attempt. The aggregate `accessibility` check must still pass.
 
 A stable version-only edit to the React manifest runs lint, React build/packed
 consumers and Docs/registry generation, without unrelated unit/browser jobs.
+Changes to `tests/browser/v2-candidate*` or `v2-reference*` also select the
+packed-package step, which compiles and runs that unpublished candidate.
 A change limited to the React manifest's `files` field runs lint, the React
 build and packed-package verification (`verify-react-package.mjs`) without
 Docs, unit, browser or screen reader jobs. Other changed paths still add their
@@ -250,7 +252,9 @@ during a run fail it. Do not edit tracked source while gathering final evidence.
 
 Browser workflow dispatch accepts `cache_mode: cold` or `warm`. Cold installs
 packages into an empty pnpm store and downloads the selected browser into an
-empty directory. Both modes use the same image for OS libraries, enforce the
+empty directory. Cold Chromium jobs also download the full Chromium build,
+which the real page zoom test (`tests/browser/v2-zoom.spec.ts`) needs to load
+its test-only extension. Both modes use the same image for OS libraries, enforce the
 540-second budget for checkout through evidence upload, and retain both theme
 artifacts. Quality's manual `browser_cache_mode` input also forwards the mode to
 the reusable browser workflow, allowing verification on the PR branch. Record

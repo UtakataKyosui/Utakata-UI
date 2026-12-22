@@ -234,7 +234,8 @@ test('screen reader fixtures and engine configs select browser checks without un
     assert.equal(scope.browser, true, file);
     assert.equal(scope.types, true, file);
     assert.equal(scope.build, false, file);
-    assert.equal(scope.tests, false, file);
+    // The reader helpers also have Vitest coverage.
+    assert.equal(scope.tests, file.startsWith('tests/screen-reader/'), file);
   }
 });
 
@@ -320,6 +321,17 @@ test('CLI work has its own gate; shared browser and release policy invalidate al
   ]) {
     assert.equal(selectScope([file]).full, true, file);
   }
+});
+
+test('v2 candidate fixtures also rerun the packed package verification', () => {
+  for (const file of [
+    'tests/browser/v2-candidate-controls.tsx',
+    'tests/browser/v2-candidate.css',
+    'tests/browser/v2-reference-fixture.tsx',
+    'scripts/verify-v2-candidate.mjs',
+  ])
+    assert.equal(selectScope([file]).react, true, file);
+  assert.equal(selectScope(['tests/browser/layout-fixture.tsx']).react, false);
 });
 
 test('new browser JSX fixtures retain static markup validation', () => {
