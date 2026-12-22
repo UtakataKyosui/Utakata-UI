@@ -108,8 +108,11 @@
     padding: 0.75rem 1.25rem;
   }
 
-  /* width="fill": the container width, with long text wrapping. */
+  /* width="fill": the container width, with long text wrapping. WebKit keeps
+     the old height of a stretched grid item with a min-height when its width
+     shrinks, so the height follows the content instead of stretching. */
   .ui-button--fill {
+    block-size: fit-content;
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
