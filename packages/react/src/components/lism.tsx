@@ -22,10 +22,17 @@ export type WithLismProps<Props> = Props extends unknown
   ? Props & Omit<LismStyleProps, keyof Props>
   : never;
 
+/**
+ * Marks a button part that has no ui-* class, so the stylesheet can keep its
+ * text readable in a dark color scheme without styling application buttons.
+ */
+export const uiControlProps = { 'data-ui-control': '' } as const;
+
 /** Translate Lism props on the existing element; introduce no wrapper DOM. */
 export function withLism<Component extends ElementType>(
   Component: Component,
   nativeKeys: readonly string[] = [],
+  defaultProps: Readonly<Record<string, string>> = {},
 ) {
   const Styled = forwardRef<
     ComponentRef<Component>,
@@ -61,6 +68,7 @@ export function withLism<Component extends ElementType>(
       })) as unknown as NonNullable<typeof translated.style>;
     }
     return createElement(Component, {
+      ...defaultProps,
       ...translated,
       ...native,
       ref,
