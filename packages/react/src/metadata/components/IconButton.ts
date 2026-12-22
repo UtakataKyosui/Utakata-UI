@@ -37,6 +37,15 @@ export const iconButtonQualityRules = [
     remediation: 'Keep the square button large enough and free of overlaps.',
   },
   {
+    id: 'icon-button.control-size',
+    requirement:
+      'IconButton is square with a side taken from --ui-control-min-sm/md/lg in every variant and size, and never below 24 CSS px.',
+    verification: 'browser',
+    severity: 'error',
+    remediation:
+      'Override the public control tokens; do not set one axis only.',
+  },
+  {
     id: 'icon-button.focus-visible',
     requirement:
       'Every enabled variant and size shows a focus ring on Tab focus in the built-in light and dark themes.',
@@ -92,7 +101,7 @@ export const iconButtonManifest = {
   variants: ['solid', 'secondary', 'outline', 'ghost', 'destructive', 'link'],
   sizes: ['sm', 'md', 'lg'],
   composition:
-    'IconButton renders one square native button. `label` becomes aria-label and `icon` is wrapped in an aria-hidden element, so you pass no aria attributes and no children. It shares Button variants, sizes and CSS. Use Button with visible text when the action can show a word, and Button iconOnly when the name must come from an existing element through aria-labelledby. A Tooltip may repeat the label for sighted users but is not the name. A custom `render` element is accepted, but the element you supply must remain a button or link that keeps the name.',
+    'IconButton renders one square native button sized by --ui-control-min-sm/md/lg (32, 44 and 48 CSS px in the standard CSS, never below 24). `label` becomes aria-label and `icon` is wrapped in an aria-hidden element, so you pass no aria attributes and no children. It shares Button variants, sizes and CSS. Use Button with visible text when the action can show a word, and Button iconOnly when the name must come from an existing element through aria-labelledby. A Tooltip may repeat the label for sighted users but is not the name. A custom `render` element is accepted, but the element you supply must remain a button or link that keeps the name.',
   avoid: [
     'Do not pass children, aria-label or aria-labelledby; use `label`.',
     'Do not use the icon alone, a tooltip or title as the name.',

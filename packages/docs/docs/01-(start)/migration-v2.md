@@ -1,0 +1,149 @@
+---
+
+title: v1 から v2.0 への移行
+description: 操作部品のサイズ指定と寸法の変更点、更新手順、再確認する項目
+---
+
+v2.0 は、操作部品の寸法を意味で指定する API を追加し、一部の描画寸法を変えます。削除・改名する公開 Props はありません。互換レイヤー、実行時の非推奨警告、非推奨期間はありません。
+
+このページは v2.0 の内容を説明します。npm の `2.0.0` を使う手順は `2.0.0` の公開後に実行できます。公開状況は npm の版一覧（`npm view @utakata-ui/react versions`）で確認してください。
+
+## 見た目が変わる点 [#breaking]
+
+1. `IconButton` と `Button square` の `md` が 40×40 から 44×44 CSS px になります。
+2. `Button`・`LinkButton`・`ActionButton`・`Field.Control` の `md` の最小高さが 40 から 44 CSS px になります。標準の行高では実際の高さは 46 CSS px のままです。行高や文字を小さくしたテーマでは高くなります。`Field.Control` に `type="checkbox"` / `"radio"` を指定した場合は、実際の高さが 40 から 44 CSS px になります。
+3. `Field.Control`（チェックボックスとラジオを除く）が、固有の幅ではなく配置先の幅になります。差が出るのは次の場合です。
+   - `Field.Root` の外に直接置いた場合。ブロックや横並びの行の中で、固有の幅から配置先の幅に広がります。
+   - 配置先が固有の幅より狭い場合。はみ出さずに縮みます。
+
+   標準の `Field.Root`（grid）の中では v1 でも幅いっぱいに広がるため、多くの画面は変わりません。横並びの行に置いた画面は必ず確認してください。
+
+`ConfirmDialog`・`TitledDialog`・`Carousel`・`DatePicker` の内部の `Button` と、`InputGroup.Button`・`Sidebar.Trigger`・`ButtonGroup` も同じ寸法に従います。`Input`・`TextField`・`Textarea`・`NativeSelect`・`Select`・`Combobox`・`Toggle`・`Pagination`・`Calendar` などは変わりません。そのため、44 のアイコン操作と 40 のままの部品が並ぶ画面では寸法が揃わないことがあります。
+
+## v1 と v2.0 の対応 [#mapping]
+
+| v1                                  | v2.0                                           | 対応                                                                                                      |
+| ----------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `<Button size="md">`                | 同じ                                           | 変更不要                                                                                                  |
+| `<Button w="100%">`                 | そのまま使える。推奨は `<Button width="fill">` | 任意。両方は指定しない                                                                                    |
+| 固有の幅の `Button`                 | `w` を維持                                     | 変更不要                                                                                                  |
+| `<IconButton>`                      | 同じ                                           | `md` の 44 で配置を確認。戻す場合はトークンを上書き                                                       |
+| `<Field.Control>`                   | 既定 `controlSize="md"`、幅 100%               | 固有の幅が必要なら `w` か局所 CSS                                                                         |
+| `<Field.Control size={20}>`         | 同じ（HTML 属性）。CSS の幅 100% が優先        | 文字数の幅が必要なら局所 CSS で `inline-size: auto`（`Field.Root` の中では `justify-self: start` も指定） |
+| 局所 CSS で変えた入力・ボタンの寸法 | `controlSize` / `size`、または公開トークン     | 後段のレイヤーやレイヤー外の CSS は引き続き優先。実寸を確認                                               |
+| `Stack` / `Flex` の `g`             | 同じ                                           | 変更不要                                                                                                  |
+
+## 追加された指定 [#new-api]
+
+### `Button` の `width`
+
+`width="hug"`（既定）は幅の CSS を追加せず、内容と親レイアウトに従います。縦並びの flex や grid のように子を引き伸ばす親の中では、v1 と同じく広がります。`width="fill"` は配置先の幅になり、長い文言を折り返します。
+
+`width` を指定したときは、Lism の `w`・`min-w`・`max-w`・`sz`・`min-sz`・`max-sz` が型エラーになります（spread で渡しても同じです）。`fx`・`fxg`・`fxb` は親レイアウトの指定として併用できます。`IconButton`・`LinkButton`・`ActionButton` と `square` の `Button` に `width` はありません。`any` などの動的な値、`className`、`style` による指定は型では検出できません。
+
+### `Field.Control` の `controlSize`
+
+`sm`・`md`（既定）・`lg` を指定します。最小の高さ、文字、余白が同じ段階の `Input` に揃います（標準の高さは 38・46・50 CSS px）。ネイティブの数値 `size` は HTML 属性のままです。
+
+### 寸法トークン [#tokens]
+
+| 変数                  | 既定値    | 適用先                           |
+| --------------------- | --------- | -------------------------------- |
+| `--ui-control-min-sm` | `2rem`    | `size="sm"` / `controlSize="sm"` |
+| `--ui-control-min-md` | `2.75rem` | 既定のサイズ                     |
+| `--ui-control-min-lg` | `3rem`    | `size="lg"` / `controlSize="lg"` |
+
+`Button` 系（`IconButton` を含む）と `Field.Control` が使います。どんな値にしても、有効な操作領域は 24×24 CSS px 未満になりません。部品自身はこれらを再定義しないため、`:root` やテーマの境界で上書きできます。Portal は DOM の祖先から継承するため、部分的なテーマで上書きする場合は Portal をその中にマウントします。
+
+## `md` を v1 の寸法に戻す [#restore-v1]
+
+アプリの CSS に次を追加します。`Button`・`IconButton`・`Field.Control` の `md` と、それらを使う部品が 40 CSS px の最小寸法に戻ります。`Field.Control` の幅は戻りません。
+
+```css
+:root {
+  --ui-control-min-md: 2.5rem;
+}
+```
+
+## 局所的に拡張する [#extend]
+
+画面固有の調整は、アプリのクラスを起点にします。ライブラリの内部セレクターに依存しないでください。
+
+```tsx
+<Field.Root>
+  <Field.Label>確認コード</Field.Label>
+  <Field.Control className="code-field" size={8} />
+</Field.Root>
+<IconButton className="toolbar-action" icon={<SaveIcon />} label="保存" />
+```
+
+```css
+/* 文字数に合わせた幅（レイヤー外の CSS はライブラリより優先） */
+.code-field {
+  inline-size: auto;
+  justify-self: start;
+}
+
+/* 正方形を保つため、両方の軸を指定する */
+.toolbar-action {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+}
+```
+
+## 誤用例 [#misuse]
+
+```tsx
+// 型エラー: width と Lism の幅は併用できません
+<Button width="fill" w="10rem">保存</Button>
+// 型エラー: square は width を持ちません
+<Button iconOnly square width="fill" aria-label="追加">+</Button>
+// 型エラー: IconButton に width はありません
+<IconButton width="fill" icon="+" label="追加" />
+// 型エラー: 意味的なサイズは controlSize です
+<Field.Control size="lg" />
+```
+
+次は型で検出できません。避けてください。
+
+```css
+/* 24px の下限を打ち消し、操作しにくくなります */
+.ui-button {
+  min-height: 0;
+  block-size: 1rem;
+}
+```
+
+## 更新手順 [#update]
+
+どちらの方法でも、先に作業内容をコミットしてください。
+
+### npm パッケージ
+
+```sh
+npm install @utakata-ui/react@^2.0.0
+```
+
+型検査（`tsc --noEmit`）とビルドを実行します。CSS の読み込み（`@utakata-ui/react/styles.css`）は変わりません。
+
+### ソースコピー（CLI）
+
+コピーしたソースは npm の更新を受け取りません。共有ファイル（`styles/styles.css`、型、補助コード）は部品間で共通のため、**追加済みの部品をまとめて**取り込み直してください。上書きされるファイルを先に `--dry-run` で確認し、ローカルの編集は差分を見て適用し直します。
+
+```sh
+npx -y @utakata-ui/cli add button iconbutton field --overwrite --dry-run
+npx -y @utakata-ui/cli add button iconbutton field --overwrite
+```
+
+registry は公開済みの npm の版とは別の時点の内容を配信することがあります。取り込んだ内容は差分で確認してください。
+
+## 再確認する項目 [#recheck]
+
+- 320 CSS px の幅と 200%・400% のブラウザーズームで、横はみ出しや隠れる操作がないこと。
+- 横並びの行に置いた `Field.Control` と、flex・grid の中の `Button`。
+- アイコン操作が 44 になった場所の重なり、ツールバー、表の行の高さ、`ButtonGroup` の結合した見た目。
+- 長い文言と翻訳した文言の折り返し。
+- light / dark・強制カラーでのフォーカス表示と、Portal 内のテーマ。
+- キーボード操作、名前・説明・エラーの読み上げ。
+
+ライブラリの自動検査は、アプリの局所 CSS、翻訳、画面構成を検証しません。スクリーンリーダーの出力と実機での確認は、完成した画面で行ってください。

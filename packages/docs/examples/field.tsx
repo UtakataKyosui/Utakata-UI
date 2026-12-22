@@ -19,6 +19,15 @@ export default function FieldExample() {
         <Field.Control type="email" defaultValue="hello@example.com" />
         <Field.Description>disabledの表示例です。</Field.Description>
       </Field.Root>
+      <Field.Root name="postal-code">
+        <Field.Label>郵便番号（小さい入力欄）</Field.Label>
+        {/* controlSize は高さ・文字・余白の段階、w は固有の幅が必要なときに指定します。 */}
+        <Field.Control controlSize="sm" autoComplete="postal-code" w="12rem" />
+      </Field.Root>
+      <Field.Root name="title">
+        <Field.Label>タイトル（大きい入力欄）</Field.Label>
+        <Field.Control controlSize="lg" />
+      </Field.Root>
     </Stack>
   );
 }

@@ -56,16 +56,12 @@ const metrics = (page: Page) =>
     devicePixelRatio: window.devicePixelRatio,
   }));
 
-async function openZoomed(
-  context: BrowserContext,
-  version: string,
-  factor: number,
-) {
+async function openZoomed(context: BrowserContext, factor: number) {
   const worker =
     context.serviceWorkers()[0] ??
     (await context.waitForEvent('serviceworker'));
   const page = context.pages()[0] ?? (await context.newPage());
-  await page.goto(`/?v2-reference=${version}`);
+  await page.goto('/?v2-reference');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const before = await metrics(page);
   const zoom = await worker.evaluate(async (value) => {
@@ -86,7 +82,6 @@ async function openZoomed(
   await test.info().attach('zoom-metrics', {
     body: JSON.stringify({
       browser: context.browser()?.version(),
-      version,
       factor,
       before,
       after,
@@ -156,70 +151,78 @@ async function tabTo(page: Page, target: Locator) {
 
 // Factor 4 leaves a 320 CSS px wide, about 200 CSS px high page.
 for (const factor of [2, 4]) {
-  for (const version of ['current', 'candidate']) {
-    test(`${version} stays operable by keyboard at ${factor * 100}% browser zoom`, async ({
-      zoomContext,
-    }) => {
-      const page = await openZoomed(zoomContext, version, factor);
-      await expectNoPageOverflow(page);
-      const settings = page.getByRole('region', {
-        name: 'ワークスペースの設定',
-      });
-      const trigger = page.getByRole('button', { name: 'Akari を編集' });
-      for (const control of [
-        settings.getByRole('textbox', { name: '表示名' }),
-        settings.getByRole('checkbox'),
-        settings.getByRole('button', { name: '設定を保存' }),
-        settings.getByRole('link'),
-        page.getByRole('textbox', { name: 'メンバー名で検索' }),
-        trigger,
-        page.getByRole('button', { name: 'Itsuki を編集' }),
-        page.getByRole('button', { name: 'Koharu を編集' }),
-      ])
-        await tabTo(page, control);
-      await page.keyboard.press('Shift+Tab');
-      await page.keyboard.press('Shift+Tab');
-      await expectUncovered(trigger);
-
-      await page.keyboard.press('Enter');
-      const dialog = page.getByRole('dialog', { name: 'メンバー名を編集' });
-      const input = dialog.getByRole('textbox', { name: 'メンバー名' });
-      await expectUncovered(input);
-      await expectNoPageOverflow(page);
-      // Known limitation of the shipped library, not of the candidate: the
-      // current Field.Control keeps its intrinsic width and is wider than the
-      // Dialog at 320 CSS px (400% of this window).
-      expect(await dialogSpill(dialog)).toEqual(
-        version === 'current' && factor === 4 ? ['LABEL', 'INPUT'] : [],
-      );
-      await test.info().attach('zoom-dialog', {
-        body: await page.screenshot(),
-        contentType: 'image/png',
-      });
-      await tabTo(page, dialog.getByRole('button', { name: '取消' }));
-      await tabTo(page, dialog.getByRole('button', { name: '変更を保存' }));
-      await page.keyboard.press('Escape');
-      await expect(dialog).toBeHidden();
-      await expectUncovered(trigger);
-
-      await page.keyboard.press('Enter');
-      await expectUncovered(input);
-      await page.keyboard.press('ControlOrMeta+a');
-      await page.keyboard.type('Akari Updated');
-      await page.keyboard.press('Enter');
-      await expect(dialog).toBeHidden();
-      await expectUncovered(
-        page.getByRole('button', { name: 'Akari Updated を編集' }),
-      );
-      await expectNoPageOverflow(page);
+  test(`the reference screen stays operable by keyboard at ${factor * 100}% browser zoom`, async ({
+    zoomContext,
+  }) => {
+    const page = await openZoomed(zoomContext, factor);
+    await expectNoPageOverflow(page);
+    const settings = page.getByRole('region', {
+      name: 'ワークスペースの設定',
     });
-  }
+    const trigger = page.getByRole('button', { name: 'Akari を編集' });
+    for (const control of [
+      settings.getByRole('textbox', { name: '表示名' }),
+      settings.getByRole('checkbox'),
+      settings.getByRole('button', { name: '設定を保存' }),
+      settings.getByRole('link'),
+      page.getByRole('textbox', { name: 'メンバー名で検索' }),
+      trigger,
+      page.getByRole('button', { name: 'Itsuki を編集' }),
+      page.getByRole('button', { name: 'Koharu を編集' }),
+    ])
+      await tabTo(page, control);
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expectUncovered(trigger);
+
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'メンバー名を編集' });
+    const input = dialog.getByRole('textbox', { name: 'メンバー名' });
+    await expectUncovered(input);
+    await expectNoPageOverflow(page);
+    expect(await dialogSpill(dialog)).toEqual([]);
+    await test.info().attach('zoom-dialog', {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
+    await tabTo(page, dialog.getByRole('button', { name: '取消' }));
+    await tabTo(page, dialog.getByRole('button', { name: '変更を保存' }));
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expectUncovered(trigger);
+
+    await page.keyboard.press('Enter');
+    await expectUncovered(input);
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('Akari Updated');
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expectUncovered(
+      page.getByRole('button', { name: 'Akari Updated を編集' }),
+    );
+    await expectNoPageOverflow(page);
+  });
 }
+
+test('the zoom checks reject a Field.Control with its v1 intrinsic width', async ({
+  zoomContext,
+}) => {
+  const page = await openZoomed(zoomContext, 4);
+  // v1 gave Field.Control no width, so its intrinsic width spilled the Dialog.
+  await page.addStyleTag({
+    content:
+      '.ui-field__control { inline-size: auto !important; min-inline-size: auto !important; }',
+  });
+  await page.getByRole('button', { name: 'Akari を編集' }).press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'メンバー名を編集' });
+  await expect(dialog).toBeVisible();
+  expect(await dialogSpill(dialog)).toContain('INPUT');
+});
 
 test('the zoom checks reject page overflow and a covered control', async ({
   zoomContext,
 }) => {
-  const page = await openZoomed(zoomContext, 'candidate', 2);
+  const page = await openZoomed(zoomContext, 2);
   await expectNoPageOverflow(page);
   const input = page.getByRole('textbox', { name: '表示名' });
   await page.keyboard.press('Tab');

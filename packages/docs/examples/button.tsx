@@ -25,6 +25,10 @@ export default function ButtonExample() {
         ))}
         <Button disabled>無効なボタン</Button>
       </Flex>
+      {/* width="fill" は配置先の幅になり、長い文言は折り返します。 */}
+      <Button width="fill" variant="outline">
+        変更内容をすべて保存してチームに通知する
+      </Button>
       <Flex g="0.75rem" fxw="wrap" ai="center">
         <Button variant="secondary" px="1.5rem">
           補助操作

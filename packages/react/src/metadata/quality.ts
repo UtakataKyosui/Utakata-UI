@@ -118,6 +118,24 @@ export const qualityRules = {
       residual:
         'Whether the label and confirmation are understandable is not machine-verifiable.',
     },
+    {
+      id: 'button.control-size',
+      requirement:
+        'Button sizes follow --ui-control-min-sm/md/lg, square buttons stay square, and no token override makes an enabled Button smaller than 24 CSS px high (square: 24 by 24).',
+      verification: 'browser',
+      severity: 'error',
+      remediation:
+        'Override the public control tokens instead of the component selectors, and keep the 24px floor.',
+    },
+    {
+      id: 'button.width-fill',
+      requirement:
+        'width="fill" takes the container width and wraps long text without horizontal overflow; omitting width adds no width CSS.',
+      verification: 'browser',
+      severity: 'error',
+      remediation:
+        'Use width="fill" or the Lism sizing props, not both, and recheck custom CSS at 320 CSS px.',
+    },
   ],
   Field: [
     {
@@ -126,6 +144,15 @@ export const qualityRules = {
       verification: 'automated',
       severity: 'error',
       remediation: 'Compose Label, Control and Description inside Field.Root.',
+    },
+    {
+      id: 'field.control-size',
+      requirement:
+        'Field.Control follows controlSize, takes the container width without overflow (except checkbox and radio), keeps the native size attribute and stays at least 24 CSS px high.',
+      verification: 'browser',
+      severity: 'error',
+      remediation:
+        'Use controlSize for the size step and Lism w or local CSS only when the control needs its own width.',
     },
   ],
   Dialog: [

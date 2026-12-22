@@ -10,7 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { verifyV2Candidate } from './verify-v2-candidate.mjs';
+import { verifyV2Sizing } from './verify-v2-sizing.mjs';
 
 const archive = resolve(process.argv[2]);
 const directory = mkdtempSync(join(tmpdir(), 'utakata-consumer-'));
@@ -2085,7 +2085,7 @@ export default {
   verifySubpathTypes();
   run(process.execPath, ['subpaths.mjs']);
   verifyHookOnlyBuild();
-  verifyV2Candidate({ directory, run });
+  verifyV2Sizing({ directory, run });
   // The published peer range includes React 18. Check the same full positive /
   // negative declaration fixture, SSR and production build against both major
   // versions, using exact versions rather than a floating latest type package.
@@ -2121,7 +2121,7 @@ export default {
   verifySubpathTypes();
   run(process.execPath, ['subpaths.mjs']);
   verifyHookOnlyBuild();
-  verifyV2Candidate({ directory, run });
+  verifyV2Sizing({ directory, run });
   console.log(
     'Packed declarations / SSR / CSS / manifest / components and hooks subpaths / Vite verified: TypeScript 5.9.3; React 18.3.1 + types 18.3.31; React 19.3.1 + types 19.3.0.',
   );

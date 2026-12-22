@@ -1,0 +1,149 @@
+---
+
+title: Migrating from v1 to v2.0
+description: Changes to control sizing, how to update, and what to check again
+---
+
+v2.0 adds APIs that express control sizes by intent and changes some rendered sizes. No public Props are removed or renamed. There is no compatibility layer, runtime deprecation warning or deprecation period.
+
+This page describes v2.0. The npm `2.0.0` steps can be run after `2.0.0` is published; check the published versions with `npm view @utakata-ui/react versions`.
+
+## Visual changes [#breaking]
+
+1. `IconButton` and `Button square` change from 40×40 to 44×44 CSS px at `md`.
+2. The `md` minimum height of `Button`, `LinkButton`, `ActionButton` and `Field.Control` changes from 40 to 44 CSS px. With the standard line height the rendered height stays 46 CSS px; themes with a smaller line height or font become taller. With `type="checkbox"` or `"radio"`, the rendered `Field.Control` height changes from 40 to 44 CSS px.
+3. `Field.Control` (except checkbox and radio) takes the width of its container instead of its intrinsic width. You see a difference in these cases:
+   - Placed directly, outside `Field.Root`: in a block or a horizontal row it grows from its intrinsic width to the container width.
+   - A container narrower than the intrinsic width: it shrinks instead of overflowing.
+
+   Inside the standard grid `Field.Root` it already stretched in v1, so many screens look the same. Check every screen that places it in a horizontal row.
+
+The `Button` inside `ConfirmDialog`, `TitledDialog`, `Carousel` and `DatePicker`, plus `InputGroup.Button`, `Sidebar.Trigger` and `ButtonGroup`, follow the same sizes. `Input`, `TextField`, `Textarea`, `NativeSelect`, `Select`, `Combobox`, `Toggle`, `Pagination`, `Calendar` and others do not change, so a screen that mixes 44px icon actions with 40px controls may look uneven.
+
+## v1 to v2.0 [#mapping]
+
+| v1                                           | v2.0                                              | What to do                                                                                                   |
+| -------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `<Button size="md">`                         | Same                                              | Nothing                                                                                                      |
+| `<Button w="100%">`                          | Still works; `<Button width="fill">` is preferred | Optional; do not set both                                                                                    |
+| `Button` with its own width                  | Keep `w`                                          | Nothing                                                                                                      |
+| `<IconButton>`                               | Same                                              | Check layouts at 44px; override the token to go back                                                         |
+| `<Field.Control>`                            | `controlSize="md"` by default, width 100%         | Use `w` or local CSS for its own width                                                                       |
+| `<Field.Control size={20}>`                  | Same HTML attribute; the CSS width 100% wins      | For a character width, set `inline-size: auto` in local CSS (also `justify-self: start` inside `Field.Root`) |
+| Input or button sizes changed with local CSS | `controlSize` / `size`, or the public tokens      | Later layers and unlayered CSS still win; check rendered sizes                                               |
+| `g` on `Stack` / `Flex`                      | Same                                              | Nothing                                                                                                      |
+
+## New props and tokens [#new-api]
+
+### `Button` `width`
+
+`width="hug"` (default) adds no width CSS and follows the content and the parent layout. A parent that stretches children, such as a column flex or grid, still widens it as in v1. `width="fill"` takes the container width and wraps long text.
+
+With `width` set, the Lism props `w`, `min-w`, `max-w`, `sz`, `min-sz` and `max-sz` are type errors, also through spreads. `fx`, `fxg` and `fxb` place the button in its parent and stay available. `IconButton`, `LinkButton`, `ActionButton` and `square` buttons have no `width`. Types cannot detect `any` values, `className` or `style`.
+
+### `Field.Control` `controlSize`
+
+`sm`, `md` (default) or `lg`. Minimum height, text and padding match the `Input` step of the same name (standard heights 38, 46 and 50 CSS px). The native numeric `size` stays the HTML attribute.
+
+### Size tokens [#tokens]
+
+| Variable              | Default   | Applies to                       |
+| --------------------- | --------- | -------------------------------- |
+| `--ui-control-min-sm` | `2rem`    | `size="sm"` / `controlSize="sm"` |
+| `--ui-control-min-md` | `2.75rem` | The default size                 |
+| `--ui-control-min-lg` | `3rem`    | `size="lg"` / `controlSize="lg"` |
+
+The `Button` family (including `IconButton`) and `Field.Control` use them. Whatever the value, enabled targets never go below 24×24 CSS px. The components do not redeclare them, so override them on `:root` or a theme boundary. Portals inherit from their DOM ancestors, so mount the Portal inside a partial theme.
+
+## Restore the v1 `md` size [#restore-v1]
+
+Add this to your CSS. `Button`, `IconButton`, `Field.Control` at `md` and the components that use them return to a 40 CSS px minimum. The `Field.Control` width is not restored.
+
+```css
+:root {
+  --ui-control-min-md: 2.5rem;
+}
+```
+
+## Extend locally [#extend]
+
+Start screen-specific changes from your own class. Do not depend on internal library selectors.
+
+```tsx
+<Field.Root>
+  <Field.Label>Verification code</Field.Label>
+  <Field.Control className="code-field" size={8} />
+</Field.Root>
+<IconButton className="toolbar-action" icon={<SaveIcon />} label="Save" />
+```
+
+```css
+/* Character-based width (unlayered CSS wins over the library) */
+.code-field {
+  inline-size: auto;
+  justify-self: start;
+}
+
+/* Set both axes to keep the square */
+.toolbar-action {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+}
+```
+
+## Misuse [#misuse]
+
+```tsx
+// Type error: width cannot be combined with a Lism width
+<Button width="fill" w="10rem">Save</Button>
+// Type error: square buttons take no width
+<Button iconOnly square width="fill" aria-label="Add">+</Button>
+// Type error: IconButton has no width
+<IconButton width="fill" icon="+" label="Add" />
+// Type error: the semantic size is controlSize
+<Field.Control size="lg" />
+```
+
+Types cannot catch the following. Avoid it.
+
+```css
+/* Defeats the 24px floor and makes the button hard to use */
+.ui-button {
+  min-height: 0;
+  block-size: 1rem;
+}
+```
+
+## Update steps [#update]
+
+Commit your work first, whichever way you installed.
+
+### npm package
+
+```sh
+npm install @utakata-ui/react@^2.0.0
+```
+
+Run the typecheck (`tsc --noEmit`) and the build. The stylesheet import (`@utakata-ui/react/styles.css`) does not change.
+
+### Source copy (CLI)
+
+Copied source does not receive npm updates. The shared files (`styles/styles.css`, types and helpers) are used by all components, so take **every component you added** again in one go. Preview the overwritten files with `--dry-run`, then re-apply local edits from the diff.
+
+```sh
+npx -y @utakata-ui/cli add button iconbutton field --overwrite --dry-run
+npx -y @utakata-ui/cli add button iconbutton field --overwrite
+```
+
+The registry may serve content from a different point in time than the published npm version. Review what you copied in the diff.
+
+## What to check again [#recheck]
+
+- No horizontal overflow or hidden controls at 320 CSS px and at 200% and 400% browser zoom.
+- `Field.Control` placed in horizontal rows, and `Button` inside flex and grid.
+- Overlaps where icon actions grew to 44px, toolbars, table row heights and joined `ButtonGroup` shapes.
+- Wrapping of long and translated text.
+- Focus indicators in light, dark and forced colors, and themes inside Portals.
+- Keyboard operation and announcements of names, descriptions and errors.
+
+The library's automated checks do not verify your local CSS, translations or page composition. Check screen reader output and real devices on the finished screens.

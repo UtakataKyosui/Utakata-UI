@@ -4,6 +4,7 @@
 
 - 基点コミット `84781f2a6a54024901b81710b40d3acddc6bf9df`。基点の公開 export を取り込むワークスペース fixture。パッケージの版表記は `@utakata-ui/react@1.1.0`。基点にはリリース後の公開 API 変更が含まれるため、npm の同名バージョンとの比較には SHA を使う。
 - 固定版は React / React DOM 19.3.1、Base UI 1.9.0、Lism CSS 1.1.0、TypeScript 5.9.3、Vite 8.3.5、Playwright 1.64.1。 [ロックファイル](../../pnpm-lock.yaml)
+- 以下の数値は v1（コミット `d021c2c`）のもの。#184 以降の `v2-reference*` は v2.0 の API を使う。
 - [再現コード](../../tests/browser/v2-reference-fixture.tsx) · [局所 CSS](../../tests/browser/v2-reference.css) · [ブラウザー確認](../../tests/browser/v2-reference.spec.ts)
 
 ## 画面と変更課題

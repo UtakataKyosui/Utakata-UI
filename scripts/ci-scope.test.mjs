@@ -322,12 +322,11 @@ test('CLI work has its own gate; shared browser and release policy invalidate al
   }
 });
 
-test('v2 candidate fixtures also rerun the packed package verification', () => {
+test('v2 reference fixtures also rerun the packed package verification', () => {
   for (const file of [
-    'tests/browser/v2-candidate-controls.tsx',
-    'tests/browser/v2-candidate.css',
+    'tests/browser/v2-reference.css',
     'tests/browser/v2-reference-fixture.tsx',
-    'scripts/verify-v2-candidate.mjs',
+    'scripts/verify-v2-sizing.mjs',
   ])
     assert.equal(selectScope([file]).react, true, file);
   assert.equal(selectScope(['tests/browser/layout-fixture.tsx']).react, false);
