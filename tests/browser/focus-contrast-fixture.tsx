@@ -96,9 +96,9 @@ function ToastList() {
     <Toast.Root key={toast.id} toast={toast}>
       <Toast.Content>
         <Toast.Title />
+        <Toast.Action />
+        <Toast.Close aria-label="Close notice" />
       </Toast.Content>
-      <Toast.Action />
-      <Toast.Close aria-label="Close notice" />
     </Toast.Root>
   ));
 }
