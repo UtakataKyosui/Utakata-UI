@@ -49,11 +49,11 @@ By default the colors follow the OS light/dark setting. When you override them, 
 | `--ui-color-border` | Borders |
 | `--ui-color-danger` | Errors and dangerous states |
 | `--ui-color-on-danger` | Text and icons on the danger color |
-| `--ui-focus-ring` | Focus box-shadow |
+| `--ui-focus-ring` | Box-shadow around the focus outline |
 | `--ui-radius-control` | Control corner radius |
 | `--ui-shadow-popup` | Popup shadow |
 
-On keyboard focus, buttons (Button, IconButton, ActionButton and LinkButton) draw a 2px `--ui-color-primary` outline outside `--ui-focus-ring`, over a `--ui-color-surface` band, so the indicator stays visible between touching buttons. On a background other than the surface colour, the band is visible while the button has focus.
+Keyboard focus is shown by a 2px `--ui-color-primary` outline; `--ui-focus-ring` is a soft shadow around it. The ring alone does not reach 3:1, so keep the outline. If you change `--ui-color-primary`, choose a color with at least 3:1 against your background. Where an outer outline would be clipped (Sidebar items, the Command input, toasts) it is drawn inside. A control placed flush against the edge of your own clipping container (`overflow: hidden` and the like) can lose part of its outline, so leave at least 4px. Buttons (Button, IconButton, ActionButton and LinkButton) also lay a `--ui-color-surface` band under the outline, so the indicator stays visible between touching buttons. On a background other than the surface colour, the band is visible while the button has focus.
 
 Set your app's page background and body text color as needed.
 
