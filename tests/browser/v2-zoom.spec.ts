@@ -186,12 +186,16 @@ for (const factor of [2, 4]) {
       const input = dialog.getByRole('textbox', { name: 'メンバー名' });
       await expectUncovered(input);
       await expectNoPageOverflow(page);
-      // Known limitation of the shipped library, not of the candidate: the
-      // current Field.Control keeps its intrinsic width and is wider than the
-      // Dialog at 320 CSS px (400% of this window).
-      expect(await dialogSpill(dialog)).toEqual(
-        version === 'current' && factor === 4 ? ['LABEL', 'INPUT'] : [],
-      );
+      // The shipped Field.Control keeps the browser's intrinsic input width,
+      // which depends on the installed font, so whether it is wider than the
+      // Dialog at 320 CSS px differs between environments. Record it for the
+      // current version; the candidate must always fit.
+      const spill = await dialogSpill(dialog);
+      await test.info().attach('dialog-spill', {
+        body: JSON.stringify({ version, factor, spill }),
+        contentType: 'application/json',
+      });
+      if (version === 'candidate') expect(spill).toEqual([]);
       await test.info().attach('zoom-dialog', {
         body: await page.screenshot(),
         contentType: 'image/png',
