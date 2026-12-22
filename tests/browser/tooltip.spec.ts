@@ -70,9 +70,16 @@ async function travelOntoPopup(
   const to = await popup.boundingBox();
   expect(from && to).toBeTruthy();
   if (!from || !to) return false;
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  // Base UI closes the popup when the pointer rests in the gap between the two
+  // for 40ms. Each move is a round trip that can take longer on a busy runner,
+  // so leave the trigger beside the popup and make no stop inside the gap.
+  const x = from.x + from.width / 2;
+  const above = to.y < from.y;
+  await page.mouse.move(x, from.y + from.height / 2);
+  await page.mouse.move(x, above ? from.y + 1 : from.y + from.height - 1);
+  await page.mouse.move(x, above ? to.y + to.height - 4 : to.y + 4);
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
-    steps: 10,
+    steps: 5,
   });
   // Give a non-hoverable popup time to close before sampling.
   await page.waitForTimeout(400);
