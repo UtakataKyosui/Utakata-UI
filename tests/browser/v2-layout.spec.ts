@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow } from './v2-overflow.js';
+import { horizontalOverflow } from './overflow.js';
 
 test('the reference screen uses the available width and preserves control targets', async ({
   page,

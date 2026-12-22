@@ -5,6 +5,7 @@ import {
   evaluateQuality,
   formatQualityReport,
 } from '../../packages/react/src/metadata/quality.js';
+import { horizontalOverflow } from './overflow.js';
 import { measureOverflow } from './rendered-colors.js';
 
 const section = 'section[aria-label="Sidebar states"]';
@@ -198,24 +199,39 @@ async function verifyReflowForced(page: Page) {
   });
   const wideOverflow = await measureOverflow(page, `${section} .ui-sidebar`);
   expect(wideOverflow.clipped, 'wide clipped content').toEqual([false]);
-  expect(await pageOverflow(page), 'wide page overflow').toBe(false);
+  expect(
+    await horizontalOverflow(page, section),
+    'wide section overflow',
+  ).toEqual([]);
 
   // Narrow sheet at 320 CSS px.
   await page.setViewportSize({ width: 320, height: 560 });
-  const widthBefore = await pageScrollWidth(page);
+  const overflowBefore = await horizontalOverflow(page);
   await trigger.focus();
   await page.keyboard.press('Enter');
   await expect(dialog).toBeVisible({ timeout });
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-      ),
-  );
+  // Measure geometry only once the sheet has slid in.
+  await expect
+    .poll(
+      () =>
+        dialog.evaluate(
+          (node) =>
+            !node.hasAttribute('data-starting-style') &&
+            node.getAnimations().length === 0,
+        ),
+      { timeout },
+    )
+    .toBe(true);
   expect(
-    await pageScrollWidth(page),
+    await horizontalOverflow(page, '[role="dialog"]'),
+    'sheet outside the viewport',
+  ).toEqual([]);
+  expect(
+    (await horizontalOverflow(page)).filter(
+      (entry) => !overflowBefore.includes(entry),
+    ),
     'narrow page overflow caused by the sheet',
-  ).toBeLessThanOrEqual(widthBefore);
+  ).toEqual([]);
   const sheet = await measureOverflow(page, '[role="dialog"] nav');
   expect(sheet.clipped, 'sheet clipped content').toEqual([false]);
   const popup = await dialog.evaluate((node) => ({
@@ -288,18 +304,6 @@ async function verifyReflowForced(page: Page) {
   });
   expect(forcedBar.style).toBe('solid');
   expect(forcedBar.width).toBeGreaterThanOrEqual(3);
-}
-
-function pageScrollWidth(page: Page) {
-  return page.evaluate(() => document.documentElement.scrollWidth);
-}
-
-function pageOverflow(page: Page) {
-  return page.evaluate(
-    () =>
-      document.documentElement.scrollWidth >
-      document.documentElement.clientWidth + 1,
-  );
 }
 
 async function runRule(

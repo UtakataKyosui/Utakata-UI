@@ -10,7 +10,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
-import { horizontalOverflow } from './v2-overflow.js';
+import { horizontalOverflow } from './overflow.js';
 
 // Real browser zoom, the same page zoom as the browser menu. An extension is
 // the only scriptable route to it, so this spec needs the full Chromium build
@@ -204,14 +204,13 @@ for (const factor of [2, 4]) {
   });
 }
 
-test('the zoom checks reject a Field.Control with its v1 intrinsic width', async ({
+test('the zoom checks reject a Field.Control wider than its Dialog', async ({
   zoomContext,
 }) => {
   const page = await openZoomed(zoomContext, 4);
-  // v1 gave Field.Control no width, so its intrinsic width spilled the Dialog.
+  // A fixed width: an input's intrinsic width depends on the installed font.
   await page.addStyleTag({
-    content:
-      '.ui-field__control { inline-size: auto !important; min-inline-size: auto !important; }',
+    content: '.ui-field__control { inline-size: 30rem !important; }',
   });
   await page.getByRole('button', { name: 'Akari を編集' }).press('Enter');
   const dialog = page.getByRole('dialog', { name: 'メンバー名を編集' });

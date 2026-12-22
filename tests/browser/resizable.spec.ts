@@ -5,6 +5,7 @@ import {
   evaluateQuality,
   formatQualityReport,
 } from '../../packages/react/src/metadata/quality.js';
+import { horizontalOverflow } from './overflow.js';
 
 const section = 'section[aria-label="Resizable states"]';
 // Known-invalid controls shorten this so detecting a failure stays cheap.
@@ -276,9 +277,6 @@ async function verifyReflow(page: Page) {
     const root = document.querySelector(query) as HTMLElement;
     const viewport = document.documentElement.clientWidth;
     return {
-      pageScroll:
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
       outside: [
         ...root.querySelectorAll('.ui-resizable, .ui-resizable__handle'),
       ].map((node) => {
@@ -287,7 +285,10 @@ async function verifyReflow(page: Page) {
       }),
     };
   }, section);
-  expect(layout.pageScroll, 'horizontal page scroll').toBeLessThanOrEqual(0);
+  expect(
+    await horizontalOverflow(page, section),
+    'horizontal page overflow',
+  ).toEqual([]);
   expect(layout.outside.some(Boolean), 'content outside viewport').toBe(false);
 }
 

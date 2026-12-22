@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { horizontalOverflow } from './v2-overflow.js';
+import { horizontalOverflow } from './overflow.js';
 
 test.use({ viewport: { width: 640, height: 900 } });
 

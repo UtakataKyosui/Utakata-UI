@@ -12,13 +12,12 @@ import {
   useCallback,
   useContext,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
 import type { ResizableOrientation } from '../metadata/components/Resizable.js';
-import { useAccessibilityRef } from './accessibility.js';
+import { useAccessibilityRef, useIsoLayoutEffect } from './accessibility.js';
 import { withClassName } from './classNames.js';
 import { type WithLismProps, withLism } from './lism.js';
 import {
@@ -181,7 +180,7 @@ const Group = withLism(
 
     // Resolve sizes before paint whenever panels or their constraints change.
     // biome-ignore lint/correctness/useExhaustiveDependencies: `version` signals registry changes held in a ref.
-    useLayoutEffect(() => {
+    useIsoLayoutEffect(() => {
       const ordered = [...panels.current.values()].sort((a, b) =>
         a.element.compareDocumentPosition(b.element) &
         Node.DOCUMENT_POSITION_FOLLOWING
@@ -270,7 +269,7 @@ const Panel = withLism(
     const generatedId = useId();
     const element = useRef<HTMLDivElement | null>(null);
     const { registerPanel } = group;
-    useLayoutEffect(() => {
+    useIsoLayoutEffect(() => {
       if (!element.current) return;
       return registerPanel({
         id: panelId,
@@ -321,7 +320,7 @@ function useNeighbours(element: RefObject<HTMLDivElement | null>) {
   const [pair, setPair] = useState<Pair | null>(null);
   const warned = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: `version` signals that the panels changed.
-  useLayoutEffect(() => {
+  useIsoLayoutEffect(() => {
     const node = element.current;
     const before = neighbourId(node?.previousElementSibling ?? null);
     const after = neighbourId(node?.nextElementSibling ?? null);

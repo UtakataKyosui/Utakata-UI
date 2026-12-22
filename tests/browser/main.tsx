@@ -70,6 +70,8 @@ import './fixture.css';
 import { CarouselFixture, CarouselPage } from './carousel-fixture.js';
 import { ControlSizingFixture } from './control-sizing-fixture.js';
 import { EmptyFixture } from './empty-fixture.js';
+import { FieldWidthFixture } from './field-width-fixture.js';
+import { FocusAdjacentFixture } from './focus-adjacent-fixture.js';
 import { InteractionFixture } from './interaction-fixture.js';
 import { LayoutFixture } from './layout-fixture.js';
 import { LismFixture } from './lism-fixture.js';
@@ -2506,6 +2508,10 @@ createRoot(root).render(
     <V2ReferenceFixture />
   ) : new URLSearchParams(location.search).has('carousel') ? (
     <CarouselPage />
+  ) : new URLSearchParams(location.search).has('focus-adjacent') ? (
+    <FocusAdjacentFixture />
+  ) : new URLSearchParams(location.search).has('field-width') ? (
+    <FieldWidthFixture />
   ) : new URLSearchParams(location.search).has('scroll-area') ? (
     <ScrollAreaFixture />
   ) : new URLSearchParams(location.search).has('lism') ? (

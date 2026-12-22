@@ -306,13 +306,15 @@
     box-sizing: border-box;
     font: inherit;
     min-height: max(24px, var(--ui-control-min-md));
+    /* Lets the Field grid track, or a flex row, shrink below the input's
+       intrinsic width. */
+    min-inline-size: 0;
     padding: 0.5rem 0.75rem;
   }
 
   /* Take the container width; checkbox and radio keep their own. */
   .ui-field__control:not([type="checkbox"], [type="radio"]) {
     inline-size: 100%;
-    min-inline-size: 0;
   }
 
   /* Same text and padding as the Input step of the same name. */
@@ -3839,6 +3841,26 @@
     min-height: 2rem;
     min-width: 2rem;
     padding: 0.25rem 0.625rem;
+  }
+
+  /* Button focus indicator. The translucent ring alone is below 3:1 and merges
+     with a touching primary button, so a solid outline sits outside it, and a
+     surface band underneath separates both from the neighbor. The ring token
+     stays the topmost shadow. Forced colors drop the shadows and keep the
+     outline in a system color. */
+  /* biome-ignore lint/style/noDescendingSpecificity: this must follow the popup rules that remove outlines. */
+  .ui-button:focus-visible {
+    box-shadow:
+      var(--ui-focus-ring),
+      0 0 0 6px var(--ui-color-surface);
+    outline: 2px solid var(--ui-color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Paint over later siblings. Zero specificity keeps any positioning rule. */
+  :where(.ui-button:focus-visible) {
+    position: relative;
+    z-index: 1;
   }
 
   @media (forced-colors: active) {

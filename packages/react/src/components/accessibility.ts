@@ -1,7 +1,15 @@
-import { type ForwardedRef, useCallback, useRef } from 'react';
+import { type ForwardedRef, useCallback, useLayoutEffect, useRef } from 'react';
 
 // Replaced by consumer bundlers, as with React; no Node typings at runtime.
 declare const process: { env: { NODE_ENV?: string } };
+
+/**
+ * `useLayoutEffect` that does nothing on the server, where effects never run.
+ * React 18 warns when server rendering calls `useLayoutEffect` itself. Same
+ * pattern as Base UI.
+ */
+export const useIsoLayoutEffect: typeof useLayoutEffect =
+  typeof document === 'undefined' ? () => {} : useLayoutEffect;
 
 /** Describes a control whose accessible name is checked in development. */
 interface DiagnosticTarget {
