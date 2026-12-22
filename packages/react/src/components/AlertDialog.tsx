@@ -5,7 +5,7 @@ import { type ComponentPropsWithoutRef, forwardRef } from 'react';
 import { useAccessibilityRef } from './accessibility.js';
 import { withClassName } from './classNames.js';
 import { Dialog } from './Dialog.js';
-import { type WithLismProps, withLism } from './lism.js';
+import { uiControlProps, type WithLismProps, withLism } from './lism.js';
 
 /**
  * Props for {@link AlertDialog}.Popup: Base UI Alert Dialog popup props plus Lism props.
@@ -82,11 +82,11 @@ const Popup = withLism(
 // so the styled Dialog parts and their ui-dialog__* classes are shared.
 export const AlertDialog = {
   Root: BaseAlertDialog.Root,
-  Trigger: withLism(BaseAlertDialog.Trigger),
+  Trigger: withLism(BaseAlertDialog.Trigger, [], uiControlProps),
   Portal: BaseAlertDialog.Portal,
   Backdrop: Dialog.Backdrop,
   Popup,
   Title: Dialog.Title,
   Description: Dialog.Description,
-  Close: withLism(BaseAlertDialog.Close),
+  Close: withLism(BaseAlertDialog.Close, [], uiControlProps),
 };

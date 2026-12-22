@@ -45,6 +45,8 @@ const rules = [
   [/^scripts\/verify-(?:react-package|v2-sizing)\.mjs$/, ['react', 'fallow']],
   // The packed-package check also compiles and runs the v2 reference screen.
   [/^tests\/browser\/v2-reference[^/]*\.(?:tsx|css)$/, ['react']],
+  // Vitest covers the speech helpers (speech.unit.ts).
+  [/^tests\/screen-reader\//, ['tests']],
   [
     /^scripts\/(?:verify-jsdoc-dist|public-api-jsdoc)\.mjs$/,
     ['react', 'tests', 'fallow'],

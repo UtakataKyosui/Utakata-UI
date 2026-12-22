@@ -6,7 +6,7 @@ import {
 } from '@guidepup/guidepup';
 import {
   type ScreenReaderPlaywright,
-  screenReaderTest as test,
+  screenReaderTest,
 } from '@guidepup/playwright';
 import {
   type Browser,
@@ -14,8 +14,48 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
+import { attachNvdaLog, diagnoseSpeechFailure } from './diagnosis.js';
+import {
+  diagnoseOnFailure,
+  judgements,
+  type SpeechMark,
+  waitForSpeech,
+} from './speech.js';
 
-export { test };
+export {
+  markSpeech,
+  speechDuring,
+  speechText,
+  waitForSpeech,
+} from './speech.js';
+
+// NVDA ships with logging off, and speech is judged from its IO log. The log
+// also records typed keys, so outside CI it takes NVDA_IO_LOG=1.
+export const test = screenReaderTest.extend({
+  screenReaderStartOptions: async ({ screenReaderStartOptions }, use) => {
+    await use(
+      (process.env.CI || process.env.NVDA_IO_LOG === '1') && nvda.default()
+        ? {
+            ...screenReaderStartOptions,
+            settings: { general: { loggingLevel: 'IO' } },
+          }
+        : screenReaderStartOptions,
+    );
+  },
+});
+
+// waitForSpeech for speech that must arrive: on failure, record why it might
+// not have. Negative controls expect the failure and call waitForSpeech.
+export async function expectSpeech(
+  page: Page,
+  reader: ScreenReaderPlaywright,
+  since: SpeechMark,
+  expected: string,
+) {
+  return await diagnoseOnFailure(waitForSpeech(reader, since, expected), () =>
+    diagnoseSpeechFailure(page),
+  );
+}
 
 // Where the page and the reader are when keyboard navigation goes wrong.
 export async function readerState(page: Page, reader: ScreenReaderPlaywright) {
@@ -70,40 +110,6 @@ export async function tabToControl(
   );
 }
 
-// Readers speak punctuation their own way: NVDA turns "…" into "...." and
-// "。" into "ideographic period". Compare the words, not the punctuation.
-export function speechText(text: string) {
-  return text
-    .replace(/\bideographic (?:period|comma|full stop)\b/gi, '')
-    .replace(/[\s\p{P}]/gu, '');
-}
-
-// Live region updates are spoken after the key press that caused them, or
-// with no key press at all. The adapters only record speech while a command
-// captures it (VoiceOver's last-phrase query runs inside the capture), so
-// sample with a lone Shift press: it moves no focus and types nothing. Wait
-// for the reader's own output instead of reading the DOM, which would only
-// prove the ARIA tree.
-export async function waitForSpeech(
-  reader: ScreenReaderPlaywright,
-  since: number,
-  expected: string,
-  timeout = 15_000,
-) {
-  const deadline = Date.now() + timeout;
-  let spoken = '';
-  for (;;) {
-    spoken = (await reader.spokenPhraseLog()).slice(since).join(' | ');
-    if (speechText(spoken).includes(speechText(expected))) return spoken;
-    if (Date.now() >= deadline) break;
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    await reader.press('Shift', { capture: true });
-  }
-  throw new Error(
-    `The reader did not speak ${JSON.stringify(expected)} within ${timeout} ms. Spoken: ${JSON.stringify(spoken)}`,
-  );
-}
-
 // Bringing a tab to front does not select it in the OS screen reader. The
 // official integration activates the browser and enters web content.
 export async function enterWebContent(
@@ -144,6 +150,8 @@ export async function recordAndStop({
   page: Page;
   screenReader: ScreenReaderPlaywright;
 }) {
+  if (test.info().status !== test.info().expectedStatus)
+    await attachNvdaLog(screenReader).catch(() => {});
   await test.info().attach('screen-reader-output', {
     body: JSON.stringify({
       reader: screenReader.name,
@@ -153,6 +161,9 @@ export async function recordAndStop({
       browser: browser.version(),
       project: test.info().project.name,
       phrases: await screenReader.spokenPhraseLog(),
+      // What speech judgements used. On NVDA it comes from nvda.log, so it
+      // can hold speech that phrases above missed.
+      judged: judgements.splice(0),
       limit: 'Captured screen reader output; no user comprehension assessment.',
     }),
     contentType: 'application/json',

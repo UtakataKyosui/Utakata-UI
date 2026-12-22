@@ -49,12 +49,12 @@ Utakata UI の色は CSS カスタムプロパティで変更できます。コ�
 | `--ui-color-border` | 枠線 |
 | `--ui-color-danger` | エラー・危険な状態 |
 | `--ui-color-on-danger` | 危険な操作の背景に載せる文字・アイコン |
-| `--ui-focus-ring` | フォーカスの box-shadow |
+| `--ui-focus-ring` | フォーカス輪郭の周りの box-shadow |
 | `--ui-radius-control` | コントロールの角丸 |
 | `--ui-shadow-popup` | ポップアップの影 |
 | `--ui-control-min-sm` / `-md` / `-lg` | `Button` 系と `Field.Control` の最小寸法（`2rem` / `2.75rem` / `3rem`、24px 未満にはならない）。v2.0 で追加。[移行ガイド](/migration-v2) |
 
-Button 系（Button・IconButton・ActionButton・LinkButton）のキーボードフォーカスは、`--ui-focus-ring` の外側に `--ui-color-primary` の 2px の輪郭を描き、下に `--ui-color-surface` の帯を敷きます。隣のボタンと接していても見分けられるようにするためです。ボタンを surface 以外の背景に置くと、フォーカス中はこの帯が見えます。
+キーボードフォーカスは `--ui-color-primary` の 2px の輪郭（outline）で示し、`--ui-focus-ring` はその周りの淡い影です。`--ui-focus-ring` は単独では 3:1 に届かないため、輪郭を消さないでください。`--ui-color-primary` を変える場合は、背景に対して 3:1 以上の色を選びます。Sidebar の項目、Command の入力欄、Toast のように切り取られる位置では、輪郭を内側に描きます。自分で追加した `overflow: hidden` などのコンテナの端に部品を接して置くと輪郭が欠けるため、余白を 4px 以上取ってください。Button 系（Button・IconButton・ActionButton・LinkButton）は、隣のボタンと接していても見分けられるように、輪郭の下に `--ui-color-surface` の帯も敷きます。ボタンを surface 以外の背景に置くと、フォーカス中はこの帯が見えます。
 
 アプリのページ背景と本文色も必要に応じて指定します。
 

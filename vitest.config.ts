@@ -23,6 +23,8 @@ export default defineConfig({
     include: [
       'packages/cli/src/**/*.test.ts',
       'packages/react/src/**/*.test.tsx',
+      // Screen reader test helpers. Not *.test.ts: Playwright would run it.
+      'tests/screen-reader/**/*.unit.ts',
     ],
   },
 });
