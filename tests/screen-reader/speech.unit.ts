@@ -1,205 +1,245 @@
 // @vitest-environment node
-// Guidepup's real NVDAClient, driven by a fake NVDA Remote socket and fake
-// time. It reproduces which speech the client records, not how NVDA behaves.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+// NVDA's log format and the judgements made from it, without NVDA.
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { diagnoseOnFailure, waitForSpeech } from './speech.js';
+import {
+  markNvdaLog,
+  nvdaLogPath,
+  parseSequence,
+  speechSince,
+} from './nvda-log.js';
+import {
+  diagnoseOnFailure,
+  judgements,
+  markSpeech,
+  speechDuring,
+  waitForSpeech,
+} from './speech.js';
 
-const require = createRequire(import.meta.url);
-const lib = dirname(require.resolve('@guidepup/guidepup'));
-const tls = require('node:tls');
-const installation = require(
-  join(lib, 'windows/NVDA/getGuidepupNVDAInstallationPath.js'),
+const lines = (...all: string[]) => all.map((line) => `${line}\r\n`).join('');
+const speak = (at: string, sequence: string) =>
+  lines(
+    `IO - speech.speech.speak (${at}) - MainThread (7092):`,
+    `Speaking ${sequence}`,
+  );
+
+// Excerpts of the log of CI run 51042280551.
+const START = lines(
+  'INFO - __main__ (11:12:15.365) - MainThread (7092):',
+  'Starting NVDA version 2026.3 AMD64',
 );
-const { NVDAClient } = require(join(lib, 'windows/NVDA/NVDAClient.js'));
-const { KeyCodes } = require(join(lib, 'windows/KeyCodes.js'));
-
-const ENTER = { keyCode: KeyCodes.Enter };
-const SHIFT = { keyCode: KeyCodes.Shift };
+const BEFORE =
+  START +
+  speak(
+    '11:12:34.100',
+    "[LangChangeCommand ('en_US'), 'Display name', 'edit', 'required', 'has auto complete', 'Try admin for a reserved name or offline for an unexpected failure.', CancellableSpeech (still valid), 'selected slow']",
+  );
+const AFTER_ENTER =
+  lines(
+    'IO - inputCore.InputManager.executeGesture (11:12:35.696) - winInputHook (904):',
+    'Input: kb(desktop):enter',
+  ) +
+  speak('11:12:36.960', "[LangChangeCommand ('en_US'), 'Saving profile…  ']") +
+  speak(
+    '11:12:36.977',
+    "[LangChangeCommand ('en_US'), 'That name is reserved. Enter a different name.  ']",
+  );
 
 let directory: string;
-let client: InstanceType<typeof NVDAClient>;
-let receive: (message: object) => void;
-// One TCP chunk as the client's data handler gets it.
-let deliver: (chunk: string) => void;
-let socketError: () => void;
-let socket: { destroyed: boolean };
-let connections: number;
-// NVDA answers stopSpeech only if it spoke or paused since the last one.
-let spoke: boolean;
-let keys: number[];
-// What the fake NVDA does when a key goes down.
-let onKey: (code: number) => void;
+const write = (content: string | Buffer) =>
+  writeFileSync(nvdaLogPath(), content);
 
-beforeEach(async () => {
-  directory = mkdtempSync(join(tmpdir(), 'nvda-client-'));
-  const relay = join(directory, 'userConfig/remoteAccess/localRelay');
-  mkdirSync(relay, { recursive: true });
-  writeFileSync(join(relay, 'NvdaRemoteRelay.pem'), 'fake');
-  vi.spyOn(installation, 'getGuidepupNVDAInstallationPath').mockReturnValue(
-    join(directory, 'nvda.exe'),
-  );
-  keys = [];
-  spoke = false;
-  connections = 0;
-  onKey = () => {};
-  vi.spyOn(tls, 'connect').mockImplementation((...args: unknown[]) => {
-    let data: (chunk: string) => void = () => {};
-    deliver = (chunk) => data(chunk);
-    receive = (message) => {
-      if ((message as { type: string }).type === 'speak') spoke = true;
-      data(`${JSON.stringify(message)}\n`);
-    };
-    connections++;
-    queueMicrotask(args.at(-1) as () => void);
-    socket = {
-      destroyed: false,
-      setEncoding() {},
-      on(event: string, handler: (value?: unknown) => void) {
-        if (event === 'data') data = handler;
-        if (event === 'error') socketError = () => handler(new Error('reset'));
-      },
-      destroy() {},
-      write(line: string, done: () => void) {
-        const message = JSON.parse(line);
-        if (message.type === 'protocol_version')
-          receive({ type: 'channel_joined' });
-        if (message.type === 'key' && message.pressed) {
-          keys.push(message.vk_code);
-          if (message.vk_code === KeyCodes.Control.keyCode && spoke) {
-            spoke = false;
-            receive({ type: 'cancel' });
-          }
-          if (message.vk_code === KeyCodes.Shift.keyCode) spoke = true;
-          onKey(message.vk_code);
-        }
-        done();
-      },
-    } as never;
-    return socket;
-  });
-  vi.useFakeTimers();
-  client = new NVDAClient();
-  await client.connect({ capture: 'initial' });
+beforeEach(() => {
+  directory = mkdtempSync(join(tmpdir(), 'nvda-log-'));
+  for (const name of ['TMPDIR', 'TEMP', 'TMP']) vi.stubEnv(name, directory);
+  judgements.length = 0;
 });
 
 afterEach(() => {
-  client.disconnect();
   vi.useRealTimers();
-  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   rmSync(directory, { recursive: true, force: true });
 });
 
-function reader(name: string) {
-  const press = (command: object) =>
-    client.enqueueAndTap(() => client.sendKeyCode(command), { capture: true });
-  return {
-    name,
-    press: async () => void (await press(SHIFT)),
-    capture: (action: () => Promise<unknown>, options: object) =>
-      client.enqueueAndTap(action, options),
-    spokenPhraseLog: () => client.spokenPhraseLog(),
-    enter: () => press(ENTER),
-  };
-}
-
-// NVDA sends an update once, some time after the Enter that caused it.
-function speakAfterEnter(ms: number) {
-  onKey = (code) => {
-    if (code === KeyCodes.Enter.keyCode)
-      setTimeout(
-        () => receive({ type: 'speak', sequence: ['That name is reserved.'] }),
-        ms,
-      );
-  };
-}
-
-async function pressEnterAndWait(name: string, spokenAfter: number) {
-  speakAfterEnter(spokenAfter);
-  const nvdaReader = reader(name);
-  const result = (async () => {
-    await nvdaReader.enter();
-    return await waitForSpeech(nvdaReader, 0, 'That name is reserved');
-  })();
-  const settled = result.then(
-    () => 'heard',
-    () => 'missed',
-  );
-  await vi.advanceTimersByTimeAsync(30_000);
-  return await settled;
-}
-
-describe('NVDA speech that starts late', () => {
-  // The control for the simulation: sampling with Shift presses, as
-  // waitForSpeech did before and still does for VoiceOver.
-  it('is lost between Shift samples', async () => {
-    expect(await pressEnterAndWait('VoiceOver', 2_500)).toBe('missed');
-    expect(keys).toContain(KeyCodes.Shift.keyCode);
+describe('parseSequence', () => {
+  it.each([
+    [`['a', "it's", 'say \\'no\\' "twice"']`, `a, it's, say 'no' "twice"`],
+    [
+      `['back\\\\slash', 'two\\nlines', '\\u200bz\\xa0\\U0001f600']`,
+      'back\\slash, two\nlines, \u200bz\u00a0😀',
+    ],
+    [
+      "[LangChangeCommand ('en_US'), CharacterModeCommand(True), 'a', BreakCommand(time=100), PhonemeCommand('ipa', text='not said'), EndUtteranceCommand()]",
+      'a',
+    ],
+    ["[CallbackCommand(name=say-all:line (1)), 'a, ] b']", 'a, ] b'],
+  ])('reads the words of %s', (source, text) => {
+    expect(parseSequence(source)).toEqual({ text, cancelled: false });
   });
 
-  it.each([500, 2_500, 4_000, 7_000])(
-    'is recorded %i ms after the key press',
-    async (ms) => {
-      expect(await pressEnterAndWait('NVDA', ms)).toBe('heard');
-      expect(keys).not.toContain(KeyCodes.Shift.keyCode);
-    },
-  );
+  it('marks an utterance NVDA had already cancelled', () => {
+    expect(
+      parseSequence("['Save', CancellableSpeech (cancelled)]").cancelled,
+    ).toBe(true);
+    expect(parseSequence("['CancellableSpeech (cancelled)']").cancelled).toBe(
+      false,
+    );
+  });
 
-  // Known limit: a capture begins by stopping speech and records nothing for
-  // 1.25 s when NVDA has nothing to cancel. Here the key press's own stop also
-  // timed out, so the key went down at 1.25 s and listening ended at 2.25 s.
-  it.each([1_100, 2_000])(
-    'is still lost %i ms after the key press, while a capture starts',
-    async (ms) => {
-      expect(await pressEnterAndWait('NVDA', ms)).toBe('missed');
-    },
-  );
-
-  it('that never comes still fails', async () => {
-    expect(await pressEnterAndWait('NVDA', 20_000)).toBe('missed');
+  it('rejects what it cannot read', () => {
+    expect(() => parseSequence("['open")).toThrow('Unterminated');
+    expect(() => parseSequence("['a', ")).toThrow('Unterminated');
   });
 });
 
-// Whether the client can go permanently deaf.
-describe('NVDA client connection', () => {
-  const speak = (phrase: string) =>
-    `${JSON.stringify({ type: 'speak', sequence: [phrase] })}\n`;
+describe('the NVDA log', () => {
+  it('gives only the speech after the mark', () => {
+    write(BEFORE);
+    const mark = markNvdaLog();
+    write(BEFORE + AFTER_ENTER);
+    expect(speechSince(mark).map(({ text }) => text)).toEqual([
+      'Saving profile…',
+      'That name is reserved. Enter a different name.',
+    ]);
+  });
 
-  async function pressHearing(...chunks: string[]) {
-    onKey = (code) => {
-      if (code !== KeyCodes.Enter.keyCode) return;
-      chunks.forEach((chunk, index) => {
-        setTimeout(() => deliver(chunk), 100 * (index + 1));
-      });
+  it('counts only speech records', () => {
+    write(BEFORE);
+    const mark = markNvdaLog();
+    write(
+      BEFORE +
+        lines(
+          'IO - inputCore.InputManager.executeGesture (11:12:58.418) - winInputHook (904):',
+          "Speaking ['not speech']",
+          'IO - speech.speech.speakTypedCharacters (11:12:58.500) - MainThread (7092):',
+          "typed word: Speaking ['x']",
+        ),
+    );
+    expect(speechSince(mark)).toEqual([]);
+  });
+
+  it('waits for a line that is still being written', () => {
+    write(BEFORE);
+    const mark = markNvdaLog();
+    const full = Buffer.from(BEFORE + AFTER_ENTER);
+    // Stop inside the three bytes of "…".
+    write(full.subarray(0, full.indexOf('…') + 1));
+    expect(speechSince(mark)).toEqual([]);
+    write(full);
+    expect(speechSince(mark)).toHaveLength(2);
+  });
+
+  it('does not take a record that began before the mark', () => {
+    const [header] = speak('11:12:36.000', "['old']").split('\r\n');
+    write(`${BEFORE}${header}\r\n`);
+    const mark = markNvdaLog();
+    write(BEFORE + speak('11:12:36.000', "['old']"));
+    expect(speechSince(mark)).toEqual([]);
+  });
+
+  it('fails when missing, without speech records, or replaced', () => {
+    expect(() => markNvdaLog()).toThrow('cannot be read');
+    write(START);
+    expect(() => markNvdaLog()).toThrow('no speech records');
+    write(BEFORE);
+    const mark = markNvdaLog();
+    write(BEFORE.replace('11:12:15.365', '11:13:00.000') + AFTER_ENTER);
+    expect(() => speechSince(mark)).toThrow('replaced');
+    write(START);
+    expect(() => speechSince(mark)).toThrow('replaced');
+  });
+});
+
+describe('judging speech', () => {
+  // answer: whether NVDA logs a reply to the title request.
+  function reader(name: string, answer = true) {
+    const phrases: string[] = [];
+    return {
+      name,
+      press: vi.fn(async () => {
+        phrases.push('heard by VoiceOver');
+      }),
+      perform: vi.fn(async () => {
+        if (answer)
+          appendFileSync(nvdaLogPath(), speak('11:12:58.421', "['title']"));
+      }),
+      spokenPhraseLog: async () => phrases,
     };
-    const result = reader('NVDA').enter();
-    await vi.advanceTimersByTimeAsync(10_000);
-    return (await result).spokenPhrase;
   }
 
-  it('drops joined or split messages but reads the next one', async () => {
-    expect(await pressHearing(speak('one') + speak('two'))).toBe('');
-    const split = speak('three');
+  async function settle<T>(result: Promise<T>) {
+    const settled = result.then(
+      (value) => ({ value }),
+      (error: Error) => ({ error: error.message }),
+    );
+    await vi.advanceTimersByTimeAsync(30_000);
+    return await settled;
+  }
+
+  it('hears what NVDA logs later, without pressing a key', async () => {
+    write(BEFORE);
+    vi.useFakeTimers();
+    const nvdaReader = reader('NVDA');
+    const mark = await markSpeech(nvdaReader);
+    setTimeout(() => write(BEFORE + AFTER_ENTER), 2_000);
+    const result = await settle(
+      waitForSpeech(nvdaReader, mark, 'That name is reserved'),
+    );
+    expect(result).toHaveProperty('value');
+    expect(nvdaReader.press).not.toHaveBeenCalled();
+    expect(judgements).toMatchObject([{ heard: true }]);
+  });
+
+  it('does not hear cancelled or earlier speech', async () => {
+    write(BEFORE);
+    vi.useFakeTimers();
+    const nvdaReader = reader('NVDA');
+    const mark = await markSpeech(nvdaReader);
+    write(
+      BEFORE + speak('11:12:36.000', "['gone', CancellableSpeech (cancelled)]"),
+    );
+    for (const expected of ['gone', 'selected slow'])
+      expect(
+        await settle(waitForSpeech(nvdaReader, mark, expected, 6_000)),
+      ).toHaveProperty('error', expect.stringContaining('did not speak'));
+    // A check for silence still counts it.
+    expect(await settle(speechDuring(nvdaReader, mark, 0))).toHaveProperty(
+      'value',
+      expect.stringContaining('gone'),
+    );
+  });
+
+  it('does not report a missing log as silence', async () => {
+    write(BEFORE);
+    vi.useFakeTimers();
+    const nvdaReader = reader('NVDA', false);
+    const mark = await markSpeech(nvdaReader);
+    expect(await settle(speechDuring(nvdaReader, mark, 0))).toHaveProperty(
+      'error',
+      expect.stringContaining('no answer'),
+    );
+    rmSync(nvdaLogPath());
+    const result = await settle(waitForSpeech(nvdaReader, mark, 'x', 6_000));
+    expect(result).toHaveProperty(
+      'error',
+      expect.stringContaining('cannot be read'),
+    );
+    expect(result).not.toHaveProperty(
+      'error',
+      expect.stringContaining('did not speak'),
+    );
+  });
+
+  it('still samples VoiceOver with Shift presses', async () => {
+    vi.useFakeTimers();
+    const voiceOver = reader('VoiceOver');
+    const mark = await markSpeech(voiceOver);
     expect(
-      await pressHearing(split.slice(0, 10), split.slice(10), speak('four')),
-    ).toBe('four');
-  });
-
-  it('silently stops sending keys after a socket error', async () => {
-    socketError();
-    keys = [];
-    expect(await pressHearing(speak('unheard'))).toBe('');
-    expect(keys).toEqual([]);
-    expect(connections).toBe(1);
-  });
-
-  it('reconnects when the socket closed without an error', async () => {
-    socket.destroyed = true;
-    expect(await pressHearing(speak('again'))).toBe('again');
-    expect(connections).toBe(2);
+      await settle(waitForSpeech(voiceOver, mark, 'heard by VoiceOver')),
+    ).toHaveProperty('value');
+    expect(voiceOver.press).toHaveBeenCalledWith('Shift', { capture: true });
   });
 });
 

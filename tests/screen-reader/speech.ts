@@ -1,16 +1,22 @@
-// Waiting for speech that no key press is guaranteed to catch. This module
-// stays free of Playwright so that speech.unit.ts can run it against
-// Guidepup's NVDA client.
-import { nvda } from '@guidepup/guidepup';
+// Judging speech that no key press is guaranteed to catch. This module stays
+// free of Playwright so that speech.unit.ts can run it.
+import { NVDAKeyCodeCommands, nvda } from '@guidepup/guidepup';
 import type { ScreenReaderPlaywright } from '@guidepup/playwright';
+import { type LogMark, markNvdaLog, speechSince } from './nvda-log.js';
 
 type SpeechReader = Pick<
   ScreenReaderPlaywright,
-  'name' | 'press' | 'capture' | 'spokenPhraseLog'
+  'name' | 'press' | 'perform' | 'spokenPhraseLog'
 >;
 
-// How long one NVDA capture keeps listening before the log is read again.
-const LISTEN_MS = 5_000;
+export type SpeechMark = LogMark | number;
+
+// The speech each judgement was made from, for the test's evidence.
+export const judgements: {
+  expected?: string;
+  heard?: boolean;
+  phrases: string[];
+}[] = [];
 
 const delay = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -23,55 +29,80 @@ export function speechText(text: string) {
     .replace(/[\s\p{P}]/gu, '');
 }
 
-// Run the action, then stay for ms. NVDA sends speech once, and Guidepup drops
-// whatever arrives outside a command: a key press stops listening after one
-// quiet second. An NVDA capture hears everything from before the action until
-// one quiet second after it returns. It first stops the speech in progress, and
-// what arrives during that step is still dropped. NVDA answers that stop only
-// if it has spoken (or paused) since the previous one, so after silence the
-// step takes its full 1 s timeout plus 250 ms.
-// VoiceOver only queries the last phrase after the action, so it just waits.
-export async function listen(
+// Where the reader's speech is now. Mark before the action to be judged.
+export async function markSpeech(reader: SpeechReader): Promise<SpeechMark> {
+  if (reader.name === nvda.name) return markNvdaLog();
+  return (await reader.spokenPhraseLog()).length;
+}
+
+// NVDA's speech comes from its log. Guidepup only records what arrives while
+// one of its commands is listening, and drops the rest.
+async function phrasesSince(
   reader: SpeechReader,
-  ms: number,
-  action?: () => Promise<unknown>,
+  mark: SpeechMark,
+  includeCancelled = false,
 ) {
-  const run = async () => {
-    await action?.();
-    await delay(ms);
-  };
-  if (reader.name === nvda.name) await reader.capture(run, { capture: true });
-  else await run();
+  if (typeof mark === 'number')
+    return (await reader.spokenPhraseLog()).slice(mark);
+  return speechSince(mark)
+    .filter((utterance) => includeCancelled || !utterance.cancelled)
+    .map((utterance) => utterance.text);
 }
 
 // Live region updates are spoken after the key press that caused them, or
 // with no key press at all. Wait for the reader's own output instead of
-// reading the DOM, which would only prove the ARIA tree. NVDA listens without
-// pressing anything. VoiceOver records speech only while a command captures
-// it, so sample with a lone Shift press: it moves no focus and types nothing.
+// reading the DOM, which would only prove the ARIA tree. VoiceOver records
+// speech only while a command captures it, so sample with a lone Shift press:
+// it moves no focus and types nothing.
 export async function waitForSpeech(
   reader: SpeechReader,
-  since: number,
+  since: SpeechMark,
   expected: string,
   timeout = 15_000,
 ) {
   const deadline = Date.now() + timeout;
-  let spoken = '';
   for (;;) {
-    spoken = (await reader.spokenPhraseLog()).slice(since).join(' | ');
-    if (speechText(spoken).includes(speechText(expected))) return spoken;
-    const remaining = deadline - Date.now();
-    if (remaining <= 0) break;
-    if (reader.name === nvda.name) {
-      await listen(reader, Math.min(LISTEN_MS, remaining));
-    } else {
+    const phrases = await phrasesSince(reader, since);
+    const spoken = phrases.join(' | ');
+    const heard = speechText(spoken).includes(speechText(expected));
+    if (heard || Date.now() >= deadline) {
+      judgements.push({ expected, heard, phrases });
+      if (heard) return spoken;
+      throw new Error(
+        `The reader did not speak ${JSON.stringify(expected)} within ${timeout} ms. Spoken: ${JSON.stringify(spoken)}`,
+      );
+    }
+    if (typeof since === 'number') {
       await delay(500);
       await reader.press('Shift', { capture: true });
+    } else await delay(200);
+  }
+}
+
+// Everything said since the mark, after waiting ms, to check what was not said.
+// A silent or missing log would pass such a check, so NVDA is then asked for
+// the window title and that answer must appear in the log.
+export async function speechDuring(
+  reader: SpeechReader,
+  since: SpeechMark,
+  ms: number,
+) {
+  await delay(ms);
+  if (typeof since !== 'number') {
+    const asked = markNvdaLog();
+    await reader.perform(NVDAKeyCodeCommands.reportTitle);
+    const deadline = Date.now() + 10_000;
+    while (speechSince(asked).length === 0) {
+      if (Date.now() >= deadline)
+        throw new Error(
+          'NVDA logged no answer to a title request, so its log cannot show what it did not say.',
+        );
+      await delay(200);
     }
   }
-  throw new Error(
-    `The reader did not speak ${JSON.stringify(expected)} within ${timeout} ms. Spoken: ${JSON.stringify(spoken)}`,
-  );
+  const phrases = await phrasesSince(reader, since, true);
+  judgements.push({ phrases });
+  return phrases.join(' | ');
 }
 
 // Collect information about a failure without ever replacing it.

@@ -1,13 +1,11 @@
-// What to keep when the reader did not speak. Nothing here can make a test
-// pass: phrases these commands produce are recorded as diagnosis only.
+// What to keep when the reader did not speak, on CI runners.
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { NVDAKeyCodeCommands, nvda } from '@guidepup/guidepup';
+import { nvda } from '@guidepup/guidepup';
 import type { ScreenReaderPlaywright } from '@guidepup/playwright';
 import { type Page, test } from '@playwright/test';
+import { nvdaLogPath } from './nvda-log.js';
 
 // Saves the desktop and prints the foreground window. CI runners only.
 const DESKTOP_SCRIPT = `
@@ -29,22 +27,15 @@ $image = New-Object System.Drawing.Bitmap $area.Width, $area.Height
 $image.Save($env:DESKTOP_PNG)
 `;
 
-// The guidepup NVDA writes to its default log, %TEMP%\nvda.log, and replaces it
-// on the next start, so attach it while the test is still running.
-const nvdaLogPath = join(tmpdir(), 'nvda.log');
-
+// NVDA replaces its log on the next start, so attach it during the test.
 export async function attachNvdaLog(reader: ScreenReaderPlaywright) {
   if (!process.env.CI || reader.name !== nvda.name) return;
-  if (existsSync(nvdaLogPath))
-    await test
-      .info()
-      .attach('nvda.log', { path: nvdaLogPath, contentType: 'text/plain' });
+  const path = nvdaLogPath();
+  if (existsSync(path))
+    await test.info().attach('nvda.log', { path, contentType: 'text/plain' });
 }
 
-export async function diagnoseSpeechFailure(
-  page: Page,
-  reader: ScreenReaderPlaywright,
-) {
+export async function diagnoseSpeechFailure(page: Page) {
   const report: Record<string, unknown> = { at: new Date().toISOString() };
   // Each step is bounded and independent: a stuck reader must not use up the
   // test timeout or hide the other answers.
@@ -70,7 +61,6 @@ export async function diagnoseSpeechFailure(
     }
   };
 
-  // Before asking NVDA anything, which changes what is on screen and spoken.
   // PowerShell takes a while to start and compile, hence the longer limit.
   if (process.env.CI && process.platform === 'win32')
     await step(
@@ -107,50 +97,8 @@ export async function diagnoseSpeechFailure(
     }),
   );
 
-  if (reader.name === nvda.name) {
-    await step('phrasesBeforeDiagnosis', async () => {
-      return (await reader.spokenPhraseLog()).length;
-    });
-    // NVDA answers these itself. About 1.3 s or more is normal for each.
-    const ask = async (command: () => Promise<unknown>) => {
-      const before = (await reader.spokenPhraseLog()).length;
-      await command();
-      return (await reader.spokenPhraseLog()).slice(before);
-    };
-    await step('reportTitle', () =>
-      ask(() =>
-        nvda.perform(NVDAKeyCodeCommands.reportTitle, { capture: true }),
-      ),
-    );
-    await step('reportCurrentFocus', () =>
-      ask(() =>
-        nvda.perform(NVDAKeyCodeCommands.reportCurrentFocus, { capture: true }),
-      ),
-    );
-    // Do keys sent through NVDA still reach the page? They do not after the
-    // client's socket has failed, which it does not report.
-    await step('shiftReachesPage', async () => {
-      await page.evaluate(() => {
-        document.body.dataset.shiftSeen = 'false';
-        addEventListener(
-          'keydown',
-          (event) => {
-            if (event.key === 'Shift') document.body.dataset.shiftSeen = 'true';
-          },
-          true,
-        );
-      });
-      await reader.press('Shift', { capture: true });
-      return page.evaluate(() => document.body.dataset.shiftSeen === 'true');
-    });
-  }
-
-  if (process.env.CI && reader.name === nvda.name)
-    report.nvdaLog = existsSync(nvdaLogPath) ? 'attached' : 'not found';
   await test.info().attach('speech-diagnosis', {
     body: JSON.stringify(report, null, 2),
     contentType: 'application/json',
   });
-  // Last, so that it includes how NVDA handled the questions above.
-  await attachNvdaLog(reader);
 }

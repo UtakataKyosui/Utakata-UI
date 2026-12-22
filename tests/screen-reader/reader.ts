@@ -15,16 +15,26 @@ import {
   type Page,
 } from '@playwright/test';
 import { attachNvdaLog, diagnoseSpeechFailure } from './diagnosis.js';
-import { diagnoseOnFailure, waitForSpeech } from './speech.js';
+import {
+  diagnoseOnFailure,
+  judgements,
+  type SpeechMark,
+  waitForSpeech,
+} from './speech.js';
 
-export { listen, speechText, waitForSpeech } from './speech.js';
+export {
+  markSpeech,
+  speechDuring,
+  speechText,
+  waitForSpeech,
+} from './speech.js';
 
-// NVDA ships with logging off. CI keeps the input and speech log for failures.
-// Not on developer machines: the log records what is typed there.
+// NVDA ships with logging off, and speech is judged from its IO log. The log
+// also records typed keys, so outside CI it takes NVDA_IO_LOG=1.
 export const test = screenReaderTest.extend({
   screenReaderStartOptions: async ({ screenReaderStartOptions }, use) => {
     await use(
-      process.env.CI && nvda.default()
+      (process.env.CI || process.env.NVDA_IO_LOG === '1') && nvda.default()
         ? {
             ...screenReaderStartOptions,
             settings: { general: { loggingLevel: 'IO' } },
@@ -39,11 +49,11 @@ export const test = screenReaderTest.extend({
 export async function expectSpeech(
   page: Page,
   reader: ScreenReaderPlaywright,
-  since: number,
+  since: SpeechMark,
   expected: string,
 ) {
   return await diagnoseOnFailure(waitForSpeech(reader, since, expected), () =>
-    diagnoseSpeechFailure(page, reader),
+    diagnoseSpeechFailure(page),
   );
 }
 
@@ -151,6 +161,9 @@ export async function recordAndStop({
       browser: browser.version(),
       project: test.info().project.name,
       phrases: await screenReader.spokenPhraseLog(),
+      // What speech judgements used. On NVDA it comes from nvda.log, so it
+      // can hold speech that phrases above missed.
+      judged: judgements.splice(0),
       limit: 'Captured screen reader output; no user comprehension assessment.',
     }),
     contentType: 'application/json',
