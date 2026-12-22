@@ -43,6 +43,12 @@
   gap: 0.5rem;
 }
 
+/* Adjacent rows' actions must not touch: the ring is drawn in the primary
+   color and disappears against the next row's primary button. */
+[data-candidate-row] + [data-candidate-row] {
+  margin-block-start: 0.5rem;
+}
+
 @container v2-reference (min-width: 24rem) {
   [data-candidate-row] {
     grid-template-columns: minmax(0, 1fr) auto;

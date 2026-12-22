@@ -322,6 +322,17 @@ test('CLI work has its own gate; shared browser and release policy invalidate al
   }
 });
 
+test('v2 candidate fixtures also rerun the packed package verification', () => {
+  for (const file of [
+    'tests/browser/v2-candidate-controls.tsx',
+    'tests/browser/v2-candidate.css',
+    'tests/browser/v2-reference-fixture.tsx',
+    'scripts/verify-v2-candidate.mjs',
+  ])
+    assert.equal(selectScope([file]).react, true, file);
+  assert.equal(selectScope(['tests/browser/layout-fixture.tsx']).react, false);
+});
+
 test('new browser JSX fixtures retain static markup validation', () => {
   const scope = selectScope(['tests/browser/layout-fixture.tsx']);
   assert.equal(scope.markup, true);

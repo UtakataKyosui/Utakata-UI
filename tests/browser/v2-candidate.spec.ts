@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { ComponentProps } from 'react';
 import type { candidateControls } from './v2-candidate-controls.js';
+import { horizontalOverflow } from './v2-overflow.js';
 
 test('the CSS candidate uses the available width and preserves control targets', async ({
   page,
@@ -87,9 +88,7 @@ test('long names wrap in a right-to-left result row', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: `${longName} を編集` }),
   ).toBeFocused();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    320,
-  );
+  expect(await horizontalOverflow(page)).toEqual([]);
 });
 
 type ButtonProps = ComponentProps<typeof candidateControls.Button>;
