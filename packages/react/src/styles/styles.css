@@ -307,6 +307,17 @@
     text-decoration-thickness: 2px;
   }
 
+  /* WebKit keeps a stretched grid item's old height when the width shrinks if the
+     item has `min-height`, so wrapped text spills out. A min-content row minimum
+     makes it re-measure; rows still stretch. It is limited to these controls
+     because it also stops rows with a scroll pane from shrinking. */
+  :is(.ui-alert, .ui-card__header, .ui-empty, .ui-field):has(
+    > :is(.ui-button, .ui-select__trigger, .ui-toggle)
+  ),
+  .ui-radio-group {
+    grid-auto-rows: minmax(min-content, auto);
+  }
+
   .ui-field {
     display: grid;
     gap: 0.375rem;

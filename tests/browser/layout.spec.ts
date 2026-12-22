@@ -315,3 +315,65 @@ test('reflow detector rejects clipped long content', async ({ page }) => {
   });
   await expect(verifyReflow(page)).rejects.toThrow(/clipping|outside viewport/);
 });
+
+// WebKit keeps the old height of a grid-stretched box that has `min-height` when
+// the width shrinks, so the wrapped label spills out. Comparing with a new render
+// at the same width does not depend on fonts.
+async function controlHeights(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  return page
+    .locator('.stretch-resize [data-probe]')
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((node) => [
+          node.getAttribute('data-probe'),
+          Math.round(node.getBoundingClientRect().height),
+        ]),
+      ),
+    );
+}
+
+async function verifyResizedHeights(page: Page) {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const resized = await controlHeights(page);
+  await page.reload();
+  await expect(page.locator('.stretch-resize')).toBeVisible();
+  const rendered = await controlHeights(page);
+  expect(Object.keys(rendered)).toHaveLength(5);
+  expect(resized, 'height after resize').toEqual(rendered);
+  return { resized, rendered };
+}
+
+test('[theme.reflow] controls in library grids grow when the width shrinks', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.goto('/?stretch-resize');
+  await expect(page.locator('.stretch-resize')).toBeVisible();
+  const wide = await controlHeights(page);
+  const measurements = await verifyResizedHeights(page);
+  // Guards against a fixture whose labels no longer wrap after the resize.
+  for (const [name, height] of Object.entries(measurements.rendered))
+    expect(height, `${name} wraps`).toBeGreaterThan(wide[name] ?? height);
+  await test.info().attach('resize-height-evidence', {
+    body: JSON.stringify({ wide, ...measurements }),
+    contentType: 'application/json',
+  });
+});
+
+test('resized height detector rejects a height kept from the wider layout', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.goto('/?stretch-resize');
+  await page
+    .locator('[data-probe="RadioGroup.Item"]')
+    .evaluate((node: HTMLElement) => {
+      node.style.height = `${node.getBoundingClientRect().height}px`;
+    });
+  // The reload inside the detector drops the injected height, as a new render
+  // does for the stale WebKit height.
+  await expect(verifyResizedHeights(page)).rejects.toThrow(
+    /height after resize/,
+  );
+});
