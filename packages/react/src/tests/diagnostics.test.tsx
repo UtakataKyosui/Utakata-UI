@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button, type ButtonProps } from '../components/Button.js';
 import { Dialog } from '../components/Dialog.js';
 import { Field } from '../components/Field.js';
+import { IconButton } from '../components/IconButton.js';
 import { settle } from './quality-helpers.js';
 
 afterEach(() => {
@@ -41,6 +42,16 @@ void [
   squareUnnamed,
   extraSmall,
 ];
+
+// Stands for a third-party control that names its own input.
+function ExternalDateInput({ label }: { label: string }) {
+  return (
+    <label className="external-date">
+      {label}
+      <input type="date" style={{ inlineSize: '12rem' }} />
+    </label>
+  );
+}
 
 describe('development accessibility diagnostics', () => {
   it('warns for missing names on each public control without crashing', async () => {
@@ -100,6 +111,48 @@ describe('development accessibility diagnostics', () => {
     expect(document.querySelector('[aria-label="Close"]')).not.toHaveAttribute(
       'iconOnly',
     );
+  });
+
+  it('reports only the broken control among allowed local extensions', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <StrictMode>
+        <button type="button" style={{ minHeight: 10, width: 10 }}>
+          Native
+        </button>
+        <a href="/help" style={{ fontSize: 8 }}>
+          Help
+        </a>
+        <ExternalDateInput label="Renewal date" />
+        <Button
+          className="workspace-settings__save"
+          style={{ marginBlockStart: '1rem' }}
+          w="10rem"
+        >
+          Save settings
+        </Button>
+        <Field.Root>
+          <Field.Label>Verification code</Field.Label>
+          <Field.Control
+            className="code-field"
+            size={8}
+            style={{ letterSpacing: '0.2em' }}
+          />
+        </Field.Root>
+        <IconButton className="toolbar-action" icon="+" label="Add" />
+        {/* Known-invalid control: the only element that may warn. */}
+        <IconButton className="toolbar-action" icon="+" label="   " />
+      </StrictMode>,
+    );
+    await settle();
+    await waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(warn.mock.calls).toEqual([
+      [
+        expect.stringMatching(
+          /^\[Utakata-UI a11y\] IconButton: No accessible name source/,
+        ),
+      ],
+    ]);
   });
 
   it('detects empty names and ignores decorative children', async () => {

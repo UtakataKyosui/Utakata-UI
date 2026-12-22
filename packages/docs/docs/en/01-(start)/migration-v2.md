@@ -67,7 +67,11 @@ Add this to your CSS. `Button`, `IconButton`, `Field.Control` at `md` and the co
 
 ## Extend locally [#extend]
 
-Start screen-specific changes from your own class. Do not depend on internal library selectors.
+Try these in order for a screen-specific change, and stop at the first one that is enough.
+
+1. Component Props: `size`, `controlSize`, `width`, `variant`, and `g` on `Stack` / `Flex` for spacing.
+2. Public tokens: for a change shared by several screens, override `--ui-*` variables on `:root` or a theme boundary.
+3. Local CSS: for one screen, add your own class with `className` and style it. Do not depend on internal library selectors or on the order of the generated CSS.
 
 ```tsx
 <Field.Root>
@@ -90,6 +94,26 @@ Start screen-specific changes from your own class. Do not depend on internal lib
   block-size: 3.5rem;
 }
 ```
+
+### Using `style` [#style]
+
+Use `style` for values that belong to one element, such as values computed at run time. Pass an object as the default. Components whose types also accept a function of their state let you use one.
+
+```tsx
+<Button style={{ marginBlockStart: offset }}>Save</Button>;
+```
+
+An inline `style` wins over normal declarations from themes and local CSS, so later CSS cannot override the same property. Keep values that a theme should control out of `style`. Do not make `!important` your standard way to extend.
+
+Native HTML and third-party components can share the screen. Their names, keyboard behavior and focus are their own responsibility.
+
+### What is not detected automatically [#limits]
+
+- Types check combinations of public Props, such as an unnamed icon action or `width` with a Lism width. They do not check the contents of `className`, `style` or CSS, or values passed through `any`.
+- Development warnings report problems such as a missing name or reference on library components. They do not run in production builds. They do not check rendered size, spacing between targets, contrast or how focus looks. Native HTML and third-party components are not diagnosed.
+- Utakata UI does not distribute lint rules for sizing or `style` usage. Even with lint in your app, static checks cannot guarantee the rendered size or focus indicator.
+
+Check a locally adjusted screen in the browser with [What to check again](#recheck). Local adjustments do not waive accessibility requirements.
 
 ## Misuse [#misuse]
 
