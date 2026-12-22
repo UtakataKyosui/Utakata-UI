@@ -67,6 +67,21 @@ export function Cover() {
 - Out of scope: it is a static layout. It does not load, lazy-load, crop to a focal point, show a fallback or provide controls. Put only media inside a frame; text is clipped, so use `Card` or normal flow for text.
 - Your responsibilities: alternative text (`alt=""` only for decoration), `title` on `iframe`, captions, transcripts and visible controls for video, and not cropping essential information (`object-fit: cover` crops). Verify other ratios, custom CSS that overrides `aspect-ratio` or `overflow`, and zoom in your application. Types do not validate ratio strings: Lism's `ar` accepts any value and CSS ignores an invalid one. Dynamic strings and custom CSS are therefore not checked by typechecking.
 
+## Controls in a grid [#grid]
+
+In WebKit (Safari), a `Button`, `LinkButton` or similar control placed directly in a CSS grid may keep its old height when it becomes narrower after rendering. If a long label then wraps, the text spills out of the control. WebKit does not re-measure an element with `min-height` that is stretched to its row.
+
+If a label can wrap, give the grid rows a minimum height:
+
+```css
+.actions {
+  display: grid;
+  grid-auto-rows: minmax(min-content, auto);
+}
+```
+
+If the same grid contains a scrolling area (`min-height: 0`), its row can no longer become smaller than its content. Use `align-items: start` instead; controls then no longer stretch to the row height. Flexbox layouts are not affected.
+
 ## Copying source [#cli]
 
 `@utakata-ui/cli init` automatically installs Base UI and Lism CSS. It selects the package manager from `packageManager`, then the lockfile, falling back to npm. Select one explicitly with `--package-manager pnpm`. Use `--no-install` to print the command without running it, or `--dry-run` to leave both files and dependencies unchanged. Add the copied CSS import yourself. See [CLI instructions](/en/registry).
