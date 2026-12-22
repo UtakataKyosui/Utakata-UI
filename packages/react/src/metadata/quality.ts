@@ -439,6 +439,20 @@ export const qualityRules = {
       criteria: ['1.4.3'],
     },
     {
+      id: 'theme.unstyled-control-contrast',
+      requirement:
+        'Buttons without their own variant keep 4.5:1 rendered text contrast in light and dark color schemes, and application styles still choose their fill.',
+      verification: 'browser',
+      severity: 'error',
+      remediation:
+        'Give a button part a ui-* class or the data-ui-control marker so the dark color scheme tint applies, and keep that rule at zero specificity.',
+      applicability:
+        'Dialog, AlertDialog, Sheet, Drawer and Popover Trigger/Close, Tooltip.Trigger and DropdownMenu.Trigger without render, and native buttons inside their popups and Card, with the library stylesheet alone, token page colors and the dark mode guide themes.',
+      residual:
+        'Native buttons directly on an application page, native inputs and selects, custom page colors and browsers without light-dark() need their own styles or checks.',
+      criteria: ['1.4.3'],
+    },
+    {
       id: 'theme.focus-visibility',
       requirement:
         'Keyboard focus retains its ring in the light and dark themes.',

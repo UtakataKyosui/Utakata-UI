@@ -359,3 +359,13 @@ section[aria-label="Scroll Area states"] {
   justify-items: start;
   padding: 24px;
 }
+
+/* unstyled-control fixture: an application's own colors must keep winning */
+.consumer-fill {
+  background-color: #004400;
+  color: #fff;
+}
+
+.consumer-variable {
+  --controls-bgc: #220044;
+}
