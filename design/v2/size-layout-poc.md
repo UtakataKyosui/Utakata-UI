@@ -11,7 +11,7 @@
 
 [候補のコード](../../tests/browser/v2-candidate-controls.tsx) · [候補の CSS](../../tests/browser/v2-candidate.css) · [両版のブラウザー操作](../../tests/browser/v2-reference.spec.ts) · [候補版の寸法検証](../../tests/browser/v2-candidate.spec.ts) · [実ズーム](../../tests/browser/v2-zoom.spec.ts) · [フォーカス表示と対象寸法](../../tests/browser/v2-focus.spec.ts) · [配布物の検証](../../scripts/verify-v2-candidate.mjs)
 
-現行と候補で処理・DOM の意味・利用者向け文言を共有する。同じレイアウト要件で寸法の API と CSS だけを比較できる。サイズを決める処理は CSS を使い、React は選択されたサイズ・幅を属性へ変換する。ライブラリからは候補 Props を公開していない。
+現行と候補で処理・DOM の意味・利用者向け文言を共有する。同じレイアウト要件で寸法の API と CSS だけを比較できる。サイズを決める処理は CSS を使い、React は選択されたサイズ・幅を属性へ変換する。この試作の時点では、ライブラリから候補 Props を公開していない。
 
 ## 測定結果
 
@@ -48,7 +48,7 @@
 
 寸法 API の種類、画面固有の CSS 宣言のどちらにも改善はない。作業時間は未計測で、改善の根拠に使えない。候補で確認できた差は、コンテナー幅に応じた行の配置と、400% の Dialog で横スクロールが生じないことであり、#202 の閾値の指標ではない。
 
-今回の結果では、配置幅と標準寸法を CSS に委ねる経路が試作で動作した。#202 の採用閾値は満たしておらず、API 採用は保留。
+今回の結果では、配置幅と標準寸法を CSS に委ねる経路が試作で動作した。#202 の採用閾値は満たしていない。閾値の例外として採用する判断と再評価の条件は [ADR](adoption-adr.md) に記録した。
 
 ```sh
 pnpm exec playwright test 'v2-(reference|candidate|zoom|focus).spec.ts' --reporter=list
