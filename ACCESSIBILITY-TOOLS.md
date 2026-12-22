@@ -26,6 +26,8 @@ fallow には HTML から起動する `tests/browser/main.tsx` をエントリ�
 
 ## 検査範囲と残る確認
 
+ページの横はみ出しは `tests/browser/overflow.ts` の `horizontalOverflow` で要素と文字の矩形から測ります。Lism の reset が `html { overflow-x: clip }` を指定するため、`documentElement.scrollWidth` は使えません。対照例は `tests/browser/overflow.spec.ts` です。接しているボタンのフォーカス表示は `tests/browser/focus-adjacent.spec.ts` が、フォーカス前後の画素の比（3:1 以上の線が各辺に 2px 以上）で検査します。
+
 ブラウザー証拠 JSON（形式版 2）は、必須の rule ID と Playwright プロジェクトの組み合わせを保存し、全組み合わせに成功した実行記録を要求する。実行記録を取り除いた場合や別テーマの記録で置き換えた場合は、残りがすべて成功でも検証に失敗する。標準テーマのフォーカスリングとエミュレートした強制配色のアウトラインには独立した rule ID と測定結果を持たせる。
 
 GitHub の [main ルールセット](https://github.com/UtakataKyosui/Utakata-UI/rules/26865507) は 2026-12-04 JST 時点で有効。マージには GitHub Actions の `accessibility` 集約チェックの成功と最新のベースが必要。VoiceOver・NVDA の自動発話検査が対象とする操作以外の発話、実 OS の配色、ブラウザーズーム、当事者によるタスク完遂は [実機証拠の記録](ACCESSIBILITY-MANUAL.md) で追跡する。

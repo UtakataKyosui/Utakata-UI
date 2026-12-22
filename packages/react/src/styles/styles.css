@@ -291,6 +291,9 @@
     color: var(--ui-color-text);
     font: inherit;
     min-height: 2.5rem;
+    /* Lets the Field grid track, or a flex row, shrink below the input's
+       intrinsic width. Width stays `auto`, so consumer widths still apply. */
+    min-inline-size: 0;
     padding: 0.5rem 0.75rem;
   }
 
@@ -3805,6 +3808,26 @@
     min-height: 2rem;
     min-width: 2rem;
     padding: 0.25rem 0.625rem;
+  }
+
+  /* Button focus indicator. The translucent ring alone is below 3:1 and merges
+     with a touching primary button, so a solid outline sits outside it, and a
+     surface band underneath separates both from the neighbor. The ring token
+     stays the topmost shadow. Forced colors drop the shadows and keep the
+     outline in a system color. */
+  /* biome-ignore lint/style/noDescendingSpecificity: this must follow the popup rules that remove outlines. */
+  .ui-button:focus-visible {
+    box-shadow:
+      var(--ui-focus-ring),
+      0 0 0 6px var(--ui-color-surface);
+    outline: 2px solid var(--ui-color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Paint over later siblings. Zero specificity keeps any positioning rule. */
+  :where(.ui-button:focus-visible) {
+    position: relative;
+    z-index: 1;
   }
 
   @media (forced-colors: active) {

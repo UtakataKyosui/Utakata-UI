@@ -12,12 +12,12 @@ import {
   useContext,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
+import { useIsoLayoutEffect } from './accessibility.js';
 import { Button, type ButtonProps } from './Button.js';
 import { withClassName } from './classNames.js';
 import { type WithLismProps, withLism } from './lism.js';
@@ -336,7 +336,7 @@ const GroupLabel = withLism(
     const generated = useId();
     const id = idProp ?? generated;
     const register = useContext(GroupContext);
-    useLayoutEffect(() => {
+    useIsoLayoutEffect(() => {
       register?.(id);
       return () => register?.(undefined);
     }, [register, id]);

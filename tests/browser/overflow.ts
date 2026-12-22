@@ -4,9 +4,14 @@ import type { Page } from '@playwright/test';
 // `documentElement.scrollWidth` never exceeds the viewport width even when
 // content is cut off. Measure element and text geometry instead. Content inside
 // a horizontal scroll container is reachable by scrolling and is checked by the
-// container's own scrollWidth where a test needs it.
-export function horizontalOverflow(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+// container's own scrollWidth where a test needs it. `root` limits the check to
+// those elements and their descendants; it must match something, so a stale
+// selector cannot pass. tests/browser/overflow.spec.ts holds the control.
+export function horizontalOverflow(
+  page: Page,
+  root = 'body',
+): Promise<string[]> {
+  return page.evaluate((selector) => {
     const width = document.documentElement.clientWidth;
     const scrolls = (element: Element) => {
       for (
@@ -18,8 +23,13 @@ export function horizontalOverflow(page: Page): Promise<string[]> {
           return true;
       return false;
     };
+    const roots = [...document.querySelectorAll(selector)];
+    if (!roots.length) throw new Error(`No element matches ${selector}`);
     const found: string[] = [];
-    for (const element of document.body.querySelectorAll('*')) {
+    for (const element of roots.flatMap((node) => [
+      node,
+      ...node.querySelectorAll('*'),
+    ])) {
       if (scrolls(element)) continue;
       const boxes = [element.getBoundingClientRect()];
       for (const node of element.childNodes) {
@@ -42,5 +52,5 @@ export function horizontalOverflow(page: Page): Promise<string[]> {
         );
     }
     return found;
-  });
+  }, root);
 }

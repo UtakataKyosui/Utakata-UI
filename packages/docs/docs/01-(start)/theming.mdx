@@ -53,6 +53,8 @@ Utakata UI の色は CSS カスタムプロパティで変更できます。コ�
 | `--ui-radius-control` | コントロールの角丸 |
 | `--ui-shadow-popup` | ポップアップの影 |
 
+Button 系（Button・IconButton・ActionButton・LinkButton）のキーボードフォーカスは、`--ui-focus-ring` の外側に `--ui-color-primary` の 2px の輪郭を描き、下に `--ui-color-surface` の帯を敷きます。隣のボタンと接していても見分けられるようにするためです。ボタンを surface 以外の背景に置くと、フォーカス中はこの帯が見えます。
+
 アプリのページ背景と本文色も必要に応じて指定します。
 
 ```css

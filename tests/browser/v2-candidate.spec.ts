@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { ComponentProps } from 'react';
+import { horizontalOverflow } from './overflow.js';
 import type { candidateControls } from './v2-candidate-controls.js';
-import { horizontalOverflow } from './v2-overflow.js';
 
 test('the CSS candidate uses the available width and preserves control targets', async ({
   page,
