@@ -103,6 +103,19 @@ describe('Menubar', () => {
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   });
 
+  it('still calls the onBlur passed to a trigger', () => {
+    const onBlur = vi.fn();
+    render(
+      <Menubar.Root aria-label="App">
+        <Menubar.Menu>
+          <Menubar.Trigger onBlur={onBlur}>File</Menubar.Trigger>
+        </Menubar.Menu>
+      </Menubar.Root>,
+    );
+    fireEvent.blur(screen.getByRole('menuitem', { name: 'File' }));
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
   it('warns when the root or a trigger has no name source', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
