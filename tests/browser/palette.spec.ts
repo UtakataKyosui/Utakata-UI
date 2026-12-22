@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { horizontalOverflow } from './overflow.js';
 
 for (const locale of ['ja', 'en']) {
   test(`palette command and clipboard work in ${locale}`, async ({
@@ -68,11 +69,7 @@ for (const locale of ['ja', 'en']) {
       .fill('https://example.com/docs/registry/v1');
     await expect(copy).toBeEnabled();
     await page.setViewportSize({ width: 320, height: 800 });
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    ).toBe(true);
+    expect(await horizontalOverflow(page)).toEqual([]);
   });
 }
 

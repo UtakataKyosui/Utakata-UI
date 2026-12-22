@@ -38,6 +38,14 @@ body {
 }
 ```
 
+Utakata UI のボタン（`Button` を `render` に指定しないトリガーや閉じるボタンを含む）と、Utakata UI のコンポーネント内に置いた `<button>` は、暗い配色では文字色を薄く重ねた背景になります。それ以外の場所に置いた `<button>` と、`<input>`・`<select>`・`<textarea>` 要素には、Lism CSS の明るい固定の背景色が使われ、明るい文字色と重なると読めません。`Button` や `Input` などのコンポーネントを使うか、上の `:root` に背景色を追加してください。
+
+```css
+:root {
+  --controls-bgc: light-dark(#f2f2f3, #2b3445);
+}
+```
+
 ## 初回表示に設定を反映する [#initial-theme]
 
 `index.html` の `<head>` に次のスクリプトを置きます。React の起動前に保存済みの設定を読み込みます。システム設定を選んでいるときは属性を外し、端末の設定変更にも追従させます。

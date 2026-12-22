@@ -234,7 +234,8 @@ test('screen reader fixtures and engine configs select browser checks without un
     assert.equal(scope.browser, true, file);
     assert.equal(scope.types, true, file);
     assert.equal(scope.build, false, file);
-    assert.equal(scope.tests, false, file);
+    // The reader helpers also have Vitest coverage.
+    assert.equal(scope.tests, file.startsWith('tests/screen-reader/'), file);
   }
 });
 

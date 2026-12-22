@@ -10,7 +10,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
-import { horizontalOverflow } from './v2-overflow.js';
+import { horizontalOverflow } from './overflow.js';
 
 // Real browser zoom, the same page zoom as the browser menu. An extension is
 // the only scriptable route to it, so this spec needs the full Chromium build
@@ -186,16 +186,7 @@ for (const factor of [2, 4]) {
       const input = dialog.getByRole('textbox', { name: 'メンバー名' });
       await expectUncovered(input);
       await expectNoPageOverflow(page);
-      // The shipped Field.Control keeps the browser's intrinsic input width,
-      // which depends on the installed font, so whether it is wider than the
-      // Dialog at 320 CSS px differs between environments. Record it for the
-      // current version; the candidate must always fit.
-      const spill = await dialogSpill(dialog);
-      await test.info().attach('dialog-spill', {
-        body: JSON.stringify({ version, factor, spill }),
-        contentType: 'application/json',
-      });
-      if (version === 'candidate') expect(spill).toEqual([]);
+      expect(await dialogSpill(dialog)).toEqual([]);
       await test.info().attach('zoom-dialog', {
         body: await page.screenshot(),
         contentType: 'image/png',

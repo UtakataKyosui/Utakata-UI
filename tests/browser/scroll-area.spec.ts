@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, test } from '@playwright/test';
 import { contrast } from './color-contrast.js';
+import { horizontalOverflow } from './overflow.js';
 
 const fixture = 'section[aria-label="Scroll Area states"]';
 
@@ -58,13 +59,9 @@ test('[scroll-area.native-scroll] native overflow, keyboard, touch and focus', a
   const root = page.locator(fixture);
   const region = root.getByRole('region', { name: 'Updates' });
   const initial = await verifyOverflow(region);
-  expect(
-    await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    ),
-  ).toBe(0);
+  expect(await horizontalOverflow(page), 'horizontal page overflow').toEqual(
+    [],
+  );
 
   const axe = await new AxeBuilder({ page }).include(fixture).analyze();
   await test.info().attach('scroll-area-axe', {

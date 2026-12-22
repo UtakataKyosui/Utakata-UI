@@ -5,6 +5,7 @@ import {
   evaluateQuality,
   formatQualityReport,
 } from '../../packages/react/src/metadata/quality.js';
+import { horizontalOverflow } from './overflow.js';
 
 const section = 'section[aria-label="Table states"]';
 let timeout = 5000;
@@ -29,10 +30,12 @@ async function verifyScrolling(page: Page) {
     scrollWidth: node.scrollWidth,
     clientWidth: node.clientWidth,
     overflowX: getComputedStyle(node).overflowX,
-    page: document.documentElement.scrollWidth,
-    viewport: document.documentElement.clientWidth,
     tableWidth: node.querySelector('table')?.getBoundingClientRect().width ?? 0,
   }));
+  expect(
+    await horizontalOverflow(page, section),
+    'overflow outside the scrolling container',
+  ).toEqual([]);
   expect(geometry.overflowX, 'container scrolls').toBe('auto');
   expect(geometry.scrollWidth, 'table is wider').toBeGreaterThan(
     geometry.clientWidth,

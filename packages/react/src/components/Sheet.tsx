@@ -6,7 +6,7 @@ import type { SheetSide } from '../metadata/components/Sheet.js';
 import { useAccessibilityRef } from './accessibility.js';
 import { withClassName } from './classNames.js';
 import { Dialog } from './Dialog.js';
-import { type WithLismProps, withLism } from './lism.js';
+import { uiControlProps, type WithLismProps, withLism } from './lism.js';
 
 /**
  * Props for {@link Sheet}.Popup: Base UI Dialog popup props, Lism props and `side`.
@@ -113,7 +113,7 @@ const Popup = withLism(
 export const Sheet = {
   Root,
   /** Button that opens the sheet; use `render` to render your own button. */
-  Trigger: withLism(BaseDialog.Trigger),
+  Trigger: withLism(BaseDialog.Trigger, [], uiControlProps),
   /** Renders the Backdrop and Popup into a portal at the end of the document. */
   Portal: BaseDialog.Portal,
   /** Dimmed overlay behind the Popup; a pointer press on it dismisses the sheet. */
@@ -124,5 +124,5 @@ export const Sheet = {
   /** Paragraph that describes the sheet; exposed as its accessible description. */
   Description: Dialog.Description,
   /** Button that closes the sheet; include a visible one in every Popup. */
-  Close: withLism(BaseDialog.Close),
+  Close: withLism(BaseDialog.Close, [], uiControlProps),
 };

@@ -43,8 +43,7 @@
   gap: 0.5rem;
 }
 
-/* Adjacent rows' actions must not touch: the ring is drawn in the primary
-   color and disappears against the next row's primary button. */
+/* Keeps the focus indicator of one row's action clear of the next row's. */
 [data-candidate-row] + [data-candidate-row] {
   margin-block-start: 0.5rem;
 }
