@@ -1,8 +1,10 @@
+import { nvda } from '@guidepup/guidepup';
 import type { ScreenReaderPlaywright } from '@guidepup/playwright';
 import { expect, type Page } from '@playwright/test';
 import { labels } from '../../packages/docs/recipes/effect/operations.js';
 import {
   enterWebContent,
+  listen,
   pressAndCapture,
   recordAndStop,
   speechText,
@@ -17,15 +19,22 @@ import {
 // evidence; DOM text checks only locate the controls and guard the scenario.
 
 // The adapters record speech only while a command captures it, so release
-// the response shortly after a capturing key press has started.
+// the response shortly after listening has started (NVDA), or shortly before a
+// capturing key press (VoiceOver).
 async function deliverSlowSaves(
   page: Page,
   screenReader: ScreenReaderPlaywright,
 ) {
-  const released = await page.evaluate(
-    () => window.deliverSlowSaves?.(300) ?? 0,
-  );
-  await pressAndCapture(screenReader, 'Shift');
+  let released = 0;
+  const release = async () => {
+    released = await page.evaluate(() => window.deliverSlowSaves?.(300) ?? 0);
+  };
+  if (screenReader.name === nvda.name) {
+    await listen(screenReader, 3_000, release);
+  } else {
+    await release();
+    await pressAndCapture(screenReader, 'Shift');
+  }
   return released;
 }
 
@@ -62,20 +71,20 @@ for (const locale of ['en', 'ja'] as const) {
       await name.fill('slow');
       let since = await spokenCount(screenReader);
       await pressAndCapture(screenReader, 'Enter');
-      await expect(status).toHaveText(copy.save.pending);
       await waitForSpeech(screenReader, since, copy.save.pending);
+      await expect(status).toHaveText(copy.save.pending);
 
       since = await spokenCount(screenReader);
       expect(await deliverSlowSaves(page, screenReader)).toBe(1);
-      await expect(status).toHaveText(copy.save.success);
       await waitForSpeech(screenReader, since, copy.save.success);
+      await expect(status).toHaveText(copy.save.success);
       await expect(name).toBeFocused();
 
       await name.fill('offline');
       since = await spokenCount(screenReader);
       await pressAndCapture(screenReader, 'Enter');
-      await expect(status).toHaveText(copy.failed);
       await waitForSpeech(screenReader, since, copy.failed);
+      await expect(status).toHaveText(copy.failed);
       await expect(name).toHaveValue('offline');
     });
 
@@ -90,8 +99,8 @@ for (const locale of ['en', 'ja'] as const) {
       await name.fill('admin');
       let since = await spokenCount(screenReader);
       await pressAndCapture(screenReader, 'Enter');
-      await expect(status).toHaveText(copy.errors.ReservedName);
       await waitForSpeech(screenReader, since, copy.errors.ReservedName);
+      await expect(status).toHaveText(copy.errors.ReservedName);
       await expect(name).toHaveValue('admin');
       await expect(name).toHaveAttribute('aria-invalid', 'true');
 
@@ -126,23 +135,23 @@ for (const locale of ['en', 'ja'] as const) {
       await tabToControl(screenReader, cancel);
       let since = await spokenCount(screenReader);
       await pressAndCapture(screenReader, 'Enter');
-      await expect(status).toHaveText(copy.save.cancelled);
       await waitForSpeech(screenReader, since, copy.save.cancelled);
+      await expect(status).toHaveText(copy.save.cancelled);
 
       // Resubmit right after cancelling, then let the cancelled save finish.
       await tabToControl(screenReader, name, 'Shift+Tab');
       await name.fill('admin');
       since = await spokenCount(screenReader);
       await pressAndCapture(screenReader, 'Enter');
-      await expect(status).toHaveText(copy.errors.ReservedName);
       await waitForSpeech(screenReader, since, copy.errors.ReservedName);
+      await expect(status).toHaveText(copy.errors.ReservedName);
 
       since = await spokenCount(screenReader);
       expect(await deliverSlowSaves(page, screenReader)).toBe(1);
       // The released transport response belongs to the cancelled save. Give
       // the reader time to speak anything it would cause, then check nothing
       // older replaced the newer error on screen or in speech.
-      await page.waitForTimeout(3_000);
+      await listen(screenReader, 3_000);
       await expect(status).toHaveText(copy.errors.ReservedName);
       const after = (await screenReader.spokenPhraseLog())
         .slice(since)
@@ -179,9 +188,9 @@ test.describe('detector', () => {
     await name.fill('offline');
     const since = (await screenReader.spokenPhraseLog()).length;
     await pressAndCapture(screenReader, 'Enter');
-    await expect(page.getByText(labels.en.failed)).toBeVisible();
     await expect(
       waitForSpeech(screenReader, since, labels.en.failed, 6_000),
     ).rejects.toThrow('did not speak');
+    await expect(page.getByText(labels.en.failed)).toBeVisible();
   });
 });

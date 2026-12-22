@@ -15,6 +15,7 @@ import {
   type Page,
 } from '@playwright/test';
 
+export { listen, speechText, waitForSpeech } from './speech.js';
 export { test };
 
 // Where the page and the reader are when keyboard navigation goes wrong.
@@ -67,40 +68,6 @@ export async function tabToControl(
   }
   throw new Error(
     `Reader keyboard did not reach the target control within 32 ${key} presses: ${await readerState(target.page(), reader)}`,
-  );
-}
-
-// Readers speak punctuation their own way: NVDA turns "…" into "...." and
-// "。" into "ideographic period". Compare the words, not the punctuation.
-export function speechText(text: string) {
-  return text
-    .replace(/\bideographic (?:period|comma|full stop)\b/gi, '')
-    .replace(/[\s\p{P}]/gu, '');
-}
-
-// Live region updates are spoken after the key press that caused them, or
-// with no key press at all. The adapters only record speech while a command
-// captures it (VoiceOver's last-phrase query runs inside the capture), so
-// sample with a lone Shift press: it moves no focus and types nothing. Wait
-// for the reader's own output instead of reading the DOM, which would only
-// prove the ARIA tree.
-export async function waitForSpeech(
-  reader: ScreenReaderPlaywright,
-  since: number,
-  expected: string,
-  timeout = 15_000,
-) {
-  const deadline = Date.now() + timeout;
-  let spoken = '';
-  for (;;) {
-    spoken = (await reader.spokenPhraseLog()).slice(since).join(' | ');
-    if (speechText(spoken).includes(speechText(expected))) return spoken;
-    if (Date.now() >= deadline) break;
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    await reader.press('Shift', { capture: true });
-  }
-  throw new Error(
-    `The reader did not speak ${JSON.stringify(expected)} within ${timeout} ms. Spoken: ${JSON.stringify(spoken)}`,
   );
 }
 
