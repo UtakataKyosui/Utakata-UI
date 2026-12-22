@@ -42,6 +42,8 @@ const rules = [
     ['browser', 'types', 'fallow'],
   ],
   [/^tests\/browser\/.*\.(tsx|html)$/, ['markup']],
+  // Vitest covers the speech helpers (speech.unit.ts).
+  [/^tests\/screen-reader\//, ['tests']],
   [
     /^scripts\/verify-(?:react-package|v2-candidate)\.mjs$/,
     ['react', 'fallow'],

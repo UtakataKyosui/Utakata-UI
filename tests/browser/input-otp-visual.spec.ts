@@ -4,6 +4,7 @@ import {
   evaluateQuality,
   formatQualityReport,
 } from '../../packages/react/src/metadata/quality.js';
+import { horizontalOverflow } from './overflow.js';
 import { measureOverflow, measureRenderedColors } from './rendered-colors.js';
 
 /**
@@ -153,12 +154,10 @@ async function verifyReflow(page: Page) {
     expect(slot.right).toBeLessThanOrEqual(320);
     expect(slot.width).toBeGreaterThanOrEqual(24);
   }
-  const page2 = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
-  );
-  expect(page2).toBeLessThanOrEqual(0);
+  expect(
+    await horizontalOverflow(page, 'section[aria-label="Input OTP"]'),
+    'horizontal page overflow',
+  ).toEqual([]);
 }
 
 const verifiers = {

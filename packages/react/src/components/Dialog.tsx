@@ -7,7 +7,7 @@ import {
   forwardRef,
 } from 'react';
 import { useAccessibilityRef } from './accessibility.js';
-import { type WithLismProps, withLism } from './lism.js';
+import { uiControlProps, type WithLismProps, withLism } from './lism.js';
 
 type DialogPartProps<T extends ElementType> = WithLismProps<
   ComponentPropsWithoutRef<T> & {
@@ -106,12 +106,12 @@ const Description = withLism(
  */
 export const Dialog = {
   Root: BaseDialog.Root,
-  Trigger: withLism(BaseDialog.Trigger),
+  Trigger: withLism(BaseDialog.Trigger, [], uiControlProps),
   Portal: BaseDialog.Portal,
   Backdrop,
   /** Dialog panel. Provide an accessible name through Dialog.Title or an explicit name source. */
   Popup,
   Title,
   Description,
-  Close: withLism(BaseDialog.Close),
+  Close: withLism(BaseDialog.Close, [], uiControlProps),
 };

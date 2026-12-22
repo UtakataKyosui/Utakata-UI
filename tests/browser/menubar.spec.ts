@@ -313,6 +313,66 @@ test('[menubar.forced-highlight] highlighted items, open trigger and focused tri
   );
 });
 
+// Base UI 1.9 checks on a timer, after the trigger blurs, whether focus left the
+// menu, and does not count submenus as inside it. Holding that timer until a
+// submenu item has focus reproduces what a busy main thread does.
+test('Menubar stays open when the trigger blur check runs late', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const { trigger, menu, item } = bar(page, ltr);
+  await focusFile(page, ltr);
+  await trigger('File').evaluate((node) => {
+    const held = new Map<number, () => void>();
+    const setTimer = window.setTimeout.bind(window);
+    const clearTimer = window.clearTimeout.bind(window);
+    let holding = false;
+    // React handles focusout between these two listeners.
+    window.addEventListener(
+      'focusout',
+      (event) => {
+        holding = event.target === node;
+      },
+      true,
+    );
+    window.addEventListener('focusout', () => {
+      holding = false;
+    });
+    window.setTimeout = ((callback: () => void, delay?: number) => {
+      if (!holding || delay) return setTimer(callback, delay);
+      const id = setTimer(() => {}, 0);
+      held.set(id, callback);
+      return id;
+    }) as typeof window.setTimeout;
+    window.clearTimeout = ((id?: number) => {
+      held.delete(id as number);
+      clearTimer(id);
+    }) as typeof window.clearTimeout;
+    (window as unknown as { releaseHeld: () => void }).releaseHeld = () => {
+      for (const callback of held.values()) callback();
+      held.clear();
+    };
+  });
+  await page.keyboard.press('ArrowDown');
+  await expect(item('New')).toBeFocused({ timeout });
+  await page.keyboard.press('End');
+  await expect(item('Export')).toBeFocused({ timeout });
+  await page.keyboard.press('ArrowRight');
+  await expect(item('Email')).toBeFocused({ timeout });
+  await page.evaluate(async () => {
+    (window as unknown as { releaseHeld: () => void }).releaseHeld();
+    // Let a resulting close render before asserting.
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  });
+  await expect(trigger('File')).toHaveAttribute('aria-expanded', 'true', {
+    timeout,
+  });
+  await expect(menu('Export')).toBeVisible({ timeout });
+  await expect(item('Email')).toBeFocused({ timeout });
+});
+
 test('Menubar detector rejects swallowed arrow navigation', async ({
   page,
 }) => {

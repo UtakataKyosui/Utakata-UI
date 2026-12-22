@@ -4,11 +4,11 @@ import {
   forwardRef,
   type ReactElement,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 import { AlertDialog } from './AlertDialog.js';
+import { useIsoLayoutEffect } from './accessibility.js';
 import { Button } from './Button.js';
 import { withClassName } from './classNames.js';
 
@@ -165,7 +165,7 @@ function useConfirmation(
   const [error, setError] = useState('');
   const mounted = useRef(true);
   const latest = useRef({ close, errorMessage });
-  useLayoutEffect(() => {
+  useIsoLayoutEffect(() => {
     latest.current = { close, errorMessage };
   });
 
