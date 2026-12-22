@@ -11,7 +11,7 @@ import {
 import type { DrawerSide } from '../metadata/components/Drawer.js';
 import { useAccessibilityRef } from './accessibility.js';
 import { withClassName } from './classNames.js';
-import { type WithLismProps, withLism } from './lism.js';
+import { uiControlProps, type WithLismProps, withLism } from './lism.js';
 
 type DrawerPartProps<T extends ElementType> = WithLismProps<
   Omit<ComponentPropsWithoutRef<T>, 'className'> & {
@@ -222,7 +222,7 @@ const Description = withLism(
 export const Drawer = {
   Root,
   /** Button that opens the drawer; use `render` to render your own button. */
-  Trigger: withLism(BaseDrawer.Trigger),
+  Trigger: withLism(BaseDrawer.Trigger, [], uiControlProps),
   /** Renders the Backdrop and Popup into a portal at the end of the document. */
   Portal: BaseDrawer.Portal,
   Backdrop,
@@ -230,5 +230,5 @@ export const Drawer = {
   Title,
   Description,
   /** Button that closes the drawer; include a visible one in every Popup. */
-  Close: withLism(BaseDrawer.Close),
+  Close: withLism(BaseDrawer.Close, [], uiControlProps),
 };

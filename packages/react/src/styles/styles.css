@@ -61,6 +61,28 @@
 }
 
 @layer utakata.components {
+  /*
+   * Lism fills every button with a fixed light color but lets it inherit the
+   * text color, which turns light on a dark surface or page. In a dark color
+   * scheme, tint Utakata-UI buttons and buttons inside Utakata-UI elements with
+   * their own text color instead. `:where()` keeps specificity at zero, so
+   * component variants and application styles win; --controls-bgc still applies.
+   */
+  @supports (color: light-dark(#000, #fff)) {
+    :where(button):where(
+        [data-ui-control],
+        [class^="ui-"],
+        [class*=" ui-"],
+        [class^="ui-"] *,
+        [class*=" ui-"] *
+      ) {
+      background-color: light-dark(
+        var(--controls-bgc, var(--base-2)),
+        var(--controls-bgc, color-mix(in srgb, currentcolor 6%, transparent))
+      );
+    }
+  }
+
   .ui-button {
     align-items: center;
     border: 1px solid transparent;

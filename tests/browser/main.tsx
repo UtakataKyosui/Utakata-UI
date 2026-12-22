@@ -78,6 +78,7 @@ import { LismFixture } from './lism-fixture.js';
 import { PaletteFixture } from './palette-fixture.js';
 import { ScrollAreaFixture } from './scroll-area-fixture.js';
 import { StretchResizeFixture } from './stretch-resize-fixture.js';
+import { UnstyledControlFixture } from './unstyled-control-fixture.js';
 import { V2ReferenceFixture } from './v2-reference-fixture.js';
 
 function cancelResetRef(form: HTMLFormElement | null) {
@@ -2493,6 +2494,8 @@ createRoot(root).render(
     <FocusContrastFixture
       name={new URLSearchParams(location.search).get('focus-contrast') ?? ''}
     />
+  ) : new URLSearchParams(location.search).has('unstyled-control') ? (
+    <UnstyledControlFixture />
   ) : new URLSearchParams(location.search).has('focus-adjacent') ? (
     <FocusAdjacentFixture />
   ) : new URLSearchParams(location.search).has('stretch-resize') ? (
