@@ -931,6 +931,9 @@ const clearRefProps: ComboClearProps = { 'aria-labelledby': 'clear-name' };
 export const wrappedComboTrigger = <ComboTriggerWrapper {...triggerTextProps} />;
 export const wrappedComboClear = <ComboClearWrapper {...clearRefProps} />;
 export const comboTriggerIcon = <ComboTriggerWrapper aria-label="Options"><svg aria-hidden="true" /></ComboTriggerWrapper>;
+export const comboMixedText = (name: string, count: number) => <><Combobox.Trigger>Show {name}</Combobox.Trigger><Combobox.Clear>Clear {count} of {name}</Combobox.Clear></>;
+// @ts-expect-error Text mixed with an element needs an explicit name.
+export const comboMixedIcon = <Combobox.Trigger>Show <svg aria-hidden="true" /></Combobox.Trigger>;
 // @ts-expect-error An icon is not sufficient to name the trigger.
 export const comboIconOnly = <Combobox.Trigger><svg aria-hidden="true" /></Combobox.Trigger>;
 // @ts-expect-error Null cannot name the clear button.
@@ -1549,6 +1552,13 @@ export const wrappedToastClose = <ToastCloseWrapper aria-label="Close" />;
 const toastById: ToastCloseProps = { 'aria-labelledby': 'close-label', children: <svg aria-hidden="true" /> };
 export const toastWrappedById = <ToastCloseWrapper {...toastById} />;
 export const toastWrappedText = <ToastCloseWrapper>{'Dismiss'}</ToastCloseWrapper>;
+export const toastMixedText = (title: string, count: number) => <><Toast.Close>Close {title}</Toast.Close><ToastCloseWrapper>{count} {title}</ToastCloseWrapper></>;
+// @ts-expect-error Text mixed with an element needs an explicit name.
+export const toastMixedIcon = <Toast.Close>Close <svg aria-hidden="true" /></Toast.Close>;
+// @ts-expect-error A value that may be missing cannot be the only name.
+export const toastOptionalText = (title?: string) => <Toast.Close>{title}</Toast.Close>;
+// @ts-expect-error An empty array cannot name Close.
+export const toastEmptyArray: ToastCloseProps = { children: [] };
 // @ts-expect-error Null cannot name Close.
 export const toastNullClose = <Toast.Close children={null} />;
 // @ts-expect-error Undefined cannot name Close.

@@ -23,6 +23,16 @@ const emptyClose: ToastCloseProps = {};
 // @ts-expect-error className must be a string, not a state function.
 const fnClass: ToastCloseProps = { children: 'x', className: () => 'x' };
 void [textClose, labelledClose, emptyClose, fnClass];
+const title = String('保存');
+void (<Toast.Close>{title}を閉じる</Toast.Close>);
+void (
+  (
+    // @ts-expect-error Text mixed with an element needs an explicit name.
+    <Toast.Close>
+      閉じる <svg aria-hidden="true" />
+    </Toast.Close>
+  )
+);
 
 function RefList({
   root,
