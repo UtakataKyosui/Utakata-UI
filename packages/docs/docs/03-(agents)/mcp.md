@@ -39,7 +39,7 @@ MCP 専用の npm パッケージをインストールする必要はありま�
 ```json
 {
   "name": "@utakata-ui/react",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "formatVersion": 1,
   "commit": "<12 桁のコミット>"
 }

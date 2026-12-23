@@ -792,7 +792,12 @@ try {
     }
   }
 
-  for (const file of ['LICENSE', 'README.md', 'src/styles/styles.css']) {
+  for (const file of [
+    'CHANGELOG.md',
+    'LICENSE',
+    'README.md',
+    'src/styles/styles.css',
+  ]) {
     assert.ok(readFileSync(join(packageDirectory, file)).length > 0);
   }
   // pnpm links `skills/<name>/SKILL.md` of approved dependencies, so the
