@@ -14,7 +14,7 @@
   "fe05a5de11b1": "Base UI の `ToastTitleProps`。既定値は `toast.title`",
   "878bd59a7020": "Base UI の `ToastDescriptionProps`。既定値は `toast.description`",
   "67d23307393c": "Base UI の `ToastActionProps`。`children` か `toast.actionProps` がある場合だけ描画",
-  "12eb3fef767b": "Base UI の ToastCloseProps。文字列または数値の子、aria-label、aria-labelledby のいずれかが必要です。JSX を子にするときは名前を明示してください。",
+  "bb55b3a498fb": "Base UI の ToastCloseProps。文字列または数値だけの子、aria-label、aria-labelledby のいずれかが必要です。JSX を子にするときは名前を明示してください。",
   "6522693d3823": "最も近い `Toast.Provider` の `{ toasts, add, update, close, promise }` を返す",
   "9457c67b55ce": "ビューポートは名前付きの polite のライブリージョンです。トーストを追加してもフォーカスは移動せず、優先度の高いトーストは `role=\"alert\"` でも読み上げられます。",
   "4dd5730f8785": "`Toast.Provider` の中に `Toast.Viewport` を 1 つ描画し、ページの言語で `aria-label` を付け、`priority` の `\"high\"` は緊急のエラーに限定してください。",

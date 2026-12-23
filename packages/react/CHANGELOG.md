@@ -8,9 +8,8 @@
 
 型の制約を追加したため、1.1.0 で通っていたコードが型エラーになることがあります。
 
-- `Toast.Close`、`Combobox.Trigger`、`Combobox.Clear` で `aria-label` と `aria-labelledby` を省略できるのは、`children` が 1 つの文字列か数値のときだけになりました。
-  - アイコンなどの要素や `ReactNode` 型の値を渡す場合は、`aria-label` か `aria-labelledby` を追加してください。
-  - `{name}を閉じる` のように文字列と値を並べている場合は、``{`${name}を閉じる`}`` のように 1 つの文字列にまとめてください。
+- `Toast.Close`、`Combobox.Trigger`、`Combobox.Clear` で `aria-label` と `aria-labelledby` を省略できるのは、`children` が文字列と数値だけのときになりました。`{name}を閉じる` のように並べた書き方も使えます。
+  - アイコンなどの要素や、`ReactNode` 型の値、値がない可能性のある変数を渡す場合は、`aria-label` か `aria-labelledby` を追加してください。
 - 次の指定は、spread で渡しても型エラーになり、実行時にも無視されます。部品の動作や読み上げを壊すため、1.1.0 で渡せていたものも含めて禁止しました。
   - `Select.Root` の `multiple`
   - `Combobox.Root` の `multiple`・`inline`・`grid`・`virtualized`
