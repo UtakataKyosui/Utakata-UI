@@ -169,9 +169,9 @@ export const comboboxManifest = {
     Input:
       'Base UI ComboboxInputProps (placeholder, aria-label, aria-labelledby); renders role="combobox" and needs a name from Field.Label, a label element or an ARIA attribute',
     Trigger:
-      'Base UI ComboboxTriggerProps; a pointer-only button outside the Tab order. Use a text or numeric child, aria-label, or aria-labelledby. JSX children require an explicit name.',
+      'Base UI ComboboxTriggerProps; a pointer-only button outside the Tab order. Use text or numeric children, aria-label, or aria-labelledby. JSX children require an explicit name.',
     Clear:
-      'Base UI ComboboxClearProps; a pointer-only button outside the Tab order, rendered while a value exists. Use a text or numeric child, aria-label, or aria-labelledby. JSX children require an explicit name.',
+      'Base UI ComboboxClearProps; a pointer-only button outside the Tab order, rendered while a value exists. Use text or numeric children, aria-label, or aria-labelledby. JSX children require an explicit name.',
     Portal: 'Base UI ComboboxPortalProps',
     Positioner: 'Base UI ComboboxPositionerProps (side, align, sideOffset)',
     Popup: 'Base UI ComboboxPopupProps',

@@ -36,12 +36,18 @@ export type ComboboxInputProps = WithLismProps<
 >;
 
 /**
- * Use a plain text or numeric child for the visible name. With rich children
- * such as icons or JSX wrappers, supply aria-label or aria-labelledby.
+ * Use plain text or numbers for the visible name; text mixed with values, such
+ * as `Close {title}`, is accepted. With rich children such as icons or JSX
+ * wrappers, supply aria-label or aria-labelledby.
  * Verify that the rendered name is meaningful and any referenced ID exists.
  */
 export type ComboboxButtonAccessibilityProps =
-  | { children: string | number }
+  | {
+      children:
+        | string
+        | number
+        | readonly [string | number, ...(string | number)[]];
+    }
   | { 'aria-label': string }
   | { 'aria-labelledby': string };
 
