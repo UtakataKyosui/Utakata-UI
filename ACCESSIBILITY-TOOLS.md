@@ -221,8 +221,12 @@ manifestに新部品や列挙値を加えて対応表を更新しないと失敗
 ## スクリーンリーダー出力のCI
 
 `pnpm test:a11y:screen-reader` は Guidepup で実際のスクリーンリーダーを起動する。
-再利用する browser workflow 内の必須ジョブは macos-15 / VoiceOver / headed WebKit と
-windows-2025 / NVDA / headed Firefox。OS設定は使い捨てrunner内だけで行う。
+再利用する browser workflow 内の必須ジョブは windows-2025 / NVDA / headed Firefox。
+macos-15 / VoiceOver / headed WebKit は、GitHub の macOS arm64 ランナーが不足しているため、
+2026-12-24 から一時的に手動実行だけにしている。手動実行が成功していないコミットの
+VoiceOver 出力は未検証として扱う。実行方法と必須に戻す条件は
+[.github/CI.md](.github/CI.md#voiceover-is-temporarily-manual) を参照する。
+OS設定は使い捨てrunner内だけで行う。
 開発端末での自動セットアップは行わない。
 
 検査対象は Field のフォーカス時の名前、Dialog をキーで開いたときの文脈、
@@ -232,10 +236,10 @@ NVDA は各テストの準備で検証ページの見出しにフォーカスを
 NVDA コマンドの新しい発話に見出しが含まれることを確かめる。対象のコントロールへは実際の
 Tab キーで移動する。見出しの発話がない場合や Tab で対象に届かない場合は、NVDA が報告する
 ウィンドウ名、`document.activeElement`、直近の発話を添えて失敗させる。
-CIのブラウザー証拠は、6ブラウザージョブと2スクリーンリーダージョブの計8ジョブをジョブ単位で再利用する。
+CIのブラウザー証拠は、6ブラウザージョブとNVDAジョブの計7ジョブをジョブ単位で再利用する。
 Quality は同じ入力で期限内の成功記録があるジョブを再実行せず、証拠のないジョブだけを実行する。
 そのジョブが後の実行で失敗・タイムアウトすると、以前の成功は再利用されない。
-Release がブラウザー検証を省略するのは8ジョブすべてに有効な証拠がある場合だけで、
+Release がブラウザー検証を省略するのは必須の7ジョブすべてに有効な証拠がある場合だけで、
 証拠は別々の実行から集めてよい。詳細は [.github/CI.md](.github/CI.md) を参照する。
 
 Effect 保存フォームの更新のような一度きりの発話は、NVDA では `%TEMP%\nvda.log`（`loggingLevel = IO`）の
