@@ -1,6 +1,6 @@
 {
   "name": "@utakata-ui/react",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Accessible React components built with Base UI and Lism CSS.",
   "license": "MIT",
   "author": "UtakataKyosui (https://github.com/UtakataKyosui)",
@@ -19,6 +19,7 @@
   },
   "type": "module",
   "files": [
+    "CHANGELOG.md",
     "dist",
     "skills",
     "src/styles/styles.css"

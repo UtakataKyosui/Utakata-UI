@@ -36,7 +36,7 @@ const browserPassed = ['chromium', 'firefox', 'webkit'].flatMap((browser) =>
   })),
 );
 browserPassed.push(
-  ...['voiceover-webkit', 'nvda-firefox'].map((reader) => ({
+  ...['nvda-firefox'].map((reader) => ({
     name: `browser-accessibility / screen-reader (${reader})`,
     conclusion: 'success',
   })),

@@ -30,6 +30,7 @@ TypeScript は `moduleResolution: "Bundler"` を使用してください。
 公開仕様は `@utakata-ui/react/manifest` から参照できます。
 コンポーネントと型は `@utakata-ui/react/components`、公開フック（`useToastManager`・`useSidebar`）は `@utakata-ui/react/hooks` からも読み込めます。どちらも `@utakata-ui/react` と同じ実体で、ルートからの読み込みはこれまでどおり使えます。
 構成、使用例、アクセシビリティ上の利用者の責任は、同梱の [利用ガイド](./dist/USAGE.md) で確認できます。
+更新時の確認事項と変更点は、同梱の [変更履歴](./CHANGELOG.md) を参照してください。
 詳細は [リポジトリ](https://github.com/UtakataKyosui/Utakata-UI) を参照してください。
 
 ## License

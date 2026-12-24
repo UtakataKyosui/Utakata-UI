@@ -10,7 +10,6 @@ const browserJobs = [
   'browser-accessibility / browser (firefox-dark)',
   'browser-accessibility / browser (webkit-light)',
   'browser-accessibility / browser (webkit-dark)',
-  'browser-accessibility / screen-reader (voiceover-webkit)',
   'browser-accessibility / screen-reader (nvda-firefox)',
 ];
 

@@ -57,6 +57,8 @@ const rules = [
 
 export const evidenceGates = ['checks', 'unit', 'build', 'docs', 'browser'];
 // The reusable browser workflow's matrix. Job names are what GitHub reports.
+// voiceover-webkit is manual-only and stays unverified while GitHub's macOS
+// arm64 runners lack capacity; see "VoiceOver is temporarily manual" in CI.md.
 export const browserJobs = [
   ...['chromium', 'firefox', 'webkit'].flatMap((engine) =>
     ['light', 'dark'].map((theme) => ({
@@ -64,7 +66,7 @@ export const browserJobs = [
       kind: 'browser',
     })),
   ),
-  ...['voiceover-webkit', 'nvda-firefox'].map((id) => ({
+  ...['nvda-firefox'].map((id) => ({
     id,
     kind: 'screen-reader',
   })),
@@ -72,6 +74,8 @@ export const browserJobs = [
   ...job,
   name: `browser-accessibility / ${job.kind} (${job.id})`,
 }));
+// Manual browser.yml runs include these by default; no gate requires them.
+export const manualScreenReaders = ['voiceover-webkit'];
 export const browserJobNames = browserJobs.map((job) => job.name);
 
 export function selectScope(
