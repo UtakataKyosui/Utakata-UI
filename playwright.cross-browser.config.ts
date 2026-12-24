@@ -33,7 +33,7 @@ export default defineConfig({
     '**/layout.spec.ts',
     '**/lism.spec.ts',
     '**/v2-reference.spec.ts',
-    '**/v2-candidate.spec.ts',
+    '**/v2-layout.spec.ts',
   ],
   projects,
   reporter: [

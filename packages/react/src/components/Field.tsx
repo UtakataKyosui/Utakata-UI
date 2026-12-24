@@ -6,6 +6,7 @@ import {
   type ElementType,
   forwardRef,
 } from 'react';
+import type { FieldControlSize } from '../metadata/manifest.js';
 import { useAccessibilityRef } from './accessibility.js';
 import { type WithLismProps, withLism } from './lism.js';
 
@@ -47,19 +48,40 @@ const Label = withLism(
   ),
 );
 
+/**
+ * Props for `Field.Control`: the Base UI Field.Control props, Lism props and
+ * `controlSize`.
+ *
+ * @remarks
+ * The native numeric `size` stays the HTML attribute. The control takes the
+ * width of its container (except checkbox and radio); use Lism `w` or local
+ * CSS when it needs its own width.
+ */
+export type FieldControlProps = FieldPartProps<typeof BaseField.Control> & {
+  /**
+   * Visual size: minimum height, text and padding of the same `Input` step.
+   * @defaultValue 'md'
+   */
+  controlSize?: FieldControlSize;
+};
+
 const Control = withLism(
-  forwardRef<HTMLElement, FieldPartProps<typeof BaseField.Control>>(
-    function FieldControl({ className, ...props }, ref) {
-      const accessibilityRef = useAccessibilityRef('Field.Control', ref);
-      return (
-        <BaseField.Control
-          {...props}
-          ref={accessibilityRef}
-          className={withClassName('ui-field__control', className)}
-        />
-      );
-    },
-  ),
+  forwardRef<HTMLElement, FieldControlProps>(function FieldControl(
+    { className, controlSize = 'md', ...props },
+    ref,
+  ) {
+    const accessibilityRef = useAccessibilityRef('Field.Control', ref);
+    return (
+      <BaseField.Control
+        {...props}
+        ref={accessibilityRef}
+        className={withClassName(
+          `ui-field__control ui-field__control--${controlSize}`,
+          className,
+        )}
+      />
+    );
+  }),
 );
 
 const Description = withLism(

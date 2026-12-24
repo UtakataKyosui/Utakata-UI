@@ -12,6 +12,7 @@ export const coverage = {
         'link',
       ],
       sizes: ['sm', 'md', 'lg'],
+      widths: ['hug', 'fill'],
     },
     selector: '.ui-button',
     states: {
@@ -78,7 +79,7 @@ export const coverage = {
     },
   },
   Field: {
-    axes: {},
+    axes: { controlSizes: ['sm', 'md', 'lg'] },
     selector: '.ui-field',
     states: {
       labelled: 'baseline.rendered-axe',

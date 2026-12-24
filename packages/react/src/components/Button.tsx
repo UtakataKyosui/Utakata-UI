@@ -2,7 +2,11 @@
 
 import { Button as BaseButton } from '@base-ui/react/button';
 import { type ComponentPropsWithoutRef, forwardRef } from 'react';
-import type { ButtonSize, ButtonVariant } from '../metadata/manifest.js';
+import type {
+  ButtonSize,
+  ButtonVariant,
+  ButtonWidth,
+} from '../metadata/manifest.js';
 import { useAccessibilityRef } from './accessibility.js';
 import { type WithLismProps, withLism } from './lism.js';
 
@@ -24,14 +28,49 @@ export type ButtonAccessibilityProps =
     }
   | ({
       iconOnly: true;
-      /** Render an equal-width square target sized by `size` (sm 32px, md 40px, lg 48px). */
+      /**
+       * Render a square target sized by `size` from `--ui-control-min-*`
+       * (standard CSS: sm 32px, md 44px, lg 48px; never below 24px).
+       */
       square?: boolean;
     } & ({ 'aria-label': string } | { 'aria-labelledby': string }));
 
 /**
+ * The width intent of a {@link Button}, and the Lism sizing keys it excludes.
+ *
+ * @remarks
+ * When `width` is given, Lism `w`, `min-w`, `max-w`, `sz`, `min-sz` and
+ * `max-sz` are type errors, also through variables and spreads. Without
+ * `width` they stay available. `square` buttons take no `width`. `any`,
+ * `className` and `style` are not detected by types.
+ */
+export type ButtonWidthProps =
+  | {
+      /** Omit (or pass `undefined`) to keep the content width and Lism sizing. */
+      width?: undefined;
+    }
+  | {
+      /**
+       * `hug` follows the content and the parent layout (a stretching flex or
+       * grid parent still widens it). `fill` takes the width of its container
+       * and wraps long text.
+       * @defaultValue 'hug'
+       */
+      width?: ButtonWidth | undefined;
+      square?: false;
+      // Optional `never` members also reject these when props arrive through a spread.
+      w?: never;
+      'min-w'?: never;
+      'max-w'?: never;
+      sz?: never;
+      'min-sz'?: never;
+      'max-sz'?: never;
+    };
+
+/**
  * Props for {@link Button}: the Base UI button props plus Utakata-UI's `size`,
- * `variant`, the accessibility props in {@link ButtonAccessibilityProps}, and
- * Lism styling props.
+ * `variant`, `width` ({@link ButtonWidthProps}), the accessibility props in
+ * {@link ButtonAccessibilityProps}, and Lism styling props.
  */
 export type ButtonProps = WithLismProps<
   Omit<ComponentPropsWithoutRef<typeof BaseButton>, 'className'> & {
@@ -49,7 +88,8 @@ export type ButtonProps = WithLismProps<
      * @defaultValue 'solid'
      */
     variant?: ButtonVariant;
-  } & ButtonAccessibilityProps
+  } & ButtonAccessibilityProps &
+    ButtonWidthProps
 >;
 
 /**
@@ -65,6 +105,7 @@ export type ButtonProps = WithLismProps<
  * @example
  * ```tsx
  * <Button variant="secondary">Save draft</Button>
+ * <Button width="fill">Save</Button>
  * <Button iconOnly square aria-label="Close">×</Button>
  * ```
  */
@@ -76,25 +117,22 @@ export const Button = withLism(
       variant = 'solid',
       iconOnly: _iconOnly,
       square,
+      width,
       ...props
     },
     ref,
   ) {
     const accessibilityRef = useAccessibilityRef('Button', ref);
-    return (
-      <BaseButton
-        {...props}
-        ref={accessibilityRef}
-        className={[
-          'ui-button',
-          `ui-button--${variant}`,
-          `ui-button--${size}`,
-          square && 'ui-button--square',
-          className,
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      />
-    );
+    const classes = [
+      'ui-button',
+      `ui-button--${variant}`,
+      `ui-button--${size}`,
+      square && 'ui-button--square',
+      width === 'fill' && 'ui-button--fill',
+      className,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    return <BaseButton {...props} ref={accessibilityRef} className={classes} />;
   }),
 );

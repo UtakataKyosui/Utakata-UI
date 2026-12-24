@@ -123,13 +123,13 @@ async function refocus(page: Page, target: Locator) {
 
 async function open(page: Page, forced: boolean) {
   await page.emulateMedia({ forcedColors: forced ? 'active' : 'none' });
-  await page.goto('/?v2-reference=candidate');
+  await page.goto('/?v2-reference');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
 for (const forced of [false, true]) {
   const mode = forced ? 'forced colors' : 'standard colors';
-  test(`candidate controls paint an unclipped keyboard focus indicator (${mode})`, async ({
+  test(`controls paint an unclipped keyboard focus indicator (${mode})`, async ({
     page,
   }) => {
     await open(page, forced);
@@ -173,12 +173,9 @@ for (const forced of [false, true]) {
   for (const [problem, content] of [
     [
       'removed',
-      '[data-candidate-size]:focus-visible { outline: none !important; box-shadow: none !important; }',
+      '.ui-button:focus-visible, .ui-field__control:focus-visible { outline: none !important; box-shadow: none !important; }',
     ],
-    [
-      'clipped',
-      '.ui-field:has([data-candidate-control]) { overflow: hidden; }',
-    ],
+    ['clipped', '.ui-field:has(.ui-field__control) { overflow: hidden; }'],
   ] as const) {
     test(`the focus check rejects a ${problem} indicator (${mode})`, async ({
       page,
@@ -203,7 +200,7 @@ function targetProblems(page: Page) {
     ].map((element) => {
       const box = element.getBoundingClientRect();
       return {
-        candidate: element.hasAttribute('data-candidate-size'),
+        sized: element.matches('.ui-button, .ui-field__control'),
         name:
           element.getAttribute('aria-label') ??
           element.textContent?.trim() ??
@@ -216,7 +213,7 @@ function targetProblems(page: Page) {
     });
     const problems: string[] = [];
     for (const [index, target] of targets.entries()) {
-      if (!target.candidate) continue;
+      if (!target.sized) continue;
       for (const [other, neighbour] of targets.entries()) {
         if (other === index) continue;
         const a = target.box;
@@ -240,8 +237,8 @@ function targetProblems(page: Page) {
     }
     return {
       problems,
-      candidates: targets
-        .filter((target) => target.candidate)
+      sized: targets
+        .filter((target) => target.sized)
         .map(({ name, box }) => ({
           name,
           width: box.width,
@@ -251,34 +248,34 @@ function targetProblems(page: Page) {
   });
 }
 
-test('adjacent candidate controls keep 24px targets, and crowded small ones are rejected', async ({
+test('adjacent sized controls keep 24px targets, and crowded small ones are rejected', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await open(page, false);
   const check = async (label: string, count: number) => {
-    const { problems, candidates } = await targetProblems(page);
-    expect(candidates).toHaveLength(count);
-    for (const { width, height } of candidates) {
+    const { problems, sized } = await targetProblems(page);
+    expect(sized).toHaveLength(count);
+    for (const { width, height } of sized) {
       expect(width).toBeGreaterThanOrEqual(24);
       expect(height).toBeGreaterThanOrEqual(24);
     }
     expect(problems).toEqual([]);
     await test.info().attach(label, {
-      body: JSON.stringify(candidates),
+      body: JSON.stringify(sized),
       contentType: 'application/json',
     });
   };
   // Two inputs, the save button and three edit buttons.
   await check('page-targets', 6);
-  // The token cannot push a candidate below the 24px floor.
+  // The token cannot push a control below the 24px floor.
   await page.addStyleTag({
     content: ':root { --ui-control-min-md: 10px; }',
   });
   await check('token-floor-targets', 6);
   await page.addStyleTag({
     content:
-      '[data-candidate-size] { min-block-size: 0 !important; block-size: 16px !important; min-inline-size: 0 !important; inline-size: 16px !important; padding: 0 !important; overflow: hidden; } [data-candidate-row] { gap: 0 !important; } .v2-reference-members { margin: 0; } .v2-reference-members li { padding: 0 !important; margin: 0 !important; height: 16px; }',
+      '.ui-button, .ui-field__control { min-block-size: 0 !important; block-size: 16px !important; min-inline-size: 0 !important; inline-size: 16px !important; padding: 0 !important; overflow: hidden; } .v2-reference-member { gap: 0 !important; } .v2-reference-members { margin: 0; } .v2-reference-members li { padding: 0 !important; margin: 0 !important; height: 16px; }',
   });
   const { problems } = await targetProblems(page);
   expect(problems.join()).toMatch(/undersized and crowded/);

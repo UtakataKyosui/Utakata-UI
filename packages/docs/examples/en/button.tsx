@@ -25,6 +25,10 @@ export default function ButtonExample() {
         ))}
         <Button disabled>Disabled button</Button>
       </Flex>
+      {/* width="fill" takes the container width and wraps long text. */}
+      <Button width="fill" variant="outline">
+        Save every change and notify the whole team
+      </Button>
       <Flex g="0.75rem" fxw="wrap" ai="center">
         <Button variant="secondary" px="1.5rem">
           Supporting action
