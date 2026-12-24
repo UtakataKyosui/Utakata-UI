@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gatesPassed } from './ci-gate.mjs';
-import { browserJobs } from './ci-policy.mjs';
+import { browserJobs, manualScreenReaders } from './ci-policy.mjs';
 import { browserPlan, selectScope } from './ci-scope.mjs';
 
 test('Quality runs the complete dependency-free CI regression suite before scope selection', () => {
@@ -179,8 +179,13 @@ test('Quality and React release share the complete browser and screen reader gat
     /needs: \[version, prior, browser-accessibility, verify\]/,
   );
   assert.match(read('quality'), /run: node scripts\/ci-gate\.mjs/);
-  // Both triggers default to the whole matrix, which must equal the policy's
-  // job list; Quality narrows it to the jobs without reusable evidence.
+  // Reusable runs default to the policy's required job list, which Quality
+  // narrows to the jobs without reusable evidence. Manual runs also include the
+  // screen readers that no gate requires.
+  assert.deepEqual(manualScreenReaders, ['voiceover-webkit']);
+  assert.ok(browserJobs.some((job) => job.id === 'nvda-firefox'));
+  for (const id of manualScreenReaders)
+    assert.ok(!browserJobs.some((job) => job.id === id), id);
   const browser = read('browser');
   for (const [input, kind] of [
     ['browser_projects', 'browser'],
@@ -195,11 +200,11 @@ test('Quality and React release share the complete browser and screen reader gat
       ),
     ].map((match) => JSON.parse(match[1]));
     assert.equal(defaults.length, 2, input);
-    for (const value of defaults)
-      assert.deepEqual(
-        value,
-        browserJobs.filter((job) => job.kind === kind).map((job) => job.id),
-      );
+    const required = browserJobs
+      .filter((job) => job.kind === kind)
+      .map((job) => job.id);
+    const manual = kind === 'screen-reader' ? manualScreenReaders : [];
+    assert.deepEqual(defaults, [required, [...required, ...manual]], input);
     assert.ok(browser.includes(`if: inputs.${input} != '[]'`), input);
     assert.ok(browser.includes(`\${{ fromJSON(inputs.${input}) }}`), input);
     assert.ok(

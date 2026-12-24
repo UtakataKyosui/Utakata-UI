@@ -92,7 +92,7 @@ export const toastManifest = {
     Action:
       'Base UI ToastActionProps; renders only with children or toast.actionProps',
     Close:
-      'Base UI ToastCloseProps; requires a text or numeric child, aria-label, or aria-labelledby. With JSX children, supply an explicit name.',
+      'Base UI ToastCloseProps; requires text or numeric children, aria-label, or aria-labelledby. With JSX children, supply an explicit name.',
   },
   hooks: {
     useToastManager:

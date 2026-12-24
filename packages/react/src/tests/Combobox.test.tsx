@@ -46,6 +46,9 @@ void (<Combobox.Input className={() => 'x'} />);
 void (<Combobox.Clear aria-label="Clear" />);
 void (<Combobox.Trigger aria-labelledby="label-id" />);
 void (<Combobox.Trigger>Open</Combobox.Trigger>);
+const optionName = String('fruit');
+void (<Combobox.Trigger>Show {optionName}</Combobox.Trigger>);
+void (<Combobox.Clear>Clear {optionName}</Combobox.Clear>);
 
 const diagnostics = (warn: { mock: { calls: unknown[][] } }) =>
   warn.mock.calls

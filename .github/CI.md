@@ -64,12 +64,12 @@ GitHub's job list for that run, not from the artifact, so one run can prove the
 jobs that passed even when another job failed. A job that ran and failed or
 timed out invalidates older passes of that job; a job the run did not plan to
 execute neither proves nor invalidates anything. The browser gate is reused
-only when all eight jobs are proven, possibly by different runs, and the reuse
+only when all seven required jobs are proven, possibly by different runs, and the reuse
 expires with the earliest of those proofs.
 
 Quality reuses browser jobs one by one. Scope passes only the jobs without
 proof to `browser.yml` (`browser_projects` and `screen_readers`, whose defaults
-are the full matrix for Release and manual runs) and records the planned job
+are the full required matrix for Release, plus VoiceOver for manual runs) and records the planned job
 names as `browser_plan` in the evidence. Because the called workflow reports a
 single result, the aggregate requires every job to be either planned or reused
 with a matching, unexpired proof, never both, and requires that result to be
@@ -424,8 +424,9 @@ forced-color coverage to those engines. Each job preserves its own ledger and
 The same reusable workflow runs Guidepup in serial on each disposable macos-15
 (VoiceOver + headed WebKit) and windows-2025 (NVDA + headed Firefox) runner.
 Setup and asset installation use the exact dev dependencies in pnpm-lock.yaml.
-These jobs are required by Quality and React release through the existing
-browser-accessibility aggregate. Prior evidence must prove all eight jobs;
+The NVDA job is required by Quality and React release through the existing
+browser-accessibility aggregate; VoiceOver is temporarily manual (see below).
+Prior evidence must prove all seven required jobs;
 older Chromium-only evidence cannot skip this gate. There is no continue-on-error.
 Output tests retain the actual reader transcript, reader/browser/OS versions,
 commit and source fingerprint. WebKit is not Safari; no iOS or comprehension
@@ -440,6 +441,29 @@ unable to focus the Firefox window from `navigateToWebContent` (another window
 such as Performance Options in front), and Firefox hanging while the page closes
 in `afterEach`. Each one fails the job; rerun the job and record the run ID in
 #210 (NVDA) or #312 (VoiceOver).
+
+### VoiceOver is temporarily manual
+
+Since 2026-12-24 the VoiceOver job is not part of the required aggregate or the
+React release gate. GitHub cancelled 11 of the 12 macos-15 jobs created on
+2026-12-23 and 2026-12-24 before any step ran ("The job was not acquired by
+Runner of type hosted"; capacity constraints on macOS arm64 runners), which
+blocked every merge and release without testing anything.
+
+VoiceOver output is therefore **unverified** for commits without a successful
+manual run; do not report it as passed. Run it when a runner is available and
+record the run ID in the pull request or release notes:
+
+```sh
+gh workflow run browser.yml --ref <branch> \
+  -f browser_projects='[]' -f screen_readers='["voiceover-webkit"]'
+```
+
+Manual runs are not reused as gate evidence. Make the job required again once
+macOS arm64 runners are reliably assigned: move `voiceover-webkit` from
+`manualScreenReaders` back to `browserJobs` in `scripts/ci-policy.mjs`, and
+restore it in `scripts/verified-runs.mjs`, the `workflow_call` default in
+`browser.yml`, the related tests, and this guide and `ACCESSIBILITY-TOOLS.md`.
 
 Local extension verification: WebKit light/dark foundation and negative controls
 passed (34 cases). Firefox could not launch its temporary profile on this Mac;
