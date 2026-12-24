@@ -15,9 +15,10 @@ on:
       browser_projects:
         type: string
         default: '["chromium-light","chromium-dark","firefox-light","firefox-dark","webkit-light","webkit-dark"]'
+      # VoiceOver is temporarily manual-only; see .github/CI.md.
       screen_readers:
         type: string
-        default: '["voiceover-webkit","nvda-firefox"]'
+        default: '["nvda-firefox"]'
   workflow_dispatch:
     inputs:
       cache_mode:
@@ -30,7 +31,7 @@ on:
         default: '["chromium-light","chromium-dark","firefox-light","firefox-dark","webkit-light","webkit-dark"]'
       screen_readers:
         type: string
-        default: '["voiceover-webkit","nvda-firefox"]'
+        default: '["nvda-firefox","voiceover-webkit"]'
 permissions:
   contents: read
 jobs:
