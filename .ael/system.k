@@ -170,7 +170,7 @@ ael.Component("react_components") {
     title = "Components"
     statement = "Public React components and their shared implementation helpers, including Base UI part adapters, Lism styling and development-time accessibility diagnostics."
     satisfies = [ref.requirement("accessible_components")]
-    preserves = [ref.invariant("control_tokens_owned_by_root")]
+    preserves = [ref.invariant("control_tokens_owned_by_root"), ref.invariant("valid_extension_not_diagnosed")]
 }
 
 ael.Component("react_metadata") {
