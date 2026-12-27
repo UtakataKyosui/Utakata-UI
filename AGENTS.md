@@ -97,6 +97,8 @@ For CI changes follow [.github/CI.md](.github/CI.md), run `pnpm test:ci` and
 
 ## Collaboration
 
+Choose the base and target branch from [.github/BRANCHING.md](.github/BRANCHING.md);
+changes for an unreleased version go to its release branch, not `main`.
 Preserve unrelated changes. Ask before adding production dependencies,
 destructive operations, production changes or external messages. Commit, push,
 PR creation and remote mutations require a user request. Never add credentials,
