@@ -35,7 +35,15 @@ function baseRevision() {
  */
 export function readJsonAtBase(path) {
   const revision = baseRevision();
+  return revision ? readJsonAtRevision(revision, path) : undefined;
+}
+
+/**
+ * Parsed JSON of a repository-relative path at an explicit revision. Undefined
+ * only when the file does not exist there; an unresolvable revision throws.
+ */
+export function readJsonAtRevision(revision, path) {
   // An empty tree listing means the file has not landed on the base yet.
-  if (!revision || !git('ls-tree', revision, '--', path)) return undefined;
+  if (!git('ls-tree', revision, '--', path)) return undefined;
   return JSON.parse(git('show', `${revision}:${path}`));
 }

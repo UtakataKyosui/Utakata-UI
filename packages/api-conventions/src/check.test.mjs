@@ -1,6 +1,14 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { evaluate, findViolations } from './check.mjs';
-import { aliases, booleanPrefixes, vocabulary } from './rules.mjs';
+import {
+  aliases,
+  booleanPrefixes,
+  semanticOnly,
+  valueAliases,
+  vocabulary,
+} from './rules.mjs';
 
 const branch = (kinds, rest = {}) => ({
   kinds,
@@ -35,18 +43,84 @@ describe('convention rules', () => {
   describe.each(Object.entries(vocabulary))('vocabulary/%s', (name, values) => {
     const key = (value) => `Sample.${name}|vocabulary/${name}|${value}`;
 
+    // controlSize is also an alias; only its values are checked here.
+    const vocabularyKeys = (...props) =>
+      keys(...props).filter((item) => item.includes('|vocabulary/'));
+
     it('accepts the vocabulary and a subset of it', () => {
-      expect(keys(literals(name, ...values))).toEqual([]);
-      expect(keys(literals(name, values[0]))).toEqual([]);
+      expect(vocabularyKeys(literals(name, ...values))).toEqual([]);
+      expect(vocabularyKeys(literals(name, values[0]))).toEqual([]);
     });
 
-    it('rejects other literals, open strings and other types', () => {
-      expect(keys(literals(name, values[0], 'default'))).toEqual([
+    it('rejects other literals', () => {
+      expect(vocabularyKeys(literals(name, values[0], 'default'))).toEqual([
         key('default'),
       ]);
-      expect(keys(text(name))).toEqual([key('string')]);
-      expect(keys(prop(name, branch(['number'])))).toEqual([key('number')]);
     });
+  });
+
+  it.each(
+    Object.keys(vocabulary).filter((name) => !semanticOnly.includes(name)),
+  )('vocabulary/%s: rejects open strings and other types', (name) => {
+    const rule = `Sample.${name}|vocabulary/${name}|`;
+    expect(keys(text(name))).toContain(`${rule}string`);
+    expect(keys(prop(name, branch(['number'])))).toContain(`${rule}number`);
+  });
+
+  it('leaves a CSS width alone but checks its semantic branch', () => {
+    const length = branch(['number', 'string'], { openString: true });
+    const semantic = branch(['literal'], { literals: ['hug', 'full'] });
+    expect(keys(prop('width', length))).toEqual([]);
+    expect(keys(prop('width', length, semantic))).toEqual([
+      'Sample.width|vocabulary/width|full',
+    ]);
+  });
+
+  it('needs an exception for controlSize and still checks its values', () => {
+    const alias = 'Sample.controlSize|alias|size';
+    expect(keys(literals('controlSize', 'sm', 'md', 'lg'))).toEqual([alias]);
+    expect(keys(literals('controlSize', 'sm', 'huge'))).toEqual([
+      alias,
+      'Sample.controlSize|vocabulary/controlSize|huge',
+    ]);
+  });
+
+  it('keeps tone, color and kind apart from variant', () => {
+    expect(
+      keys(
+        literals('variant', 'outline', 'destructive'),
+        literals('tone', 'neutral', 'destructive'),
+        literals('kind', 'line', 'bar'),
+        text('color'),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each(['tone', 'color', 'kind'])(
+    'rejects %s when it selects a visual form',
+    (name) => {
+      expect(keys(literals(name, 'neutral', 'outline'))).toEqual([
+        `Sample.${name}|alias|variant`,
+      ]);
+    },
+  );
+
+  it('separates open state changes from lifecycle and action callbacks', () => {
+    expect(
+      keys(
+        boolean('open'),
+        callback('onOpenChange', { acceptsState: true }),
+        callback('onOpenChangeComplete'),
+        callback('onConfirm', { parameterCount: 0 }),
+      ),
+    ).toEqual([]);
+    expect(
+      keys(...['onOpen', 'onClose', 'onToggle'].map((name) => callback(name))),
+    ).toEqual([
+      'Sample.onClose|alias|onOpenChange',
+      'Sample.onOpen|alias|onOpenChange',
+      'Sample.onToggle|alias|onOpenChange',
+    ]);
   });
 
   it('accepts a two-value size such as Kbd', () => {
@@ -58,7 +132,7 @@ describe('convention rules', () => {
       names.map((name) => [name, standard]),
     ),
   )('alias: rejects %s in favor of %s', (name, standard) => {
-    expect(keys(text(name))).toEqual([`Sample.${name}|alias|${standard}`]);
+    expect(keys(text(name))).toContain(`Sample.${name}|alias|${standard}`);
   });
 
   it('alias: accepts standard names', () => {
@@ -127,6 +201,7 @@ describe('convention rules', () => {
     ['event-argument', { firstIsEvent: true, acceptsState: false }],
     ['missing-value', { parameterCount: 0, acceptsState: false }],
     ['other-value', { acceptsState: false }],
+    ['unresolved-state', { acceptsState: undefined }],
   ])('change-callback: rejects %s', (value, details) => {
     expect(keys(text('value'), callback('onValueChange', details))).toEqual([
       `Sample.onValueChange|change-callback|${value}`,
@@ -174,6 +249,18 @@ describe('convention rules', () => {
     expect(alias.message).toContain('"current"');
     expect(size.message).toContain('"small"');
     expect(size.message).toContain('"sm", "md", "lg"');
+  });
+});
+
+describe('README', () => {
+  it('lists the names that are aliases only by value', () => {
+    const readme = readFileSync(
+      resolve(import.meta.dirname, '../README.md'),
+      'utf8',
+    );
+    const code = (items) => items.map((item) => `\`${item}\``).join(' ');
+    for (const { names, values } of Object.values(valueAliases))
+      expect(readme).toContain(`${code(names)} が ${code(values)} の`);
   });
 });
 

@@ -2,10 +2,55 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createPublicProgram } from '../../../scripts/public-api-jsdoc.mjs';
+// Also tracks all public exports in Vitest's affected-test graph.
+import * as publicApi from '../../react/src/index.ts';
 import { checkPublicApi } from './cli.mjs';
 import { aliases, booleanPrefixes, vocabulary } from './rules.mjs';
-// Track all public exports in Vitest's affected-test graph.
-import '../../react/src/index.ts';
+
+/** Re-exports of Lism CSS and Base UI, which the check leaves out. */
+const upstreamComponents = [
+  'Box',
+  'Container',
+  'DirectionProvider',
+  'Flex',
+  'Frame',
+  'Grid',
+  'Heading',
+  'Stack',
+  'Text',
+];
+
+/** Manifest entries whose parts are separate exports, not members. */
+const separateParts = ['Kbd'];
+
+const isContext = (value) =>
+  Boolean(value?.Provider) && Boolean(value?.Consumer);
+const isComponent = (value) =>
+  !isContext(value) &&
+  (typeof value === 'function' || typeof value?.$$typeof === 'symbol');
+
+/** Names of the components in `values`, read at run time without types. */
+function runtimeComponents(values, prefix = '', path = []) {
+  return Object.keys(values)
+    .filter((key) => /^[A-Z]/.test(key))
+    .map((key) => ({ name: `${prefix}${key}`, value: values[key] }))
+    .filter(({ value }) => Object(value) === value && !path.includes(value))
+    .flatMap(({ name, value }) => [
+      ...(isComponent(value) ? [name] : []),
+      ...(isContext(value)
+        ? []
+        : runtimeComponents(value, `${name}.`, [...path, value])),
+    ]);
+}
+
+/** Differences between the public components and the checked ones. */
+function coverageGaps(actual, inspected) {
+  const covered = [...inspected, ...upstreamComponents];
+  return {
+    unchecked: actual.filter((name) => !covered.includes(name)),
+    unknown: covered.filter((name) => !actual.includes(name)),
+  };
+}
 
 describe('public api conventions', { timeout: 60_000 }, () => {
   const result = checkPublicApi();
@@ -34,6 +79,37 @@ describe('public api conventions', { timeout: 60_000 }, () => {
       result.staleExceptions,
       'remove these unused exceptions from rules.mjs',
     ).toEqual([]);
+  });
+
+  describe('coverage', () => {
+    const actual = runtimeComponents(publicApi);
+    const complete = { unchecked: [], unknown: [] };
+
+    it('checks exactly the components available at run time', () => {
+      expect(coverageGaps(actual, result.components)).toEqual(complete);
+    });
+
+    it('fails when a component or part is not checked', () => {
+      for (const dropped of ['Button', 'Alert.Root']) {
+        const inspected = result.components.filter((name) => name !== dropped);
+        expect(coverageGaps(actual, inspected)).toEqual({
+          ...complete,
+          unchecked: [dropped],
+        });
+      }
+    });
+
+    it('checks every component and part of the manifest', () => {
+      const names = Object.entries(
+        publicApi.componentManifest.components,
+      ).flatMap(([name, { parts = [] }]) => {
+        if (parts.length === 0) return [name];
+        const prefix = separateParts.includes(name) ? '' : `${name}.`;
+        return parts.map((part) => `${prefix}${part}`);
+      });
+      expect(names.length).toBeGreaterThan(0);
+      expect(coverageGaps(names, result.components).unchecked).toEqual([]);
+    });
   });
 
   it('detects a violation introduced in a component source', () => {

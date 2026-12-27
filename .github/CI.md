@@ -18,6 +18,16 @@ Quality evidence for the exact tested tree and the actual eight-job browser
 evidence for identical browser inputs. Every newly published archive is still
 built, packed and tested.
 
+Gate hashes do not cover the base revision, so reused unit evidence cannot prove
+that a baseline only shrinks. `scripts/check-baselines.mjs` therefore runs in the
+`scope` job of every Quality run, without dependencies and without reuse. It
+rejects entries in the public prop and JSDoc baselines that are absent at the
+base: the fetched `origin/main` for PRs and manual runs, or the commit before a
+push to main. A manual run on a branch behind main can fail for entries main has
+since removed; update the branch. A baseline that does not exist at the base is
+compared with its initial list. A missing or unresolvable base and malformed
+data fail. The unit tests keep their own comparison for local runs.
+
 Quality first checks the Actions cache for the same Git ref and all five
 gate input hashes. This uses the cache service independently of the GitHub
 REST API. GitHub scopes PR entries to their merge ref. A verified full run
@@ -113,7 +123,7 @@ because a component was not added.
 | React component/API/metadata                                 | Types, related unit tests, React build/packed consumers, Docs, browser, fallow; Markuplint for TSX |
 | React CSS                                                    | React/Docs build, rendered browser checks, fallow                                                  |
 | React unit fixture                                           | Types, related unit tests, fallow                                                                  |
-| Public prop conventions, base-revision reader                | Changed-file Biome, unit tests, fallow                                                             |
+| Public prop conventions, base-revision/baseline checks       | Changed-file Biome, unit tests, fallow                                                             |
 | Docs HTTP MCP configuration                                  | Docs build, agent Markdown contract and local HTTP delivery-route checks                           |
 | Dedicated registry CLI                                       | Changed-file Biome, CLI tests, packed CLI consumer, fallow                                         |
 | Browser fixture/reporter                                     | Types, browser, fallow; Markuplint for markup                                                      |

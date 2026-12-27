@@ -194,6 +194,8 @@ test('public prop convention changes run unit tests without package, docs or bro
     'packages/api-conventions/baseline.json',
     'packages/api-conventions/README.md',
     'scripts/base-revision.mjs',
+    'scripts/check-baselines.mjs',
+    'scripts/check-baselines.test.mjs',
   ]) {
     const scope = selectScope([file]);
     assert.equal(scope.tests, true, file);

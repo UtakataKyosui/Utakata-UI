@@ -4,6 +4,15 @@
 
 検査の対象は、公開部品とその構成部品（`Pagination.Link` など）が、このリポジトリで宣言した Props です。Base UI、Lism CSS、HTML 属性から継承しただけの Props は報告しません。
 
+大文字で始まる公開値は、次のように分類します。
+
+- **呼び出せる値**: 戻り値の型によらず部品として調べます。静的な構成部品も再帰的に調べます。小文字で始まる関数とフックは対象外です。
+- **Context**: 部品ではないので調べません。
+- **上流からそのまま再公開した部品**（`Box`、`DirectionProvider` など）: 調べません。一覧は `src/public-api.test.mjs` にあります。
+- **どれにも当てはまらない値とクラス部品**: 飛ばさずに失敗します。
+
+テストでは、実行時の公開 API と manifest を検査対象と照合し、漏れがあれば失敗します。
+
 ## 実行方法
 
 ```sh
@@ -22,9 +31,13 @@ pnpm exec vitest run packages/api-conventions/src
 
 語彙は一部だけを使っても構いません。任意の `string` や、数値などの別の型を受け付けると違反になります。
 
+`width` だけは、文字列リテラルだけを受け付ける場合に限って調べます。`number | string` の `width` は CSS の長さで、語彙の対象ではありません。
+
 | 規則                     | 内容                                                                                    |
 | ------------------------ | --------------------------------------------------------------------------------------- |
 | `vocabulary/size`        | `sm` `md` `lg`                                                                          |
+| `vocabulary/controlSize` | `sm` `md` `lg`                                                                          |
+| `vocabulary/width`       | `hug` `fill`                                                                            |
 | `vocabulary/variant`     | `solid` `secondary` `outline` `ghost` `subtle` `destructive` `link`                     |
 | `vocabulary/orientation` | `horizontal` `vertical`                                                                 |
 | `vocabulary/side`        | `top` `right` `bottom` `left`                                                           |
@@ -40,25 +53,57 @@ pnpm exec vitest run packages/api-conventions/src
 - `event-argument`: 第1引数がイベントになっている。
 - `missing-value`: 引数がない。
 - `other-value`: 第1引数の型が状態の Props と合わない。
+- `unresolved-state`: 状態か第1引数の型が `any` などで、比べられない。
+
+型は共用体の分岐ごとに比べます。相手は次の順で決めます。
+
+1. 同じ分岐の状態の Props（継承したものを含む）
+2. 同じ分岐の `default<State>`
+3. ほかの分岐の状態か `default<State>`。いずれか1つの分岐の型をすべて受け取れれば合格
+
+制御と非制御で意図して違う型を渡す場合は、例外に登録します。
 
 ## 標準の名前
 
-| 標準           | 使わない別名                       |
-| -------------- | ---------------------------------- |
-| `open`         | `isOpen` `visible` `show`          |
-| `onOpenChange` | `onOpen` `onClose` `onToggle`      |
-| `disabled`     | `isDisabled`                       |
-| `required`     | `isRequired`                       |
-| `current`      | `active`                           |
-| `variant`      | `appearance` `kind` `color` `tone` |
-| `error`        | `errorMessage` `errorText`         |
-| `description`  | `helperText` `hint`                |
-| `startIcon`    | `leftIcon` `iconLeft`              |
-| `endIcon`      | `rightIcon` `iconRight`            |
-| `size`         | `controlSize`                      |
-| `g`            | `gap` `spacing`                    |
+| 標準           | 使わない別名                  |
+| -------------- | ----------------------------- |
+| `open`         | `isOpen` `visible` `show`     |
+| `onOpenChange` | `onOpen` `onClose` `onToggle` |
+| `disabled`     | `isDisabled`                  |
+| `required`     | `isRequired`                  |
+| `current`      | `active`                      |
+| `variant`      | `appearance`                  |
+| `error`        | `errorMessage` `errorText`    |
+| `description`  | `helperText` `hint`           |
+| `startIcon`    | `leftIcon` `iconLeft`         |
+| `endIcon`      | `rightIcon` `iconRight`       |
+| `size`         | `controlSize`                 |
+| `g`            | `gap` `spacing`               |
 
 `g` は Lism の Props です。`controlSize` は、ネイティブの数値 `size` と衝突する部品に限り、例外に登録できます。
+
+### `variant`・`tone`・`color`・`kind`
+
+| Props   | 表すもの                   | 例                       |
+| ------- | -------------------------- | ------------------------ |
+| variant | 見た目の形式               | `outline`、`ghost`       |
+| tone    | 意味や状態                 | `neutral`、`destructive` |
+| color   | 色の指定、データに付ける色 | 系列の色                 |
+| kind    | 内容の種類                 | `line`、`bar`            |
+
+`tone` `color` `kind` が `solid` `outline` `ghost` `subtle` `link` のいずれかを受け付けると、`variant` の別名として違反になります。それ以外は別の概念として扱います。
+
+`variant` の `destructive` は意味を表す値ですが、公開済みなので語彙に残しています。`tone` を持つ部品を加えるときは、同じ意味を両方の Props で選べるようにしないでください。この重なりは検査できないため、レビューで確かめます。
+
+### 開閉のコールバック
+
+| 知らせること             | 名前                                       | 例                     |
+| ------------------------ | ------------------------------------------ | ---------------------- |
+| 開閉状態の変更           | onOpenChange。第1引数は新しい状態          | 開く、閉じる、切り替え |
+| 開閉の処理の完了         | onOpenChangeComplete（Base UI と同じ名前） | アニメーションの終了   |
+| 開閉とは別の利用者の操作 | 操作の名前                                 | `onConfirm`            |
+
+`onOpen` `onClose` `onToggle` は、変更の時点と完了の時点のどちらかが名前から分からないため、どの用途でも使えません。
 
 ## 違反の直し方
 
@@ -83,8 +128,9 @@ pnpm exec vitest run packages/api-conventions/src
 ## 検出できないこと
 
 - 別名の表にない同義語。レビューで見つけたら `aliases` に加えます。
-- 規則の形には合うが、意味が合っていない名前。
+- 規則の形には合うが、意味が合っていない名前。任意の `string` を受け付ける `kind` で見た目を選ぶ場合も含みます。
 - 状態と同じ名前の継承した Props が、別の意味を持つ場合。`Resizable.Group` の `layout` は Lism の Props で、`onLayoutChange` とは対応しません。
 - `ed` で終わらない過去形（`onSent` など）。逆に、`onEmbed` のように原形が `ed` で終わる名前は誤って報告されるので、例外に登録します。
+- 大文字で始まる補助関数。オブジェクトを1つ受け取るもの（`FormatDate(date: Date)` など）は部品として調べます。
 - CSS クラス名、`data-*` 属性、フック、型の名前。
 - アクセシブルな名前や文言が適切かどうか。

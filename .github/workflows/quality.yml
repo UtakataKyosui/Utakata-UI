@@ -79,8 +79,19 @@ jobs:
           else
             "$ael" --no-daemon check --strict
           fi
+      # Reused evidence does not cover the base revision, so this always runs.
+      # On PRs the previous step fetched origin/main and proved it is in HEAD.
+      - name: Verify baselines only shrink
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base=origin/main
+          if [[ "$EVENT_NAME" == "push" ]]; then base="$PUSH_BEFORE"; fi
+          node scripts/check-baselines.mjs "$base"
       - name: Test scope, aggregate and evidence gates (no dependency install)
-        run: node --test scripts/ci-scope.test.mjs scripts/ci-evidence.test.mjs scripts/ci-gate.test.mjs scripts/required-browser-checks.test.mjs scripts/release-readiness.test.mjs scripts/publish-npm-token.test.mjs scripts/prior-verification.test.mjs scripts/release-version.test.mjs
+        run: node --test scripts/ci-scope.test.mjs scripts/ci-evidence.test.mjs scripts/ci-gate.test.mjs scripts/check-baselines.test.mjs scripts/required-browser-checks.test.mjs scripts/release-readiness.test.mjs scripts/publish-npm-token.test.mjs scripts/prior-verification.test.mjs scripts/release-version.test.mjs
       - name: Compute verification cache key
         id: evidence-cache-key
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

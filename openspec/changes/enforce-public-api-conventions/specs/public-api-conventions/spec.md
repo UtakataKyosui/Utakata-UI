@@ -30,9 +30,24 @@
 - **WHEN** 公開部品の Props の型を解決できない、または対象の部品を1つも列挙できない
 - **THEN** 検査は合格とせず失敗する
 
+#### Scenario: 呼び出せる部品が構成部品を持つ
+
+- **WHEN** それ自体が部品である公開値に、静的な構成部品がある
+- **THEN** 検査は本体と構成部品の両方の Props を調べる
+
+#### Scenario: 部品が要素以外を返す
+
+- **WHEN** 公開部品が `string` や配列を返す
+- **THEN** 検査はその部品の Props も調べる
+
+#### Scenario: 公開部品が検査対象から欠ける
+
+- **WHEN** 実行時に公開されている部品または構成部品が、検査対象に含まれない
+- **THEN** 照合のテストが失敗する
+
 ### Requirement: 値の語彙を揃える
 
-自前の `size`、`variant`、`orientation`、`side`、`align` は、規則で定めた語彙に含まれる値だけを受け付けなければならない（MUST）。部品は語彙の一部だけを使ってもよい。
+自前の `size`、`controlSize`、`variant`、`orientation`、`side`、`align` と、文字列リテラルだけを受け付ける `width` は、規則で定めた語彙に含まれる値だけを受け付けなければならない（MUST）。部品は語彙の一部だけを使ってもよい。
 
 #### Scenario: 語彙の一部を使う
 
@@ -57,6 +72,21 @@
 
 - **WHEN** 新しい部品が開閉状態を `isOpen`、または現在位置を `active` として公開する
 - **THEN** 検査は標準の名前である `open` または `current` を示して失敗する
+
+#### Scenario: 別の概念を表す
+
+- **WHEN** `tone` が `neutral` と `destructive`、または `color` が任意の色を受け付ける
+- **THEN** 検査は `variant` の別名として報告しない
+
+#### Scenario: 別の名前で見た目の形式を選ぶ
+
+- **WHEN** `tone` が `outline` を受け付ける
+- **THEN** 検査は標準の名前である `variant` を示して失敗する
+
+#### Scenario: 開閉の完了を知らせる
+
+- **WHEN** 部品が `onOpenChangeComplete` を公開する
+- **THEN** 検査は合格し、`onClose` を公開した場合は `onOpenChange` を示して失敗する
 
 ### Requirement: 真偽値の Props を肯定形で名付ける
 
@@ -86,6 +116,16 @@
 - **WHEN** 新しい `onValueChange` が第1引数で DOM イベントを受け取る
 - **THEN** 検査は失敗する
 
+#### Scenario: 非制御の分岐で型が合わない
+
+- **WHEN** 制御の分岐の `value` が `string` で、非制御の分岐の `onValueChange` が `number` を渡す
+- **THEN** 検査は失敗する
+
+#### Scenario: 状態と比べられない
+
+- **WHEN** 対応する状態の Props はあるが、状態か第1引数の型を比べられない
+- **THEN** 検査は合格とせず、比べられないことを示して失敗する
+
 #### Scenario: 過去形で名付ける
 
 - **WHEN** 新しいコールバックを `onConfirmed` と名付ける
@@ -99,6 +139,16 @@
 
 - **WHEN** 変更が、変更元の baseline にない項目を加える
 - **THEN** 検査は失敗する
+
+#### Scenario: 直した違反を戻す
+
+- **WHEN** 変更元で削除された baseline の項目を、過去に成功した内容と同じ形で戻す
+- **THEN** 過去の検証結果の有無によらず、検査は失敗する
+
+#### Scenario: 変更元を取得できない
+
+- **WHEN** CI が変更元の版を読み取れない
+- **THEN** 検査は合格とせず失敗する
 
 #### Scenario: 記録済みの Props に別の違反を加える
 

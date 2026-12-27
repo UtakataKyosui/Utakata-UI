@@ -33,7 +33,7 @@ const rules = [
   // Vitest runs the public prop conventions with the other unit tests. They
   // also compare the README tables with the rules.
   [
-    /^packages\/api-conventions\/|^scripts\/base-revision\.mjs$/,
+    /^packages\/api-conventions\/|^scripts\/(?:base-revision|check-baselines(?:\.test)?)\.mjs$/,
     ['tests', 'fallow'],
   ],
   [/^packages\/cli\/|^scripts\/verify-cli-package\.mjs$/, ['cli', 'fallow']],

@@ -9,11 +9,17 @@ const quote = (values) => values.map((value) => `"${value}"`).join(', ');
 const isFunction = (prop) =>
   prop.branches.some((branch) => branch.kinds.includes('function'));
 
-function* vocabularyProblems(prop, { vocabulary }) {
+const isLiteralOnly = ({ kinds, openString }) =>
+  !openString && kinds.every((kind) => kind === 'literal');
+
+function* vocabularyProblems(prop, { vocabulary, semanticOnly }) {
   if (!Object.hasOwn(vocabulary, prop.name)) return;
   const allowed = vocabulary[prop.name];
   const fix = `accept only ${quote(allowed)} (a subset is fine)`;
-  for (const branch of prop.branches) {
+  const branches = semanticOnly.includes(prop.name)
+    ? prop.branches.filter(isLiteralOnly)
+    : prop.branches;
+  for (const branch of branches) {
     const rejected = branch.literals.filter((item) => !allowed.includes(item));
     // Kinds other than literals ("string", "number", ...) are open types.
     const open = branch.kinds.filter((kind) => kind !== 'literal');
@@ -33,10 +39,22 @@ function* vocabularyProblems(prop, { vocabulary }) {
   }
 }
 
-function* nameProblems(prop, { aliases, booleanPrefixes }) {
-  const standard = Object.keys(aliases).find((name) =>
-    aliases[name].includes(prop.name),
-  );
+/** Standard name of a prop that selects a value of another concept. */
+function standardByValue(prop, valueAliases) {
+  const literals = prop.branches.flatMap((branch) => branch.literals);
+  return Object.keys(valueAliases).find((name) => {
+    const { names, values } = valueAliases[name];
+    return (
+      names.includes(prop.name) &&
+      literals.some((item) => values.includes(item))
+    );
+  });
+}
+
+function* nameProblems(prop, { aliases, valueAliases, booleanPrefixes }) {
+  const standard =
+    Object.keys(aliases).find((name) => aliases[name].includes(prop.name)) ??
+    standardByValue(prop, valueAliases);
   if (standard) {
     yield {
       rule: 'alias',
@@ -61,7 +79,8 @@ function* nameProblems(prop, { aliases, booleanPrefixes }) {
     };
 }
 
-function changeProblem({ parameterCount, firstIsEvent, acceptsState }, state) {
+function changeProblem(callback, state, hasState) {
+  const { parameterCount, firstIsEvent, acceptsState } = callback;
   if (parameterCount === 0)
     return ['missing-value', `receives no argument; pass the new ${state}`];
   if (firstIsEvent)
@@ -73,6 +92,11 @@ function changeProblem({ parameterCount, firstIsEvent, acceptsState }, state) {
     return [
       'other-value',
       `receives a first argument that does not match the "${state}" prop; pass the new ${state} first`,
+    ];
+  if (acceptsState === undefined && hasState)
+    return [
+      'unresolved-state',
+      `cannot be compared with the "${state}" prop; give both a concrete type`,
     ];
 }
 
@@ -94,7 +118,7 @@ function* callbackProblems(prop, propNames) {
       problem: `has no matching "${state}" prop; add it or name the callback after an existing state prop`,
     };
   for (const callback of prop.branches.flatMap((item) => item.callbacks)) {
-    const found = changeProblem(callback, state);
+    const found = changeProblem(callback, state, propNames.has(state));
     if (found)
       yield { rule: 'change-callback', value: found[0], problem: found[1] };
   }

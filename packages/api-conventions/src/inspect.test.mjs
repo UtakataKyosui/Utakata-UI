@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { createPublicProgram } from '../../../scripts/public-api-jsdoc.mjs';
+import { findViolations } from './check.mjs';
 import { inspectPublicProps } from './inspect.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -70,21 +71,101 @@ const files = {
       Part: UpstreamPart,
       Empty: (): null => null,
       helper: () => 'text',
+      Context: createContext(0),
     };
 
-    export class Store { value = 1; static Part: (props: any) => null; }
-    export declare function FormatDate(props: any): string;
+    // React renders strings, arrays and null, so these are components.
+    export declare function Label(props: { isLoading: boolean }): string;
+    export declare function List(props: { rows?: number }): string[];
+    export declare function NoProps(): null;
+
+    declare const Root: (props: { children?: ReactNode }) => ReactElement;
+    declare const Item: (props: { isLoading?: boolean }) => ReactElement;
+    declare const Sub: (props: { depth?: number }) => ReactElement;
+    export const Example = Object.assign(Root, {
+      Item: Object.assign(Item, { Sub }),
+      Group: { Item },
+      Context: createContext(0),
+      displayName: 'Example',
+    });
+    export const ExampleAlias = Example;
+    interface CyclicType {
+      (props: { size?: 'sm' }): ReactElement;
+      Self: CyclicType;
+      Nested: { Back: CyclicType; Item: typeof Item };
+      Links: { Back: CyclicType };
+    }
+    export declare const Cyclic: CyclicType;
+
+    export declare function formatDate(date: string): string;
+    export const labels = { Close: 'Close' };
     export const Context = createContext<string | null>(null);
-    export const Labels = { Close: 'Close' };
     export declare function useThing(props: any): null;
     export type OnlyType = { isOpen: boolean };
   `,
+  'own/states.ts': `
+    import type { MouseEvent, ReactNode } from 'react';
+    import type { UpstreamProps } from '../upstream.js';
+
+    export declare function DefaultMismatch(props:
+      | { mode: 'controlled'; value: string; onValueChange: (value: string) => void }
+      | { mode: 'uncontrolled'; defaultValue: string; onValueChange: (value: number) => void }
+    ): ReactNode;
+    export declare function DefaultMatch(props:
+      | { value: string; defaultValue?: never; onValueChange?: (value: string) => void }
+      | { value?: undefined; defaultValue?: string; onValueChange?: (value: string) => void }
+    ): ReactNode;
+    export declare function NeverMismatch(props:
+      | { page: number; onPageChange?: (page: number) => void }
+      | { page?: never; onPageChange?: (page: string) => void }
+    ): ReactNode;
+    export declare function NoStateInBranch(props:
+      | { mode: 'a'; page: number; onPageChange?: (page: number) => void }
+      | { mode: 'b'; onPageChange?: (page: number) => void }
+      | { mode: 'c'; onPageChange?: (page: boolean) => void }
+    ): ReactNode;
+    export declare function InheritedState(props:
+      | (UpstreamProps & { onMonthChange?: (month: number) => void })
+      | { onMonthChange?: (month: string) => void }
+    ): ReactNode;
+    export declare function EventArgument(props:
+      | { open: boolean; onOpenChange?: (open: boolean) => void }
+      | { defaultOpen?: boolean; onOpenChange?: (event: MouseEvent) => void }
+    ): ReactNode;
+    // Each branch is checked against its own state only.
+    export declare function Discriminated(props:
+      | { type: 'single'; value?: string; onValueChange?: (value: string) => void }
+      | { type: 'multiple'; value?: string[]; onValueChange?: (value: string[]) => void }
+    ): ReactNode;
+    export declare function DiscriminatedSwapped(props:
+      | { type: 'single'; value?: string; onValueChange?: (value: string[]) => void }
+      | { type: 'multiple'; value?: string[]; onValueChange?: (value: string[]) => void }
+    ): ReactNode;
+    // Without its own state, a branch must cover one other branch entirely.
+    export declare function OtherStates(props:
+      | { type: 'single'; value: string }
+      | { type: 'multiple'; value: string[] | number }
+      | { type: 'one'; onValueChange?: (value: string) => void }
+      | { type: 'part'; onValueChange?: (value: string[]) => void }
+    ): ReactNode;
+    export declare function Incomparable(props: {
+      empty?: null; onEmptyChange?: (empty: string) => void;
+      text?: string; onTextChange?: (text: any) => void;
+      size?: string; onSizeChange?: (size: unknown) => void;
+      loose?: any; onLooseChange?: (loose: string) => void;
+    }): ReactNode;
+    export declare function Generic<T>(props: {
+      value?: T; onValueChange?: (value: T) => void;
+      item?: T; onItemChange?: (item: string) => void;
+    }): ReactNode;
+  `,
   'own/index.ts': `
     export * from './components.js';
+    export * from './states.js';
     export { UpstreamPart } from '../upstream.js';
   `,
   'own/none.ts': `
-    export const Labels = { Close: 'Close' };
+    export const labels = { Close: 'Close' };
     export { UpstreamPart } from '../upstream.js';
   `,
   'own/any.ts': `
@@ -103,6 +184,29 @@ const files = {
   'own/class.ts': `
     import { Component } from 'react';
     export declare class Broken extends Component<{ isOpen?: boolean }> {}
+  `,
+  'own/string-parameter.ts': `
+    export declare function FormatDate(date: string): string;
+  `,
+  'own/array-parameter.ts': `
+    export declare function JoinRows(rows: string[]): string;
+  `,
+  'own/function-parameter.ts': `
+    export declare function RunTask(task: () => void): void;
+  `,
+  'own/plain-class.ts': `
+    export class Store { value = 1; }
+  `,
+  'own/constant.ts': `
+    export const Version = '1.0.0';
+  `,
+  'own/labels.ts': `
+    export const Labels = { close: 'Close' };
+  `,
+  'own/member.ts': `
+    import type { ReactNode } from 'react';
+    declare const Root: (props: { size?: 'sm' }) => ReactNode;
+    export const Broken = Object.assign(Root, { Version: '1.0.0' });
   `,
   'own/value.ts': `
     import { Missing } from './does-not-exist.js';
@@ -157,20 +261,59 @@ describe('inspect public props', () => {
     expect(() => inspect('class.ts')).toThrow(/class component Broken/);
   });
 
+  it.each([
+    ['string-parameter', /FormatDate as a component: its first parameter str/],
+    ['array-parameter', /JoinRows as a component: .* not a props object/],
+    ['function-parameter', /RunTask as a component: .* not a props object/],
+    ['plain-class', /classify public value Store: typeof Store is neither/],
+    ['constant', /classify public value Version: "1\.0\.0" is neither/],
+    ['labels', /classify public value Labels: the object holds no component/],
+    ['member', /classify public value Broken\.Version: string is neither/],
+  ])('fails on an unclassifiable value: %s', (name, message) => {
+    expect(() => inspect(`${name}.ts`)).toThrow(message);
+  });
+
   it('lists components and compound parts but no other values', () => {
     expect(components.map((item) => item.component)).toEqual([
       'Callbacks',
       'Compound.Empty',
       'Compound.Part',
       'Compound.Root',
+      'Cyclic',
+      'Cyclic.Nested.Item',
+      'DefaultMatch',
+      'DefaultMismatch',
+      'Discriminated',
+      'DiscriminatedSwapped',
+      'EventArgument',
+      'Example',
+      'Example.Group.Item',
+      'Example.Item',
+      'Example.Item.Sub',
+      'ExampleAlias',
+      'ExampleAlias.Group.Item',
+      'ExampleAlias.Item',
+      'ExampleAlias.Item.Sub',
+      'Generic',
+      'Incomparable',
       'Inherited',
+      'InheritedState',
       'Kinds',
+      'Label',
+      'List',
       'Mixed',
+      'NeverMismatch',
+      'NoProps',
+      'NoStateInBranch',
+      'OtherStates',
       'StateInOtherBranch',
       'Union',
     ]);
     expect(prop('Compound.Root', 'side')?.own).toBe(true);
     expect(prop('Compound.Part', 'active')?.own).toBe(false);
+    expect(prop('Example', 'children')?.own).toBe(true);
+    expect(prop('Example.Item', 'isLoading')?.own).toBe(true);
+    expect(prop('Label', 'isLoading')?.own).toBe(true);
   });
 
   it('finds a prop in only one union branch', () => {
@@ -238,12 +381,46 @@ describe('inspect public props', () => {
     },
   );
 
-  it('pairs a callback with the state of the same union branch', () => {
-    expect(
-      prop('StateInOtherBranch', 'onPageChange')?.branches.map(
-        (branch) => branch.callbacks[0].acceptsState,
-      ),
-    ).toEqual([true, undefined]);
+  it.each([
+    ['StateInOtherBranch', 'onPageChange', [true, true]],
+    ['DefaultMismatch', 'onValueChange', [true, false]],
+    ['DefaultMatch', 'onValueChange', [true, true]],
+    ['NeverMismatch', 'onPageChange', [true, false]],
+    ['NoStateInBranch', 'onPageChange', [true, true, false]],
+    ['InheritedState', 'onMonthChange', [false, true]],
+    ['EventArgument', 'onOpenChange', [true, false]],
+    ['Discriminated', 'onValueChange', [true, true]],
+    ['DiscriminatedSwapped', 'onValueChange', [false, true]],
+    ['OtherStates', 'onValueChange', [true, false]],
+    ['Incomparable', 'onEmptyChange', [undefined]],
+    ['Incomparable', 'onTextChange', [undefined]],
+    ['Incomparable', 'onSizeChange', [undefined]],
+    ['Incomparable', 'onLooseChange', [undefined]],
+    ['Generic', 'onValueChange', [true]],
+    ['Generic', 'onItemChange', [false]],
+  ])(
+    'pairs each union branch of %s.%s with a state',
+    (component, name, expected) => {
+      expect(
+        prop(component, name)?.branches.map(
+          (branch) => branch.callbacks[0].acceptsState,
+        ),
+      ).toEqual(expected);
+    },
+  );
+
+  it('reports a mismatch in the uncontrolled branch as a violation', () => {
+    const keys = findViolations(components).map(({ key }) => key);
+    expect(keys).toContain(
+      'DefaultMismatch.onValueChange|change-callback|other-value',
+    );
+    expect(keys.filter((key) => key.startsWith('DefaultMatch.'))).toEqual([]);
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        'Example.Item.isLoading|boolean-name|is',
+        'Label.isLoading|boolean-name|is',
+      ]),
+    );
   });
 
   it('inspects the real public entry', { timeout: 60_000 }, () => {

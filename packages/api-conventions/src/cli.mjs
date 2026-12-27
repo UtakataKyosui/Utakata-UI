@@ -14,14 +14,18 @@ const readJson = (name) =>
 
 /** Checks the public entry of @utakata-ui/react in `program`. */
 export function checkPublicApi(program = createPublicProgram()) {
-  const violations = findViolations(
-    inspectPublicProps({ program, entry: join(ownRoot, 'index.ts'), ownRoot }),
-  );
+  const components = inspectPublicProps({
+    program,
+    entry: join(ownRoot, 'index.ts'),
+    ownRoot,
+  });
+  const violations = findViolations(components);
   const baseline = readJson('baseline.json');
   const previousBaseline =
     readJsonAtBase('packages/api-conventions/baseline.json') ??
     readJson('baseline-initial.json');
   return {
+    components: components.map(({ component }) => component),
     baseline,
     ...evaluate({ violations, baseline, previousBaseline, exceptions }),
   };

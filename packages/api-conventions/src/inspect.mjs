@@ -4,7 +4,6 @@ import ts from 'typescript';
 const { TypeFlags, SymbolFlags } = ts;
 const nullish = TypeFlags.Undefined | TypeFlags.Null | TypeFlags.Void;
 const unresolved = TypeFlags.Any | TypeFlags.Unknown | TypeFlags.Never;
-const elementMembers = ['type', 'props', 'key'];
 const contextMembers = ['Provider', 'Consumer'];
 const eventMembers = [
   'type',
@@ -19,6 +18,8 @@ const eventMembers = [
 const startsWithCapital = (name) => /^[A-Z]/.test(name);
 const membersOf = (type) => (type.isUnion() ? type.types : [type]);
 const isPresent = (type) => !(type.flags & nullish);
+const isAnyOrUnknown = (type) =>
+  Boolean(type.flags & (TypeFlags.Any | TypeFlags.Unknown));
 
 const isOwn = ({ root }, symbol) =>
   symbol.declarations?.some((declaration) =>
@@ -46,31 +47,7 @@ const constituents = (context, type) =>
       : constituents(context, member),
   );
 
-function returnsNode(context, signature) {
-  const returned = constituents(context, signature.getReturnType());
-  return (
-    returned.every((type) => type.flags & TypeFlags.Null) ||
-    returned.some(
-      (type) =>
-        type.flags & TypeFlags.Any || hasAll(context, type, elementMembers),
-    )
-  );
-}
-
-/**
- * A component is callable and either carries React's `$$typeof` or returns a
- * React element, only null, or any. Contexts are callable in React 19 but
- * are not components; hooks, formatters and classes fail the return test.
- */
-function isComponent(context, type) {
-  const signatures = type.getCallSignatures();
-  if (signatures.length === 0 || hasAll(context, type, contextMembers))
-    return false;
-  return (
-    hasAll(context, type, ['$$typeof']) ||
-    signatures.some((signature) => returnsNode(context, signature))
-  );
-}
+const isCallable = (type) => type.getCallSignatures().length > 0;
 
 /** Class components are not inspected, so exporting one must fail. */
 const isClassComponent = (context, type) =>
@@ -80,11 +57,28 @@ const isClassComponent = (context, type) =>
       hasAll(context, signature.getReturnType(), ['render', 'props', 'state']),
     );
 
-/** Classes, functions and contexts have members that are not parts. */
-const mayHoldParts = (context, type) =>
-  type.getCallSignatures().length === 0 &&
-  type.getConstructSignatures().length === 0 &&
-  !hasAll(context, type, contextMembers);
+/**
+ * Classifies a capitalised public value. React treats every capitalised
+ * function as a component whatever it returns, so the return type is not
+ * considered. Contexts are callable in React 19 but are not components.
+ * Anything that cannot be classified throws instead of being skipped.
+ */
+function classify(context, name, type) {
+  if (type.flags & TypeFlags.Any)
+    throw new Error(`Cannot resolve the type of public value ${name}`);
+  if (isClassComponent(context, type))
+    throw new Error(`Cannot inspect the class component ${name}`);
+  if (hasAll(context, type, contextMembers)) return 'context';
+  if (isCallable(type)) return 'component';
+  if (
+    type.flags & (TypeFlags.Object | TypeFlags.Intersection) &&
+    type.getConstructSignatures().length === 0
+  )
+    return 'object';
+  throw new Error(
+    `Cannot classify public value ${name}: ${context.checker.typeToString(type)} is neither a component, a context nor an object of components`,
+  );
+}
 
 const isRest = ({ valueDeclaration }) =>
   valueDeclaration !== undefined &&
@@ -126,39 +120,61 @@ function kindOf(type) {
   if (type.isStringLiteral()) return 'literal';
   if (type.flags & TypeFlags.NumberLike) return 'number';
   if (isStringType(type)) return 'string';
-  return type.getCallSignatures().length > 0 ? 'function' : 'other';
+  return isCallable(type) ? 'function' : 'other';
+}
+
+/** Type of a prop without null and undefined, unless nothing remains. */
+function presentType(context, propsBranch, name) {
+  const { checker } = context;
+  const symbol = checker.getPropertyOfType(propsBranch, name);
+  const type = symbol && checker.getNonNullableType(typeOf(context, symbol));
+  return type && !(type.flags & TypeFlags.Never) ? [type] : [];
 }
 
 /**
- * Types of the state that `on<State>Change` reports, looked up in the same
- * union branch. Null means "no value", which a callback need not report.
+ * State types that `on<State>Change` of `propsBranch` may report. The branch's
+ * own state prop comes first, then its default state prop. Only a branch with
+ * neither is compared with the other branches, each kept as its own candidate.
  */
-function stateTypes(context, callbackName, propsBranch) {
+function stateCandidates(context, callbackName, propsBranch, branches) {
   const state = /^on([A-Z].*)Change$/.exec(callbackName)?.[1];
   if (!state) return [];
-  const symbol = context.checker.getPropertyOfType(
-    propsBranch,
-    state[0].toLowerCase() + state.slice(1),
-  );
-  return symbol ? acceptedTypes(context, symbol).filter(isPresent) : [];
+  const controlled = state[0].toLowerCase() + state.slice(1);
+  const stateOf = (branch) =>
+    [controlled, `default${state}`]
+      .flatMap((name) => presentType(context, branch, name))
+      .slice(0, 1);
+  const own = stateOf(propsBranch);
+  return own.length > 0 ? own : branches.flatMap(stateOf);
 }
 
-function describeCallback(context, signature, state) {
+/**
+ * Whether a callback parameter accepts every value of at least one candidate.
+ * Undefined means that the types cannot be compared.
+ */
+function acceptsState({ checker }, parameter, candidates) {
+  if (candidates.length === 0) return undefined;
+  if (!parameter) return false;
+  if (isAnyOrUnknown(parameter)) return undefined;
+  const comparable = candidates.filter((type) => !isAnyOrUnknown(type));
+  if (comparable.some((type) => checker.isTypeAssignableTo(type, parameter)))
+    return true;
+  return comparable.length === candidates.length ? false : undefined;
+}
+
+function describeCallback(context, signature, candidates) {
   const parameters = parameterTypes(context, signature);
   const [first] = parameters;
-  const accepts = (type) =>
-    first !== undefined && context.checker.isTypeAssignableTo(type, first);
   return {
     parameterCount: parameters.length,
     firstIsEvent: first !== undefined && isEvent(context, first),
-    acceptsState: state.length > 0 ? state.every(accepts) : undefined,
+    acceptsState: acceptsState(context, first, candidates),
   };
 }
 
-function describeProp(context, name, types, propsBranch) {
+function describeProp(context, types, candidates) {
   const { checker } = context;
   const present = types.filter(isPresent);
-  const state = stateTypes(context, name, propsBranch);
   return {
     kinds: [...new Set(present.map(kindOf))],
     literals: present
@@ -171,7 +187,7 @@ function describeProp(context, name, types, propsBranch) {
     ),
     callbacks: present
       .flatMap((type) => type.getCallSignatures())
-      .map((signature) => describeCallback(context, signature, state)),
+      .map((signature) => describeCallback(context, signature, candidates)),
   };
 }
 
@@ -180,6 +196,19 @@ function isUnresolved({ checker }, type) {
   const index = checker.getIndexTypeOfType(type, ts.IndexKind.String);
   return Boolean(
     type.flags & unresolved || (index && index.flags & TypeFlags.Any),
+  );
+}
+
+/** Whether a component could receive `type` as its props. */
+function isPropsObject(context, type) {
+  if (type.isIntersection())
+    return type.types.every((member) => isPropsObject(context, member));
+  const { checker } = context;
+  return (
+    Boolean(type.flags & (TypeFlags.Object | TypeFlags.NonPrimitive)) &&
+    !isCallable(type) &&
+    !checker.isArrayType(type) &&
+    !checker.isTupleType(type)
   );
 }
 
@@ -193,6 +222,10 @@ function propsBranches(context, component, signature) {
   )
     throw new Error(
       `Cannot resolve the props of ${component}: ${context.checker.typeToString(parameter)}`,
+    );
+  if (!branches.every((branch) => isPropsObject(context, branch)))
+    throw new Error(
+      `Cannot inspect ${component} as a component: its first parameter ${context.checker.typeToString(parameter)} is not a props object`,
     );
   return branches;
 }
@@ -211,7 +244,8 @@ function inspectComponent(context, component, type) {
       props.set(name, prop);
       if (!isOwn(context, symbol)) continue;
       prop.own = true;
-      prop.branches.push(describeProp(context, name, types, branch));
+      const candidates = stateCandidates(context, name, branch, branches);
+      prop.branches.push(describeProp(context, types, candidates));
     }
   return { component, props: [...props.values()] };
 }
@@ -236,29 +270,42 @@ function publicValues(context, entrySymbol) {
     .map(({ name, symbol }) => ({ name, type: typeOf(context, symbol) }));
 }
 
-/** The value itself when it is a component, otherwise its compound parts. */
-function componentsOf(context, { name, type }) {
-  const isPublicComponent = (value) => {
-    if (value.type.flags & TypeFlags.Any)
-      throw new Error(`Cannot resolve the type of public value ${value.name}`);
-    if (isClassComponent(context, value.type))
-      throw new Error(`Cannot inspect the class component ${value.name}`);
-    return isComponent(context, value.type);
-  };
-  if (isPublicComponent({ name, type })) return [{ name, type }];
-  if (!mayHoldParts(context, type)) return [];
-  return context.checker
+const partsOf = (context, { name, type }) =>
+  context.checker
     .getPropertiesOfType(type)
     .filter((part) => startsWithCapital(part.name))
     .map((part) => ({
       name: `${name}.${part.name}`,
       type: typeOf(context, part),
-    }))
-    .filter(isPublicComponent);
+    }));
+
+/**
+ * The value itself when it is a component, and every component among its
+ * capitalised members at any depth. `path` holds the types being entered, so
+ * a member that refers back to one of them is not entered again. A component
+ * exposed under several names is listed under each of them.
+ */
+function componentsOf(context, value, path = []) {
+  const { name, type } = value;
+  const kind = classify(context, name, type);
+  if (kind === 'context') return [];
+  const entered = [...path, type];
+  const parts = partsOf(context, value);
+  const nested = parts.filter((part) => !entered.includes(part.type));
+  const components = nested.flatMap((part) =>
+    componentsOf(context, part, entered),
+  );
+  if (kind === 'component') return [value, ...components];
+  if (components.length === 0 && nested.length === parts.length)
+    throw new Error(
+      `Cannot classify public value ${name}: the object holds no component`,
+    );
+  return components;
 }
 
 /**
  * Lists the props of every public component and compound part of `entry`.
+ * Throws when an own capitalised value cannot be classified.
  * A prop is own when one of its declarations is under `ownRoot`. Only own
  * declarations are described in `branches`, one per union branch of the props.
  *

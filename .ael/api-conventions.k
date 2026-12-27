@@ -19,7 +19,7 @@ ael.Invariant("api_convention_violations_only_shrink") {
 ael.Invariant("unresolved_api_is_not_conforming") {
     category = "safety"
     title = "Unresolved public props never count as conforming"
-    statement = "The inspection fails when it finds no public component or cannot resolve the props of one."
+    statement = "The inspection fails when it finds no public component or cannot resolve or classify one, and each state callback is compared with a state type or reported."
     scope = [ref.component("api_conventions")]
 }
 
@@ -38,11 +38,13 @@ ael.Decision("conventions_checked_on_resolved_types") {
 
 ael.Decision("public_prop_vocabulary") {
     title = "Shared names and values for public props"
-    statement = "size is sm, md or lg; variant names an appearance and never default; the current location is current, not active; error text is error; state callbacks are on<State>Change with the new value first."
+    statement = "size is sm, md or lg; variant names an appearance and never default; the current location is current, not active; error text is error; state callbacks are on<State>Change with the new value first. tone (meaning), color (a color) and kind (a type of content) are separate from variant unless they select a visual form. The end of opening or closing is onOpenChangeComplete, never onOpen or onClose."
     rationale = "These names already dominate the public API and match Base UI state callbacks, so existing components need the fewest exceptions."
     rejected_alternatives = {
         default_variant = "default says which value is used when omitted, not what it looks like, and hides the difference between components."
         active_for_location = "active also describes pressed or focused states; current matches aria-current."
+        ban_tone_color_kind = "Banning these names outright rejects props for a different concept, such as a color for chart data."
+        bare_open_close = "onOpen and onClose do not say whether they fire on the state change or after its animation."
         rename_now = "Renaming the existing violations would break consumers; the baseline records them for a separate decision."
     }
     motivated_by = [ref.requirement("consistent_public_props")]
@@ -73,6 +75,7 @@ impl.Bind(ref.invariant("api_convention_violations_only_shrink")) {
     verified_by = [
         impl.symbol("public_api_conventions::reports_no_violation_outside_the_baseline_and_exceptions", file="packages/api-conventions/src/public-api.test.mjs", purpose="Inspects the real public entry and fails on any unlisted violation.")
         impl.symbol("public_api_conventions::allows_the_baseline_only_to_shrink", file="packages/api-conventions/src/public-api.test.mjs", purpose="Compares the baseline with the base revision and fails on added entries.")
+        impl.symbol("the_never_reused_scope_job_checks_baselines_unconditionally_before_selecting_gates", file="scripts/check-baselines.test.mjs", purpose="Asserts that reused evidence cannot skip the baseline comparison.")
     ]
     unverified = [impl.Gap { reason = "Synonyms missing from the alias table and names that are well-formed but misleading are not detected; reviewers must catch them." }]
 }

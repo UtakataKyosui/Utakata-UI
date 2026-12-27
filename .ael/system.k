@@ -248,7 +248,7 @@ impl.Bind(ref.component("ci_policy")) {
     ]
 }
 impl.Bind(ref.component("package_verification")) {
-    owns = [impl.glob("scripts/verify-*.mjs"), impl.glob("scripts/public-api-jsdoc.mjs"), impl.glob("scripts/base-revision.mjs")]
+    owns = [impl.glob("scripts/verify-*.mjs"), impl.glob("scripts/public-api-jsdoc.mjs"), impl.glob("scripts/base-revision.mjs"), impl.glob("scripts/check-baselines.mjs")]
 }
 impl.Bind(ref.component("repo_tooling")) {
     owns = [
@@ -288,6 +288,8 @@ impl.Bind(ref.invariant("jsdoc_baseline_only_shrinks")) {
     verified_by = [
         impl.symbol("public_api_jsdoc::allows_the_baseline_only_to_shrink", file="packages/react/src/tests/public-api-jsdoc.test.tsx", purpose="Compares the baseline with the base revision and fails on added entries.")
         impl.symbol("public_api_jsdoc::documents_every_own_public_export_that_is_not_in_the_shrinking_baseline", file="packages/react/src/tests/public-api-jsdoc.test.tsx", purpose="Fails when an own public export outside the baseline lacks JSDoc.")
+        impl.symbol("the_never_reused_scope_job_checks_baselines_unconditionally_before_selecting_gates", file="scripts/check-baselines.test.mjs", purpose="Asserts that reused evidence cannot skip the baseline comparison.")
+        impl.symbol("a_missing_or_unresolvable_base_revision_fails", file="scripts/check-baselines.test.mjs", purpose="Asserts that an unknown base never counts as a pass.")
     ]
 }
 

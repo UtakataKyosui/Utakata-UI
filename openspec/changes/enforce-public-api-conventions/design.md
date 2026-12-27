@@ -50,13 +50,19 @@
 
 ### 3. 部品の値から Props を列挙する
 
-公開部品とその1段下の構成部品について、呼び出しの引数の型を調べる。共用体は分岐ごとにたどる。宣言が `packages/react/src/` にある Props だけを「自前」とし、`never` と `undefined` だけの Props（禁止の表明）は除く。`on<State>Change` に対応する状態は、継承した Props も含めて探す。
+公開部品とその構成部品について、本体と静的な構成部品の両方を再帰的に列挙し、呼び出しの引数の型を調べる。共用体は分岐ごとにたどる。宣言が `packages/react/src/` にある Props だけを「自前」とし、`never` と `undefined` だけの Props（禁止の表明）は除く。`on<State>Change` に対応する状態は、継承した Props も含めて探す。
+
+React は大文字で始まる名前だけを部品として扱うので、自前の大文字の公開関数は、戻り値の型によらず部品とみなす。`string` や配列を返す部品も漏れない。部品とも Context とも構成部品の入れ物とも判断できない値は、飛ばさずに失敗させる。さらに、実行時の公開 API と manifest を検査対象と照合する。
+
+状態の型は、同じ分岐の状態、同じ分岐の `default<State>`、ほかの分岐の状態の順に探す。最後の場合は、いずれか1つの分岐の型をすべて受け取れれば合格とする。比べられないときは `unresolved-state` として報告する。
 
 ### 4. 初期の規則
 
 | 規則                     | 内容                                                                                          |
 | ------------------------ | --------------------------------------------------------------------------------------------- |
 | `vocabulary/size`        | `sm` `md` `lg`                                                                                |
+| `vocabulary/controlSize` | `sm` `md` `lg`                                                                                |
+| `vocabulary/width`       | `hug` `fill`（文字列リテラルだけを受け付ける場合）                                            |
 | `vocabulary/variant`     | `solid` `secondary` `outline` `ghost` `subtle` `destructive` `link`                           |
 | `vocabulary/orientation` | `horizontal` `vertical`                                                                       |
 | `vocabulary/side`        | `top` `right` `bottom` `left`                                                                 |
@@ -71,12 +77,16 @@
 | `open` / `onOpenChange` | `isOpen` `visible` `show` / `onOpen` `onClose` `onToggle`               |
 | `disabled` / `required` | `isDisabled` / `isRequired`                                             |
 | `current`               | `active`                                                                |
-| `variant`               | `appearance` `kind` `color` `tone`                                      |
+| `variant`               | `appearance`。`tone` `color` `kind` は見た目の形式を選ぶ場合だけ        |
 | `error`                 | `errorMessage` `errorText`                                              |
 | `description`           | `helperText` `hint`                                                     |
 | `startIcon` / `endIcon` | `leftIcon` `iconLeft` / `rightIcon` `iconRight`                         |
 | `size`                  | `controlSize`（ネイティブの数値 `size` と衝突する部品だけ例外にできる） |
 | Lism の `g`             | `gap` `spacing`                                                         |
+
+`variant` は見た目の形式、`tone` は意味、`color` は色、`kind` は内容の種類を表す。一律に別名とすると、グラフの色のような別の概念まで拒むため、`solid` `outline` `ghost` `subtle` `link` を受け付ける場合だけ別名とみなす。現在の自前の Props に `tone`・`color`・`kind` はない（2026-12-27 に全部品を確認）。`variant` の `destructive` は公開済みなので残す。
+
+開閉の処理の完了は、Base UI と同じ `onOpenChangeComplete` とする。`onOpen` と `onClose` は、変更と完了のどちらの時点か分からないため、引き続き禁止する。
 
 `Alert.Feedback` の `message` はエラー以外の通知にも使うため、別名に含めない。値だけを渡す `onValueChange` も違反にしない。変更の元になるイベントがない部品もあり、引数を後から足しても利用者のコードは壊れないためである。
 
@@ -95,9 +105,9 @@
 
 変更元の版を取得する処理は JSDoc の検査と共有する。初回は変更元に baseline がないため、JSDoc と同じく固定した初期一覧と比べる。
 
-### 7. 既存の unit ゲートで実行する
+### 7. 既存の unit ゲートで実行し、baseline の減少だけは毎回確かめる
 
-Vitest に載せれば、必須ゲートも CI のワークフローも増えない。`scripts/ci-policy.mjs` には、規則データか baseline だけの変更でもテストが動くように対象を足す。
+Vitest に載せれば、必須ゲートは増えない。ただし unit ゲートは同じ入力の成功結果を再利用し、比較元の版は入力に含まれない。そのため、直した違反を baseline ごと戻す変更が、古い成功結果で通りうる。baseline の増加は `scripts/check-baselines.mjs` で、再利用の対象にならない `scope` ジョブで毎回確かめる。JSDoc の baseline も同じである。`scripts/ci-policy.mjs` には、規則データか baseline だけの変更でもテストが動くように対象を足す。
 
 ### 8. AEL に不変条件として記録する
 
@@ -113,5 +123,5 @@ Vitest に載せれば、必須ゲートも CI のワークフローも増えな
 ## Migration Plan
 
 1. この変更を `main` に入れる。公開 API は変わらないため、版の更新は不要。
-2. #355 は `main` を取り込むときに `controlSize` を例外に登録し、語彙に `controlSize`（`size` と同じ値）と `width`（`hug` / `fill`）を加える。#355 が先に入った場合は、この変更に含める。
+2. #355 は `main` を取り込むときに `controlSize` を例外に登録する。語彙には、`controlSize` と `width` を先に入れてある。使われない例外は失敗するので、例外は先に登録できない。#355 が先に入った場合は、この変更に含める。
 3. 問題があれば、テストと規則データを取り消せば元に戻る。利用者への影響はない。
