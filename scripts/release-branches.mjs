@@ -77,10 +77,13 @@ export function violations(pullRequest) {
       (branch) => `リリースブランチの名前は ${prefix}X.Y.Z にします: ${branch}`,
     );
   const release = releaseVersion(head);
-  const found = release
-    ? releaseViolations(pullRequest)
-    : workViolations(pullRequest);
   const target = releaseVersion(base);
+  // An earlier release merged into a later one is a sync, not a publication.
+  const sync = release && target && compareVersions(release, target) < 0;
+  const found =
+    release && !sync
+      ? releaseViolations(pullRequest)
+      : workViolations(pullRequest);
   if (target && ![baseVersion, release ?? target].includes(version))
     found.push(
       `${base} に入れる変更で、${manifest} の版を ${version} にはできません`,

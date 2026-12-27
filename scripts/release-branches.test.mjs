@@ -73,6 +73,12 @@ test('releases reach main in order and with their own version', () => {
   assert.deepEqual(check({ ...after, version: '2.1.0' }), []);
 });
 
+test('an earlier release may be merged into a later one directly', () => {
+  const sync = { base: v21, head: v2, baseVersion: '2.0.0' };
+  assert.deepEqual(check({ ...sync, version: '2.0.0' }), []);
+  assert.match(check({ ...sync, version: '2.2.0' })[0], /2\.2\.0/);
+});
+
 test('a release starts from the nearest earlier release', () => {
   const next = { head: v210, pending: [v2, v21, v210], baseVersion: '2.0.0' };
   assert.match(check({ ...next, base: v2, version: '2.0.0' })[0], /2\.1\.0/);
@@ -163,6 +169,8 @@ test('the command reads branches, versions and merges from Git', () => {
     git('checkout', '-qb', 'sync', v2);
     commit('sync');
     passes(v21, 'sync');
+
+    passes(v21, v2);
 
     // Once 2.0.0 is in main, 2.1.0 targets main and needs its own version.
     git('checkout', '-q', 'main');
