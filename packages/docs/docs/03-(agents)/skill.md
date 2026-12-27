@@ -4,17 +4,18 @@ title: 利用者向け Skill
 description: アプリで Utakata-UI の利用者向け Skill を使う
 ---
 
-利用者向け Skill（`utakata-ui`）は、AI エージェントがアプリの導入方式を確認し、インストール済みの manifest・型・ドキュメントを順に参照して UI を実装するための手順書です。API の一覧は含みません。版によって変わる仕様は、アプリにインストールされた `@utakata-ui/react` の manifest と型を読ませます。
+利用者向け Skill（`utakata-ui`）は、AI エージェントがアプリの導入方式を確認し、インストール済みの manifest・型・ドキュメントを順に参照して UI を実装するための手順書です。variant や size などの値の一覧は含みません。版によって変わる仕様は、アプリにインストールされた `@utakata-ui/react` の manifest と型を読ませます。
 
 ## 対象 [#scope]
 
-- 対応するのは `@utakata-ui/react` 1.x です。Skill の冒頭に同じ範囲を記載しています。
+- 対応するのは `@utakata-ui/react` 1.x です。Skill の冒頭に、対応範囲と同梱元のパッケージの版を記載しています。エージェントに Skill の版を尋ね、インストール済みの版と違えば古いコピーを読んでいます。1.2.0 に同梱の Skill には版の記載がありません。
+- 対象は npm 版を使うアプリです。コピー版（`@utakata-ui/cli` で配置したソース）だけを使うアプリは対象外です。両方を使うアプリでは、コピー元から import している箇所はローカルのソースを参照します。
 - Skill は `@utakata-ui/react` のパッケージに同梱されています。`node_modules` から入るものだけを配布し、GitHub から個別に導入する方法は案内しません。パッケージを更新すると Skill も同じ版になります。
 - 同梱されるのは利用者向けの `utakata-ui` Skill だけです。このリポジトリの開発用 Skill は含みません。
 
 ## pnpm で導入する [#pnpm]
 
-pnpm 12.11.0 以降では、`@utakata-ui/react` を直接依存に追加すると、同梱された `utakata-ui` Skill をエージェントの Skill ディレクトリへ連携できます。npm 版を使うアプリが対象で、コピー版（`@utakata-ui/cli` で配置したソース）には使えません。
+pnpm 12.11.0 以降では、`@utakata-ui/react` を直接依存に追加すると、同梱された `utakata-ui` Skill をエージェントの Skill ディレクトリへ連携できます。コピー版だけを使うアプリでは使えません。
 
 ```sh
 pnpm add @utakata-ui/react
@@ -70,7 +71,7 @@ npx -y @utakata-ui/cli@0.3.0 skills clean
 Skill は次の順に参照するよう案内します。詳しくは [MCP](/mcp) を参照してください。
 
 1. `@utakata-ui/cli` の `info --json`（利用できる場合）、または `package.json`・`utakata.json`・実際の import で導入方式を確認する。
-2. npm 版はインストール済みの manifest と型、コピー版はローカルのソースを読む。
+2. npm 版はインストール済みの manifest と型、同梱の利用ガイド（`dist/USAGE.md`）を読む。コピー版はローカルのソースを読む。両方を使うアプリでは、変更する画面の import ごとに判断する。
 3. 公開ドキュメントと MCP は補助とする。取得できない場合や版が異なる場合は、存在しない API を推測せず、アプリ内の型とソースを優先する。
 
 ## 限界 [#limits]

@@ -43,6 +43,11 @@ function problems(directory, text = readSkill(directory)) {
   for (const line of text.split('\n'))
     if (internal.test(line))
       found.push(`repository-internal reference: ${line.slice(0, 80)}`);
+  if (!text.includes(`ships with \`@utakata-ui/react\` ${version} `))
+    found.push(`the Skill must state package version ${version}`);
+  // Allowed values belong to the installed manifest and types.
+  for (const [list] of text.matchAll(/[\w-]+(?: \(default\))? \| [\w-]+/g))
+    found.push(`value list: ${list}`);
   for (const [, target] of text.matchAll(/\]\(([^)#]+?)(?:#[^)]*)?\)/g)) {
     if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/')) continue;
     try {
@@ -53,6 +58,12 @@ function problems(directory, text = readSkill(directory)) {
   }
   return found;
 }
+
+// The Skill states the package version it ships with, so an agent can report
+// which copy it read. Release changes must bump both together.
+const { version } = JSON.parse(
+  readFileSync(join(root, 'packages/react/package.json'), 'utf8'),
+);
 
 function readSkill(directory) {
   return readFileSync(join(directory, 'SKILL.md'), 'utf8');
@@ -71,6 +82,13 @@ test('known-invalid Skills are detected', () => {
     `${valid}\nRead ../../AGENTS.md`,
     `${valid}\n[missing](references/missing.md)`,
     `${valid}\nRun pnpm test:a11y`,
+    valid.replace(
+      `@utakata-ui/react\` ${version} `,
+      '@utakata-ui/react` 0.0.1 ',
+    ),
+    valid.replace(`ships with \`@utakata-ui/react\` ${version} and `, ''),
+    `${valid}\n\`size\`: sm | md | lg`,
+    `${valid}\n\`variant\`: solid (default) | outline`,
   ];
   for (const text of invalid)
     assert.notDeepEqual(problems(skillDirectory, text), [], text.slice(-40));
