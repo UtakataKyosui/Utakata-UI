@@ -136,6 +136,10 @@ jobs:
           else
             pnpm exec biome ci .
           fi
+      - name: Validate OpenSpec artifacts
+        env:
+          OPENSPEC_TELEMETRY: "0"
+        run: pnpm spec:validate
       - name: Type check
         if: needs.scope.outputs.types == 'true'
         run: pnpm typecheck
