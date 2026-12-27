@@ -2,12 +2,12 @@
 
 name: utakata-ui
 description: Build accessible React interfaces using the verified Utakata-UI components, manifest, and composition rules.
-metadata: { version: "1.2.0" }
+metadata: { version: "1.2.1" }
 ---
 
 # Utakata-UI implementation guide
 
-This copy ships with `@utakata-ui/react` 1.2.0 and applies to 1.x. When asked which copy you read, answer with that version. This Skill gives the decision procedure; the installed package and the published docs hold the version-specific API. If the installed major version is not 1, do not rely on the notes below without checking the installed types and manifest. The Skill is distributed only inside the npm package, at `node_modules/@utakata-ui/react/skills/utakata-ui/`. If the version above differs from the installed package version, you are reading a stale copy: say so and read the bundled one. Applications that contain only copied source, without the npm package, are out of scope.
+This copy ships with `@utakata-ui/react` 1.2.1 and applies to 1.x. When asked which copy you read, answer with that version. This Skill gives the decision procedure; the installed package and the published docs hold the version-specific API. If the installed major version is not 1, do not rely on the notes below without checking the installed types and manifest. The Skill is distributed only inside the npm package, at `node_modules/@utakata-ui/react/skills/utakata-ui/`. If the version above differs from the installed package version, you are reading a stale copy: say so and read the bundled one. Applications that contain only copied source, without the npm package, are out of scope.
 
 ## Decide what to read first
 
