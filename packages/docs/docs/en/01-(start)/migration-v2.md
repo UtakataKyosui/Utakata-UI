@@ -1,16 +1,44 @@
 ---
 
 title: Migrating from v1 to v2.0
-description: Changes to control sizing, how to update, and what to check again
+description: Renamed Props, changes to control sizing, how to update, and what to check again
 ---
 
-v2.0 adds APIs that express control sizes by intent and changes some rendered sizes. No public Props are removed or renamed. There is no compatibility layer, runtime deprecation warning or deprecation period.
+v2.0 renames some Props so that the name alone tells what to pass. It also adds APIs that express control sizes by intent and changes some rendered sizes. No public Props are removed. There is no compatibility layer, runtime deprecation warning or deprecation period.
 
 This page describes v2.0. The npm `2.0.0` steps can be run after `2.0.0` is published; check the published versions with `npm view @utakata-ui/react versions`.
 
+## Renamed Props [#renamed-props]
+
+Values and behavior do not change. The old names no longer work, so replace them.
+
+| Component                                                                      | v1             | v2.0                  | What to pass                                                                  |
+| ------------------------------------------------------------------------------ | -------------- | --------------------- | ----------------------------------------------------------------------------- |
+| `TextField`, `TextareaField`                                                   | `error`        | `errorMessage`        | The text of the error shown now                                               |
+| `ConfirmDialog`                                                                | `errorMessage` | `confirmErrorMessage` | The text to show when the confirm action fails, or a function that returns it |
+| `Pagination.Link`                                                              | `active`       | `isCurrent`           | Whether the link is the current page                                          |
+| `Sidebar.MenuButton`                                                           | `current`      | `isCurrent`           | Whether the item is the current location                                      |
+| `Button`, `InputGroup.Button`, `Sidebar.Trigger`, `Toggle`, `ToggleGroup.Item` | `iconOnly`     | `isIconOnly`          | Whether the action shows only an icon; `true` requires a name                 |
+| Same as above                                                                  | `square`       | `isSquare`            | Whether to make the target square                                             |
+| `Separator`, `Spinner`                                                         | `decorative`   | `isDecorative`        | Whether it is decoration only, hidden from assistive technology               |
+
+- `active` on `NavigationMenu.Link` is a Base UI prop and does not change.
+- TypeScript reports old names written directly in JSX. JavaScript, `any` values and spread objects may not be reported. Error text or the current location would then be neither shown nor announced, so search the whole project.
+- For `ConfirmDialog`, unlike `TextField`, `errorMessage` is the old name. Check each component instead of replacing everything at once.
+
+```tsx
+// v1
+<TextField label="Name" error="Enter a name" />
+<Button iconOnly square aria-label="Close">×</Button>
+
+// v2.0
+<TextField label="Name" errorMessage="Enter a name" />
+<Button isIconOnly isSquare aria-label="Close">×</Button>
+```
+
 ## Visual changes [#breaking]
 
-1. `IconButton` and `Button square` change from 40×40 to 44×44 CSS px at `md`.
+1. `IconButton` and `isSquare` buttons (`square` in v1) change from 40×40 to 44×44 CSS px at `md`.
 2. The `md` minimum height of `Button`, `LinkButton`, `ActionButton` and `Field.Control` changes from 40 to 44 CSS px. With the standard line height the rendered height stays 46 CSS px; themes with a smaller line height or font become taller. With `type="checkbox"` or `"radio"`, the rendered `Field.Control` height changes from 40 to 44 CSS px.
 3. `Field.Control` (except checkbox and radio) takes the width of its container instead of its intrinsic width. You see a difference in these cases:
    - Placed directly, outside `Field.Root`: in a block or a horizontal row it grows from its intrinsic width to the container width.
@@ -39,7 +67,7 @@ The `Button` inside `ConfirmDialog`, `TitledDialog`, `Carousel` and `DatePicker`
 
 `width="hug"` (default) adds no width CSS and follows the content and the parent layout. A parent that stretches children, such as a column flex or grid, still widens it as in v1. `width="fill"` takes the container width and wraps long text.
 
-With `width` set, the Lism props `w`, `min-w`, `max-w`, `sz`, `min-sz` and `max-sz` are type errors, also through spreads. `fx`, `fxg` and `fxb` place the button in its parent and stay available. `IconButton`, `LinkButton`, `ActionButton` and `square` buttons have no `width`. Types cannot detect `any` values, `className` or `style`.
+With `width` set, the Lism props `w`, `min-w`, `max-w`, `sz`, `min-sz` and `max-sz` are type errors, also through spreads. `fx`, `fxg` and `fxb` place the button in its parent and stay available. `IconButton`, `LinkButton`, `ActionButton` and `isSquare` buttons have no `width`. Types cannot detect `any` values, `className` or `style`.
 
 ### `Field.Control` `controlSize`
 
@@ -96,8 +124,8 @@ Start screen-specific changes from your own class. Do not depend on internal lib
 ```tsx
 // Type error: width cannot be combined with a Lism width
 <Button width="fill" w="10rem">Save</Button>
-// Type error: square buttons take no width
-<Button iconOnly square width="fill" aria-label="Add">+</Button>
+// Type error: isSquare buttons take no width
+<Button isIconOnly isSquare width="fill" aria-label="Add">+</Button>
 // Type error: IconButton has no width
 <IconButton width="fill" icon="+" label="Add" />
 // Type error: the semantic size is controlSize
@@ -139,6 +167,7 @@ The registry may serve content from a different point in time than the published
 
 ## What to check again [#recheck]
 
+- No old Props are left, especially for error text, the current location and icon-only buttons.
 - No horizontal overflow or hidden controls at 320 CSS px and at 200% and 400% browser zoom.
 - `Field.Control` placed in horizontal rows, and `Button` inside flex and grid.
 - Overlaps where icon actions grew to 44px, toolbars, table row heights and joined `ButtonGroup` shapes.

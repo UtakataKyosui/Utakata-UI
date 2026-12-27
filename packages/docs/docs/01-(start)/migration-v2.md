@@ -1,16 +1,44 @@
 ---
 
 title: v1 から v2.0 への移行
-description: 操作部品のサイズ指定と寸法の変更点、更新手順、再確認する項目
+description: Props の改名、操作部品のサイズ指定と寸法の変更点、更新手順、再確認する項目
 ---
 
-v2.0 は、操作部品の寸法を意味で指定する API を追加し、一部の描画寸法を変えます。削除・改名する公開 Props はありません。互換レイヤー、実行時の非推奨警告、非推奨期間はありません。
+v2.0 は、名前だけで役割が分かるように一部の Props を改名します。操作部品の寸法を意味で指定する API も追加し、一部の描画寸法を変えます。削除する公開 Props はありません。互換レイヤー、実行時の非推奨警告、非推奨期間はありません。
 
 このページは v2.0 の内容を説明します。npm の `2.0.0` を使う手順は `2.0.0` の公開後に実行できます。公開状況は npm の版一覧（`npm view @utakata-ui/react versions`）で確認してください。
 
+## 改名した Props [#renamed-props]
+
+値と動作は変わりません。古い名前は使えなくなるので、新しい名前に置き換えてください。
+
+| 部品                                                                           | v1             | v2.0                  | 渡すもの                                                 |
+| ------------------------------------------------------------------------------ | -------------- | --------------------- | -------------------------------------------------------- |
+| `TextField`、`TextareaField`                                                   | `error`        | `errorMessage`        | 今出ているエラーの文言                                   |
+| `ConfirmDialog`                                                                | `errorMessage` | `confirmErrorMessage` | 確定の操作に失敗したときに出す文言、または文言を作る関数 |
+| `Pagination.Link`                                                              | `active`       | `isCurrent`           | 現在のページかどうか                                     |
+| `Sidebar.MenuButton`                                                           | `current`      | `isCurrent`           | 現在の場所かどうか                                       |
+| `Button`、`InputGroup.Button`、`Sidebar.Trigger`、`Toggle`、`ToggleGroup.Item` | `iconOnly`     | `isIconOnly`          | アイコンだけの操作かどうか。`true` では名前の指定が必須  |
+| 同上                                                                           | `square`       | `isSquare`            | 正方形にするかどうか                                     |
+| `Separator`、`Spinner`                                                         | `decorative`   | `isDecorative`        | 装飾だけで、支援技術に伝えないかどうか                   |
+
+- `NavigationMenu.Link` の `active` は Base UI の Props なので、変わりません。
+- TypeScript では、JSX に直接書いた古い名前が型エラーになります。JavaScript、`any` の値、spread で渡した値では検出されないことがあります。その場合、エラーの文言や現在位置が表示も読み上げもされなくなるので、プロジェクト全体を検索して置き換えてください。
+- `ConfirmDialog` は、`TextField` と違って `errorMessage` が古い名前です。一括置換ではなく、部品ごとに確認してください。
+
+```tsx
+// v1
+<TextField label="氏名" error="氏名を入力してください" />
+<Button iconOnly square aria-label="閉じる">×</Button>
+
+// v2.0
+<TextField label="氏名" errorMessage="氏名を入力してください" />
+<Button isIconOnly isSquare aria-label="閉じる">×</Button>
+```
+
 ## 見た目が変わる点 [#breaking]
 
-1. `IconButton` と `Button square` の `md` が 40×40 から 44×44 CSS px になります。
+1. `IconButton` と `isSquare`（v1 の `square`）の `Button` の `md` が 40×40 から 44×44 CSS px になります。
 2. `Button`・`LinkButton`・`ActionButton`・`Field.Control` の `md` の最小高さが 40 から 44 CSS px になります。標準の行高では実際の高さは 46 CSS px のままです。行高や文字を小さくしたテーマでは高くなります。`Field.Control` に `type="checkbox"` / `"radio"` を指定した場合は、実際の高さが 40 から 44 CSS px になります。
 3. `Field.Control`（チェックボックスとラジオを除く）が、固有の幅ではなく配置先の幅になります。差が出るのは次の場合です。
    - `Field.Root` の外に直接置いた場合。ブロックや横並びの行の中で、固有の幅から配置先の幅に広がります。
@@ -39,7 +67,7 @@ v2.0 は、操作部品の寸法を意味で指定する API を追加し、一�
 
 `width="hug"`（既定）は幅の CSS を追加せず、内容と親レイアウトに従います。縦並びの flex や grid のように子を引き伸ばす親の中では、v1 と同じく広がります。`width="fill"` は配置先の幅になり、長い文言を折り返します。
 
-`width` を指定したときは、Lism の `w`・`min-w`・`max-w`・`sz`・`min-sz`・`max-sz` が型エラーになります（spread で渡しても同じです）。`fx`・`fxg`・`fxb` は親レイアウトの指定として併用できます。`IconButton`・`LinkButton`・`ActionButton` と `square` の `Button` に `width` はありません。`any` などの動的な値、`className`、`style` による指定は型では検出できません。
+`width` を指定したときは、Lism の `w`・`min-w`・`max-w`・`sz`・`min-sz`・`max-sz` が型エラーになります（spread で渡しても同じです）。`fx`・`fxg`・`fxb` は親レイアウトの指定として併用できます。`IconButton`・`LinkButton`・`ActionButton` と `isSquare` の `Button` に `width` はありません。`any` などの動的な値、`className`、`style` による指定は型では検出できません。
 
 ### `Field.Control` の `controlSize`
 
@@ -96,8 +124,8 @@ v2.0 は、操作部品の寸法を意味で指定する API を追加し、一�
 ```tsx
 // 型エラー: width と Lism の幅は併用できません
 <Button width="fill" w="10rem">保存</Button>
-// 型エラー: square は width を持ちません
-<Button iconOnly square width="fill" aria-label="追加">+</Button>
+// 型エラー: isSquare の Button は width を持ちません
+<Button isIconOnly isSquare width="fill" aria-label="追加">+</Button>
 // 型エラー: IconButton に width はありません
 <IconButton width="fill" icon="+" label="追加" />
 // 型エラー: 意味的なサイズは controlSize です
@@ -139,6 +167,7 @@ registry は公開済みの npm の版とは別の時点の内容を配信する
 
 ## 再確認する項目 [#recheck]
 
+- 古い名前の Props が残っていないこと。特にエラー表示、現在位置の表示、アイコンだけのボタン。
 - 320 CSS px の幅と 200%・400% のブラウザーズームで、横はみ出しや隠れる操作がないこと。
 - 横並びの行に置いた `Field.Control` と、flex・grid の中の `Button`。
 - アイコン操作が 44 になった場所の重なり、ツールバー、表の行の高さ、`ButtonGroup` の結合した見た目。

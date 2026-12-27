@@ -2,6 +2,34 @@
 
 `@utakata-ui/react` の利用者に影響する変更を、公開した版ごとに記録します。1.1.0 以前の変更は記録していません。
 
+## 2.0.0
+
+### 更新時に確認すること
+
+互換性のない変更があります。手順は[移行ガイド](https://utakata-ui.dev/migration-v2)にまとめています。
+
+次の Props を改名しました。値と動作は同じですが、古い名前は使えません。JavaScript や spread では型エラーにならないことがあるため、検索して置き換えてください。
+
+- `TextField`・`TextareaField`：`error` → `errorMessage`
+- `ConfirmDialog`：`errorMessage` → `confirmErrorMessage`
+- `Pagination.Link`：`active` → `isCurrent`
+- `Sidebar.MenuButton`：`current` → `isCurrent`
+- `Button`・`InputGroup.Button`・`Sidebar.Trigger`・`Toggle`・`ToggleGroup.Item`：`iconOnly` → `isIconOnly`、`square` → `isSquare`
+- `Separator`・`Spinner`：`decorative` → `isDecorative`
+
+寸法と幅も一部変わります。
+
+- `IconButton` と正方形の `Button` の `md` が 40×40 から 44×44 CSS px になります。
+- `Button`・`LinkButton`・`ActionButton`・`Field.Control` の `md` の最小高さが 40 から 44 CSS px になります。標準の行高では、文字のあるボタンと入力欄の実際の高さは変わりません。`:root { --ui-control-min-md: 2.5rem; }` で元の最小寸法に戻せます。
+- `Field.Control`（チェックボックスとラジオを除く）が、配置先の幅いっぱいに広がります。`Field.Root` の外や、横並びの行に置いた画面を確認してください。
+- 公開文書にない CSS 変数 `--ui-button-square-size` の上書きは効かなくなります。`--ui-control-min-*` を使ってください。
+
+### 追加
+
+- `Button` の `width`：`hug`（既定）は内容に合わせ、`fill` は配置先の幅に広がって長い文言を折り返します。`width` と Lism の幅の指定は併用できません。
+- `Field.Control` の `controlSize`：`sm`・`md`（既定）・`lg`。HTML の数値 `size` もそのまま使えます。
+- CSS 変数 `--ui-control-min-sm`・`--ui-control-min-md`・`--ui-control-min-lg`：操作部品の最小寸法をまとめて変えられます。どんな値でも、有効な操作領域は 24×24 CSS px を下回りません。
+
 ## 1.2.1
 
 部品の動作、見た目、型は変わりません。
