@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { verifyPackedRecipes } from './verify-packed-recipes.mjs';
 import { verifyV2Candidate } from './verify-v2-candidate.mjs';
 
 const archive = resolve(process.argv[2]);
@@ -2143,6 +2144,7 @@ export default {
   verifySubpathTypes();
   run(process.execPath, ['subpaths.mjs']);
   verifyHookOnlyBuild();
+  verifyPackedRecipes({ directory, run });
   verifyV2Candidate({ directory, run });
   // The published peer range includes React 18. Check the same full positive /
   // negative declaration fixture, SSR and production build against both major
@@ -2179,6 +2181,7 @@ export default {
   verifySubpathTypes();
   run(process.execPath, ['subpaths.mjs']);
   verifyHookOnlyBuild();
+  verifyPackedRecipes({ directory, run });
   verifyV2Candidate({ directory, run });
   console.log(
     'Packed declarations / SSR / CSS / manifest / components and hooks subpaths / Vite verified: TypeScript 5.9.3; React 18.3.1 + types 18.3.31; React 19.3.1 + types 19.3.0.',

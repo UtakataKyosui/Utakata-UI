@@ -4,73 +4,90 @@ import { componentManifest } from '@utakata-ui/react/manifest';
 import {
   auditRecipes,
   coverage,
-  coverageAspects,
+  coverageProgress,
+} from './recipe-coverage.mjs';
+import {
   loadRecipeCode,
-  pendingComponents,
   recipes,
+  unregisteredRecipeFiles,
 } from './recipes.mjs';
 
-const names = Object.keys(componentManifest.components);
+const { components } = componentManifest;
+
+// Each case must be reported for its own reason, not by accident.
+const detects = (options, expected) =>
+  assert.ok(
+    auditRecipes(components, options).some((problem) =>
+      problem.includes(expected),
+    ),
+    `not detected: ${expected}`,
+  );
 
 test('recipe metadata and the coverage table are consistent', () => {
-  assert.deepEqual(auditRecipes(names), []);
+  assert.deepEqual(auditRecipes(components), []);
 });
 
-test('every recipe has executable ja and en source', async () => {
+test('every recipe has executable ja and en source, and every file a recipe', async () => {
   const code = await loadRecipeCode();
   assert.equal(Object.keys(code).length, recipes.length * 2);
+  assert.deepEqual(await unregisteredRecipeFiles(), []);
+  const [removed, ...rest] = recipes;
+  assert.deepEqual(await unregisteredRecipeFiles(rest), [
+    `recipes/${removed.id}.tsx is not registered`,
+    `en/recipes/${removed.id}.tsx is not registered`,
+  ]);
+});
+
+test('recipes import only the public package entry and React', async () => {
+  for (const [id, source] of Object.entries(await loadRecipeCode()))
+    for (const [, specifier] of source.matchAll(/from '([^']+)'/g))
+      assert.ok(['@utakata-ui/react', 'react'].includes(specifier), id);
 });
 
 test('inconsistent metadata is detected', () => {
-  const [first] = recipes;
-  const cases = [
-    { list: [first, first] },
-    { list: [{ ...first, components: ['NoSuchComponent'] }] },
-    { list: [{ ...first, title: { ja: '', en: 'x' } }] },
-    { list: [{ ...first, responsibilities: { ja: [], en: ['x'] } }] },
-    { pending: pendingComponents.slice(1) },
-    { pending: [...pendingComponents, 'Button'] },
-  ];
-  for (const options of cases)
-    assert.notDeepEqual(
-      auditRecipes(names, options),
-      [],
-      JSON.stringify(options).slice(0, 60),
-    );
+  const [first, ...rest] = recipes;
+  const replaced = (change) => ({ list: [{ ...first, ...change }, ...rest] });
+  detects({ list: [first, ...recipes] }, 'duplicate recipe id');
+  detects(replaced({ components: ['NoSuch'] }), 'unknown component NoSuch');
+  detects(replaced({ title: { ja: '', en: 'x' } }), 'ja title');
+  detects(
+    replaced({ responsibilities: { ja: ['x'], en: [] } }),
+    'en responsibilities',
+  );
 });
 
 test('an incomplete or inconsistent coverage table is detected', () => {
   const { Button, ...withoutButton } = coverage;
-  const cases = [
-    // A component with recipes but no row.
-    { table: withoutButton },
-    // A row for a component without recipes.
-    { table: { ...coverage, Accordion: Button } },
-    // A missing aspect, an unknown aspect and an unknown recipe id.
-    { table: { ...coverage, Button: { ...Button, variants: undefined } } },
-    { table: { ...coverage, Button: { ...Button, theme: 'pending' } } },
-    {
-      table: { ...coverage, Button: { ...Button, basic: ['no-such-recipe'] } },
-    },
-    // A recipe that is not published on the component's page.
-    { table: { ...coverage, Button: { ...Button, basic: ['dialog-basic'] } } },
-    // Not applicable without a reason, and an empty list.
-    { table: { ...coverage, Button: { ...Button, control: { na: ' ' } } } },
-    { table: { ...coverage, Button: { ...Button, basic: [] } } },
-  ];
-  for (const options of cases)
-    assert.notDeepEqual(
-      auditRecipes(names, options),
-      [],
-      JSON.stringify(options.table.Button ?? 'no Button row').slice(0, 80),
-    );
+  const button = (change) => ({
+    table: { ...coverage, Button: { ...Button, ...change } },
+  });
+  detects({ table: withoutButton }, 'Button has no coverage row');
+  detects({ table: { ...coverage, NoSuch: Button } }, 'unknown component');
+  detects(button({ variants: undefined }), 'Button.variants: list recipe ids');
+  detects(button({ theme: 'pending' }), 'unknown coverage aspect theme');
+  detects(button({ basic: ['no-such-recipe'] }), 'unknown recipe');
+  detects(button({ basic: ['dialog-basic'] }), 'not published for Button');
+  detects(button({ basic: [] }), 'Button.basic: list recipe ids');
+  detects(button({ control: { na: ' ' } }), 'needs a reason');
+  detects(button({ variants: { na: 'None.' } }), 'the manifest lists choices');
+  detects(button({ states: { na: 'None.' } }), 'the manifest lists choices');
+  detects(button({ variants: 'pending' }), 'a required example is missing');
 });
 
-test('every coverage row lists every aspect', () => {
-  for (const [name, row] of Object.entries(coverage))
-    assert.deepEqual(
-      Object.keys(row).sort(),
-      [...coverageAspects].sort(),
-      name,
-    );
+test('a deleted example and an example no row cites are detected', () => {
+  detects(
+    { list: recipes.filter(({ id }) => id !== 'settings-form') },
+    'TextField.basic: unknown recipe settings-form',
+  );
+  detects(
+    { table: { ...coverage, Toast: { ...coverage.Toggle } } },
+    'Toast: coverage row does not cite undo-notification',
+  );
+});
+
+test('progress separates finished, started and untouched components', () => {
+  const progress = coverageProgress();
+  assert.equal(progress.Button, 'complete');
+  assert.equal(progress.Textarea, 'partial');
+  assert.equal(progress.Accordion, 'pending');
 });

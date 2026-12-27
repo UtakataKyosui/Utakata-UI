@@ -12,11 +12,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { componentManifest } from '@utakata-ui/react/manifest';
+import { auditRecipes, coverageProgress } from './recipe-coverage.mjs';
 import {
-  auditRecipes,
   loadRecipeCode,
   recipePath,
+  recipes,
   recipesFor,
+  unregisteredRecipeFiles,
 } from './recipes.mjs';
 import {
   auditDictionary,
@@ -473,13 +475,29 @@ async function generate() {
     `${JSON.stringify(release, null, 2)}\n`,
   );
   const recipeCode = await loadRecipeCode();
-  const recipeProblems = auditRecipes(Object.keys(manifest.components));
+  const recipeProblems = [
+    ...auditRecipes(manifest.components),
+    ...(await unregisteredRecipeFiles()),
+  ];
   if (recipeProblems.length) {
     console.error(
       `Recipe metadata is inconsistent:\n${recipeProblems.join('\n')}`,
     );
     process.exit(1);
   }
+  const progress = Object.values(coverageProgress());
+  console.log(
+    `Usage examples: ${recipes.length} recipes; ${[
+      'complete',
+      'partial',
+      'pending',
+    ]
+      .map(
+        (status) =>
+          `${progress.filter((value) => value === status).length} components ${status}`,
+      )
+      .join(', ')}.`,
+  );
 
   // Output of the previous single-page generator.
   await rm(new URL('docs/components.md', docsRoot), { force: true });

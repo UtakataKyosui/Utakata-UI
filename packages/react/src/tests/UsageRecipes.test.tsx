@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import {
   cleanup,
   fireEvent,
@@ -577,5 +578,56 @@ describe('known-invalid control', () => {
       expectCancelKeepsTheFile(BrokenConfirm, text.en),
     ).rejects.toThrow('Cancelling must leave the deletion status empty');
     expect(screen.getByRole('status')).toHaveTextContent(text.en.deleted);
+  });
+});
+
+// Every published example, including ones without a dedicated test above.
+// Flows with real keys run in tests/browser/usage-recipes.spec.ts.
+type RecipeModules = Record<string, { default: ComponentType }>;
+const published = {
+  ja: import.meta.glob('../../../docs/examples/recipes/*.tsx', {
+    eager: true,
+  }) as RecipeModules,
+  en: import.meta.glob('../../../docs/examples/en/recipes/*.tsx', {
+    eager: true,
+  }) as RecipeModules,
+};
+const byName = (modules: RecipeModules) =>
+  new Map(
+    Object.entries(modules).map(([path, module]) => [
+      path.split('/').pop() ?? path,
+      module.default,
+    ]),
+  );
+// Element, role, type and state of everything rendered, without any wording.
+const structure = (container: HTMLElement) =>
+  [...container.querySelectorAll('*')].map((element) =>
+    [
+      element.tagName,
+      ...['role', 'type', 'required', 'aria-invalid', 'aria-checked'].map(
+        (name) => element.getAttribute(name),
+      ),
+    ].join(' '),
+  );
+
+describe('all published recipes', () => {
+  const ja = byName(published.ja);
+  const en = byName(published.en);
+
+  it('exist in both locales', () => {
+    expect(ja.size).toBeGreaterThan(0);
+    expect([...en.keys()].sort()).toEqual([...ja.keys()].sort());
+  });
+
+  it.each([...ja.keys()])('%s: same structure in ja and en', async (name) => {
+    const Ja = ja.get(name) as ComponentType;
+    const En = en.get(name) as ComponentType;
+    const first = render(<Ja />);
+    const expected = structure(first.container);
+    expect((await audit(first.container)).violations).toEqual([]);
+    first.unmount();
+    const second = render(<En />);
+    expect(structure(second.container)).toEqual(expected);
+    expect((await audit(second.container)).violations).toEqual([]);
   });
 });

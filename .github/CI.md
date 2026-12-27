@@ -121,6 +121,7 @@ because a component was not added.
 | GitHub Issue/PR templates, label workflows and Actions lock  | Changed-file Biome; workflow changes also trigger lockfile verification                            |
 | OpenSpec artifacts                                           | Changed-file Biome; every checks job validates all OpenSpec artifacts                              |
 | Docs content/examples                                        | Docs build; types/Markuplint for source examples                                                   |
+| Usage examples (`packages/docs/examples/**/recipes`)         | Docs checks above, unit tests, packed consumer (type-check, build, server render) and browser      |
 | React component/API/metadata                                 | Types, related unit tests, React build/packed consumers, Docs, browser, fallow; Markuplint for TSX |
 | React CSS                                                    | React/Docs build, rendered browser checks, fallow                                                  |
 | React unit fixture                                           | Types, related unit tests, fallow                                                                  |
@@ -361,9 +362,11 @@ table, `/api/mcp` through the built server function). Over real HTTP it checks
 that `/version.json`, every ja/en component page reached from `llms.txt` (`.md`,
 `Accept: text/markdown` and HTML), and MCP initialize → tools/list →
 search_docs → get_page name the packed version and the same source commit, and
-keep the packed manifest's Props, composition and recipe code. Fixed multi-word recipe queries in Japanese and English
-(`recipeQueries`) must return their component page in the top five
-`search_docs` results. `patches/blume@2.2.6.patch` makes Blume skip its
+keep the packed manifest's Props, composition and recipe code. Fixed task
+queries in Japanese and English (`recipeQueries`) search for usage examples.
+Those with a `route` must return that page in the top five `search_docs`
+results; the others are measured only. Each run logs the version, commit, recipe
+ID, rank and results of every query, including misses. `patches/blume@2.2.6.patch` makes Blume skip its
 all-tokens pass for queries without Japanese or Chinese characters, which
 otherwise dropped the right page for English queries; remove the patch once
 Blume ships the same fix. Known-invalid
