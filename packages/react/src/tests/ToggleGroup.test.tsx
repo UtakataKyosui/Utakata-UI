@@ -37,6 +37,13 @@ const item: ToggleGroupItemProps = { value: 'bold', variant: 'outline' };
 const noValue: ToggleGroupItemProps = { children: 'Bold' };
 // @ts-expect-error Icon-only items keep the Toggle name requirement.
 const unnamedIcon: ToggleGroupItemProps = { value: 'b', isIconOnly: true };
+const squareItem: ToggleGroupItemProps = {
+  value: 'c',
+  isIconOnly: true,
+  'aria-label': 'Bold',
+  // @ts-expect-error A grouped toggle has no square variant.
+  isSquare: true,
+};
 // @ts-expect-error Pressed state belongs to ToggleGroup.Root.
 const pressedItem: ToggleGroupItemProps = { value: 'b', pressed: true };
 void [
@@ -49,6 +56,7 @@ void [
   item,
   noValue,
   unnamedIcon,
+  squareItem,
   pressedItem,
 ];
 

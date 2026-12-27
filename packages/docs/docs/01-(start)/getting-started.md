@@ -4,6 +4,8 @@ title: 導入方法
 description: Utakata-UI を React アプリケーションに導入し、最初のコンポーネントを表示するまでの手順
 ---
 
+v1 から更新する場合は、先に[v1 から v2.0 への移行](/migration-v2)で破壊的変更を確認してください。
+
 ## 必要な環境 [#requirements]
 
 | 項目             | 要件                                           |

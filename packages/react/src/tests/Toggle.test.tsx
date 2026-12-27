@@ -28,6 +28,13 @@ const referencedIcon: ToggleProps = {
 };
 // @ts-expect-error Icon-only toggles require an explicit name source.
 const unnamedIcon: ToggleProps = { isIconOnly: true };
+const squareSpread = {
+  isIconOnly: true as const,
+  isSquare: true as const,
+  'aria-label': 'Bold',
+};
+// @ts-expect-error Toggle has no square variant, also through a spread.
+const squareIcon = <Toggle {...squareSpread} />;
 // @ts-expect-error Variants are limited to the manifest.
 const unsupportedVariant: ToggleProps = { variant: 'solid' };
 // @ts-expect-error Sizes are limited to the manifest.
@@ -36,6 +43,7 @@ void [
   namedIcon,
   referencedIcon,
   unnamedIcon,
+  squareIcon,
   unsupportedVariant,
   unsupportedSize,
 ];

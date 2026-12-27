@@ -113,7 +113,7 @@
 
 ## 破壊的変更・互換レイヤー・非推奨
 
-破壊的変更は、描画の差と、名前だけで役割が分かるようにする Props の改名。削除する公開 Props はない。
+破壊的変更は、描画の差と、名前だけで役割が分かるようにする Props の改名。削除するのは、`Toggle` と `ToggleGroup.Item` で効果のなかった `square` だけ。
 
 1. `IconButton` と `Button square` の `md` が 40→44 px。
 2. `Button` 系と `Field.Control` の `md` の最小高さが 40→44 px（標準の行高では実寸同じ）。
@@ -129,6 +129,8 @@
 | `Button`、`InputGroup.Button`、`Sidebar.Trigger`、`Toggle`、`ToggleGroup.Item` | `iconOnly`     | `isIconOnly`          |
 | `Button`、`InputGroup.Button`、`Sidebar.Trigger`                               | `square`       | `isSquare`            |
 | `Separator`、`Spinner`                                                         | `decorative`   | `isDecorative`        |
+
+`Toggle` と `ToggleGroup.Item` が v1 で受け付けていた `square` は、効果がなかったため改名せず、型から外す（2026-12-27 決定）。
 
 `NavigationMenu.Link` の `active` は Base UI の Props なので変えない。JavaScript から使う場合は型エラーが出ないため、上の名前を検索して置き換える。
 

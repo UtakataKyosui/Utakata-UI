@@ -4,9 +4,29 @@ title: Migrating from v1 to v2.0
 description: Renamed Props, changes to control sizing, how to update, and what to check again
 ---
 
-v2.0 renames some Props so that the name alone tells what to pass. It also adds APIs that express control sizes by intent and changes some rendered sizes. No public Props are removed. There is no compatibility layer, runtime deprecation warning or deprecation period.
+v2.0 renames some Props so that the name alone tells what to pass. It also adds APIs that express control sizes by intent and changes some rendered sizes. No public Props that had an effect are removed. There is no compatibility layer, runtime deprecation warning or deprecation period.
 
 This page describes v2.0. The npm `2.0.0` steps can be run after `2.0.0` is published; check the published versions with `npm view @utakata-ui/react versions`.
+
+## Breaking changes at a glance [#summary]
+
+| Change                                                              | Who is affected                                                                            | How you notice                          | What to do                                            |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------------- |
+| [Renamed Props](#renamed-props)                                     | Apps that use the components and Props in the table                                        | TypeScript errors; search in JavaScript | Use the new names                                     |
+| `Toggle` and `ToggleGroup.Item` no longer accept `square`           | Apps that passed `square`                                                                  | TypeScript errors                       | Remove it; it had no effect in v1                     |
+| [Icon actions grow from 40px to 44px at `md`](#breaking)            | Apps that use `IconButton` or square `Button`                                              | Look at the screen; no type error       | Check layouts, or [restore the old size](#restore-v1) |
+| [The `md` minimum height grows from 40px to 44px](#breaking)        | Themes with a smaller line height or font, and `Field.Control` used as a checkbox or radio | Look at the screen; no type error       | Same as above                                         |
+| [`Field.Control` takes the container width](#breaking)              | Apps that place it outside `Field.Root` or in a horizontal row                             | Look at the screen; no type error       | Set `w` or local CSS to keep its own width            |
+| Overriding the CSS variable `--ui-button-square-size` has no effect | Apps that overrode this undocumented variable                                              | Look at the screen; no type error       | Use [`--ui-control-min-*`](#tokens)                   |
+| Prop names in the manifest change                                   | Tools that read old Prop names from `@utakata-ui/react/manifest`                           | The value becomes `undefined`           | Read the new names                                    |
+
+Public Props and components that are not in this table work as in v1.
+
+### Why these changed [#reasons]
+
+- **Names**: in v1, names such as `active` or `error` did not tell which value to pass or what it does. Booleans now start with `is` and text ends with `Message`, so you can tell what to pass without reading types or comments.
+- **Sizes**: icon-only actions are 44×44 CSS px by default so that they are easier to press. Minimum sizes are CSS variables that each app can change.
+- **Width**: text controls no longer overflow narrow screens, and they align with their container outside `Field.Root` too.
 
 ## Renamed Props [#renamed-props]
 
@@ -22,7 +42,7 @@ Values and behavior do not change. The old names no longer work, so replace them
 | `Button`, `InputGroup.Button`, `Sidebar.Trigger`                               | `square`       | `isSquare`            | Whether to make the target square                                             |
 | `Separator`, `Spinner`                                                         | `decorative`   | `isDecorative`        | Whether it is decoration only, hidden from assistive technology               |
 
-- `square` on `Toggle` and `ToggleGroup.Item` was accepted by the types in v1 but had no effect. Remove it instead of renaming it.
+- `square` on `Toggle` and `ToggleGroup.Item` was accepted by the types in v1 but had no effect. In v2.0 `isSquare` is a type error there too, so remove it instead of renaming it.
 - `active` on `NavigationMenu.Link` is a Base UI prop and does not change.
 - TypeScript reports old names written directly in JSX. JavaScript, `any` values and spread objects may not be reported. Error text or the current location would then be neither shown nor announced, so search the whole project.
 - For `ConfirmDialog`, unlike `TextField`, `errorMessage` is the old name. Check each component instead of replacing everything at once.

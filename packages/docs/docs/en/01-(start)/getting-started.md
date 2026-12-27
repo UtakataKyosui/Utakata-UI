@@ -4,6 +4,8 @@ title: Installation
 description: Add Utakata-UI to a React application and render your first component
 ---
 
+If you are updating from v1, check the breaking changes in [Migrating from v1 to v2.0](/en/migration-v2) first.
+
 ## Requirements [#requirements]
 
 | Item                | Requirement                                        |

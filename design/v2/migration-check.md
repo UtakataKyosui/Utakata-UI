@@ -67,7 +67,7 @@ Firefox・Safari・製品版 Chrome、実機、スクリーンリーダー、OS 
 
 `--ui-control-min-md: 2.5rem` とガイドの局所 CSS で、アイコン操作は 40×40、`size={8}` の入力欄は 151×46 になった（npm）。
 
-見つかった点: `Toggle` と `ToggleGroup.Item` は、型が `isSquare`（v1 の `square`）を受け付けるが、使っていない。値は DOM に渡り、React が開発時に警告する。v1 からの挙動で、移行ガイドでは削除を案内する。
+見つかった点: `Toggle` と `ToggleGroup.Item` は、型が `isSquare`（v1 の `square`）を受け付けるが、使っていない。値は DOM に渡り、React が開発時に警告する。v1 からの挙動だった。確認後、`2.0.0` の型から外し、移行ガイドでは削除を案内する。
 
 ## 拡張契約と操作対象の基準の照合
 

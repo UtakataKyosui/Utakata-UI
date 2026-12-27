@@ -15,7 +15,7 @@
 - `Pagination.Link`：`active` → `isCurrent`
 - `Sidebar.MenuButton`：`current` → `isCurrent`
 - `Button`・`InputGroup.Button`・`Sidebar.Trigger`・`Toggle`・`ToggleGroup.Item`：`iconOnly` → `isIconOnly`
-- `Button`・`InputGroup.Button`・`Sidebar.Trigger`：`square` → `isSquare`（`Toggle`・`ToggleGroup.Item` の `square` は以前から効果がないため、削除してください）
+- `Button`・`InputGroup.Button`・`Sidebar.Trigger`：`square` → `isSquare`（`Toggle`・`ToggleGroup.Item` の `square` は以前から効果がなかったため、型でも受け付けなくしました。削除してください）
 - `Separator`・`Spinner`：`decorative` → `isDecorative`
 
 寸法と幅も一部変わります。
@@ -24,6 +24,8 @@
 - `Button`・`LinkButton`・`ActionButton`・`Field.Control` の `md` の最小高さが 40 から 44 CSS px になります。標準の行高では、文字のあるボタンと入力欄の実際の高さは変わりません。`:root { --ui-control-min-md: 2.5rem; }` で元の最小寸法に戻せます。
 - `Field.Control`（チェックボックスとラジオを除く）が、配置先の幅いっぱいに広がります。`Field.Root` の外や、横並びの行に置いた画面を確認してください。
 - 公開文書にない CSS 変数 `--ui-button-square-size` の上書きは効かなくなります。`--ui-control-min-*` を使ってください。
+
+`@utakata-ui/react/manifest` の Props 名も、上の新しい名前に変わります。
 
 ### 追加
 

@@ -22,6 +22,7 @@
   | `Button`、`InputGroup.Button`、`Sidebar.Trigger`                               | `square`       | `isSquare`            |
   | `Separator`、`Spinner`                                                         | `decorative`   | `isDecorative`        |
 
+- `Toggle`・`ToggleGroup.Item` が受け付けていた、効果のない `square` を型から外す（**BREAKING**）。
 - 意図した例外は、理由と決定の参照先を付けて baseline とは別に登録する。
 - 互換用の別名と非推奨期間は設けない。`Alert` の `variant="default"` は baseline に残し、別の変更で判断する。
 

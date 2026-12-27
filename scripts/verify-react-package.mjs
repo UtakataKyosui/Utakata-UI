@@ -1341,6 +1341,9 @@ export const toggleIcon = <Toggle {...toggleNamedIcon} />;
 export const toggleUnnamedIcon: ToggleProps = { isIconOnly: true };
 // @ts-expect-error JSX usage must also provide a name for icon-only toggles.
 export const toggleUnnamedIconJsx = <Toggle isIconOnly />;
+const toggleSquareProps = { isIconOnly: true as const, isSquare: true as const, 'aria-label': 'Bold' };
+// @ts-expect-error Toggle has no square variant in shipped declarations.
+export const toggleSquare = <Toggle {...toggleSquareProps} />;
 // @ts-expect-error Toggle variants are limited to the manifest in shipped declarations.
 export const toggleUnsupportedVariant: ToggleProps = { variant: 'solid' };
 // @ts-expect-error Toggle sizes are limited to the manifest in shipped declarations.
@@ -1605,6 +1608,9 @@ export const toggleGroupScalarValue: ToggleGroupRootProps = { 'aria-label': 'x',
 export const toggleGroupNoValue: ToggleGroupItemProps = { children: 'Bold' };
 // @ts-expect-error Icon-only items keep the Toggle name requirement in shipped declarations.
 export const toggleGroupUnnamedIcon: ToggleGroupItemProps = { value: 'b', isIconOnly: true };
+const toggleGroupSquareProps = { value: 'b', isIconOnly: true as const, isSquare: true as const, 'aria-label': 'Bold' };
+// @ts-expect-error ToggleGroup.Item has no square variant in shipped declarations.
+export const toggleGroupSquare = <ToggleGroup.Item {...toggleGroupSquareProps} />;
 // @ts-expect-error Pressed state belongs to ToggleGroup.Root in shipped declarations.
 export const toggleGroupPressedItem: ToggleGroupItemProps = { value: 'b', pressed: true };
 // @ts-expect-error JSX usage must also name the group.
