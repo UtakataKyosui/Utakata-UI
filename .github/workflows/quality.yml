@@ -119,7 +119,7 @@ jobs:
         run: node scripts/ci-scope.mjs
       - name: Agent infrastructure (no dependency install)
         if: steps.scope.outputs.agents == 'true'
-        run: node --test scripts/agent-hooks.test.mjs
+        run: node --test scripts/agent-hooks.test.mjs packages/cli/tests/info-skill.test.mjs
 
   checks:
     needs: scope

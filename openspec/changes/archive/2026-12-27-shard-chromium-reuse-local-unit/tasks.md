@@ -6,4 +6,4 @@
 ## 2. 検証
 
 - [x] 2.1 正常系と負の対照を追加し、`pnpm test:ci`、`pnpm lint`、`pnpm typecheck`、`pnpm spec:validate`、`actionlint` を実行する。
-- [ ] 2.2 GitHub Actions で分割・統合の成功と所要時間を確認する。
+- [x] 2.2 GitHub Actions で分割・統合の成功と所要時間を確認する。

@@ -381,6 +381,30 @@ must match (either side may be abbreviated). Only https origins
 version or commit than main, for example after a failed or rate-limited
 deployment, or that Vercel's routing or functions differ from the local build.
 
+#### Production delivery record (2026-12-27 UTC, #186)
+
+These passed against `https://utakata-ui-docs.vercel.app`, each with 120
+Markdown/HTML pages and 120 MCP `get_page` results (ja/en). They describe the
+named versions and commits only; later deployments need their own runs.
+
+| Compared package            | Commit served and expected                                | Evidence                                                                                            |
+| --------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 1.2.0, packed from source   | `91d03e95dfae`, the commit in the npm provenance of 1.2.0 | [run 51700676385](https://github.com/UtakataKyosui/Utakata-UI/actions/runs/51700676385), 2026-12-25 |
+| 1.2.0, packed from source   | `7f3888c32f27`                                            | [run 52033411815](https://github.com/UtakataKyosui/Utakata-UI/actions/runs/52033411815), 2026-12-27 |
+| 1.2.1, npm registry tarball | `a659b083a2fd`                                            | Manual run, 2026-12-27 11:24 UTC, Linux, Node 24.16.0; no Actions run                               |
+
+- sha256 of the 1.2.1 tarball:
+  `416c690e9c6c9e5473941621d5a3e494dd105e0d0fdf315ee80abf68dc009c32`.
+- The Actions runs pack the checked-out source; they do not download the npm
+  tarball. 1.2.1 was published from `5867f152e3af`, an ancestor of the
+  `a659b083a2fd` that production served in the manual run.
+- In the manual run, expecting `7f3888c32f27` instead failed with
+  `version-mismatch`, as intended.
+- To compare a published tarball, build `packages/react`, set the two variables
+  above and pass the `.tgz` path to
+  `packages/docs/scripts/verify-delivery-routes.mjs`. Behind an HTTP proxy also
+  set `NODE_USE_ENV_PROXY=1`.
+
 The dedicated registry CLI has dependency-free Node tests (`pnpm test:cli`) in
 the unit job. The build job also packs and installs it into an isolated
 consumer, then tests package-name execution, catalog listing, dry-run, source
