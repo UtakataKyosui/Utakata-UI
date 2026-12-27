@@ -18,3 +18,4 @@ packages/docs/site/generated/
 .claude/*.local.md
 .codex/*.local.*
 packages/docs/public/version.json
+blob-report/

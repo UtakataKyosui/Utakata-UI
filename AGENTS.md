@@ -80,6 +80,8 @@ Document the limits of dynamic strings, JSX composition and custom CSS.
 ## Verification commands
 
 Start with the relevant test file using `pnpm exec vitest run <path>`.
+Before committing, stage changes and run `pnpm test:local`; its recorded pass lets
+the pull request skip the CI unit job (see [.github/CI.md](.github/CI.md)).
 For runtime changes run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`.
 UI behavior changes also require `pnpm test:a11y`; real keyboard, screen reader
 and theme checks must be reported as unverified unless actually performed.

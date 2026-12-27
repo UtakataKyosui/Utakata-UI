@@ -188,6 +188,7 @@ test('Quality and React release share the complete browser and screen reader gat
     assert.ok(!browserJobs.some((job) => job.id === id), id);
   const browser = read('browser');
   for (const [input, kind] of [
+    ['chromium_projects', 'chromium'],
     ['browser_projects', 'browser'],
     ['screen_readers', 'screen-reader'],
   ]) {
@@ -343,6 +344,27 @@ test('releases default to verification and expose the token only to explicit man
   }
 });
 
+test('Chromium results come from a report that requires every shard', () => {
+  const workflow = readFileSync(
+    new URL('../.github/workflows/browser.yml', import.meta.url),
+    'utf8',
+  );
+  const [, shards] = /shard: \[([\d, ]+)\]/.exec(workflow);
+  const count = shards.split(',').length;
+  assert.ok(
+    workflow.includes(`CI_BROWSER_SHARD: \${{ matrix.shard }}/${count}`),
+  );
+  const [, report] = workflow.split('\n  chromium-report:\n');
+  assert.match(report, /^ {4}name: browser \(\$\{\{ matrix.project \}\}\)/);
+  for (const shard of shards.split(',').map(Number))
+    assert.ok(report.includes(`test -s blob-report/shard-${shard}.zip`));
+  // merge-reports ignores reporter failures, so the evidence must be checked.
+  assert.match(
+    report,
+    /merge-reports --config=playwright.config.ts blob-report\n(?:\s+#.*\n)*\s+jq --exit-status '\.status == "passed"' test-results\/browser-evidence\.json\n/,
+  );
+});
+
 test('screen reader jobs execute on real OS runners and retain output', () => {
   const workflow = readFileSync(
     new URL('../.github/workflows/browser.yml', import.meta.url),
@@ -404,6 +426,7 @@ test('browser jobs are each either executed or validly reused, and only failed o
   assert.equal(plan.screen_readers, JSON.stringify([failed.id]));
   assert.deepEqual(browserPlan(false, {}), {
     browser_plan: '[]',
+    chromium_projects: '[]',
     browser_projects: '[]',
     screen_readers: '[]',
   });
@@ -483,7 +506,7 @@ test('browser jobs are each either executed or validly reused, and only failed o
     ],
     [
       'matrix runs an unplanned job',
-      { browser_projects: JSON.stringify([browserJobs[0].id]) },
+      { chromium_projects: JSON.stringify([browserJobs[0].id]) },
     ],
   ]) {
     const state = jobs(overrides);
