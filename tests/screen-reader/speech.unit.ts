@@ -11,6 +11,8 @@ import {
   speechSince,
 } from './nvda-log.js';
 import {
+  announcedMain,
+  captureKind,
   diagnoseOnFailure,
   judgements,
   markSpeech,
@@ -250,4 +252,31 @@ it('keeps the original failure when diagnosing it fails', async () => {
       Promise.reject(new Error('diagnosis broke')),
     ),
   ).rejects.toBe(failure);
+});
+
+// Phrases VoiceOver gave in CI runs 50074531571, 50080551404 and 50477688018.
+describe('VoiceOver captures', () => {
+  const hint =
+    'You are currently on a text field. To enter text in this field, type. Press Control-Option-Command-Slash to bring up the more content menu.';
+
+  it.each([
+    ['', 'nothing'],
+    [hint, 'only a hint'],
+    ['You are currently on a button. This item is dimmed.', 'only a hint'],
+    ['Before contact form button main', 'speech'],
+    [`Contact email / 連絡先 edit text email field. ${hint}`, 'speech'],
+    [`${hint}. Profile saved.`, 'speech'],
+  ])('tells a missed announcement from speech: %s', (phrase, kind) => {
+    expect(captureKind(phrase)).toBe(kind);
+  });
+
+  it.each([
+    ['main', true],
+    ['Before contact form button main', true],
+    ['', false],
+    ['4 items Utakata accessibility fixtures web content', false],
+    ['Item Chooser menu 25 items', false],
+  ])('knows whether the fixture page was entered: %s', (phrase, entered) => {
+    expect(announcedMain(phrase)).toBe(entered);
+  });
 });

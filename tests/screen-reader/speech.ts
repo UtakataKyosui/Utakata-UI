@@ -29,6 +29,22 @@ export function speechText(text: string) {
     .replace(/[\s\p{P}]/gu, '');
 }
 
+const USAGE_HINT =
+  /You are currently on (?:a|an) [^.]*\.(?: (?:To|Press|This item) [^.]*\.)*/g;
+
+// What one VoiceOver capture holds. A capture with only a usage hint means the
+// name was spoken but replaced before Guidepup read it, or not spoken at all:
+// it cannot be judged as a wrong name (#312).
+export function captureKind(phrase: string) {
+  if (!speechText(phrase)) return 'nothing';
+  return speechText(phrase.replace(USAGE_HINT, '')) ? 'speech' : 'only a hint';
+}
+
+// VoiceOver says "main" for the landmark, alone or after its first item.
+export function announcedMain(phrase: string) {
+  return /\bmain\b/i.test(phrase);
+}
+
 // Where the reader's speech is now. Mark before the action to be judged.
 export async function markSpeech(reader: SpeechReader): Promise<SpeechMark> {
   if (reader.name === nvda.name) return markNvdaLog();
