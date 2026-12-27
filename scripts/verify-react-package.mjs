@@ -819,13 +819,18 @@ try {
   const { version: packedVersion } = JSON.parse(
     readFileSync(join(packageDirectory, 'package.json'), 'utf8'),
   );
-  assert.ok(
-    readFileSync(
-      join(packageDirectory, 'skills/utakata-ui/SKILL.md'),
-      'utf8',
-    ).includes(`ships with \`@utakata-ui/react\` ${packedVersion} `),
-    `The packed consumer Skill must state version ${packedVersion}`,
+  const packedSkill = readFileSync(
+    join(packageDirectory, 'skills/utakata-ui/SKILL.md'),
+    'utf8',
   );
+  for (const statement of [
+    `\nmetadata: { version: "${packedVersion}" }\n`,
+    `ships with \`@utakata-ui/react\` ${packedVersion} `,
+  ])
+    assert.ok(
+      packedSkill.includes(statement),
+      `The packed consumer Skill must state version ${packedVersion}`,
+    );
   writeFileSync(
     join(directory, 'consumer.tsx'),
     `import { type ComponentProps, createRef } from 'react';

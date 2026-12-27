@@ -82,7 +82,7 @@ CI は GitHub-hosted runner と `id-token: write` を設定済みです。
 
 公開対象の `packages/react/package.json` または `packages/cli/package.json` の version を
 安定版の新しい値に更新してmainへマージします。React では `packages/react/src/metadata/release.ts` と
-`packages/react/skills/utakata-ui/SKILL.md` 冒頭の版も同じ値にします（一致しなければCIが失敗します）。
+`packages/react/skills/utakata-ui/SKILL.md` の `metadata.version` と冒頭の版も同じ値にします（一致しなければCIが失敗します）。
 対象パッケージのバージョンが増加した場合だけ、
 品質チェック・build・pack・外部利用者テスト後に自動公開します。
 バージョンが同じ変更は公開せず、低下・不正なバージョン・比較元の取得失敗はエラーになります。

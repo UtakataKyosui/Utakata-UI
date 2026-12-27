@@ -43,6 +43,8 @@ function problems(directory, text = readSkill(directory)) {
   for (const line of text.split('\n'))
     if (internal.test(line))
       found.push(`repository-internal reference: ${line.slice(0, 80)}`);
+  // Release tooling reads the frontmatter; agents answer from the body.
+  if (!statesVersion(text)) found.push(`metadata.version must be "${version}"`);
   if (!text.includes(`ships with \`@utakata-ui/react\` ${version} `))
     found.push(`the Skill must state package version ${version}`);
   // Allowed values belong to the installed manifest and types.
@@ -64,6 +66,11 @@ function problems(directory, text = readSkill(directory)) {
 const { version } = JSON.parse(
   readFileSync(join(root, 'packages/react/package.json'), 'utf8'),
 );
+
+// One line, because Biome's Markdown formatter strips nested indentation here.
+function statesVersion(text) {
+  return frontmatter(text).metadata === `{ version: "${version}" }`;
+}
 
 function readSkill(directory) {
   return readFileSync(join(directory, 'SKILL.md'), 'utf8');
@@ -87,6 +94,12 @@ test('known-invalid Skills are detected', () => {
       '@utakata-ui/react` 0.0.1 ',
     ),
     valid.replace(`ships with \`@utakata-ui/react\` ${version} and `, ''),
+    valid.replace(`version: "${version}"`, 'version: "0.0.1"'),
+    valid.replace(/metadata:.*\n/, ''),
+    valid.replace(
+      `metadata: { version: "${version}" }`,
+      `version: "${version}"`,
+    ),
     `${valid}\n\`size\`: sm | md | lg`,
     `${valid}\n\`variant\`: solid (default) | outline`,
   ];

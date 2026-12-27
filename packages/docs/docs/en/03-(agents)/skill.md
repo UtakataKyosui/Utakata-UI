@@ -27,7 +27,7 @@ pnpm approve
 - Only direct dependencies are linked. Transitive dependencies, `pnpm dlx` and `pnpm deploy` are not, and `pnpm install --prod` skips the Skills of devDependencies.
 - The links are symbolic links. pnpm lists them in a `.gitignore` in each directory, so they are not committed.
 - Approving with `skills: true` also links every Skill that later versions ship. Review the differences after updating. You can instead name the Skill, for example `skills: [utakata-ui]`.
-- If a `utakata-ui` copy installed earlier from GitHub with `npx skills` or `gh skill` remains, the agent may read it instead. Remove it as described in [Remove old copies](#remove-github).
+- If a `utakata-ui` copy installed earlier from GitHub with `npx skills` or `gh skill` remains, the agent may read it instead. Before you approve, remove it as described in [Remove old copies](#remove-github). If you approve while it is still there, pnpm links the bundled Skill under the name `pnpm-@utakata-ui+react-utakata-ui` instead. In that case, remove the old copy and run `pnpm install --force` to link it as `utakata-ui` again.
 
 ## Other package managers [#other-package-managers]
 

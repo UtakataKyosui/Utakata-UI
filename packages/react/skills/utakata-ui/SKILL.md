@@ -2,6 +2,7 @@
 
 name: utakata-ui
 description: Build accessible React interfaces using the verified Utakata-UI components, manifest, and composition rules.
+metadata: { version: "1.2.0" }
 ---
 
 # Utakata-UI implementation guide

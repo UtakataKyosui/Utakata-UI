@@ -27,7 +27,7 @@ pnpm approve
 - 連携されるのは直接依存だけです。間接依存、`pnpm dlx`、`pnpm deploy` は対象外で、`pnpm install --prod` では devDependencies の Skill も対象外です。
 - 連携はシンボリックリンクです。pnpm が各ディレクトリの `.gitignore` に追記するため、リンク自体は commit されません。
 - `skills: true` で承認すると、以後のバージョンで同梱される Skill もすべて連携されます。更新後は差分を確認してください。`skills: [utakata-ui]` のように名前を指定することもできます。
-- 以前に `npx skills` / `gh skill` で GitHub から入れた `utakata-ui` が残っていると、エージェントがそちらを読むことがあります。[古いコピーを消す](#remove-github)手順で消してください。
+- 以前に `npx skills` / `gh skill` で GitHub から入れた `utakata-ui` が残っていると、エージェントがそちらを読むことがあります。承認する前に[古いコピーを消す](#remove-github)手順で消してください。残したまま承認すると、同梱の Skill は `pnpm-@utakata-ui+react-utakata-ui` という別名で連携されます。その場合は、古いコピーを消してから `pnpm install --force` を実行すると `utakata-ui` に戻ります。
 
 ## pnpm 以外で使う [#other-package-managers]
 
