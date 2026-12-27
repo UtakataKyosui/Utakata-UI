@@ -43,6 +43,20 @@ function problems(directory, text = readSkill(directory)) {
   for (const line of text.split('\n'))
     if (internal.test(line))
       found.push(`repository-internal reference: ${line.slice(0, 80)}`);
+  // Release tooling reads the frontmatter; agents answer from the body.
+  if (!statesVersion(text)) found.push(`metadata.version must be "${version}"`);
+  if (!text.includes(`ships with \`@utakata-ui/react\` ${version} `))
+    found.push(`the Skill must state package version ${version}`);
+  // Allowed values belong to the installed manifest and types.
+  for (const [list] of text.matchAll(/[\w-]+(?: \(default\))? \| [\w-]+/g))
+    found.push(`value list: ${list}`);
+  // Per-component detail belongs in JSDoc and the packed USAGE.md. The Skill is
+  // loaded into every session, so it only says which component to choose.
+  if (Buffer.byteLength(text) > maxBytes)
+    found.push(`the Skill must stay under ${maxBytes} bytes`);
+  for (const name of componentNames)
+    if (!new RegExp(`\\b${name}\\b`).test(text))
+      found.push(`component missing from the Skill: ${name}`);
   for (const [, target] of text.matchAll(/\]\(([^)#]+?)(?:#[^)]*)?\)/g)) {
     if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/')) continue;
     try {
@@ -54,12 +68,32 @@ function problems(directory, text = readSkill(directory)) {
   return found;
 }
 
+const maxBytes = 12_000;
+const componentNames = readdirSync(join(root, 'packages/react/src/components'))
+  .filter((name) => /^[A-Z]\w*\.tsx$/.test(name))
+  .map((name) => name.replace('.tsx', ''));
+
+// The Skill states the package version it ships with, so an agent can report
+// which copy it read. Release changes must bump both together.
+const { version } = JSON.parse(
+  readFileSync(join(root, 'packages/react/package.json'), 'utf8'),
+);
+
+// One line, because Biome's Markdown formatter strips nested indentation here.
+function statesVersion(text) {
+  return frontmatter(text).metadata === `{ version: "${version}" }`;
+}
+
 function readSkill(directory) {
   return readFileSync(join(directory, 'SKILL.md'), 'utf8');
 }
 
 test('the consumer Skill stands alone and is safe to install elsewhere', () => {
   assert.deepEqual(problems(skillDirectory), []);
+});
+
+test('the component list is not empty', () => {
+  assert.ok(componentNames.includes('Button'));
 });
 
 test('known-invalid Skills are detected', () => {
@@ -71,6 +105,21 @@ test('known-invalid Skills are detected', () => {
     `${valid}\nRead ../../AGENTS.md`,
     `${valid}\n[missing](references/missing.md)`,
     `${valid}\nRun pnpm test:a11y`,
+    valid.replace(
+      `@utakata-ui/react\` ${version} `,
+      '@utakata-ui/react` 0.0.1 ',
+    ),
+    valid.replace(`ships with \`@utakata-ui/react\` ${version} and `, ''),
+    valid.replace(`version: "${version}"`, 'version: "0.0.1"'),
+    valid.replace(/metadata:.*\n/, ''),
+    valid.replace(
+      `metadata: { version: "${version}" }`,
+      `version: "${version}"`,
+    ),
+    `${valid}\n${'Per-component detail. '.repeat(600)}`,
+    valid.replaceAll('`Carousel`', 'a carousel'),
+    `${valid}\n\`size\`: sm | md | lg`,
+    `${valid}\n\`variant\`: solid (default) | outline`,
   ];
   for (const text of invalid)
     assert.notDeepEqual(problems(skillDirectory, text), [], text.slice(-40));

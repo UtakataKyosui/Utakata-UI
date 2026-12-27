@@ -141,7 +141,8 @@ const Thumb = withLism(
  * `onValueCommitted` to act on the final value. The consumer provides the name
  * (Slider.Label, Field.Label, `aria-label`, `getAriaLabel` or a valid
  * `aria-labelledby`) and should show Slider.Value or provide value text rather
- * than convey the value by indicator position alone.
+ * than convey the value by indicator position alone. When the bare number is not
+ * understandable, set `format` on Root or `getAriaValueText` on Thumb.
  *
  * @defaultValue `min` 0, `max` 100, `step` 1, `largeStep` 10, `orientation` `horizontal`, `disabled` false.
  *

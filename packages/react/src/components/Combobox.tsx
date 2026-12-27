@@ -304,7 +304,8 @@ const GroupLabel = withLism(
  * item is not a value. The consumer names the Input (Field.Label, a label
  * element, `aria-label` or `aria-labelledby`), names Trigger and Clear (required
  * by types), and provides the localized no-results text in Empty and any
- * asynchronous loading announcements. Do not add Enter, Escape or arrow-key
+ * asynchronous loading announcements. Empty announces that text, so do not hide
+ * it with CSS or render it conditionally. Do not add Enter, Escape or arrow-key
  * handlers; Base UI keeps focus in the input and ignores Enter during IME
  * composition. Use Select for a fixed list without search and NativeSelect for
  * the native picker.

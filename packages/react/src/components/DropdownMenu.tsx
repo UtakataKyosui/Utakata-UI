@@ -12,6 +12,12 @@ const triggerTarget = {
 /**
  * An action menu built on Base UI Menu. Base UI provides the menu/menuitem
  * roles, roving focus, typeahead, Escape/outside dismissal and focus return.
+ *
+ * @remarks
+ * Run each action from Item `onClick`; selecting an item closes the menu and
+ * returns focus to the Trigger. A `disabled` Item stays reachable with the arrow
+ * keys but cannot be activated. Submenus exist only in Menubar. Not for site
+ * navigation; use NavigationMenu or plain links.
  */
 export const DropdownMenu = {
   Root: BaseMenu.Root,
