@@ -14,7 +14,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
-import { attachNvdaLog, diagnoseSpeechFailure } from './diagnosis.js';
+import { attachNvdaLog, diagnoseReader } from './diagnosis.js';
 import {
   diagnoseOnFailure,
   judgements,
@@ -53,7 +53,7 @@ export async function expectSpeech(
   expected: string,
 ) {
   return await diagnoseOnFailure(waitForSpeech(reader, since, expected), () =>
-    diagnoseSpeechFailure(page),
+    diagnoseReader(page),
   );
 }
 
@@ -122,6 +122,18 @@ export async function enterWebContent(
   // must use that same singleton rather than a second installed core version.
   expect(reader).toBe(nativeReader);
   await expect(heading).toBeVisible();
+  await diagnoseOnFailure(
+    anchorReader(page, reader, heading, headingText),
+    () => diagnoseReader(page),
+  );
+}
+
+async function anchorReader(
+  page: Page,
+  reader: ScreenReaderPlaywright,
+  heading: Locator,
+  headingText: string,
+) {
   await reader.navigateToWebContent();
   if (reader.name !== nvda.name) return;
   // Firefox may focus the page before its virtual cursor is ready for
@@ -141,6 +153,9 @@ export async function enterWebContent(
     );
 }
 
+// Once per worker: the windows that were open without anything going wrong.
+let desktopRecorded = false;
+
 export async function recordAndStop({
   browser,
   page,
@@ -150,8 +165,13 @@ export async function recordAndStop({
   page: Page;
   screenReader: ScreenReaderPlaywright;
 }) {
-  if (test.info().status !== test.info().expectedStatus)
-    await attachNvdaLog(screenReader).catch(() => {});
+  // Kept for passing tests too: only a comparison with a normal start shows
+  // what was different when NVDA lost the page (#210).
+  await attachNvdaLog(screenReader).catch(() => {});
+  if (!desktopRecorded) {
+    desktopRecorded = true;
+    await diagnoseReader(page).catch(() => {});
+  }
   await test.info().attach('screen-reader-output', {
     body: JSON.stringify({
       reader: screenReader.name,
@@ -172,9 +192,17 @@ export async function recordAndStop({
   // exited. Close the page while the reader can still service it, then stop
   // the reader explicitly. Cleanup failures must fail, not be swallowed by
   // the adapter's best-effort finalizer.
+  // If Firefox does hang here, record its state while it hangs (#210). The
+  // close is still awaited, so the test still fails.
+  const hung = setTimeout(() => {
+    diagnoseReader(page)
+      .then(() => attachNvdaLog(screenReader))
+      .catch(() => {});
+  }, 30_000);
   try {
     await page.close();
   } finally {
+    clearTimeout(hung);
     await screenReader.stop();
   }
 }

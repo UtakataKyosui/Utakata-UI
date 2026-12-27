@@ -1,4 +1,5 @@
-// What to keep when the reader did not speak, on CI runners.
+// What to keep when the reader did not reach the page, did not speak or did not
+// let the page close, on CI runners.
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { promisify } from 'node:util';
@@ -7,7 +8,9 @@ import type { ScreenReaderPlaywright } from '@guidepup/playwright';
 import { type Page, test } from '@playwright/test';
 import { nvdaLogPath } from './nvda-log.js';
 
-// Saves the desktop and prints the foreground window. CI runners only.
+// Saves the desktop and prints the foreground window, then every process that
+// owns a window or is a browser: Responding is false for a hung window, and
+// the parent shows what opened an unexpected one. CI runners only.
 const DESKTOP_SCRIPT = `
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -Namespace Win -Name User32 -MemberDefinition @'
@@ -20,7 +23,13 @@ $title = New-Object System.Text.StringBuilder 512
 [void][Win.User32]::GetWindowText($window, $title, 512)
 $id = [uint32]0
 [void][Win.User32]::GetWindowThreadProcessId($window, [ref]$id)
-"$((Get-Process -Id $id).ProcessName): $title"
+"foreground: $((Get-Process -Id $id).ProcessName): $title"
+$parents = @{}
+Get-CimInstance Win32_Process | ForEach-Object { $parents[[int]$_.ProcessId] = [int]$_.ParentProcessId }
+Get-Process | Where-Object { $_.MainWindowTitle -or $_.ProcessName -eq 'firefox' } | ForEach-Object {
+  $parent = Get-Process -Id $parents[$_.Id] -ErrorAction SilentlyContinue
+  "$($_.ProcessName) $($_.Id) (parent $($parent.ProcessName), started $($_.StartTime.ToString('HH:mm:ss')), responding $($_.Responding), cpu $($_.CPU)): $($_.MainWindowTitle)"
+}
 $area = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $image = New-Object System.Drawing.Bitmap $area.Width, $area.Height
 [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
@@ -35,7 +44,7 @@ export async function attachNvdaLog(reader: ScreenReaderPlaywright) {
     await test.info().attach('nvda.log', { path, contentType: 'text/plain' });
 }
 
-export async function diagnoseSpeechFailure(page: Page) {
+export async function diagnoseReader(page: Page) {
   const report: Record<string, unknown> = { at: new Date().toISOString() };
   // Each step is bounded and independent: a stuck reader must not use up the
   // test timeout or hide the other answers.
@@ -64,7 +73,7 @@ export async function diagnoseSpeechFailure(page: Page) {
   // PowerShell takes a while to start and compile, hence the longer limit.
   if (process.env.CI && process.platform === 'win32')
     await step(
-      'foregroundWindow',
+      'windows',
       async () => {
         const path = test.info().outputPath('desktop.png');
         const { stdout } = await promisify(execFile)(
@@ -82,7 +91,7 @@ export async function diagnoseSpeechFailure(page: Page) {
           },
         );
         await test.info().attach('desktop', { path, contentType: 'image/png' });
-        return stdout.trim();
+        return stdout.trim().split(/\r?\n/);
       },
       20_000,
     );
@@ -97,7 +106,7 @@ export async function diagnoseSpeechFailure(page: Page) {
     }),
   );
 
-  await test.info().attach('speech-diagnosis', {
+  await test.info().attach('reader-diagnosis', {
     body: JSON.stringify(report, null, 2),
     contentType: 'application/json',
   });
