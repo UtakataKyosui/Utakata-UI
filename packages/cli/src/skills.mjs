@@ -12,6 +12,9 @@ import { parseArgs } from 'node:util';
 // copy, links that point to it, or copies it cannot attribute.
 
 const skillName = 'utakata-ui';
+// pnpm links the packaged Skill under this name, in every agent directory,
+// when an entry it did not create already uses `utakata-ui`.
+const pnpmAlias = `pnpm-@utakata-ui+react-${skillName}`;
 const repository = 'utakatakyosui/utakata-ui';
 const packagePath = `${sep}node_modules${sep}@utakata-ui${sep}react${sep}`;
 const missing = ['ENOENT', 'ENOTDIR'];
@@ -230,6 +233,13 @@ async function scan(bases, directories, scope) {
         base,
       );
       if (item) found.push(item);
+      const aliased = await classify(
+        join(base, directory, pnpmAlias),
+        scope,
+        base,
+      );
+      // Only the packaged Skill is ours to report under pnpm's name.
+      if (aliased?.kind === 'package') found.push(aliased);
     }
   return found;
 }
@@ -391,6 +401,26 @@ async function removeAll(selected, { stdout, stderr }) {
 const packagedHint =
   '\nNo packaged Skill is linked yet. With pnpm 12.11 or later, approve it with pnpm approve (or run pnpm install if it is already approved).\n';
 
+const isAliased = (item) =>
+  item.scope === 'project' && basename(item.path) === pnpmAlias;
+
+// Says how the packaged Skill is linked once cleaning is over. A plain
+// `pnpm install` keeps the alias even after the name is free again.
+function linkHint(copies) {
+  if (!copies.some((item) => item.kind === 'package')) return packagedHint;
+  if (!copies.some(isAliased)) return '';
+  const taken = copies.some(
+    (item) =>
+      item.scope === 'project' &&
+      item.kind !== 'package' &&
+      basename(item.path) === skillName,
+  );
+  return (
+    `\nThe packaged Skill is linked as ${pnpmAlias}, because another ${skillName} entry existed when pnpm linked it. ` +
+    `${taken ? `Remove the remaining ${skillName} entries listed above, then run` : 'Run'} "pnpm install --force" to link it as ${skillName}.\n`
+  );
+}
+
 async function clean(values, io) {
   const cwd = resolve(values.cwd ?? process.cwd());
   const projectRoot = (await projectRootFor(cwd)) ?? cwd;
@@ -403,6 +433,7 @@ async function clean(values, io) {
   const selected = selectCopies(copies, values.global, io.stdout);
   if (!selected.length) {
     io.stdout.write('\nNothing to remove.\n');
+    if (copies.some(isAliased)) io.stdout.write(linkHint(copies));
     return 0;
   }
   if (values['dry-run']) {
@@ -411,8 +442,9 @@ async function clean(values, io) {
   }
   if (!(await confirmed(selected.length, { ...io, yes: values.yes }))) return 1;
   const failed = await removeAll(selected, io);
-  if (!copies.some((item) => item.kind === 'package'))
-    io.stdout.write(packagedHint);
+  io.stdout.write(
+    linkHint(await findSkillCopies({ projectRoot, home: io.home })),
+  );
   return failed ? 1 : 0;
 }
 
