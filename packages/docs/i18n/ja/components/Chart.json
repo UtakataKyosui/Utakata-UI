@@ -21,7 +21,11 @@
   "dec77c26752b": "ネイティブの summary、`--ui-chart-series-N` トークン、強制カラーモードのルール、`--ui-chart-duration` の上書きを維持してください。独自のレンダラーには時間トークンを読ませてください。",
   "658d58f7142a": "実際のブラウザーズーム 200% で、グラフ、凡例、データ表は情報を失わずにリフローし、スクリーンリーダーは図の名前、説明、凡例の項目、データ表の見出しを読み上げます。説明の質と、データ表が描画値と一致していることは引き続き利用側の責任です。",
   "0aba2310d470": "ブラウザーズーム、NVDA + Firefox と VoiceOver + Safari の読み上げ順を実ブラウザーで確認してください。実施するまでは未検証のままにします。",
-  "69da6a78e6b7": "`Chart.Root > Chart.Caption、Chart.Description、Chart.Plot（利用側の SVG・canvas・ライブラリの出力）、Chart.Legend > Chart.LegendItem、Chart.Data > Table.Container` の構成です。グラフ描画ライブラリは同梱していません。`Chart.Plot` の中にインライン SVG など任意のレンダラーで描画してください。系列色は `--ui-chart-series-1..6`、線の破線パターンは `--ui-chart-dash-1..6` から取ります（ダークテーマと reduced motion はトークンが処理します）。アニメーションには `--ui-chart-duration` を使い、`prefers-reduced-motion` では `0s` になります。データ点は `seriesMarkers` の形状（1 円、2 四角、3 三角、4 ひし形、5 十字、6 リング）で描き、凡例と一致させてください。`Chart.Marker` はその形状を凡例や HTML のオーバーレイ用に描画します。操作できる要素は `Chart.Plot` の外に置きます。",
   "645135615c7d": "SVG の Props + `series`（必須）。装飾で、凡例や HTML のオーバーレイ用に系列の形状を描画します",
-  "aad24294bd73": "系列ごとに固有の系列番号を割り当て、データ点には系列のマーカーと同じ形状を使い、線の破線パターンは `--ui-chart-dash-N` で変えてください。`--ui-chart-series-N` の色だけに頼らないでください。"
+  "aad24294bd73": "系列ごとに固有の系列番号を割り当て、データ点には系列のマーカーと同じ形状を使い、線の破線パターンは `--ui-chart-dash-N` で変えてください。`--ui-chart-series-N` の色だけに頼らないでください。",
+  "734af57ace52": "`Chart.Root > Chart.Caption、Chart.Description、Chart.Plot（利用側の SVG・canvas・ライブラリの出力）、Chart.Legend > Chart.LegendItem、Chart.Data > Table.Container` の構成です。グラフ描画ライブラリは同梱していません。`Chart.Plot` の中にインライン SVG、canvas など任意のレンダラーで描画してください。SVG では `getChartSeries(series)` が色と破線のトークン、マーカー名を返します。canvas では `readChartTheme(element)` が実際の色と数値に変換します。テーマや利用者の設定が変わったら、もう一度呼び出して描き直してください。レンダラーのサイズ調整、更新、破棄はアプリが行います。系列色は `--ui-chart-series-1..6`、線の破線パターンは `--ui-chart-dash-1..6` から取ります（ダークテーマと reduced motion はトークンが処理します）。アニメーションには `--ui-chart-duration` を使い、`prefers-reduced-motion` では `0s` になります。データ点は `seriesMarkers` の形状（1 円、2 四角、3 三角、4 ひし形、5 十字、6 リング）で描き、凡例と一致させてください。`Chart.Marker` はその形状を凡例や HTML のオーバーレイ用に描画します。操作できる要素は `Chart.Plot` の外に置きます。",
+  "15a287e7ab57": "グラフ描画ライブラリのフォーカスやキーボード操作の機能を、`Chart.Plot` の中で有効にしたままにしないでください。",
+  "ddb8d92d4a13": "canvas に `var()` の参照を渡さないでください。`readChartTheme` で値に変換します。",
+  "b1c1af992cbc": "実ブラウザーで、`getChartSeries` を使う SVG と `readChartTheme` を使う canvas が、ライト、ダーク、強制カラーモードのいずれでも、各系列を凡例の項目と同じ色、破線、マーカーの形で描画します。設定の変更後に `readChartTheme` を呼び直すと、現在の色と、reduced motion では 0 の時間を返します。呼び出し後に要素は残りません。",
+  "5300dcf47f42": "描画と凡例で同じ系列番号を使い、`Chart.Root` の内側で、SVG には `getChartSeries`、canvas には `readChartTheme` を使ってください。配色、強制カラーモード、reduced motion、サイズ、デバイスピクセル比が変わったら canvas を描き直してください。"
 }

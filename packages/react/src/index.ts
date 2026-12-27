@@ -81,8 +81,14 @@ export type {
   ChartMarkerProps,
   ChartPlotProps,
   ChartRootProps,
+  ChartSeriesStyle,
+  ChartTheme,
 } from './components/Chart.js';
-export { Chart } from './components/Chart.js';
+export {
+  Chart,
+  getChartSeries,
+  readChartTheme,
+} from './components/Chart.js';
 export type {
   CheckboxIndicatorProps,
   CheckboxRootProps,

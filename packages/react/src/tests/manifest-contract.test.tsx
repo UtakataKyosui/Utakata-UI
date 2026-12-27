@@ -500,6 +500,11 @@ describe('public manifest contract', () => {
           severity: 'error',
         }),
         expect.objectContaining({
+          id: 'chart.renderer-values',
+          verification: 'browser',
+          severity: 'error',
+        }),
+        expect.objectContaining({
           id: 'chart.zoom-assistive',
           verification: 'manual',
         }),

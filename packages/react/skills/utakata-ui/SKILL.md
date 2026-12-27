@@ -60,7 +60,7 @@ Pick here, then read the component's JSDoc and `USAGE.md` section before writing
 
 - The result of an action: `Alert.Feedback`, mounted before the action. A static message: the `Alert` parts. A temporary message: `Toast`, never as the only place for an important action. Choosing what each async state shows: `matchRequest`.
 - Loading with a known layout: `Skeleton`; without one: `Spinner`; a measurable amount: `Progress`. Nothing to show: `Empty`.
-- Tabular data: `Table`. Rows with a title and actions: `Item`. Grouped content: `Card`. Plotted data with a table alternative: `Chart`. One slide at a time: `Carousel`. Resizable panes: `Resizable`. Other overflowing content: `ScrollArea`.
+- Tabular data: `Table`. Rows with a title and actions: `Item`. Grouped content: `Card`. Plotted data with a table alternative: `Chart`, with your own renderer; style series with `getChartSeries` for SVG or `readChartTheme` for canvas. One slide at a time: `Carousel`. Resizable panes: `Resizable`. Other overflowing content: `ScrollArea`.
 - A status word: `Badge`. A person: `Avatar`. A key: `Kbd`. A divider: `Separator`.
 
 ## What stays with you

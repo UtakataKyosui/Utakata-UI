@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+import type { ChartTheme } from '../../packages/react/src/index.js';
 import { componentManifest } from '../../packages/react/src/metadata/manifest.js';
 import {
   evaluateQuality,
@@ -175,7 +176,7 @@ test('[chart.keyboard-theme-motion] keyboard, series markers, theme, reflow and 
 }) => {
   await page.goto('/');
   const rules = componentManifest.components.Chart.qualityRules.filter(
-    (rule) => rule.verification === 'browser',
+    (rule) => rule.id === 'chart.keyboard-theme-motion',
   );
   const report = await evaluateQuality(rules, {
     'chart.keyboard-theme-motion': async () => {
@@ -290,4 +291,367 @@ test('Chart detector rejects content that overflows at 320px', async ({
   });
   await page.setViewportSize({ width: 320, height: 720 });
   await expect(verifyReflow(page)).rejects.toThrow();
+});
+
+const svgPlot = 'section[aria-label="SVG renderer"]';
+const canvasPlot = 'section[aria-label="Canvas renderer"]';
+const canvasSelector = `${canvasPlot} canvas`;
+
+/** Counts canvas repaints and records how much of the plot each one reveals. */
+async function openRenderers(page: Page) {
+  await page.addInitScript(() => {
+    const paints: number[] = [];
+    Object.assign(window, { paints });
+    const { rect } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.rect = function (x, y, width, height) {
+      if (this.canvas.isConnected && this.canvas.clientWidth)
+        paints.push(width / this.canvas.clientWidth);
+      else paints.push(-1);
+      rect.call(this, x, y, width, height);
+    };
+  });
+  await page.goto('/?chart-renderers');
+  await expect
+    .poll(() => paints(page).then((all) => all.at(-1)), { timeout })
+    .toBe(1);
+}
+
+function paints(page: Page) {
+  return page.evaluate(
+    () => (window as unknown as { paints: number[] }).paints,
+  );
+}
+
+/** The SVG example draws each series like its legend item. */
+async function verifySvg(page: Page) {
+  const drawn = await page.locator(svgPlot).evaluate((root) => {
+    const paint = (selector: string) =>
+      [...root.querySelectorAll(selector)].map((node) => {
+        const { stroke, strokeDasharray } = getComputedStyle(node);
+        return { stroke, strokeDasharray };
+      });
+    const marker = (node: Element) => ({
+      shape: node.innerHTML,
+      color: getComputedStyle(node).color,
+    });
+    const legend = [
+      ...root.querySelectorAll('.ui-chart__legend .ui-chart__marker'),
+    ].map(marker);
+    const points = [
+      ...root.querySelectorAll('.ui-chart__plot .ui-chart__marker'),
+    ].map(marker);
+    return {
+      lines: paint('.ui-chart__plot polyline'),
+      samples: paint('.ui-chart__legend line'),
+      legend,
+      points,
+    };
+  });
+  expect(drawn.lines).toHaveLength(2);
+  expect(drawn.lines, 'line matches the legend sample').toEqual(drawn.samples);
+  expect(drawn.lines.map((line) => line.stroke)).toEqual(
+    drawn.legend.map((item) => item.color),
+  );
+  expect(new Set(drawn.lines.map((line) => line.strokeDasharray)).size).toBe(2);
+  const perSeries = drawn.points.length / 2;
+  expect(perSeries).toBeGreaterThan(1);
+  drawn.points.forEach((point, index) => {
+    expect(point, 'data point matches the legend marker').toEqual(
+      drawn.legend[Math.floor(index / perSeries)],
+    );
+  });
+}
+
+/** Reads the canvas pixels: series color, dash gaps and marker shape. */
+async function readCanvas(page: Page) {
+  return page.locator(canvasPlot).evaluate((root) => {
+    const canvas = root.querySelector('canvas');
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) throw new Error('Unverified: no canvas');
+    const { clientWidth: width, clientHeight: height } = canvas;
+    const ratio = canvas.width / width;
+    // The first two rows of the example; the plot geometry is the example's.
+    const rows = [...root.querySelectorAll('tbody tr')].map((row) =>
+      [...row.querySelectorAll('td')].map((cell) => Number(cell.textContent)),
+    );
+    const step = (width - 64) / (rows.length - 1);
+    const at = (series: number, row: number) => ({
+      x: 32 + row * step,
+      y: height - 40 - ((rows[row]?.[series] ?? 0) / 250) * (height - 56),
+    });
+    const pixel = (x: number, y: number) => [
+      ...context.getImageData(
+        Math.floor(x * ratio),
+        Math.floor(y * ratio),
+        1,
+        1,
+      ).data,
+    ];
+    const legend = [
+      ...root.querySelectorAll('.ui-chart__legend .ui-chart__marker'),
+    ].map((node) => getComputedStyle(node).color);
+    return legend.map((expected, series) => {
+      const from = at(series, 0);
+      const to = at(series, 1);
+      let gaps = 0;
+      // Between the two markers, transparent samples are dash gaps.
+      for (let x = from.x + 7; x < to.x - 7; x += 0.5) {
+        const y = from.y + ((to.y - from.y) * (x - from.x)) / step;
+        if ((pixel(x, y)[3] ?? 0) < 64) gaps += 1;
+      }
+      const [red, green, blue, alpha] = pixel(from.x, from.y);
+      return {
+        expected,
+        point: alpha === 255 ? `rgb(${red}, ${green}, ${blue})` : 'none',
+        gaps,
+        // A square fills its corner; a circle of the same size does not.
+        corner: (pixel(from.x - 4.5, from.y - 4.2)[3] ?? 0) > 128,
+      };
+    });
+  });
+}
+
+async function verifyCanvas(page: Page) {
+  // A redraw follows the media change event, so allow it to arrive.
+  await expect(async () => {
+    const [first, second] = await readCanvas(page);
+    expect(first?.point, 'series 1 color').toBe(first?.expected);
+    expect(second?.point, 'series 2 color').toBe(second?.expected);
+    expect(first?.gaps, 'series 1 is solid').toBe(0);
+    expect(second?.gaps, 'series 2 is dashed').toBeGreaterThan(5);
+    expect(first?.corner, 'series 1 is a circle').toBe(false);
+    expect(second?.corner, 'series 2 is a square').toBe(true);
+  }).toPass({ timeout });
+}
+
+/** readChartTheme equals what the browser paints for all six series. */
+async function verifyTheme(page: Page) {
+  const root = page.locator('section[aria-label="All series"]');
+  await root.getByRole('button', { name: 'Read chart theme' }).click();
+  const theme: ChartTheme = JSON.parse(
+    (await root.locator('output').textContent()) ?? '',
+  );
+  const painted = await root.evaluate((node) => ({
+    textColor: getComputedStyle(node.querySelector('figure') as Element).color,
+    colors: [...node.querySelectorAll('.ui-chart__marker')].map(
+      (marker) => getComputedStyle(marker).color,
+    ),
+    dashes: [...node.querySelectorAll('line')].map(
+      (line) => getComputedStyle(line).strokeDasharray,
+    ),
+  }));
+  const series = Object.values(theme.series);
+  expect(theme.textColor).toBe(painted.textColor);
+  expect(series.map((item) => item.color)).toEqual(painted.colors);
+  expect(
+    series.map((item) => item.dash.map((length) => `${length}px`).join(', ')),
+  ).toEqual(painted.dashes.map((dash) => (dash === 'none' ? '' : dash)));
+  expect(series.map((item) => item.marker)).toEqual(
+    Object.values(componentManifest.components.Chart.seriesMarkers),
+  );
+  expect(await root.locator('figure > span').count(), 'leftover probe').toBe(0);
+  return theme;
+}
+
+/** The backing store has one pixel per device pixel. */
+async function verifyResolution(page: Page, ratio: number) {
+  await expect(async () => {
+    const size = await page.locator(canvasSelector).evaluate((node) => {
+      const canvas = node as HTMLCanvasElement;
+      return {
+        backing: [canvas.width, canvas.height],
+        css: [canvas.clientWidth, canvas.clientHeight],
+      };
+    });
+    expect(size.css[0]).toBeGreaterThan(0);
+    expect(size.backing).toEqual(
+      size.css.map((length) => Math.round(length * ratio)),
+    );
+  }).toPass({ timeout });
+}
+
+/** After unmounting, no preference, size or resolution change repaints. */
+async function verifyCleanup(page: Page, colorScheme: 'light' | 'dark') {
+  await page.getByRole('button', { name: 'Toggle canvas' }).click();
+  await expect(page.locator(canvasSelector)).toHaveCount(0);
+  const settle = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          setTimeout(() => requestAnimationFrame(() => resolve()), 200);
+        }),
+    );
+  const before = (await paints(page)).length;
+  await page.emulateMedia({
+    colorScheme: colorScheme === 'light' ? 'dark' : 'light',
+    forcedColors: 'active',
+    reducedMotion: 'reduce',
+  });
+  await page.setViewportSize({ width: 500, height: 600 });
+  await settle();
+  const all = await paints(page);
+  expect(
+    all.filter((paint) => paint < 0),
+    'paints on a removed canvas',
+  ).toHaveLength(0);
+  expect(all.length, 'paints after unmount').toBe(before);
+}
+
+test('[chart.renderer-values] SVG and canvas follow the legend, theme and preferences', async ({
+  page,
+}, info) => {
+  await openRenderers(page);
+  const evidence: Record<string, unknown> = {};
+  const verify = async (state: string) => {
+    await verifySvg(page);
+    await verifyCanvas(page);
+    evidence[state] = await verifyTheme(page);
+    return evidence[state] as ChartTheme;
+  };
+  const colors = (theme: ChartTheme) =>
+    Object.values(theme.series).map((item) => item.color);
+  const initial = await verify('initial');
+  expect(initial.duration).toBe(200);
+  const other = info.project.name.endsWith('dark') ? 'light' : 'dark';
+  await page.emulateMedia({ colorScheme: other });
+  const switched = await verify(`switched to ${other}`);
+  expect(colors(switched)).not.toEqual(colors(initial));
+  await page.emulateMedia({ forcedColors: 'active' });
+  const forced = await verify('forced colors');
+  expect(new Set(colors(forced)).size, 'one system color').toBe(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect((await verify('reduced motion')).duration).toBe(0);
+  await info.attach('chart-renderers-evidence', {
+    body: JSON.stringify(evidence),
+    contentType: 'application/json',
+  });
+});
+
+test('Chart renderers keep focus, names and text outside the plot', async ({
+  page,
+}) => {
+  await openRenderers(page);
+  const root = page.locator(canvasPlot);
+  const period = root.getByRole('button', {
+    name: 'Show the last three months',
+  });
+  await period.focus();
+  await page.keyboard.press('Tab');
+  await expect(root.getByText('Show data table')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(root.getByRole('row')).toHaveCount(7);
+  await period.focus();
+  const before = (await paints(page)).length;
+  await page.keyboard.press('Enter');
+  await expect(root.getByRole('row')).toHaveCount(4);
+  await expect(root.getByText(/in April to 240/)).toBeVisible();
+  await expect
+    .poll(async () => (await paints(page)).length)
+    .toBeGreaterThan(before);
+  await verifyCanvas(page);
+  const axe = await new AxeBuilder({ page })
+    .include(svgPlot)
+    .include(canvasPlot)
+    .analyze();
+  expect(axe.violations).toEqual([]);
+  expect(axe.incomplete).toEqual([]);
+});
+
+test('Chart canvas follows its size and the device pixel ratio', async ({
+  page,
+}) => {
+  await openRenderers(page);
+  await verifyResolution(page, 1);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await verifyResolution(page, 1);
+  await verifyCanvas(page);
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow, 'page overflow at 320px').toBeLessThanOrEqual(0);
+  // Emulates a move to a dense screen; it is not a physical device check.
+  // Chromium reports an emulated ratio only with a viewport change, so change
+  // the height, which leaves the canvas size alone.
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setDeviceMetricsOverride', {
+    width: 320,
+    height: 700,
+    deviceScaleFactor: 2,
+    mobile: false,
+  });
+  await verifyResolution(page, 2);
+  await verifyCanvas(page);
+});
+
+test('Chart canvas animates by default and not under reduced motion', async ({
+  page,
+}) => {
+  await openRenderers(page);
+  expect(Math.min(...(await paints(page))), 'partial frames').toBeLessThan(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect.poll(async () => (await paints(page)).length).toBeGreaterThan(0);
+  await verifyCanvas(page);
+  expect(
+    (await paints(page)).filter((paint) => paint > 0 && paint < 1),
+    'no partial frames',
+  ).toEqual([]);
+});
+
+test('Chart canvas stops drawing after it unmounts', async ({ page }, info) => {
+  await openRenderers(page);
+  await verifyCleanup(
+    page,
+    info.project.name.endsWith('dark') ? 'dark' : 'light',
+  );
+  await page.getByRole('button', { name: 'Toggle canvas' }).click();
+  await verifyCanvas(page);
+});
+
+test('Chart renderer detector rejects a canvas that ignores theme changes', async ({
+  page,
+}, info) => {
+  timeout = 1000;
+  await page.addInitScript(() => {
+    MediaQueryList.prototype.addEventListener = () => {};
+  });
+  await openRenderers(page);
+  await verifyCanvas(page);
+  await page.emulateMedia({
+    colorScheme: info.project.name.endsWith('dark') ? 'light' : 'dark',
+  });
+  await expect(verifyCanvas(page)).rejects.toThrow('series 1 color');
+});
+
+test('Chart renderer detector rejects a line that differs from its legend', async ({
+  page,
+}) => {
+  await openRenderers(page);
+  await page.addStyleTag({
+    content: `${svgPlot} polyline { stroke-dasharray: none; }`,
+  });
+  await expect(verifySvg(page)).rejects.toThrow('legend sample');
+});
+
+test('Chart renderer detector rejects a blurry canvas', async ({ page }) => {
+  timeout = 1000;
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'devicePixelRatio', { value: 0.5 });
+  });
+  await openRenderers(page);
+  await expect(verifyResolution(page, 1)).rejects.toThrow();
+});
+
+test('Chart renderer detector rejects listeners left after unmount', async ({
+  page,
+}, info) => {
+  await page.addInitScript(() => {
+    AbortController.prototype.abort = () => {};
+  });
+  await openRenderers(page);
+  await expect(
+    verifyCleanup(page, info.project.name.endsWith('dark') ? 'dark' : 'light'),
+  ).rejects.toThrow('paints on a removed canvas');
 });

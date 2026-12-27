@@ -3834,6 +3834,16 @@
   }
 
   @media (forced-colors: active) {
+    /* Forced colors do not reach SVG paint or canvas, so replace the tokens. */
+    .ui-chart {
+      --ui-chart-series-1: CanvasText;
+      --ui-chart-series-2: CanvasText;
+      --ui-chart-series-3: CanvasText;
+      --ui-chart-series-4: CanvasText;
+      --ui-chart-series-5: CanvasText;
+      --ui-chart-series-6: CanvasText;
+    }
+
     .ui-chart__marker {
       color: CanvasText;
     }
