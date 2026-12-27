@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+# Carry a matching `pnpm test:local` result to CI. See .github/CI.md.
+node scripts/ci-local.mjs trailer "$1"

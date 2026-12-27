@@ -393,7 +393,9 @@ export function findWholeProof(inputs, records, now = Date.now()) {
   for (const record of records) {
     if (
       Date.parse(record.expiresAt) <= now ||
-      record.fingerprints.whole !== inputs.whole
+      record.fingerprints.whole !== inputs.whole ||
+      // Local results only skip PR work. They never prove a whole tree.
+      record.localUnit
     )
       continue;
     if (!record.successful || !record.complete) return undefined;
@@ -850,6 +852,7 @@ export function buildEvidence({
     partialSuites: Object.keys(partialSuites).length
       ? partialSuites
       : undefined,
+    localUnit: reuse.unit?.source === 'local' || undefined,
     suiteRuns: suiteRuns(scope, inputs),
     suiteExpiresAt: new Date(now + maxReuseAgeMs).toISOString(),
     complete:

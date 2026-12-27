@@ -48,7 +48,7 @@ export function evaluateGates(jobs, event) {
   const gates = Object.entries(required).map(([job, needed]) =>
     job === 'browser-accessibility'
       ? evaluateBrowser(needed, jobs, reuse, fingerprints.browser, plan)
-      : evaluateGate(job, needed, jobs, reuse, fingerprints),
+      : evaluateGate(job, needed, jobs, reuse, fingerprints, event),
   );
   if (Object.keys(reuse).some((key) => !reusableKeys.includes(key)))
     return { passed: false, error: 'Unknown reused gate.', gates };
@@ -102,6 +102,7 @@ function parseEvidence(scope) {
 // otherwise a planned job could be skipped while the workflow succeeds.
 function matrixMatchesPlan(scope, plan) {
   const executed = [
+    ['chromium', scope.chromium_projects],
     ['browser', scope.browser_projects],
     ['screen-reader', scope.screen_readers],
   ].flatMap(([kind, value]) => {
@@ -119,11 +120,22 @@ function matrixMatchesPlan(scope, plan) {
   );
 }
 
-function evaluateGate(job, required, jobs, reuse, fingerprints) {
+// Local results are claims, so they only excuse unit tests on pull requests.
+function acceptsReuse(job, proof, fingerprint, event) {
+  return proof.source === 'local'
+    ? job === 'unit' &&
+        event === 'pull_request' &&
+        matchingProof(proof, fingerprint)
+    : validReuse(proof, fingerprint);
+}
+
+function evaluateGate(job, required, jobs, reuse, fingerprints, event) {
   const proof = reuse[job];
   const result = jobs[job]?.result ?? 'missing';
   const passed = proof
-    ? required && result === 'skipped' && validReuse(proof, fingerprints[job])
+    ? required &&
+      result === 'skipped' &&
+      acceptsReuse(job, proof, fingerprints[job], event)
     : result === (required ? 'success' : 'skipped');
   return { job, required, result, reused: proof, passed };
 }
@@ -165,11 +177,23 @@ function evaluateBrowser(required, jobs, reuse, fingerprint, plan) {
 function validReuse(proof, fingerprint) {
   return (
     [proof.runId, proof.attempt].every(positiveInteger) &&
+    matchingProof(proof, fingerprint)
+  );
+}
+
+function matchingProof(proof, fingerprint) {
+  return (
     /^[a-f0-9]{40}$/.test(proof.sha ?? '') &&
     /^[a-f0-9]{64}$/.test(proof.fingerprint ?? '') &&
     proof.fingerprint === fingerprint &&
     Date.parse(proof.expiresAt) > Date.now()
   );
+}
+
+function describeReuse(proof) {
+  return proof.source === 'local'
+    ? `passed locally (${proof.environment}), recorded in commit ${proof.sha}`
+    : `reused verified run ${proof.runId}, attempt ${proof.attempt}`;
 }
 
 function positiveInteger(value) {
@@ -190,7 +214,7 @@ if (
   );
   const lines = report.gates.flatMap(
     ({ job, required, result, passed, reused, reusedJobs = [] }) => [
-      `${job}: ${result}; ${reused ? `reused verified run ${reused.runId}, attempt ${reused.attempt}` : required ? 'required for this change' : 'not required for this change'}${passed ? '' : ' — gate failed'}`,
+      `${job}: ${result}; ${reused ? describeReuse(reused) : required ? 'required for this change' : 'not required for this change'}${passed ? '' : ' — gate failed'}`,
       ...reusedJobs.map(
         (item) =>
           `${item.name}: reused verified run ${item.runId}, attempt ${item.attempt}`,

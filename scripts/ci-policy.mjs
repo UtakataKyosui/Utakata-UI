@@ -74,7 +74,8 @@ export const browserJobs = [
   ...['chromium', 'firefox', 'webkit'].flatMap((engine) =>
     ['light', 'dark'].map((theme) => ({
       id: `${engine}-${theme}`,
-      kind: 'browser',
+      // Chromium runs the complete suite in shards; see browser.yml.
+      kind: engine === 'chromium' ? 'chromium' : 'browser',
     })),
   ),
   ...['nvda-firefox'].map((id) => ({
@@ -83,7 +84,7 @@ export const browserJobs = [
   })),
 ].map((job) => ({
   ...job,
-  name: `browser-accessibility / ${job.kind} (${job.id})`,
+  name: `browser-accessibility / ${job.kind === 'chromium' ? 'browser' : job.kind} (${job.id})`,
 }));
 // Manual browser.yml runs include these by default; no gate requires them.
 export const manualScreenReaders = ['voiceover-webkit'];
@@ -134,7 +135,7 @@ const gateWorkflows = {
   '.github/workflows/browser.yml': ['browser'],
 };
 const orchestration =
-  /^\.github\/workflows\/|^scripts\/(ci-(scope|policy|evidence|gate)|verified-runs|prior-verification)\./;
+  /^\.github\/workflows\/|^scripts\/(ci-(scope|policy|evidence|gate|local)|verified-runs|prior-verification)\./;
 
 export function inputGates(path) {
   if (Object.hasOwn(gateWorkflows, path)) return gateWorkflows[path];
