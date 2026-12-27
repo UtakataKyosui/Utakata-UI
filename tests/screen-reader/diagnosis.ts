@@ -10,7 +10,8 @@ import { nvdaLogPath } from './nvda-log.js';
 
 // Saves the desktop and prints the foreground window, then every process that
 // owns a window or is a browser: Responding is false for a hung window, and
-// the parent shows what opened an unexpected one. CI runners only.
+// the parent shows what opened an unexpected one. The second look at Firefox
+// tells a busy main thread from a blocked one. CI runners only.
 const DESKTOP_SCRIPT = `
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -Namespace Win -Name User32 -MemberDefinition @'
@@ -29,6 +30,11 @@ Get-CimInstance Win32_Process | ForEach-Object { $parents[[int]$_.ProcessId] = [
 Get-Process | Where-Object { $_.MainWindowTitle -or $_.ProcessName -eq 'firefox' } | ForEach-Object {
   $parent = Get-Process -Id $parents[$_.Id] -ErrorAction SilentlyContinue
   "$($_.ProcessName) $($_.Id) (parent $($parent.ProcessName), started $($_.StartTime.ToString('HH:mm:ss')), responding $($_.Responding), cpu $($_.CPU)): $($_.MainWindowTitle)"
+}
+Start-Sleep -Seconds 2
+Get-Process firefox -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object {
+  $main = $_.Threads | Sort-Object StartTime | Select-Object -First 1
+  "firefox $($_.Id) 2 s later: cpu $($_.CPU), main thread $($main.ThreadState) $($main.WaitReason)"
 }
 $area = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $image = New-Object System.Drawing.Bitmap $area.Width, $area.Height
