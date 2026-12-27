@@ -815,6 +815,22 @@ try {
     ),
     'The packed consumer Skill must match its source',
   );
+  // A version-only release bump runs this check, not the Skill's own test.
+  const { version: packedVersion } = JSON.parse(
+    readFileSync(join(packageDirectory, 'package.json'), 'utf8'),
+  );
+  const packedSkill = readFileSync(
+    join(packageDirectory, 'skills/utakata-ui/SKILL.md'),
+    'utf8',
+  );
+  for (const statement of [
+    `\nmetadata: { version: "${packedVersion}" }\n`,
+    `ships with \`@utakata-ui/react\` ${packedVersion} `,
+  ])
+    assert.ok(
+      packedSkill.includes(statement),
+      `The packed consumer Skill must state version ${packedVersion}`,
+    );
   writeFileSync(
     join(directory, 'consumer.tsx'),
     `import { type ComponentProps, createRef } from 'react';
