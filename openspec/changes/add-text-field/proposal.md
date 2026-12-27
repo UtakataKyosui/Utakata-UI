@@ -5,7 +5,7 @@
 ## What Changes
 
 - 公開 export に `TextField` コンポーネントと `TextFieldProps`・`TextFieldType` 型を追加する。
-- 文字列の `label` を必須にし、`description`・`error`・`type`・`size`・`value` または `defaultValue` を任意で受け取る。
+- 文字列の `label` を必須にし、`description`・`errorMessage`・`type`・`size`・`value` または `defaultValue` を任意で受け取る。
 - `aria-label`・`aria-labelledby`・`aria-describedby`・`aria-errormessage`・`aria-invalid`・`children`・`render` を型で拒否する。
 - manifest、品質ルール、テスト、日英の作例とドキュメント、AEL の所有を同時に更新する。
 

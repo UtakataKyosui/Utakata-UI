@@ -11,7 +11,7 @@
 
 - **トークン**は `utakata.tokens` の `:root` に置き、部品の規則で `max(24px, var(--ui-control-min-*))` を使う。部品内で公開トークンを再宣言しないため、利用者の `:root` やテーマ境界の上書きが届く。
 - **Button の型**は `{ width?: never } | { width: ButtonWidth; w?: never; … }` の判別共用体にする。`?: never` により spread 経由の衝突も拒否できる。`fill` は `ui-button--fill` クラスで表し、`hug` はクラスも CSS も追加しない。
-- **square と width** の併用は型で拒否する（`width` 側の分岐で `square?: false`）。ADR は併用を定めていないが、正方形の契約と `fill` は両立せず、黙って無視する値を公開しないため。メンテナーの確認対象。
+- **isSquare と width** の併用は型で拒否する（`width` 側の分岐で `isSquare?: false`）。ADR は併用を定めていないが、正方形の契約と `fill` は両立せず、黙って無視する値を公開しないため。メンテナーの確認対象。
 - **正方形**は `inline-size` と `block-size` を同じトークン値にする。`min-height` だけでは、トークンが行高より小さいときに正方形が崩れる。
 - **Field.Control** は `ui-field__control--sm|md|lg` を追加し、文字と余白を `.ui-input--*` と同じ値にする。幅は `:not([type="checkbox"], [type="radio"])` で指定する。Lism の `w` は後段のレイヤーなので引き続き優先する。
 - **Carousel の操作ボタン**の `min-block-size: 24px` は `md` のトークンを打ち消すため削除する。下限は `Button` 側の `max(24px, …)` が保つ。

@@ -6,11 +6,11 @@
 
 - 公開トークン `--ui-control-min-sm` / `-md` / `-lg`（`2rem` / `2.75rem` / `3rem`）を追加し、部品内で 24 CSS px を下限にする。
 - `Button` に `width="hug" | "fill"`（既定 `hug`）を追加する。`width` を指定したときは Lism の `w`・`min-w`・`max-w`・`sz`・`min-sz`・`max-sz` を型エラーにする。
-- `IconButton` と `Button square` の寸法をトークンから決める。公開 Props は変えない。
+- `IconButton` と `Button isSquare` の寸法をトークンから決める。公開 Props は変えない。
 - `Field.Control` に `controlSize="sm" | "md" | "lg"`（既定 `md`）を追加し、幅を配置先に合わせる。ネイティブの数値 `size` は変えない。
 - 公開型 `ButtonWidth`・`FieldControlSize` を追加する。
 - 日英の移行ガイド、作例、manifest、品質ルール、利用者向け Skill を更新する。
-- **BREAKING**（描画）: `IconButton` と `Button square` の `md` が 40→44 px。`Button` 系と `Field.Control` の `md` の最小高さが 40→44 px。`Field.Control` が固有幅ではなく配置先の幅になる。削除・改名する公開 Props はない。
+- **BREAKING**（描画）: `IconButton` と `Button isSquare` の `md` が 40→44 px。`Button` 系と `Field.Control` の `md` の最小高さが 40→44 px。`Field.Control` が固有幅ではなく配置先の幅になる。削除・改名する公開 Props はない。
 - 版の更新と公開（移行単位 5）は含めない。破壊的変更を v1.x として公開せず、`2.0.0` への版更新と同じマージで `main` に入れる。
 
 ## Capabilities

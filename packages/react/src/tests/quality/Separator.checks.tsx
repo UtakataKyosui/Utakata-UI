@@ -10,8 +10,8 @@ export const separatorChecks: Record<string, QualityCheck> = {
       <>
         <p>Profile</p>
         <Separator data-testid="decorative" />
-        <Separator decorative={false} />
-        <Separator decorative={false} orientation="vertical" />
+        <Separator isDecorative={false} />
+        <Separator isDecorative={false} orientation="vertical" />
         <p>Settings</p>
       </>,
     );
@@ -28,7 +28,7 @@ export const separatorChecks: Record<string, QualityCheck> = {
     const { container } = render(
       <>
         <Separator />
-        <Separator decorative={false} orientation="vertical" />
+        <Separator isDecorative={false} orientation="vertical" />
       </>,
     );
     for (const element of container.querySelectorAll<HTMLElement>(

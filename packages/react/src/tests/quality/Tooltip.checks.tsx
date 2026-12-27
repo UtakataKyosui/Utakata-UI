@@ -16,7 +16,7 @@ export function renderTooltip(
   render(
     <Tooltip.Provider delay={props.delay ?? 0}>
       <Tooltip.Root defaultOpen={props.defaultOpen} {...props.rootProps}>
-        <Tooltip.Trigger render={<Button iconOnly aria-label="Copy" />}>
+        <Tooltip.Trigger render={<Button isIconOnly aria-label="Copy" />}>
           <span aria-hidden="true">⧉</span>
         </Tooltip.Trigger>
         <Tooltip.Portal>

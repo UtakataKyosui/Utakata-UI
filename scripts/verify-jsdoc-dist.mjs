@@ -54,7 +54,7 @@ async function renderGuide(root) {
 }
 
 export const expectations = [
-  { symbol: 'Button', includes: ['action control', 'iconOnly'] },
+  { symbol: 'Button', includes: ['action control', 'isIconOnly'] },
   { symbol: 'Dialog', includes: ['Dialog.Title', 'Escape'] },
   { symbol: 'Field', includes: ['Field.Label', 'placeholder'] },
 ];
@@ -228,7 +228,7 @@ function verifyExamples(app, exports, snippets, problems) {
       ]),
     ),
     // Known-invalid control: this must fail, proving errors are detected.
-    'invalid.tsx': `${imports}export const Bad = () => <Button iconOnly>Icon</Button>;\n`,
+    'invalid.tsx': `${imports}export const Bad = () => <Button isIconOnly>Icon</Button>;\n`,
   };
   const exampleService = languageService(app, checks);
   const errors = (file) =>
@@ -244,7 +244,7 @@ function verifyExamples(app, exports, snippets, problems) {
       );
   if (!errors('invalid.tsx').length)
     problems.push(
-      'Known-invalid control (iconOnly without a name) was accepted',
+      'Known-invalid control (isIconOnly without a name) was accepted',
     );
 }
 export async function verify(app) {

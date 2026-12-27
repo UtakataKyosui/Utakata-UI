@@ -49,9 +49,9 @@ const groupSpread = <InputGroup.Button {...legacy} width="fill" />;
 // @ts-expect-error A spread cannot reintroduce a Lism width on Sidebar.Trigger.
 const triggerSpread = <Sidebar.Trigger {...legacy} width="fill" />;
 const squareWidth: ButtonProps = {
-  iconOnly: true,
+  isIconOnly: true,
   'aria-label': 'Add',
-  square: true,
+  isSquare: true,
   // @ts-expect-error A square target has no width intent.
   width: 'fill',
 };

@@ -13,8 +13,8 @@ export default function ButtonWithTooltipExample() {
             <Tooltip.Trigger
               render={
                 <Button
-                  iconOnly
-                  square
+                  isIconOnly
+                  isSquare
                   variant="outline"
                   aria-label="Save draft"
                   onClick={() => setMessage('Draft saved.')}

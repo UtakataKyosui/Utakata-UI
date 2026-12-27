@@ -16,7 +16,7 @@
 
 ### Requirement: 説明文とエラー文を関連付ける
 
-`TextField` は `description` を入力要素の説明として関連付け、空白以外を含む `error` を受け取ったときは入力要素を無効な状態にしてエラー文を関連付けなければならない（SHALL）。
+`TextField` は `description` を入力要素の説明として関連付け、空白以外を含む `errorMessage` を受け取ったときは入力要素を無効な状態にしてエラー文を関連付けなければならない（SHALL）。
 
 #### Scenario: 説明文を指定する
 
@@ -25,12 +25,12 @@
 
 #### Scenario: エラー文を指定する
 
-- **WHEN** 利用者が空白以外を含む `error` を指定する
+- **WHEN** 利用者が空白以外を含む `errorMessage` を指定する
 - **THEN** 入力要素に `aria-invalid` が設定され、エラー文が表示されて入力要素に関連付けられる
 
 #### Scenario: エラー文が空である
 
-- **WHEN** `error` を省略するか、空文字または空白のみを指定する
+- **WHEN** `errorMessage` を省略するか、空文字または空白のみを指定する
 - **THEN** エラーなしとして扱い、`required` などの Base UI の検証は引き続き機能する
 
 ### Requirement: 1 行テキストの入力値を受け付ける

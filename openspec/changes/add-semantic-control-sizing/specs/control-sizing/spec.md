@@ -11,7 +11,7 @@
 #### Scenario: テーマがトークンを小さくする
 
 - **WHEN** 利用側が `:root` で寸法トークンを `10px` にする
-- **THEN** `Button square`・`IconButton` は 24×24 CSS px 以上、`Button` と `Field.Control` の高さは 24 CSS px 以上になる
+- **THEN** `Button isSquare`・`IconButton` は 24×24 CSS px 以上、`Button` と `Field.Control` の高さは 24 CSS px 以上になる
 
 #### Scenario: md を v1 の寸法に戻す
 
@@ -20,7 +20,7 @@
 
 ### Requirement: Button の幅の意図
 
-`Button` は `width` に `hug`（既定）と `fill` を受け付けなければならない（SHALL）。`hug` は幅の CSS を追加してはならない（MUST NOT）。`fill` は配置先の幅になり、長い文言を折り返さなければならない（SHALL）。`width` を指定した `Button` は Lism の `w`・`min-w`・`max-w`・`sz`・`min-sz`・`max-sz` を型で拒否し、変数や spread を経由しても拒否しなければならない（SHALL）。`width` を省略した場合、これらは使えなければならない（SHALL）。正方形（`square`）の `Button` は `width` を型で拒否しなければならない（SHALL）。
+`Button` は `width` に `hug`（既定）と `fill` を受け付けなければならない（SHALL）。`hug` は幅の CSS を追加してはならない（MUST NOT）。`fill` は配置先の幅になり、長い文言を折り返さなければならない（SHALL）。`width` を指定した `Button` は Lism の `w`・`min-w`・`max-w`・`sz`・`min-sz`・`max-sz` を型で拒否し、変数や spread を経由しても拒否しなければならない（SHALL）。`width` を省略した場合、これらは使えなければならない（SHALL）。正方形（`isSquare`）の `Button` は `width` を型で拒否しなければならない（SHALL）。
 
 #### Scenario: 狭い配置先で fill を使う
 
@@ -39,7 +39,7 @@
 
 ### Requirement: アイコン操作の正方形
 
-`IconButton` と `Button square` は、両軸の最小寸法を寸法トークンから決め、正方形でなければならない（SHALL）。`IconButton` は `width` を受け付けてはならない（MUST NOT）。
+`IconButton` と `Button isSquare` は、両軸の最小寸法を寸法トークンから決め、正方形でなければならない（SHALL）。`IconButton` は `width` を受け付けてはならない（MUST NOT）。
 
 #### Scenario: 全サイズの寸法
 

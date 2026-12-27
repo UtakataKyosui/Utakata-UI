@@ -28,8 +28,8 @@ export function ControlSizingFixture() {
           />
           <Button
             size={size}
-            iconOnly
-            square
+            isIconOnly
+            isSquare
             aria-label={`Square ${size}`}
             data-probe={`square-${size}`}
           >

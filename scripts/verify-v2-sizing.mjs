@@ -46,7 +46,7 @@ export const groupWidth: InputGroupButtonProps = { ...legacyWidth, width: 'fill'
 // @ts-expect-error Sidebar.Trigger inherits the exclusivity.
 export const triggerWidth: SidebarTriggerProps = { ...legacyWidth, width: 'fill' };
 // @ts-expect-error A square target has no width intent.
-export const squareWidth: ButtonProps = { iconOnly: true, square: true, 'aria-label': 'Add', width: 'fill' };
+export const squareWidth: ButtonProps = { isIconOnly: true, isSquare: true, 'aria-label': 'Add', width: 'fill' };
 // @ts-expect-error IconButton takes no width.
 export const iconWidth: IconButtonProps = { icon: 'x', label: 'Add', width: 'fill' };
 // @ts-expect-error An icon-only action requires an accessible label.

@@ -23,7 +23,7 @@ export const spinnerChecks: Record<string, QualityCheck> = {
   'spinner.decorative': async () => {
     const { container } = render(
       <Button disabled>
-        <Spinner size="sm" decorative />
+        <Spinner size="sm" isDecorative />
         保存中
       </Button>,
     );
