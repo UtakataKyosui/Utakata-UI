@@ -45,10 +45,10 @@ const withLabelledBy: ActionButtonProps = {
   // @ts-expect-error aria-labelledby would replace the visible label.
   'aria-labelledby': 'x',
 };
-// @ts-expect-error isIconOnly belongs to Button and IconButton.
-const withIconOnly: ActionButtonProps = { label: 'Save', isIconOnly: true };
+// @ts-expect-error iconOnly belongs to Button and IconButton.
+const withIconOnly: ActionButtonProps = { label: 'Save', iconOnly: true };
 // @ts-expect-error Square targets are for icon-only buttons.
-const withSquare: ActionButtonProps = { label: 'Save', isSquare: true };
+const withSquare: ActionButtonProps = { label: 'Save', square: true };
 // @ts-expect-error Only manifest variants are accepted.
 const badVariant: ActionButtonProps = { label: 'a', variant: 'neon' };
 const spreadProps = { startIcon: icon };

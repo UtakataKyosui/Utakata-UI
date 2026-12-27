@@ -25,7 +25,7 @@ const full: TextareaFieldProps = {
   rows: 5,
   maxLength: 500,
   description: <>Up to 500 characters.</>,
-  errorMessage: 'Write at least 10 characters.',
+  error: 'Write at least 10 characters.',
   required: true,
   size: 'lg',
   w: '100%',
@@ -54,7 +54,7 @@ const describedBy: TextareaFieldProps = {
 };
 const ariaInvalid: TextareaFieldProps = {
   label: 'Message',
-  // @ts-expect-error The invalid state comes from `errorMessage`.
+  // @ts-expect-error The invalid state comes from `error`.
   'aria-invalid': true,
 };
 // @ts-expect-error TextareaField renders no children.
@@ -112,7 +112,7 @@ describe('TextareaField', () => {
       expect.arrayContaining([
         'label',
         'description',
-        'errorMessage',
+        'error',
         'rows',
         'value',
         'defaultValue',

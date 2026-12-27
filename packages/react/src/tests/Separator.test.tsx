@@ -19,9 +19,9 @@ describe('Separator', () => {
   it('exposes semantics for each orientation when not decorative', () => {
     render(
       <>
-        <Separator isDecorative={false} />
+        <Separator decorative={false} />
         <Separator
-          isDecorative={false}
+          decorative={false}
           orientation="vertical"
           style={{ '--ui-separator-size': '2px' } as CSSProperties}
         />

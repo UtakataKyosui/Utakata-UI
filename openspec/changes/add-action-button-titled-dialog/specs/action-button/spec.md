@@ -16,7 +16,7 @@
 
 ### Requirement: 名前を競合させる Props を型で拒否する
 
-`ActionButtonProps` は `children`、`aria-label`、`aria-labelledby`、`isIconOnly`、`isSquare` を、直接指定・spread・`ActionButtonProps` を受け取るラッパーのいずれでも拒否しなければならない（SHALL）。
+`ActionButtonProps` は `children`、`aria-label`、`aria-labelledby`、`iconOnly`、`square` を、直接指定・spread・`ActionButtonProps` を受け取るラッパーのいずれでも拒否しなければならない（SHALL）。
 
 #### Scenario: aria-label を spread する
 

@@ -19,8 +19,8 @@ export function LayoutFixture({ variants = true }: { variants?: boolean }) {
         componentManifest.components.Button.sizes.map((size) => (
           <Button
             key={`square-${size}`}
-            isIconOnly
-            isSquare
+            iconOnly
+            square
             size={size}
             aria-label={`Square ${size}`}
           >

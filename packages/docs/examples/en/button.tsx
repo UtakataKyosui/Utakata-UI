@@ -32,12 +32,12 @@ export default function ButtonExample() {
         <Button variant="destructive">Delete account</Button>
         <Button variant="link">Show details</Button>
         <a href="https://utakata-ui.dev/">Go to the docs (link)</a>
-        <Button isIconOnly isSquare aria-label="Add">
+        <Button iconOnly square aria-label="Add">
           +
         </Button>
         <Button
-          isIconOnly
-          isSquare
+          iconOnly
+          square
           size="lg"
           variant="outline"
           aria-label="Settings"

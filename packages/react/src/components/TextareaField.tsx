@@ -13,7 +13,7 @@ import { withClassName } from './classNames.js';
 import { Field } from './Field.js';
 import { type WithLismProps, withLism } from './lism.js';
 
-// Props that TextareaField generates from `label`, `description` and `errorMessage`,
+// Props that TextareaField generates from `label`, `description` and `error`,
 // or that would replace the native textarea. Removed here and re-added as `never`.
 type GeneratedProps =
   | 'className'
@@ -57,7 +57,7 @@ export type TextareaFieldProps = WithLismProps<
        * marks the textarea invalid and links the message; omit it or pass an
        * empty string when the value is valid.
        */
-      errorMessage?: string;
+      error?: string;
       /**
        * Called with the new text whenever the value changes.
        */
@@ -113,7 +113,7 @@ function hasContent(node: ReactNode) {
  * TextareaField renders `Field.Root`, a visible `Field.Label`, one native
  * textarea and, when given, `Field.Description` and `Field.Error`. Base UI
  * generates the IDs, so the label names the textarea and the description and
- * error describe it. A non-blank `errorMessage` sets `aria-invalid` and shows the
+ * error describe it. A non-blank `error` sets `aria-invalid` and shows the
  * message; without it, Base UI's own validation (for example `required` on
  * submit) still shows the browser message. The public Props disallow
  * `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-errormessage`,
@@ -141,7 +141,7 @@ export const TextareaField = withLism(
       style,
       label,
       description,
-      errorMessage,
+      error,
       size = 'md',
       rows = 3,
       name,
@@ -151,8 +151,7 @@ export const TextareaField = withLism(
     ref,
   ) {
     const accessibilityRef = useAccessibilityRef(textareaFieldTarget, ref);
-    const invalid =
-      typeof errorMessage === 'string' && errorMessage.trim() !== '';
+    const invalid = typeof error === 'string' && error.trim() !== '';
     return (
       <Field.Root
         name={name}
@@ -175,11 +174,7 @@ export const TextareaField = withLism(
         {hasContent(description) ? (
           <Field.Description>{description}</Field.Description>
         ) : null}
-        {invalid ? (
-          <Field.Error match>{errorMessage}</Field.Error>
-        ) : (
-          <Field.Error />
-        )}
+        {invalid ? <Field.Error match>{error}</Field.Error> : <Field.Error />}
       </Field.Root>
     );
   }),

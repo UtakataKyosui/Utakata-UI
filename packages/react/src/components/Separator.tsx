@@ -21,7 +21,7 @@ export type SeparatorProps = WithLismProps<
     className?: string;
     orientation?: SeparatorOrientation;
     /** Decorative separators are hidden from assistive technology. */
-    isDecorative?: boolean;
+    decorative?: boolean;
   }
 >;
 
@@ -34,7 +34,7 @@ export const Separator = withLism(
     {
       className,
       orientation = 'horizontal',
-      isDecorative = true,
+      decorative = true,
       role: _role,
       children: _children,
       dangerouslySetInnerHTML: _dangerouslySetInnerHTML,
@@ -44,7 +44,7 @@ export const Separator = withLism(
     },
     ref,
   ) {
-    const semantics = isDecorative
+    const semantics = decorative
       ? { 'aria-hidden': true as const }
       : {
           role: 'separator',

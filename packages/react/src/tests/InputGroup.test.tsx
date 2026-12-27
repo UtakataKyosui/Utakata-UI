@@ -21,11 +21,11 @@ const blockAddon: InputGroupAddonProps = { align: 'block-end' };
 // @ts-expect-error Addon alignments are limited to the manifest.
 const unsupportedAlign: InputGroupAddonProps = { align: 'center' };
 const iconButton: InputGroupButtonProps = {
-  isIconOnly: true,
+  iconOnly: true,
   'aria-label': 'Clear',
 };
 // @ts-expect-error Icon-only addon buttons keep the Button name requirement.
-const unnamedIconButton: InputGroupButtonProps = { isIconOnly: true };
+const unnamedIconButton: InputGroupButtonProps = { iconOnly: true };
 // @ts-expect-error className is a string, not a Base UI state callback.
 const callbackClassName: InputGroupButtonProps = { className: () => 'x' };
 void [

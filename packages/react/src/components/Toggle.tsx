@@ -17,7 +17,7 @@ import { type WithLismProps, withLism } from './lism.js';
  *
  * @remarks
  * Pressed state is uncontrolled via `defaultPressed` or controlled with
- * `pressed` and `onPressedChange`. `isIconOnly` requires `aria-label` or
+ * `pressed` and `onPressedChange`. `iconOnly` requires `aria-label` or
  * `aria-labelledby`; visible text is a valid name. Keep the label constant
  * when pressed. Inside a ToggleGroup use `ToggleGroup.Item`, where the group
  * owns the pressed state.
@@ -34,7 +34,7 @@ export type ToggleProps = WithLismProps<
 
 const toggleTarget = {
   name: 'Toggle',
-  fix: 'Provide visible text, or isIconOnly with aria-label or a valid aria-labelledby.',
+  fix: 'Provide visible text, or iconOnly with aria-label or a valid aria-labelledby.',
   nameFromContent: true,
 };
 
@@ -50,7 +50,7 @@ export const Toggle = withLism(
       className,
       size = 'md',
       variant = 'ghost',
-      isIconOnly: _iconOnly,
+      iconOnly: _iconOnly,
       ...props
     },
     ref,

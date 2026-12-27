@@ -23,7 +23,7 @@ export default function ConfirmDialogExample() {
         cancelLabel="Cancel"
         confirmLabel="Delete"
         pendingLabel="Deleting…"
-        confirmErrorMessage="The file could not be deleted. Try again."
+        errorMessage="The file could not be deleted. Try again."
         variant="destructive"
         onConfirm={async () => {
           // Returning a Promise keeps the dialog open and blocks a second run until it settles.

@@ -6,7 +6,7 @@ import { type WithLismProps, withLism } from './lism.js';
 /** Status or decorative rendering. Decorative spinners are unfocusable and non-editable. */
 export type SpinnerAccessibilityProps =
   | {
-      isDecorative?: false;
+      decorative?: false;
       /**
        * Visually hidden status text. Must not be empty. The default
        * "読み込み中" is Japanese; on a page in another language, pass the text
@@ -20,7 +20,7 @@ export type SpinnerAccessibilityProps =
     }
   | {
       /** Hides the Spinner; visible text nearby must state the progress. */
-      isDecorative: true;
+      decorative: true;
       label?: never;
       tabIndex?: never;
       contentEditable?: never;
@@ -47,7 +47,7 @@ export type SpinnerProps = WithLismProps<
     dangerouslySetInnerHTML?: never;
     // Declared as never (not only omitted): TypeScript skips excess-property
     // checks for hyphenated JSX attributes, so omission alone would allow them.
-    /** The name comes from label; use isDecorative to hide the Spinner. */
+    /** The name comes from label; use decorative to hide the Spinner. */
     'aria-hidden'?: never;
     /** The name comes from label. */
     'aria-label'?: never;
@@ -62,7 +62,7 @@ export const Spinner = withLism(
     {
       className,
       size = 'md',
-      isDecorative = false,
+      decorative = false,
       label = '読み込み中',
       tabIndex,
       contentEditable,
@@ -78,7 +78,7 @@ export const Spinner = withLism(
   ) {
     const classes = withClassName(`ui-spinner ui-spinner--${size}`, className);
     const ring = <span className="ui-spinner__ring" aria-hidden="true" />;
-    if (isDecorative)
+    if (decorative)
       return (
         <span
           {...props}

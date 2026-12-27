@@ -92,7 +92,7 @@ export const iconButtonManifest = {
   variants: ['solid', 'secondary', 'outline', 'ghost', 'destructive', 'link'],
   sizes: ['sm', 'md', 'lg'],
   composition:
-    'IconButton renders one square native button. `label` becomes aria-label and `icon` is wrapped in an aria-hidden element, so you pass no aria attributes and no children. It shares Button variants, sizes and CSS. Use Button with visible text when the action can show a word, and Button isIconOnly when the name must come from an existing element through aria-labelledby. A Tooltip may repeat the label for sighted users but is not the name. A custom `render` element is accepted, but the element you supply must remain a button or link that keeps the name.',
+    'IconButton renders one square native button. `label` becomes aria-label and `icon` is wrapped in an aria-hidden element, so you pass no aria attributes and no children. It shares Button variants, sizes and CSS. Use Button with visible text when the action can show a word, and Button iconOnly when the name must come from an existing element through aria-labelledby. A Tooltip may repeat the label for sighted users but is not the name. A custom `render` element is accepted, but the element you supply must remain a button or link that keeps the name.',
   avoid: [
     'Do not pass children, aria-label or aria-labelledby; use `label`.',
     'Do not use the icon alone, a tooltip or title as the name.',

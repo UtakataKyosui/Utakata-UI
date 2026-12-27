@@ -7,7 +7,7 @@ export default function SpinnerExample() {
       <Spinner label="Loading" />
       <Spinner size="lg" label="Uploading file" />
       <Button disabled>
-        <Spinner size="sm" isDecorative />
+        <Spinner size="sm" decorative />
         Saving
       </Button>
     </Flex>

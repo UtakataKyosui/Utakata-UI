@@ -4,7 +4,7 @@
 
 ## What Changes
 
-- React パッケージに `ConfirmDialog` と型 `ConfirmDialogProps`、`ConfirmDialogOpenProps` を追加する。`title`、`description`、`confirmLabel`、`cancelLabel`、`confirmErrorMessage`、`onConfirm` を必須にし、`children` と `aria-label`、`aria-labelledby`、`aria-describedby` を型で拒否する。
+- React パッケージに `ConfirmDialog` と型 `ConfirmDialogProps`、`ConfirmDialogOpenProps` を追加する。`title`、`description`、`confirmLabel`、`cancelLabel`、`errorMessage`、`onConfirm` を必須にし、`children` と `aria-label`、`aria-labelledby`、`aria-describedby` を型で拒否する。
 - `trigger` による非制御モードと、`open` と `onOpenChange` による制御モードを持つ。
 - `onConfirm` が Promise を返す間は再実行、Cancel、Escape を止め、解決で閉じ、拒否か同期 throw で開いたまま `role="alert"` にエラーを表示する。
 - manifest、品質ルール、テスト、ja/en ドキュメント、AEL 契約を同じ変更で追加する。

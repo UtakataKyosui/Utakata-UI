@@ -48,10 +48,10 @@ describe('Button', () => {
   it('adds a square target only for named icon-only buttons and keeps size', () => {
     render(
       <>
-        <Button isIconOnly isSquare size="lg" aria-label="Add">
+        <Button iconOnly square size="lg" aria-label="Add">
           +
         </Button>
-        <Button isIconOnly aria-label="Plain">
+        <Button iconOnly aria-label="Plain">
           +
         </Button>
       </>,
@@ -64,7 +64,7 @@ describe('Button', () => {
       'ui-button--square',
     );
     expect(screen.getByRole('button', { name: 'Add' })).not.toHaveAttribute(
-      'issquare',
+      'square',
     );
   });
 

@@ -10,8 +10,8 @@ export default function SeparatorExample() {
         <Separator orientation="vertical" />
         <Text>Settings</Text>
       </Flex>
-      <Separator isDecorative={false} />
-      <Text>Use isDecorative=false for a meaningful separator.</Text>
+      <Separator decorative={false} />
+      <Text>Use decorative=false for a meaningful separator.</Text>
     </Stack>
   );
 }

@@ -12,7 +12,7 @@ Non-Goals: 複数行入力（引き続き `Field` + `Textarea` を使う）。�
 
 - `Field.Root`・`Field.Label`・`Field.Description`・`Field.Error` と Base UI の Input を内部で組み立てる。ID、`for`、`aria-labelledby`、`aria-describedby` は Base UI が生成する。
 - `label` は必須の `string` とし、可視ラベルと名前を兼ねる。`description` は書式やリンクを含められるよう `ReactNode` とする。
-- `errorMessage` は `string` とする。空白以外を含む文字列のときだけ `invalid` を設定し、`Field.Error` に表示する。省略・空文字・空白のみはエラーなしとして扱い、`required` など Base UI 自身の検証は維持する。
+- `error` は `string` とする。空白以外を含む文字列のときだけ `invalid` を設定し、`Field.Error` に表示する。省略・空文字・空白のみはエラーなしとして扱い、`required` など Base UI 自身の検証は維持する。
 - `type` は 1 行テキストを描画する `text`・`email`・`password`・`search`・`tel`・`url` に限る。既定値は `text`。`size` は `Input` のサイズを再利用し、既定値は `md`。
 - `value` と `defaultValue` は判別共用体で同時指定を拒否する。
 - `aria-label`・`aria-labelledby`・`aria-describedby`・`aria-errormessage`・`aria-invalid`・`children`・`render` は省略可能な `never` メンバーとし、スプレッドやラッパー型経由の指定も拒否する。`render` は入力要素を置き換えると生成した関連付けが失われるため拒否する。

@@ -53,7 +53,7 @@ export function SidebarFixture(props: SidebarProviderProps) {
   return (
     <Sidebar.Provider {...props}>
       <header>
-        <Sidebar.Trigger isIconOnly aria-label="Main menu">
+        <Sidebar.Trigger iconOnly aria-label="Main menu">
           <svg aria-hidden="true" width="16" height="16">
             <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" />
           </svg>
@@ -66,7 +66,7 @@ export function SidebarFixture(props: SidebarProviderProps) {
             <Sidebar.GroupLabel>Project</Sidebar.GroupLabel>
             <Sidebar.Menu>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="/" isCurrent>
+                <Sidebar.MenuButton href="/" current>
                   Overview
                 </Sidebar.MenuButton>
               </Sidebar.MenuItem>

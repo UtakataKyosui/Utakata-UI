@@ -21,7 +21,7 @@ export default function TextFieldExample() {
         value={email}
         onValueChange={setEmail}
         onBlur={() => setChecked(true)}
-        errorMessage={error}
+        error={error}
       />
       <TextField
         label="Nickname (small)"

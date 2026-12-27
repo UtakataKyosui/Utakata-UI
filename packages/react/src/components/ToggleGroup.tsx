@@ -25,7 +25,7 @@ export type ToggleGroupRootProps = WithLismProps<
     )
 >;
 
-// Distributes over the ToggleProps union to keep the isIconOnly name requirement.
+// Distributes over the ToggleProps union to keep the iconOnly name requirement.
 type GroupedToggleProps<P> = P extends unknown
   ? Omit<P, 'value' | 'pressed' | 'defaultPressed' | 'onPressedChange'> & {
       value: string;

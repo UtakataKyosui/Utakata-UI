@@ -21,7 +21,7 @@ export default function TextareaFieldExample() {
         value={message}
         onValueChange={setMessage}
         onBlur={() => setChecked(true)}
-        errorMessage={error}
+        error={error}
       />
       <TextareaField label="Note (small)" name="note" size="sm" rows={2} />
       <TextareaField

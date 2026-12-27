@@ -197,10 +197,10 @@ describe('Item', () => {
           </Item.Body>
           <Item.Meta>{long}</Item.Meta>
           <Item.Actions>
-            <Button isIconOnly aria-label="Edit report">
+            <Button iconOnly aria-label="Edit report">
               e
             </Button>
-            <Button isIconOnly aria-label="Delete report">
+            <Button iconOnly aria-label="Delete report">
               d
             </Button>
             <Button variant="outline">Share</Button>

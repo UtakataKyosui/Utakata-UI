@@ -27,7 +27,7 @@ export const toggleChecks: Record<string, QualityCheck> = {
       for (const size of toggleManifest.sizes) {
         const { container, unmount } = render(
           <Toggle
-            isIconOnly
+            iconOnly
             aria-label="Italic"
             variant={variant}
             size={size}

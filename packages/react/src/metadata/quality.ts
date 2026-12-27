@@ -97,7 +97,7 @@ export const qualityRules = {
       verification: 'automated',
       severity: 'error',
       remediation:
-        'Provide visible text or use isIconOnly with aria-label or aria-labelledby; resolve development diagnostics and verify computed names with axe.',
+        'Provide visible text or use iconOnly with aria-label or aria-labelledby; resolve development diagnostics and verify computed names with axe.',
     },
     {
       id: 'button.disabled',

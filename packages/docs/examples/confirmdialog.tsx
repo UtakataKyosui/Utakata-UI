@@ -23,7 +23,7 @@ export default function ConfirmDialogExample() {
         cancelLabel="キャンセル"
         confirmLabel="削除する"
         pendingLabel="削除中…"
-        confirmErrorMessage="ファイルを削除できませんでした。もう一度お試しください。"
+        errorMessage="ファイルを削除できませんでした。もう一度お試しください。"
         variant="destructive"
         onConfirm={async () => {
           // Promise を返すと、完了まで閉じず、二重に実行されません。

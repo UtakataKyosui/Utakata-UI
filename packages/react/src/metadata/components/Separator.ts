@@ -8,7 +8,7 @@ export const separatorQualityRules = [
     verification: 'automated',
     severity: 'error',
     remediation:
-      'Use isDecorative (default) for visual dividers and isDecorative={false} only when the separation is meaningful.',
+      'Use decorative (default) for visual dividers and decorative={false} only when the separation is meaningful.',
   },
   {
     id: 'separator.not-interactive',
@@ -35,7 +35,7 @@ export const separatorManifest = {
     'A horizontal or vertical divider that is decorative by default.',
   props: {
     orientation: { type: 'horizontal | vertical', default: 'horizontal' },
-    isDecorative: {
+    decorative: {
       type: 'boolean; false exposes role="separator"',
       default: true,
     },
@@ -45,7 +45,7 @@ export const separatorManifest = {
     'Place between content. A vertical separator stretches to the height of its Flex parent. Thickness and color use --ui-separator-size and --ui-separator-color. Implemented with HTML instead of Base UI Separator, which always exposes role="separator".',
   avoid: [
     'Do not make separators focusable or draggable.',
-    'Do not use isDecorative={false} for purely visual spacing.',
+    'Do not use decorative={false} for purely visual spacing.',
   ],
   example:
     '<Flex style={{ alignItems: "center", gap: "0.75rem" }}><Text>Profile</Text><Separator orientation="vertical" /><Text>Settings</Text></Flex>',

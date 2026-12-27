@@ -103,7 +103,7 @@ export const itemChecks: Record<string, QualityCheck> = {
             <Item.Link href="/report">Report</Item.Link>
           </Item.Body>
           <Item.Actions>
-            <Button isIconOnly aria-label="Delete report">
+            <Button iconOnly aria-label="Delete report">
               x
             </Button>
           </Item.Actions>

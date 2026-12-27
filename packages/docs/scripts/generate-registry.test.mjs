@@ -55,7 +55,7 @@ test('every component includes its complete relative import graph and shared CSS
     button.files.some((file) => file.path === 'components/accessibility.ts'),
   );
   assert.ok(
-    button.files.some((file) => file.content.includes('isIconOnly: true')),
+    button.files.some((file) => file.content.includes('iconOnly: true')),
   );
 });
 
@@ -108,9 +108,9 @@ test('distributed source typechecks with valid and invalid consumer usage', asyn
       `
 import { Button } from './ui/utakata/components/Button.js';
 export const valid = <Button>保存</Button>;
-export const icon = <Button isIconOnly aria-label="閉じる">×</Button>;
+export const icon = <Button iconOnly aria-label="閉じる">×</Button>;
 // @ts-expect-error An icon-only button must have an accessible name.
-export const invalid = <Button isIconOnly>×</Button>;
+export const invalid = <Button iconOnly>×</Button>;
 `,
     );
     await writeFile(

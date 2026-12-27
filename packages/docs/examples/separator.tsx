@@ -10,8 +10,8 @@ export default function SeparatorExample() {
         <Separator orientation="vertical" />
         <Text>設定</Text>
       </Flex>
-      <Separator isDecorative={false} />
-      <Text>意味のある区切りは isDecorative=false を指定します。</Text>
+      <Separator decorative={false} />
+      <Text>意味のある区切りは decorative=false を指定します。</Text>
     </Stack>
   );
 }

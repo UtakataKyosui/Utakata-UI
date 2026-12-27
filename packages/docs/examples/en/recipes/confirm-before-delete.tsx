@@ -25,7 +25,7 @@ export default function ConfirmBeforeDeleteExample() {
         cancelLabel="Cancel"
         confirmLabel="Delete"
         pendingLabel="Deleting…"
-        confirmErrorMessage="The file could not be deleted. Try again."
+        errorMessage="The file could not be deleted. Try again."
         variant="destructive"
         onConfirm={async () => {
           await removeFile();

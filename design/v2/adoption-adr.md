@@ -113,27 +113,15 @@
 
 ## 破壊的変更・互換レイヤー・非推奨
 
-破壊的変更は、描画の差と、名前だけで役割が分かるようにする Props の改名。削除する公開 Props はない。
+破壊的変更は描画の差で、削除・改名する公開 Props はない。
 
 1. `IconButton` と `Button square` の `md` が 40→44 px。
 2. `Button` 系と `Field.Control` の `md` の最小高さが 40→44 px（標準の行高では実寸同じ）。
 3. `Field.Control` が固有幅ではなく配置先の幅になる。flex の行内に置いた画面は特に確認する。
-4. 次の Props を改名する（2026-12-27 決定）。値と動作は変わらず、古い名前は型エラーになる。規則は `.ael/api-conventions.k` の `prop_names_state_their_role`。
-
-| 部品                                                                           | v1                    | v2                        |
-| ------------------------------------------------------------------------------ | --------------------- | ------------------------- |
-| `TextField`、`TextareaField`                                                   | `error`               | `errorMessage`            |
-| `ConfirmDialog`                                                                | `errorMessage`        | `confirmErrorMessage`     |
-| `Pagination.Link`                                                              | `active`              | `isCurrent`               |
-| `Sidebar.MenuButton`                                                           | `current`             | `isCurrent`               |
-| `Button`、`InputGroup.Button`、`Sidebar.Trigger`、`Toggle`、`ToggleGroup.Item` | `iconOnly` / `square` | `isIconOnly` / `isSquare` |
-| `Separator`、`Spinner`                                                         | `decorative`          | `isDecorative`            |
-
-`NavigationMenu.Link` の `active` は Base UI の Props なので変えない。JavaScript から使う場合は型エラーが出ないため、上の名前を検索して置き換える。
 
 `width` と `controlSize` は追加のみで、v1 の `ButtonProps` に `width` はない。互換レイヤー、実行時の非推奨警告、非推奨期間は設けない。移行はメジャー版の更新と移行ページで扱う。`w` は非推奨にしない。
 
-v1 の公開形は、上記以外のすべての Props で継続する。
+v1 の公開形は、対象外の部品と、上記以外のすべての Props で継続する。
 
 ## 移行単位と順番
 

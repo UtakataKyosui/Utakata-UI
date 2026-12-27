@@ -19,7 +19,7 @@ import { type WithLismProps, withLism } from './lism.js';
  * @remarks
  * `label` is the visible text and the accessible name, so it cannot be left
  * out and an icon cannot become the name. `children`, `aria-label`,
- * `aria-labelledby`, `isIconOnly` and `isSquare` are rejected by type, also when
+ * `aria-labelledby`, `iconOnly` and `square` are rejected by type, also when
  * they arrive through a spread or a wrapper that takes `ActionButtonProps`.
  * `aria-describedby` stays available, for example for the reason a button is
  * disabled.
@@ -52,8 +52,8 @@ export type ActionButtonProps = WithLismProps<
     children?: never;
     'aria-label'?: never;
     'aria-labelledby'?: never;
-    isIconOnly?: never;
-    isSquare?: never;
+    iconOnly?: never;
+    square?: never;
   }
 >;
 
@@ -71,7 +71,7 @@ const actionButtonTarget = {
  * The label is rendered as text, so it is both what people see and the
  * accessible name. `startIcon` and `endIcon` are wrapped in `aria-hidden`
  * elements and never become the name. The public Props reject `children`,
- * `aria-label`, `aria-labelledby`, `isIconOnly` and `isSquare`. It renders the same
+ * `aria-label`, `aria-labelledby`, `iconOnly` and `square`. It renders the same
  * Base UI button, classes and focus ring as Button. Use IconButton when there
  * is no room for text, and LinkButton when activating it goes to another page.
  * Types cannot check wording, translation or blank runtime strings; a blank

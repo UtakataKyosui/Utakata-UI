@@ -42,7 +42,7 @@ const iconButtonTarget = {
 /**
  * A square, icon-only Button that requires its accessible name as `label`.
  * Use Button with visible text when the action can show a word, and use
- * Button `isIconOnly` when the name must come from an existing element.
+ * Button `iconOnly` when the name must come from an existing element.
  *
  * @remarks
  * The button uses `label` as its accessible name and hides the decorative

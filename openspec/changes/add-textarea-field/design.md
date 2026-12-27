@@ -12,7 +12,7 @@ Non-Goals: `TextField` への `multiline` の追加、自動で高さが伸び�
 
 - `TextField` に `multiline` を足さない。1 つの型に 1 行用の `type` と複数行用の `rows` が混ざり、型で組み合わせを防げなくなるため。LinkButton と同じく、役割ごとに入口を分ける。
 - `Field.Root`・`Field.Label`・`Field.Description`・`Field.Error` と、ネイティブの textarea を描画する Base UI の `Field.Control` を内部で組み立てる。
-- `label`・`description`・`errorMessage`・`value`/`defaultValue` の扱いは `TextField` と同じにする。`rows` の既定値は `Textarea` と同じ 3、`size` は `Textarea` のサイズを再利用する。
+- `label`・`description`・`error`・`value`/`defaultValue` の扱いは `TextField` と同じにする。`rows` の既定値は `Textarea` と同じ 3、`size` は `Textarea` のサイズを再利用する。
 - 同じ ARIA 属性・`children`・`render` を省略可能な `never` メンバーで拒否する。
 - `ref` は textarea を指し、`className`・`style`・Lism Props はフィールドのコンテナに適用する。
 

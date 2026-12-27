@@ -84,7 +84,7 @@ export const toggleGroupChecks: Record<string, QualityCheck> = {
             <ToggleGroup.Item
               value="eraser"
               variant="outline"
-              isIconOnly
+              iconOnly
               aria-label="Eraser"
             >
               <svg

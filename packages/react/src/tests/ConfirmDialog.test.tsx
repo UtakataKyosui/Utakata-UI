@@ -35,7 +35,7 @@ const text = {
   description: 'This cannot be undone.',
   confirmLabel: 'Delete',
   cancelLabel: 'Cancel',
-  confirmErrorMessage: 'Could not delete.',
+  errorMessage: 'Could not delete.',
   onConfirm: () => {},
 };
 
@@ -53,7 +53,7 @@ const controlledWithTrigger: ConfirmDialogProps = {
   onOpenChange: () => {},
   variant: 'destructive',
   pendingLabel: 'Deleting…',
-  confirmErrorMessage: (error) => String(error),
+  errorMessage: (error) => String(error),
 };
 const { title: _title, ...noTitleText } = text;
 // @ts-expect-error The dialog name `title` is required.
@@ -70,7 +70,7 @@ const noCancelLabel: ConfirmDialogProps = { ...noCancelText, trigger };
 const { onConfirm: _onConfirm, ...noHandlerText } = text;
 // @ts-expect-error The confirming handler is required.
 const noOnConfirm: ConfirmDialogProps = { ...noHandlerText, trigger };
-const { confirmErrorMessage: _error, ...noErrorText } = text;
+const { errorMessage: _error, ...noErrorText } = text;
 // @ts-expect-error A failure message is required.
 const noErrorMessage: ConfirmDialogProps = { ...noErrorText, trigger };
 // @ts-expect-error Without a trigger the dialog must be controlled.
@@ -198,7 +198,7 @@ describe('ConfirmDialog', () => {
         'confirmLabel',
         'cancelLabel',
         'onConfirm',
-        'confirmErrorMessage',
+        'errorMessage',
         'trigger',
         'open',
         'onOpenChange',

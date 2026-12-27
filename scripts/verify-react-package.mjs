@@ -306,10 +306,10 @@ const expectedDiagnostics = [
     message: /Property 'cancelLabel' is missing/,
   },
   {
-    name: 'ConfirmDialog without confirmErrorMessage',
+    name: 'ConfirmDialog without errorMessage',
     line: 69,
     code: 'TS2322',
-    message: /Property 'confirmErrorMessage' is missing/,
+    message: /Property 'errorMessage' is missing/,
   },
   {
     name: 'ConfirmDialog open without onOpenChange',
@@ -355,7 +355,7 @@ const expectedDiagnostics = [
     message: /Type 'string' is not assignable to type '(?:undefined|never)'/,
   },
   {
-    name: 'ActionButton isIconOnly',
+    name: 'ActionButton iconOnly',
     line: 77,
     code: 'TS2322',
     message: /Type 'true' is not assignable to type '(?:undefined|never)'/,
@@ -465,16 +465,16 @@ export const fieldBothSpread = <TextField {...fieldBothProps} />;
 function FieldWrapper(props: TextFieldProps) { return <TextField {...props} />; }
 export const fieldWrapped = <FieldWrapper label="Email" aria-describedby="x" />;
 const trigger = <button type="button">Delete file</button>;
-const text = { title: 'Delete file?', description: 'This cannot be undone.', confirmLabel: 'Delete', cancelLabel: 'Cancel', confirmErrorMessage: 'Failed.', onConfirm: () => {} };
-export const confirmNoTitle: ConfirmDialogProps = { trigger, description: 'd', confirmLabel: 'c', cancelLabel: 'x', confirmErrorMessage: 'e', onConfirm: () => {} };
-export const confirmNoDescription: ConfirmDialogProps = { trigger, title: 't', confirmLabel: 'c', cancelLabel: 'x', confirmErrorMessage: 'e', onConfirm: () => {} };
-export const confirmNoConfirmLabel: ConfirmDialogProps = { trigger, title: 't', description: 'd', cancelLabel: 'x', confirmErrorMessage: 'e', onConfirm: () => {} };
-export const confirmNoOnConfirm: ConfirmDialogProps = { trigger, title: 't', description: 'd', confirmLabel: 'c', cancelLabel: 'x', confirmErrorMessage: 'e' };
+const text = { title: 'Delete file?', description: 'This cannot be undone.', confirmLabel: 'Delete', cancelLabel: 'Cancel', errorMessage: 'Failed.', onConfirm: () => {} };
+export const confirmNoTitle: ConfirmDialogProps = { trigger, description: 'd', confirmLabel: 'c', cancelLabel: 'x', errorMessage: 'e', onConfirm: () => {} };
+export const confirmNoDescription: ConfirmDialogProps = { trigger, title: 't', confirmLabel: 'c', cancelLabel: 'x', errorMessage: 'e', onConfirm: () => {} };
+export const confirmNoConfirmLabel: ConfirmDialogProps = { trigger, title: 't', description: 'd', cancelLabel: 'x', errorMessage: 'e', onConfirm: () => {} };
+export const confirmNoOnConfirm: ConfirmDialogProps = { trigger, title: 't', description: 'd', confirmLabel: 'c', cancelLabel: 'x', errorMessage: 'e' };
 export const confirmNoTrigger: ConfirmDialogProps = { ...text };
 export const confirmChildren: ConfirmDialogProps = { ...text, trigger, children: 'x' };
 export const confirmAriaLabel: ConfirmDialogProps = { ...text, trigger, 'aria-label': 'x' };
 export const confirmLabelledBy: ConfirmDialogProps = { ...text, trigger, 'aria-labelledby': 'x' };
-const confirmSpreadProps = { trigger, description: 'd', confirmLabel: 'c', cancelLabel: 'x', confirmErrorMessage: 'e', onConfirm: () => {} };
+const confirmSpreadProps = { trigger, description: 'd', confirmLabel: 'c', cancelLabel: 'x', errorMessage: 'e', onConfirm: () => {} };
 export const confirmSpread = <ConfirmDialog {...confirmSpreadProps} />;
 export const linkNoHref: LinkButtonProps = { children: 'Docs' };
 export const linkNoChildren: LinkButtonProps = { href: '/docs' };
@@ -507,7 +507,7 @@ function AreaWrapper(props: TextareaFieldProps) { return <TextareaField {...prop
 export const areaWrapped = <AreaWrapper label="Message" aria-describedby="x" />;
 function IconWrapper(props: IconButtonProps) { return <IconButton {...props} />; }
 export const iconWrapped = <IconWrapper icon={icon} label="Save" aria-label="x" />;
-export const confirmNoCancelLabel: ConfirmDialogProps = { trigger, title: 't', description: 'd', confirmLabel: 'c', confirmErrorMessage: 'e', onConfirm: () => {} };
+export const confirmNoCancelLabel: ConfirmDialogProps = { trigger, title: 't', description: 'd', confirmLabel: 'c', errorMessage: 'e', onConfirm: () => {} };
 export const confirmNoErrorMessage: ConfirmDialogProps = { trigger, title: 't', description: 'd', confirmLabel: 'c', cancelLabel: 'x', onConfirm: () => {} };
 export const confirmOpenOnly: ConfirmDialogProps = { ...text, trigger, open: true };
 export const confirmDescribedBy: ConfirmDialogProps = { ...text, trigger, 'aria-describedby': 'x' };
@@ -516,7 +516,7 @@ export const actionNodeLabel: ActionButtonProps = { label: <b>Save</b> };
 export const actionChildren: ActionButtonProps = { label: 'Save', children: 'Save' };
 export const actionAriaLabel: ActionButtonProps = { label: 'Save', 'aria-label': 'x' };
 export const actionLabelledBy: ActionButtonProps = { label: 'Save', 'aria-labelledby': 'x' };
-export const actionIconOnly: ActionButtonProps = { label: 'Save', isIconOnly: true };
+export const actionIconOnly: ActionButtonProps = { label: 'Save', iconOnly: true };
 const actionSpreadProps = { startIcon: icon };
 export const actionSpread = <ActionButton {...actionSpreadProps} />;
 function ActionWrapper(props: ActionButtonProps) { return <ActionButton {...props} />; }
@@ -852,7 +852,7 @@ export const lismTypes: import('@utakata-ui/react').LismStyleProps = { g: '1rem'
 export const upstreamLismType: import('@utakata-ui/react').LismProps = { p: '1rem' };
 export const mergedLismType: import('@utakata-ui/react').WithLismProps<{ required: true }> = { required: true, p: '1rem' };
 // @ts-expect-error Styling cannot bypass the icon-only name requirement.
-export const lismUnnamedIcon = <Button isIconOnly p="1rem" />;
+export const lismUnnamedIcon = <Button iconOnly p="1rem" />;
 // @ts-expect-error Component size takes precedence over generic styling.
 export const lismInvalidSize = <Button p="1rem" size="xl">Save</Button>;
 // @ts-expect-error Alternative Lism refs are excluded from public component Props.
@@ -982,7 +982,7 @@ export const comboboxInlineSpread = <Combobox.Root {...comboboxInlineMode} />;
 export const comboboxGridSpread = <Combobox.Root {...comboboxGridMode} />;
 // @ts-expect-error Combobox does not support virtualized mode.
 export const comboboxVirtualSpread = <Combobox.Root {...comboboxVirtualMode} />;
-const separatorOwnedProps = { isDecorative: true, role: 'button', children: 'x' };
+const separatorOwnedProps = { decorative: true, role: 'button', children: 'x' };
 // @ts-expect-error The static separator owns its role and content.
 export const separatorOwnedSpread = <Separator {...separatorOwnedProps} />;
 const separatorHtmlProps = { dangerouslySetInnerHTML: { __html: '<button>x</button>' } };
@@ -1051,9 +1051,9 @@ const skeletonContentProps = { children: 'Loading' };
 export const skeletonContentSpread = <Skeleton {...skeletonContentProps} />;
 export const spinnerProps: SpinnerProps = { label: 'Uploading', size: 'sm' };
 export const spinner = <Spinner {...spinnerProps} />;
-export const decorativeSpinner = <Button><Spinner isDecorative />Saving</Button>;
+export const decorativeSpinner = <Button><Spinner decorative />Saving</Button>;
 // @ts-expect-error Decorative spinners announce nothing, so a label is invalid in shipped declarations.
-export const spinnerLabelledDecorative: SpinnerProps = { isDecorative: true, label: 'Saving' };
+export const spinnerLabelledDecorative: SpinnerProps = { decorative: true, label: 'Saving' };
 // @ts-expect-error The status role is managed by Spinner in shipped declarations.
 export const spinnerRole: SpinnerProps = { role: 'progressbar' };
 // @ts-expect-error The name comes from label, including hyphenated JSX attributes.
@@ -1068,19 +1068,19 @@ const spinnerNameProps = { 'aria-label': 'Loading' };
 export const spinnerNameSpread = <Spinner {...spinnerNameProps} />;
 function SpinnerWrapper(props: SpinnerProps) { return <Spinner {...props} />; }
 export const wrappedSpinner = <SpinnerWrapper label="Uploading" />;
-const focusableDecoration = { isDecorative: true as const, tabIndex: 0 };
-const editableDecoration = { isDecorative: true as const, contentEditable: true };
+const focusableDecoration = { decorative: true as const, tabIndex: 0 };
+const editableDecoration = { decorative: true as const, contentEditable: true };
 export const spinnerStatusNativeProps = <Spinner label="Uploading" tabIndex={-1} contentEditable={false} />;
 // @ts-expect-error A decorative Spinner cannot be a tab stop.
-export const decorativeSpinnerTab = <Spinner isDecorative tabIndex={0} />;
+export const decorativeSpinnerTab = <Spinner decorative tabIndex={0} />;
 // @ts-expect-error A decorative Spinner cannot be editable.
-export const decorativeSpinnerEdit = <Spinner isDecorative contentEditable />;
+export const decorativeSpinnerEdit = <Spinner decorative contentEditable />;
 // @ts-expect-error A spread cannot add a focus stop to an aria-hidden indicator.
 export const decorativeSpinnerSpread = <Spinner {...focusableDecoration} />;
 // @ts-expect-error A wrapper cannot make a decorative Spinner editable.
 export const decorativeSpinnerWrapper = <SpinnerWrapper {...editableDecoration} />;
 // @ts-expect-error Wrappers must preserve the decorative and label exclusion.
-export const wrappedSpinnerInvalid = <SpinnerWrapper isDecorative label="Uploading" />;
+export const wrappedSpinnerInvalid = <SpinnerWrapper decorative label="Uploading" />;
 type CardTitleProps = ComponentProps<typeof Card.Title>;
 export const cardTitleProps: CardTitleProps = { level: '2', children: 'Profile' };
 export const card = <Card.Root><Card.Header><Card.Title {...cardTitleProps} /><Card.Description>Edit</Card.Description></Card.Header><Card.Content>Body</Card.Content><Card.Footer><Button>Save</Button></Card.Footer></Card.Root>;
@@ -1104,7 +1104,7 @@ export const emptyStatus = <Empty.Root role="status" />;
 export const itemLinkProps: ItemLinkProps = { href: '/report', children: 'Report' };
 export const itemRouterLink: ItemLinkProps = { render: <a href="/docs">Docs</a>, children: 'Docs' };
 export const itemButtonProps: ItemButtonProps = { children: 'Open' };
-export const item = <Item.Group aria-label="Files"><Item.Root><Item.Icon><svg aria-hidden="true" /></Item.Icon><Item.Body><Item.Link {...itemLinkProps} /><Item.Description>Detail</Item.Description></Item.Body><Item.Meta>Today</Item.Meta><Item.Actions><Button isIconOnly aria-label="Delete report">x</Button></Item.Actions></Item.Root><Item.Root><Item.Body><Item.Button {...itemButtonProps} /></Item.Body></Item.Root></Item.Group>;
+export const item = <Item.Group aria-label="Files"><Item.Root><Item.Icon><svg aria-hidden="true" /></Item.Icon><Item.Body><Item.Link {...itemLinkProps} /><Item.Description>Detail</Item.Description></Item.Body><Item.Meta>Today</Item.Meta><Item.Actions><Button iconOnly aria-label="Delete report">x</Button></Item.Actions></Item.Root><Item.Root><Item.Body><Item.Button {...itemButtonProps} /></Item.Body></Item.Root></Item.Group>;
 // @ts-expect-error An Item link needs href or a render element in shipped declarations.
 export const itemNoDestination: ItemLinkProps = { children: 'Report' };
 // @ts-expect-error An Item link needs children as its accessible name in shipped declarations.
@@ -1267,7 +1267,7 @@ const autoplayCarousel = { ...carouselProps, autoplay: true };
 export const carouselAutoplay = <CarouselWrapper {...autoplayCarousel} />;
 // @ts-expect-error Labels own the region name, including through spreads.
 export const carouselDuplicateLabel = <Carousel {...{ ...carouselProps, 'aria-label': 'Another name' }} />;
-export const paginationPage: PaginationLinkProps = { href: '?page=2', isCurrent: true };
+export const paginationPage: PaginationLinkProps = { href: '?page=2', active: true };
 export const paginationEnabled: PaginationDirectionProps = { href: '?page=2' };
 export const paginationDisabled: PaginationDirectionProps = { disabled: true };
 export const pagination = <Pagination.Root aria-label="Result pages"><Pagination.List><Pagination.Item><Pagination.Previous {...paginationDisabled} /></Pagination.Item><Pagination.Item><Pagination.Link {...paginationPage}>1</Pagination.Link></Pagination.Item><Pagination.Item><Pagination.Ellipsis label="More pages" /></Pagination.Item><Pagination.Item><Pagination.Next {...paginationEnabled} /></Pagination.Item></Pagination.List></Pagination.Root>;
@@ -1277,7 +1277,7 @@ export const paginationNoHref: PaginationLinkProps = { children: '2' };
 export const paginationEnabledNoHref: PaginationDirectionProps = {};
 // @ts-expect-error A disabled Previous/Next must not keep its URL in shipped declarations.
 export const paginationDisabledHref: PaginationDirectionProps = { disabled: true, href: '?' };
-// @ts-expect-error The current page is set with isCurrent, not aria-current.
+// @ts-expect-error The current page is set with active, not aria-current.
 export const paginationRawCurrent: PaginationLinkProps = { href: '?', 'aria-current': 'page' };
 const paginationCurrentProps = { href: '?', 'aria-current': 'page' as const };
 // @ts-expect-error Spreads cannot set aria-current directly.
@@ -1333,25 +1333,25 @@ function TabsWrapper(props: TabsRootProps) { return <Tabs.Root {...props} />; }
 export const wrappedTabs = <TabsWrapper defaultValue="a" />;
 // @ts-expect-error Wrappers must preserve the explicit initial tab.
 export const wrappedTabsInvalid = <TabsWrapper />;
-export const toggleNamedIcon: ToggleProps = { isIconOnly: true, 'aria-label': 'Bold' };
-export const toggleReferencedIcon: ToggleProps = { isIconOnly: true, 'aria-labelledby': 'bold-label' };
+export const toggleNamedIcon: ToggleProps = { iconOnly: true, 'aria-label': 'Bold' };
+export const toggleReferencedIcon: ToggleProps = { iconOnly: true, 'aria-labelledby': 'bold-label' };
 export const toggle = <Toggle size="sm" variant="outline" defaultPressed>Bold</Toggle>;
 export const toggleIcon = <Toggle {...toggleNamedIcon} />;
 // @ts-expect-error Icon-only toggles require an explicit name source in shipped declarations.
-export const toggleUnnamedIcon: ToggleProps = { isIconOnly: true };
+export const toggleUnnamedIcon: ToggleProps = { iconOnly: true };
 // @ts-expect-error JSX usage must also provide a name for icon-only toggles.
-export const toggleUnnamedIconJsx = <Toggle isIconOnly />;
+export const toggleUnnamedIconJsx = <Toggle iconOnly />;
 // @ts-expect-error Toggle variants are limited to the manifest in shipped declarations.
 export const toggleUnsupportedVariant: ToggleProps = { variant: 'solid' };
 // @ts-expect-error Toggle sizes are limited to the manifest in shipped declarations.
 export const toggleUnsupportedSize: ToggleProps = { size: 'xl' };
-const toggleUnnamedProps = { isIconOnly: true as const };
+const toggleUnnamedProps = { iconOnly: true as const };
 // @ts-expect-error Spreads cannot bypass the required name.
 export const toggleSpreadUnnamed = <Toggle {...toggleUnnamedProps} />;
 function ToggleWrapper(props: ToggleProps) { return <Toggle {...props} />; }
-export const wrappedToggle = <ToggleWrapper isIconOnly aria-label="Bold" />;
+export const wrappedToggle = <ToggleWrapper iconOnly aria-label="Bold" />;
 // @ts-expect-error Wrappers must preserve the required name contract.
-export const wrappedToggleInvalid = <ToggleWrapper isIconOnly />;
+export const wrappedToggleInvalid = <ToggleWrapper iconOnly />;
 export const tooltipText: TooltipPopupProps = { children: 'Copy to clipboard' };
 export const tooltip = <Tooltip.Provider><Tooltip.Root><Tooltip.Trigger render={<Button />}>Copy</Tooltip.Trigger><Tooltip.Portal><Tooltip.Positioner><Tooltip.Popup {...tooltipText} /></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root></Tooltip.Provider>;
 // @ts-expect-error Tooltips hold plain text; interactive content belongs in Popover.
@@ -1485,8 +1485,8 @@ export const wrappedNavigationMenu = <NavigationMenuWrapper aria-label="Main" />
 export const wrappedNavigationMenuInvalid = <NavigationMenuWrapper />;
 export const sidebarNamed: SidebarRootProps = { 'aria-label': 'Main' };
 export const sidebarLabelled: SidebarRootProps = { 'aria-labelledby': 'site-name', closeLabel: 'Close' };
-export const sidebarTrigger: SidebarTriggerProps = { isIconOnly: true, 'aria-label': 'Menu' };
-export const sidebarLink: SidebarMenuButtonProps = { href: '/', isCurrent: true };
+export const sidebarTrigger: SidebarTriggerProps = { iconOnly: true, 'aria-label': 'Menu' };
+export const sidebarLink: SidebarMenuButtonProps = { href: '/', current: true };
 export const sidebar = <Sidebar.Provider defaultOpen mobileBreakpoint={640}><Sidebar.Trigger {...sidebarTrigger}>Menu</Sidebar.Trigger><Sidebar.Root {...sidebarNamed}><Sidebar.Content><Sidebar.Group><Sidebar.GroupLabel>Project</Sidebar.GroupLabel><Sidebar.Menu><Sidebar.MenuItem><Sidebar.MenuButton {...sidebarLink}>Overview</Sidebar.MenuButton></Sidebar.MenuItem></Sidebar.Menu></Sidebar.Group></Sidebar.Content></Sidebar.Root></Sidebar.Provider>;
 // @ts-expect-error The sidebar landmark needs aria-label or aria-labelledby in shipped declarations.
 export const sidebarUnnamed: SidebarRootProps = {};
@@ -1498,9 +1498,9 @@ const sidebarUnnamedProps = { closeLabel: 'Close' };
 // @ts-expect-error Spreads cannot bypass the required sidebar name.
 export const sidebarSpreadUnnamed = <Sidebar.Root {...sidebarUnnamedProps} />;
 // @ts-expect-error An icon-only trigger needs a name source in shipped declarations.
-export const sidebarIconTrigger = <Sidebar.Trigger isIconOnly />;
+export const sidebarIconTrigger = <Sidebar.Trigger iconOnly />;
 // @ts-expect-error A menu link needs href or render in shipped declarations.
-export const sidebarNoDestination: SidebarMenuButtonProps = { isCurrent: true };
+export const sidebarNoDestination: SidebarMenuButtonProps = { current: true };
 // @ts-expect-error aria-current is set through current in shipped declarations.
 export const sidebarManualCurrent: SidebarMenuButtonProps = { href: '/', 'aria-current': 'page' };
 function SidebarWrapper(props: SidebarRootProps) { return <Sidebar.Root {...props} />; }
@@ -1594,7 +1594,7 @@ export const wrappedToastCloseInvalid = <ToastCloseWrapper />;
 export const toggleGroupNamed: ToggleGroupRootProps = { 'aria-label': 'Format', multiple: true };
 export const toggleGroupReferenced: ToggleGroupRootProps = { 'aria-labelledby': 'format' };
 export const toggleGroupItem: ToggleGroupItemProps = { value: 'bold', variant: 'outline' };
-export const toggleGroup = <ToggleGroup.Root {...toggleGroupNamed}><ToggleGroup.Item {...toggleGroupItem}>Bold</ToggleGroup.Item><ToggleGroup.Item value="italic" isIconOnly aria-label="Italic" /></ToggleGroup.Root>;
+export const toggleGroup = <ToggleGroup.Root {...toggleGroupNamed}><ToggleGroup.Item {...toggleGroupItem}>Bold</ToggleGroup.Item><ToggleGroup.Item value="italic" iconOnly aria-label="Italic" /></ToggleGroup.Root>;
 // @ts-expect-error The group requires aria-label or aria-labelledby in shipped declarations.
 export const toggleGroupUnnamed: ToggleGroupRootProps = { multiple: true };
 // @ts-expect-error Only one group name source may be passed in shipped declarations.
@@ -1604,7 +1604,7 @@ export const toggleGroupScalarValue: ToggleGroupRootProps = { 'aria-label': 'x',
 // @ts-expect-error Every item needs a value in shipped declarations.
 export const toggleGroupNoValue: ToggleGroupItemProps = { children: 'Bold' };
 // @ts-expect-error Icon-only items keep the Toggle name requirement in shipped declarations.
-export const toggleGroupUnnamedIcon: ToggleGroupItemProps = { value: 'b', isIconOnly: true };
+export const toggleGroupUnnamedIcon: ToggleGroupItemProps = { value: 'b', iconOnly: true };
 // @ts-expect-error Pressed state belongs to ToggleGroup.Root in shipped declarations.
 export const toggleGroupPressedItem: ToggleGroupItemProps = { value: 'b', pressed: true };
 // @ts-expect-error JSX usage must also name the group.
@@ -1708,59 +1708,59 @@ const resizableHandleUnnamedProps = { className: 'x' };
 // @ts-expect-error A props spread must still name the Handle.
 export const resizableHandleSpreadUnnamed = <Resizable.Handle {...resizableHandleUnnamedProps} />;
 export const inputGroupAddon: InputGroupAddonProps = { align: 'block-end' };
-export const inputGroupIconButton: InputGroupButtonProps = { isIconOnly: true, 'aria-label': 'Clear' };
+export const inputGroupIconButton: InputGroupButtonProps = { iconOnly: true, 'aria-label': 'Clear' };
 export const inputGroup = <Field.Root><Field.Label>Search</Field.Label><InputGroup.Root><Input type="search" /><InputGroup.Addon {...inputGroupAddon}><InputGroup.Button {...inputGroupIconButton} /></InputGroup.Addon></InputGroup.Root></Field.Root>;
 // @ts-expect-error Addon alignments are limited to the manifest in shipped declarations.
 export const inputGroupUnsupportedAlign: InputGroupAddonProps = { align: 'center' };
 // @ts-expect-error Icon-only addon buttons keep the Button name requirement in shipped declarations.
-export const inputGroupUnnamedIcon: InputGroupButtonProps = { isIconOnly: true };
+export const inputGroupUnnamedIcon: InputGroupButtonProps = { iconOnly: true };
 // @ts-expect-error className is a string, not a Base UI state callback, in shipped declarations.
 export const inputGroupFunctionClass: InputGroupButtonProps = { className: () => 'x' };
 // @ts-expect-error JSX usage must also name icon-only addon buttons.
-export const inputGroupUnnamedIconJsx = <InputGroup.Button isIconOnly />;
-const inputGroupUnnamedProps = { isIconOnly: true as const };
+export const inputGroupUnnamedIconJsx = <InputGroup.Button iconOnly />;
+const inputGroupUnnamedProps = { iconOnly: true as const };
 // @ts-expect-error Spreads cannot bypass the required name.
 export const inputGroupSpreadUnnamed = <InputGroup.Button {...inputGroupUnnamedProps} />;
 function InputGroupButtonWrapper(props: InputGroupButtonProps) { return <InputGroup.Button {...props} />; }
-export const wrappedInputGroupButton = <InputGroupButtonWrapper isIconOnly aria-label="Clear" />;
+export const wrappedInputGroupButton = <InputGroupButtonWrapper iconOnly aria-label="Clear" />;
 // @ts-expect-error Wrappers must preserve the required name.
-export const wrappedInputGroupButtonInvalid = <InputGroupButtonWrapper isIconOnly />;
-export const namedIcon = <Button isIconOnly aria-label="Save" />;
-export const referencedIcon = <Button isIconOnly aria-labelledby="save-label" />;
+export const wrappedInputGroupButtonInvalid = <InputGroupButtonWrapper iconOnly />;
+export const namedIcon = <Button iconOnly aria-label="Save" />;
+export const referencedIcon = <Button iconOnly aria-labelledby="save-label" />;
 export const normalButton: ButtonProps = { children: 'Save' };
 // @ts-expect-error Icon-only buttons must require a name in shipped declarations.
-export const missingName = <Button isIconOnly />;
+export const missingName = <Button iconOnly />;
 // @ts-expect-error Missing names must also fail through typed object props.
-export const missingProps: ButtonProps = { isIconOnly: true };
-const unnamedSpread = { isIconOnly: true as const };
+export const missingProps: ButtonProps = { iconOnly: true };
+const unnamedSpread = { iconOnly: true as const };
 // @ts-expect-error Spreading props must not bypass required names.
 export const missingSpread = <Button {...unnamedSpread} />;
 function Wrapper(props: ButtonProps) { return <Button {...props} />; }
-export const wrappedValid = <Wrapper isIconOnly aria-label="Save" />;
+export const wrappedValid = <Wrapper iconOnly aria-label="Save" />;
 // @ts-expect-error Wrappers must preserve the required name contract.
-export const wrappedInvalid = <Wrapper isIconOnly />;
-export const squareNamed = <Button isIconOnly isSquare size="lg" aria-label="Add" />;
-export const squareReferenced = <Button isIconOnly isSquare aria-labelledby="add-label" />;
-export const squareProps: ButtonProps = { isIconOnly: true, isSquare: true, 'aria-label': 'Add' };
-// @ts-expect-error isSquare requires isIconOnly in shipped declarations.
-export const squareWithoutIconOnly = <Button isSquare>Add</Button>;
-// @ts-expect-error isSquare without isIconOnly must also fail through typed object props.
-export const squareWithoutIconOnlyProps: ButtonProps = { isSquare: true, children: 'Add' };
+export const wrappedInvalid = <Wrapper iconOnly />;
+export const squareNamed = <Button iconOnly square size="lg" aria-label="Add" />;
+export const squareReferenced = <Button iconOnly square aria-labelledby="add-label" />;
+export const squareProps: ButtonProps = { iconOnly: true, square: true, 'aria-label': 'Add' };
+// @ts-expect-error square requires iconOnly in shipped declarations.
+export const squareWithoutIconOnly = <Button square>Add</Button>;
+// @ts-expect-error square without iconOnly must also fail through typed object props.
+export const squareWithoutIconOnlyProps: ButtonProps = { square: true, children: 'Add' };
 // @ts-expect-error A square icon-only button still requires a name source.
-export const squareUnnamed = <Button isIconOnly isSquare />;
+export const squareUnnamed = <Button iconOnly square />;
 // @ts-expect-error A square icon-only button must require a name through typed object props.
-export const squareUnnamedProps: ButtonProps = { isIconOnly: true, isSquare: true };
-const squareUnnamedSpread = { isIconOnly: true as const, isSquare: true as const };
+export const squareUnnamedProps: ButtonProps = { iconOnly: true, square: true };
+const squareUnnamedSpread = { iconOnly: true as const, square: true as const };
 // @ts-expect-error Spreads cannot bypass the name required by square icon buttons.
 export const squareSpreadUnnamed = <Button {...squareUnnamedSpread} />;
-const squareTextSpread = { isSquare: true as const };
-// @ts-expect-error Spreads cannot add isSquare to a text button.
+const squareTextSpread = { square: true as const };
+// @ts-expect-error Spreads cannot add square to a text button.
 export const squareSpreadWithoutIconOnly = <Button {...squareTextSpread}>Add</Button>;
-export const wrappedSquareValid = <Wrapper isIconOnly isSquare aria-label="Add" />;
+export const wrappedSquareValid = <Wrapper iconOnly square aria-label="Add" />;
 // @ts-expect-error Wrappers must preserve the square icon name requirement.
-export const wrappedSquareUnnamed = <Wrapper isIconOnly isSquare />;
-// @ts-expect-error Wrappers must preserve that isSquare requires isIconOnly.
-export const wrappedSquareWithoutIconOnly = <Wrapper isSquare>Add</Wrapper>;
+export const wrappedSquareUnnamed = <Wrapper iconOnly square />;
+// @ts-expect-error Wrappers must preserve that square requires iconOnly.
+export const wrappedSquareWithoutIconOnly = <Wrapper square>Add</Wrapper>;
 // @ts-expect-error There is no xs size in shipped declarations.
 export const extraSmallButton = <Button size="xs">Save</Button>;
 export const secondaryAction = <Button variant="secondary">Edit</Button>;
@@ -1771,13 +1771,13 @@ export const unsupportedVariant = <Button variant="unsupported">Save</Button>;
 export const shortcut = <KbdGroup aria-label="Control and K"><Kbd>Ctrl</Kbd><Kbd size="sm">K</Kbd></KbdGroup>;
 // @ts-expect-error Kbd sizes are limited to the manifest.
 export const unsupportedKbd = <Kbd size="lg">K</Kbd>;
-export const divider = <Separator isDecorative={false} orientation="vertical" />;
-// @ts-expect-error Separator semantics are controlled by isDecorative.
+export const divider = <Separator decorative={false} orientation="vertical" />;
+// @ts-expect-error Separator semantics are controlled by decorative.
 export const separatorRole = <Separator role="presentation" />;
 // @ts-expect-error Decorative separators cannot receive focus.
 export const focusableSeparator = <Separator tabIndex={0} />;
 // @ts-expect-error Semantic separators are static rather than resizable widgets.
-export const focusableSemanticSeparator = <Separator isDecorative={false} tabIndex={0} />;
+export const focusableSemanticSeparator = <Separator decorative={false} tabIndex={0} />;
 const focusableDividerProps = { tabIndex: 0 };
 // @ts-expect-error Spreads cannot bypass the static separator contract.
 export const focusableSeparatorSpread = <Separator {...focusableDividerProps} />;
@@ -1799,7 +1799,7 @@ export const iconButton = <IconButton {...iconButtonProps} />;
 export const controlledIconButton = <IconButton icon={<svg />} label="Close" onClick={() => {}} disabled />;
 function IconButtonWrapper(props: IconButtonProps) { return <IconButton {...props} />; }
 export const wrappedIconButton = <IconButtonWrapper icon={<svg />} label="Add" />;
-export const textFieldProps: TextFieldProps = { label: 'Email', type: 'email', name: 'email', autoComplete: 'email', required: true, description: <>Used for receipts.</>, errorMessage: 'Enter an address.', size: 'lg', w: '100%' };
+export const textFieldProps: TextFieldProps = { label: 'Email', type: 'email', name: 'email', autoComplete: 'email', required: true, description: <>Used for receipts.</>, error: 'Enter an address.', size: 'lg', w: '100%' };
 export const textField = <TextField {...textFieldProps} />;
 const textFieldType: TextFieldType = 'search';
 const textFieldRef = createRef<HTMLInputElement>();
@@ -1807,20 +1807,20 @@ export const controlledTextField = <TextField ref={textFieldRef} label="Name" ty
 export const uncontrolledTextField = <TextField label="City" defaultValue="Kyoto" readOnly disabled id="city" />;
 function TextFieldWrapper(props: TextFieldProps) { return <TextField {...props} />; }
 export const wrappedTextField = <TextFieldWrapper label="Nickname" placeholder="utakata" maxLength={20} />;
-export const textareaFieldProps: TextareaFieldProps = { label: 'Message', name: 'message', rows: 5, maxLength: 500, required: true, description: <>Up to 500 characters.</>, errorMessage: 'Write more.', size: 'lg', w: '100%' };
+export const textareaFieldProps: TextareaFieldProps = { label: 'Message', name: 'message', rows: 5, maxLength: 500, required: true, description: <>Up to 500 characters.</>, error: 'Write more.', size: 'lg', w: '100%' };
 export const textareaField = <TextareaField {...textareaFieldProps} />;
 const textareaFieldRef = createRef<HTMLTextAreaElement>();
 export const controlledTextareaField = <TextareaField ref={textareaFieldRef} label="Note" value="a" onValueChange={(value: string) => value} onChange={() => {}} />;
 export const uncontrolledTextareaField = <TextareaField label="Address" defaultValue="Kyoto" readOnly disabled id="address" />;
 function TextareaFieldWrapper(props: TextareaFieldProps) { return <TextareaField {...props} />; }
 export const wrappedTextareaField = <TextareaFieldWrapper label="Comment" placeholder="utakata" />;
-export const confirmDialogProps: ConfirmDialogProps = { trigger: <Button variant="outline">Delete file</Button>, title: 'Delete file?', description: 'This cannot be undone.', cancelLabel: 'Cancel', confirmLabel: 'Delete', pendingLabel: 'Deleting…', confirmErrorMessage: (error) => String(error), variant: 'destructive', onConfirm: async () => {} };
+export const confirmDialogProps: ConfirmDialogProps = { trigger: <Button variant="outline">Delete file</Button>, title: 'Delete file?', description: 'This cannot be undone.', cancelLabel: 'Cancel', confirmLabel: 'Delete', pendingLabel: 'Deleting…', errorMessage: (error) => String(error), variant: 'destructive', onConfirm: async () => {} };
 export const confirmDialog = <ConfirmDialog {...confirmDialogProps} />;
-export const controlledConfirmDialog = <ConfirmDialog open={false} onOpenChange={() => {}} title="Remove member?" description="They lose access." cancelLabel="Keep" confirmLabel="Remove" confirmErrorMessage="Could not remove." onConfirm={() => {}} />;
+export const controlledConfirmDialog = <ConfirmDialog open={false} onOpenChange={() => {}} title="Remove member?" description="They lose access." cancelLabel="Keep" confirmLabel="Remove" errorMessage="Could not remove." onConfirm={() => {}} />;
 function ConfirmDialogWrapper(props: ConfirmDialogProps) { return <ConfirmDialog {...props} />; }
-export const wrappedConfirmDialog = <ConfirmDialogWrapper trigger={<Button>Discard</Button>} defaultOpen title="Discard draft?" description="Unsaved text is lost." cancelLabel="Keep editing" confirmLabel="Discard" confirmErrorMessage="Could not discard." onConfirm={() => {}} />;
+export const wrappedConfirmDialog = <ConfirmDialogWrapper trigger={<Button>Discard</Button>} defaultOpen title="Discard draft?" description="Unsaved text is lost." cancelLabel="Keep editing" confirmLabel="Discard" errorMessage="Could not discard." onConfirm={() => {}} />;
 // @ts-expect-error A wrapper preserves the required title.
-export const wrappedConfirmDialogInvalid = <ConfirmDialogWrapper trigger={<Button>Discard</Button>} description="Unsaved text is lost." cancelLabel="Keep editing" confirmLabel="Discard" confirmErrorMessage="Could not discard." onConfirm={() => {}} />;
+export const wrappedConfirmDialogInvalid = <ConfirmDialogWrapper trigger={<Button>Discard</Button>} description="Unsaved text is lost." cancelLabel="Keep editing" confirmLabel="Discard" errorMessage="Could not discard." onConfirm={() => {}} />;
 export const linkButtonProps: LinkButtonProps = { href: '/docs', children: 'Read the docs', variant: 'outline', size: 'sm', w: '100%' };
 export const linkButton = <LinkButton {...linkButtonProps} />;
 export const externalLinkButton = <LinkButton href="https://example.com" target="_blank" rel="noreferrer" download onClick={() => {}}>Example (new tab)</LinkButton>;
@@ -2046,8 +2046,8 @@ assert.doesNotMatch(action, /aria-label=/);
 assert.ok(componentManifest);
 assert.ok(componentManifest.components.Button.verificationStates.includes('disabled'));
 assert.match(renderToStaticMarkup(createElement(Button, null, 'Save')), /Save/);
-assert.match(renderToStaticMarkup(createElement(Button, { isIconOnly: true, isSquare: true, 'aria-label': 'Add' }, '+')), /ui-button--square/);
-assert.doesNotMatch(renderToStaticMarkup(createElement(Button, { isIconOnly: true, isSquare: true, 'aria-label': 'Add' }, '+')), /issquare=/i);
+assert.match(renderToStaticMarkup(createElement(Button, { iconOnly: true, square: true, 'aria-label': 'Add' }, '+')), /ui-button--square/);
+assert.doesNotMatch(renderToStaticMarkup(createElement(Button, { iconOnly: true, square: true, 'aria-label': 'Add' }, '+')), /square=/);
 const carousel = renderToStaticMarkup(createElement(Carousel, {
   slides: [{ id: 'one', content: 'First slide' }, { id: 'two', content: 'Second slide' }],
   labels: { name: 'Featured articles', roleDescription: 'carousel', viewport: 'Slides', previous: 'Previous', next: 'Next', position: (current, total) => current + ' of ' + total },
@@ -2057,13 +2057,13 @@ assert.match(carousel, /role="status">1 of 2/);
 assert.match(carousel, /aria-hidden="true">Second slide/);
 // The server markup already labels the input; Base UI links the description
 // and error with aria-describedby after hydration.
-const textField = renderToStaticMarkup(createElement(TextField, { label: 'Email', description: 'Used for receipts.', errorMessage: 'Enter an address.' }));
+const textField = renderToStaticMarkup(createElement(TextField, { label: 'Email', description: 'Used for receipts.', error: 'Enter an address.' }));
 const textFieldId = /<input[^>]* id="([^"]+)"/.exec(textField)?.[1];
 assert.ok(textFieldId);
 assert.match(textField, new RegExp('<label[^>]* for="' + textFieldId + '"[^>]*>Email</label>'));
 assert.match(textField, /<input[^>]* aria-invalid="true"/);
 assert.match(textField, />Enter an address.</);
-const textareaField = renderToStaticMarkup(createElement(TextareaField, { label: 'Message', defaultValue: 'line 1\\nline 2', errorMessage: 'Write more.' }));
+const textareaField = renderToStaticMarkup(createElement(TextareaField, { label: 'Message', defaultValue: 'line 1\\nline 2', error: 'Write more.' }));
 const textareaFieldId = /<textarea[^>]* id="([^"]+)"/.exec(textareaField)?.[1];
 assert.ok(textareaFieldId);
 assert.match(textareaField, new RegExp('<label[^>]* for="' + textareaFieldId + '"[^>]*>Message</label>'));
@@ -2072,7 +2072,7 @@ assert.match(textareaField, /<textarea[^>]* rows="3"/);
 assert.match(textareaField, />Write more.</);
 const confirm = renderToStaticMarkup(createElement(ConfirmDialog, {
   trigger: createElement(Button, { variant: 'outline' }, 'Delete file'),
-  title: 'Delete file?', description: 'This cannot be undone.', cancelLabel: 'Cancel', confirmLabel: 'Delete', confirmErrorMessage: 'Failed.', onConfirm: () => {},
+  title: 'Delete file?', description: 'This cannot be undone.', cancelLabel: 'Cancel', confirmLabel: 'Delete', errorMessage: 'Failed.', onConfirm: () => {},
 }));
 assert.match(confirm, /<button[^>]*>Delete file/);
 const link = renderToStaticMarkup(createElement(LinkButton, { href: '/docs', target: '_blank', rel: 'noreferrer' }, 'Docs (new tab)'));

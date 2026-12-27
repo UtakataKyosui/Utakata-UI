@@ -13,11 +13,11 @@ export const textFieldQualityRules = [
   {
     id: 'text-field.description-error',
     requirement:
-      'A `description` and a non-blank `errorMessage` are linked to the input with aria-describedby; a non-blank `errorMessage` sets aria-invalid, and an omitted or blank `errorMessage` leaves the input valid with no error text.',
+      'A `description` and a non-blank `error` are linked to the input with aria-describedby; a non-blank `error` sets aria-invalid, and an omitted or blank `error` leaves the input valid with no error text.',
     verification: 'automated',
     severity: 'error',
     remediation:
-      'Pass help as `description` and the fix for an invalid value as `errorMessage`; do not add aria-describedby, aria-errormessage or aria-invalid yourself.',
+      'Pass help as `description` and the fix for an invalid value as `error`; do not add aria-describedby, aria-errormessage or aria-invalid yourself.',
   },
   {
     id: 'text-field.value-form',
@@ -61,7 +61,7 @@ export const textFieldManifest = {
       type: 'ReactNode; optional help text linked with aria-describedby',
       default: undefined,
     },
-    errorMessage: {
+    error: {
       type: 'string; a non-blank message marks the input invalid',
       default: undefined,
     },
@@ -89,16 +89,16 @@ export const textFieldManifest = {
   },
   sizes: ['sm', 'md', 'lg'],
   composition:
-    'TextField renders Field.Root with a visible Field.Label, one input, an optional Field.Description and a Field.Error, and Base UI generates the IDs that connect them, so you pass no aria attributes and no children. A non-blank `errorMessage` shows the message and sets aria-invalid; without it, Field validation such as `required` still shows the browser message after submit. `ref` targets the input, while className, style and Lism Props style the field container. Use TextareaField for multi-line text, and Field with Input or another control when the label, help or control need custom markup.',
+    'TextField renders Field.Root with a visible Field.Label, one input, an optional Field.Description and a Field.Error, and Base UI generates the IDs that connect them, so you pass no aria attributes and no children. A non-blank `error` shows the message and sets aria-invalid; without it, Field validation such as `required` still shows the browser message after submit. `ref` targets the input, while className, style and Lism Props style the field container. Use TextareaField for multi-line text, and Field with Input or another control when the label, help or control need custom markup.',
   avoid: [
-    'Do not pass aria-label, aria-labelledby, aria-describedby, aria-errormessage or aria-invalid; use `label`, `description` and `errorMessage`.',
+    'Do not pass aria-label, aria-labelledby, aria-describedby, aria-errormessage or aria-invalid; use `label`, `description` and `error`.',
     'Do not use placeholder text instead of `label`, and do not hide the label.',
     'Do not pass both `value` and `defaultValue`.',
-    'Do not show an error only with color; write how to fix the value in `errorMessage`.',
+    'Do not show an error only with color; write how to fix the value in `error`.',
     'Do not use it for multi-line text, numbers, dates or choices; use TextareaField for multi-line text and compose Field with the matching control otherwise.',
   ],
   example:
     '<TextField label="メールアドレス" type="email" name="email" autoComplete="email" required description="領収書の送付にのみ使います。" />',
   accessibility:
-    'The type requires `label` and rejects competing name, description and invalid-state attributes, so the field cannot lose its label or its links to help and error text. Types cannot check that strings are meaningful or non-blank at runtime: development diagnostics warn about a blank label, and a blank `errorMessage` counts as no error. State that a field is required in the label or description text, set autoComplete for personal data and write errors that explain the fix; wording, translation, zoom and screen reader output remain consumer and manual checks.',
+    'The type requires `label` and rejects competing name, description and invalid-state attributes, so the field cannot lose its label or its links to help and error text. Types cannot check that strings are meaningful or non-blank at runtime: development diagnostics warn about a blank label, and a blank `error` counts as no error. State that a field is required in the label or description text, set autoComplete for personal data and write errors that explain the fix; wording, translation, zoom and screen reader output remain consumer and manual checks.',
 } as const;

@@ -288,7 +288,7 @@ export function InvoiceTable({
               <Pagination.Item key={page}>
                 <Pagination.Link
                   href={`?page=${page}`}
-                  isCurrent={page === result.page}
+                  active={page === result.page}
                   onClick={(event) => {
                     event.preventDefault();
                     onPage(page);

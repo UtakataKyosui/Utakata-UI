@@ -14,7 +14,7 @@ function ErrorExample() {
       <TextareaField
         label="Message"
         description="Up to 500 characters."
-        errorMessage={error}
+        error={error}
         defaultValue="Hi"
       />
       <button type="button" onClick={() => setError('')}>
@@ -84,7 +84,7 @@ export const textareaFieldChecks: Record<string, QualityCheck> = {
     expect(screen.queryByText('Write at least 10 characters.')).toBe(null);
 
     // Blank errors count as no error, so the textarea is never invalid without text.
-    const blank = render(<TextareaField label="Comment" errorMessage="   " />);
+    const blank = render(<TextareaField label="Comment" error="   " />);
     const comment = screen.getByRole('textbox', { name: 'Comment' });
     expect(comment).not.toHaveAttribute('aria-invalid');
     expect(comment).not.toHaveAttribute('aria-describedby');

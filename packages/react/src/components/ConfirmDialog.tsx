@@ -72,7 +72,7 @@ export type ConfirmDialogProps = ConfirmDialogOpenProps & {
   /**
    * Runs the confirmed action. Return a Promise for asynchronous work: the
    * dialog stays open and blocks a second confirmation until it settles,
-   * closes when it resolves, and stays open with `confirmErrorMessage` when it
+   * closes when it resolves, and stays open with `errorMessage` when it
    * rejects. A synchronous throw is treated as a failure too.
    */
   // biome-ignore lint/suspicious/noConfusingVoidType: the handler returns nothing or a Promise.
@@ -81,7 +81,7 @@ export type ConfirmDialogProps = ConfirmDialogOpenProps & {
    * Message shown in an alert inside the dialog when `onConfirm` fails. Pass a
    * function to build the text from the thrown value.
    */
-  confirmErrorMessage: string | ((error: unknown) => string);
+  errorMessage: string | ((error: unknown) => string);
   /**
    * Visual style of the confirming button. Use `destructive` for actions
    * that delete or discard data.
@@ -152,21 +152,21 @@ function useOpenState(
 /**
  * Runs `onConfirm` once at a time. `pendingRef` blocks a second activation
  * before the pending state re-renders. When the work settles, the latest
- * `close` and `confirmErrorMessage` are used, so an owner that re-renders with a new
+ * `close` and `errorMessage` are used, so an owner that re-renders with a new
  * `onOpenChange` while the work is pending is the one asked to close.
  */
 function useConfirmation(
   onConfirm: ConfirmDialogProps['onConfirm'],
-  confirmErrorMessage: ConfirmDialogProps['confirmErrorMessage'],
+  errorMessage: ConfirmDialogProps['errorMessage'],
   pendingRef: { current: boolean },
   close: () => void,
 ) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const mounted = useRef(true);
-  const latest = useRef({ close, confirmErrorMessage });
+  const latest = useRef({ close, errorMessage });
   useIsoLayoutEffect(() => {
-    latest.current = { close, confirmErrorMessage };
+    latest.current = { close, errorMessage };
   });
 
   useEffect(() => {
@@ -186,7 +186,7 @@ function useConfirmation(
     pendingRef.current = false;
     if (!mounted.current) return;
     setPending(false);
-    const { close: closeNow, confirmErrorMessage: message } = latest.current;
+    const { close: closeNow, errorMessage: message } = latest.current;
     if (!outcome.failed) closeNow();
     else
       setError(
@@ -204,11 +204,7 @@ function useConfirmation(
 function useConfirmDialog(
   props: Pick<
     ConfirmDialogProps,
-    | 'open'
-    | 'defaultOpen'
-    | 'onOpenChange'
-    | 'onConfirm'
-    | 'confirmErrorMessage'
+    'open' | 'defaultOpen' | 'onOpenChange' | 'onConfirm' | 'errorMessage'
   >,
 ) {
   const blocked = useRef(false);
@@ -223,7 +219,7 @@ function useConfirmDialog(
   const cancel = () => changeOpen(false);
   const { pending, error, setError, confirm } = useConfirmation(
     props.onConfirm,
-    props.confirmErrorMessage,
+    props.errorMessage,
     blocked,
     cancel,
   );
@@ -254,7 +250,7 @@ function confirmText(
  * (`aria-disabled`) until it settles, and Cancel and Escape are blocked. The
  * dialog closes when the Promise resolves and focus returns to the trigger,
  * so do not close it yourself inside `onConfirm`;
- * when it rejects the dialog stays open and shows `confirmErrorMessage` in a
+ * when it rejects the dialog stays open and shows `errorMessage` in a
  * `role="alert"` element. Types cannot check wording, translation or blank
  * strings; a blank `title` triggers a development warning. When confirming
  * removes the trigger, decide where focus goes with controlled `open`. Use the
@@ -269,7 +265,7 @@ function confirmText(
  *   cancelLabel="Cancel"
  *   confirmLabel="Delete"
  *   pendingLabel="Deleting…"
- *   confirmErrorMessage="The file could not be deleted. Try again."
+ *   errorMessage="The file could not be deleted. Try again."
  *   variant="destructive"
  *   onConfirm={() => fetch('/files/report.pdf', { method: 'DELETE' })}
  * />

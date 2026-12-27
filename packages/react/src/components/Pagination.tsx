@@ -35,18 +35,18 @@ export type PaginationRootProps = WithLismProps<PaginationPartProps<'nav'>>;
  * Props for {@link Pagination}.Link: a native anchor to one page.
  *
  * @remarks
- * `href` is required; the consumer computes page URLs. Set `isCurrent` on the
+ * `href` is required; the consumer computes page URLs. Set `active` on the
  * current page only. `aria-current`, `aria-disabled` and `role` are rejected
- * because `isCurrent` owns them. Visible text is the accessible name; add
+ * because `active` owns them. Visible text is the accessible name; add
  * `aria-label` such as "3ページ" when a bare number is ambiguous.
  *
- * @defaultValue `isCurrent` is `false`.
+ * @defaultValue `active` is `false`.
  */
 export type PaginationLinkProps = WithLismProps<
   AnchorProps & {
     href: string;
     /** The current page; renders aria-current="page". */
-    isCurrent?: boolean;
+    active?: boolean;
   }
 >;
 
@@ -128,17 +128,17 @@ const Item = withLism(
   }),
 );
 
-/** Anchor to a page; `isCurrent` marks the current page with `aria-current="page"`. */
+/** Anchor to a page; `active` marks the current page with `aria-current="page"`. */
 const Link = withLism(
   forwardRef<HTMLAnchorElement, PaginationLinkProps>(function PaginationLink(
-    { className, isCurrent = false, ...props },
+    { className, active = false, ...props },
     ref,
   ) {
     return (
       <a
         {...props}
         ref={ref}
-        aria-current={isCurrent ? 'page' : undefined}
+        aria-current={active ? 'page' : undefined}
         className={withClassName('ui-pagination__link', className)}
       />
     );
@@ -235,7 +235,7 @@ const Ellipsis = withLism(
  * Compose `Root > List > Item > Link | Previous | Next | Ellipsis`. The consumer
  * computes pages and URLs, and links work without JavaScript. Root defaults to
  * `aria-label="ページ送り"` unless `aria-labelledby` is set; give it a specific
- * name when several paginations exist. Mark at most one Link `isCurrent`. A
+ * name when several paginations exist. Mark at most one Link `active`. A
  * disabled Previous/Next renders no `href`, exposes `aria-disabled` and leaves
  * the Tab order. Do not nest Button inside links or use buttons for URL-based
  * pagination.
@@ -248,7 +248,7 @@ const Ellipsis = withLism(
  *       <Pagination.Previous disabled />
  *     </Pagination.Item>
  *     <Pagination.Item>
- *       <Pagination.Link href="?page=1" isCurrent>
+ *       <Pagination.Link href="?page=1" active>
  *         1
  *       </Pagination.Link>
  *     </Pagination.Item>

@@ -97,7 +97,7 @@ export const itemManifest = {
     'Do not wrap an Item in a link or button.',
   ],
   example:
-    '<Item.Group><Item.Root><Item.Icon><FileIcon /></Item.Icon><Item.Body><Item.Link href="/report">月次レポート</Item.Link><Item.Description>2026年10月分</Item.Description></Item.Body><Item.Meta>更新: 11月1日</Item.Meta><Item.Actions><Button isIconOnly aria-label="月次レポートを削除" variant="ghost"><TrashIcon /></Button></Item.Actions></Item.Root></Item.Group>',
+    '<Item.Group><Item.Root><Item.Icon><FileIcon /></Item.Icon><Item.Body><Item.Link href="/report">月次レポート</Item.Link><Item.Description>2026年10月分</Item.Description></Item.Body><Item.Meta>更新: 11月1日</Item.Meta><Item.Actions><Button iconOnly aria-label="月次レポートを削除" variant="ghost"><TrashIcon /></Button></Item.Actions></Item.Root></Item.Group>',
   accessibility:
     'Static div (li in a Group), native a and button elements, no custom roles. The link or button text is the name; the stretched hit area is a CSS pseudo-element, not an extra control, so the tab order is the DOM order. Consumers supply meaningful link text, action names, language and list context. Types and development diagnostics catch common nesting mistakes; they do not prove text quality, real keyboard or screen reader behavior, or customized styling.',
 } as const;
