@@ -211,7 +211,8 @@ const Close = withLism(
  * politely (high-priority toasts also through `role="alert"`), pauses timers on
  * hover and focus, and moves focus to the viewport with F6. The consumer chooses
  * priority, timeout (`0` keeps a toast until closed), concise text and a
- * localized viewport `aria-label`. Do not put the only path to an important
+ * localized viewport `aria-label`. To change a shown notification call
+ * `manager.update` with its id instead of adding another. Do not put the only path to an important
  * action in an auto-dismissed toast.
  *
  * @example

@@ -4,7 +4,7 @@ title: 利用者向け Skill
 description: アプリで Utakata-UI の利用者向け Skill を使う
 ---
 
-利用者向け Skill（`utakata-ui`）は、AI エージェントがアプリの導入方式を確認し、インストール済みの manifest・型・ドキュメントを順に参照して UI を実装するための手順書です。variant や size などの値の一覧は含みません。版によって変わる仕様は、アプリにインストールされた `@utakata-ui/react` の manifest と型を読ませます。
+利用者向け Skill（`utakata-ui`）は、AI エージェントがアプリの導入方式を確認し、インストール済みの manifest・型・ドキュメントを順に参照して UI を実装するための手順書です。部品の選び方と利用者の責任だけを載せ、部品ごとの詳しい使い方や、variant・size などの値の一覧は含みません。版によって変わる仕様は、アプリにインストールされた `@utakata-ui/react` の manifest・型・利用ガイド（`dist/USAGE.md`）を読ませます。
 
 ## 対象 [#scope]
 

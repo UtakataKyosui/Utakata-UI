@@ -151,8 +151,9 @@ function keyDestination(
  * Arrow Right follow the writing direction, Home and End select the first or
  * last slide, and native swipe works on touch devices. Button navigation is
  * instant, not animated. Autoplay, wrapping and multiple visible slides are
- * out of scope. Verification with screen readers, physical-device swipes and
- * 200% zoom is manual.
+ * out of scope. `labels.position` is a function, so define it in a Client
+ * Component when using React Server Components. Verification with screen
+ * readers, physical-device swipes and 200% zoom is manual.
  *
  * @example
  * ```tsx

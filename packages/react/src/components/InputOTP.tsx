@@ -168,7 +168,8 @@ const Separator = withLism(
  * the label (or Root `aria-labelledby`) names the first slot and `getSlotLabel`
  * names the rest. Render exactly `length` Slots. Filling the last slot only
  * reports completion through `onValueComplete`; provide an explicit submit
- * control and verify the code on the server.
+ * control and verify the code on the server. Use Input for passwords or free
+ * text.
  *
  * @example
  * ```tsx

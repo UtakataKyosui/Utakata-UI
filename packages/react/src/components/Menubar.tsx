@@ -96,6 +96,12 @@ const OwnMenuTrigger = forwardRef<
  * popup; the popup parts reuse DropdownMenu's markup and styles. Base UI
  * provides the menubar/menuitem roles, arrow-key roving between triggers,
  * submenu arrow keys, Escape and focus return.
+ *
+ * @remarks
+ * Run each action from Item `onClick`, which closes all menus and returns focus
+ * to the Trigger. Set `disabled` on a Menu or Item instead of removing it. Add no
+ * `tabIndex` or key handlers, and put no form fields in a Popup. Use DropdownMenu
+ * for a single menu and NavigationMenu for site navigation.
  */
 export const Menubar = {
   Root,
