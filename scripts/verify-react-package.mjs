@@ -599,7 +599,8 @@ function verifyExpectedDiagnostics() {
 // resolve through package exports to the same declarations as the root, with
 // hooks and components kept apart and no internal module exposed.
 const subpathTypesSource = `import { Button, Sidebar, Toast, type ButtonProps } from '@utakata-ui/react/components';
-import { useSidebar, useToastManager } from '@utakata-ui/react/hooks';
+import { type AccessibilityRefTarget, useAccessibilityRef, useSidebar, useToastManager } from '@utakata-ui/react/hooks';
+import { createRef, type ComponentPropsWithoutRef, forwardRef } from 'react';
 import { Button as RootButton, useSidebar as rootUseSidebar, useToastManager as rootUseToastManager } from '@utakata-ui/react';
 // @ts-expect-error Hooks are not exported from the components entry.
 import { useToastManager as hookFromComponents } from '@utakata-ui/react/components';
@@ -609,7 +610,9 @@ import { Button as componentFromHooks } from '@utakata-ui/react/hooks';
 import { componentManifest as manifestFromComponents } from '@utakata-ui/react/components';
 // @ts-expect-error Internal modules are not part of the package exports.
 import { SidebarContext } from '@utakata-ui/react/components/sidebarState';
-void [hookFromComponents, componentFromHooks, manifestFromComponents, SidebarContext];
+// @ts-expect-error useAccessibilityRef is exported from the hooks entry only.
+import { useAccessibilityRef as hookFromRoot } from '@utakata-ui/react';
+void [hookFromComponents, componentFromHooks, manifestFromComponents, SidebarContext, hookFromRoot];
 export const sameButton: typeof RootButton = Button;
 export const sameToastManager: typeof rootUseToastManager = useToastManager;
 export const sameSidebar: typeof rootUseSidebar = useSidebar;
@@ -630,6 +633,31 @@ function UnknownSidebarMember() {
   return useSidebar().collapsed;
 }
 void UnknownSidebarMember;
+const target: AccessibilityRefTarget = { name: 'ColorInput', fix: 'Add a label.', nameFromContent: false };
+const ColorInput = forwardRef<HTMLInputElement, Omit<ComponentPropsWithoutRef<'input'>, 'type'>>(function ColorInput(props, ref) {
+  return <input {...props} ref={useAccessibilityRef(target, ref)} type="color" />;
+});
+export const color = <label>Accent <ColorInput ref={createRef<HTMLInputElement>()} /></label>;
+function CustomRefs() {
+  const withoutRef = useAccessibilityRef<HTMLButtonElement>({ name: 'A', nameFromContent: true });
+  const withCallback = useAccessibilityRef({ name: 'B' }, (element: HTMLButtonElement | null) => void element?.id);
+  const withNull = useAccessibilityRef<HTMLButtonElement>({ name: 'C' }, null);
+  const attach: (element: HTMLButtonElement | null) => void = withCallback;
+  return <><button type="button" ref={withoutRef}>A</button><button type="button" ref={attach}>B</button><button type="button" ref={withNull}>C</button></>;
+}
+void CustomRefs;
+function InvalidTargets() {
+  // @ts-expect-error The component name is required.
+  useAccessibilityRef({ fix: 'Add a label.' });
+  // @ts-expect-error Built-in component names are not a public input.
+  useAccessibilityRef('Button');
+  // @ts-expect-error Unknown options are rejected.
+  useAccessibilityRef({ name: 'A', labelInName: true });
+  // @ts-expect-error The ref must be a ref.
+  useAccessibilityRef({ name: 'A' }, 'legacy-string-ref');
+  return null;
+}
+void InvalidTargets;
 `;
 function verifySubpathTypes() {
   writeFileSync(join(directory, 'subpaths.tsx'), subpathTypesSource);
@@ -654,13 +682,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as root from '@utakata-ui/react';
 import * as components from '@utakata-ui/react/components';
 import * as hooks from '@utakata-ui/react/hooks';
-assert.deepEqual(Object.keys(hooks).sort(), ['useSidebar', 'useToastManager']);
+const rootHooks = ['useSidebar', 'useToastManager'];
+assert.deepEqual(Object.keys(hooks).sort(), ['useAccessibilityRef', ...rootHooks]);
 assert.deepEqual(Object.keys(components).filter((name) => /^use[A-Z]/.test(name)), []);
 for (const [name, value] of Object.entries(components)) assert.equal(value, root[name], name);
-for (const [name, value] of Object.entries(hooks)) assert.equal(value, root[name], name);
+for (const name of rootHooks) assert.equal(hooks[name], root[name], name);
 assert.deepEqual(
   Object.keys(root).sort(),
-  [...Object.keys(components), ...Object.keys(hooks), 'componentManifest', 'evaluateQuality', 'formatQualityReport', 'matchRequest', 'qualityRules'].sort(),
+  [...Object.keys(components), ...rootHooks, 'componentManifest', 'evaluateQuality', 'formatQualityReport', 'matchRequest', 'qualityRules'].sort(),
 );
 function Count() {
   const { toasts } = hooks.useToastManager();
@@ -673,13 +702,18 @@ function SidebarState() {
 }
 assert.match(renderToStaticMarkup(createElement(components.Sidebar.Provider, null, createElement(SidebarState))), /sidebar:open/);
 assert.throws(() => renderToStaticMarkup(createElement(SidebarState)), /Sidebar.Provider/);
+function ColorInput() {
+  return createElement('input', { type: 'color', ref: hooks.useAccessibilityRef({ name: 'ColorInput' }, () => assert.fail('No ref runs on the server')) });
+}
+assert.equal(renderToStaticMarkup(createElement(ColorInput)), '<input type="color"/>');
 `;
 // A hook-only browser build must not bundle component parts. The control
 // build imports a component and must contain the marker, proving that the
 // check can fail.
 function verifyHookOnlyBuild() {
   const marker = /ui-(?:button|sidebar|toast)\b/;
-  const build = (name, source) => {
+  const diagnostics = /No accessible name source was found/;
+  const build = (name, source, mode = 'production') => {
     const app = join(directory, name);
     rmSync(app, { recursive: true, force: true });
     mkdirSync(app, { recursive: true });
@@ -688,38 +722,55 @@ function verifyHookOnlyBuild() {
       '<html lang="en"><head><title>Consumer</title></head><body><div id="root"></div><script type="module" src="./app.tsx"></script></body></html>',
     );
     writeFileSync(join(app, 'app.tsx'), source);
-    run(process.execPath, [
-      'node_modules/vite/bin/vite.js',
-      'build',
-      name,
-      '--config',
-      'vite.config.mjs',
-      '--outDir',
-      join(directory, `${name}-dist`),
-      '--emptyOutDir',
-    ]);
+    execFileSync(
+      process.execPath,
+      [
+        'node_modules/vite/bin/vite.js',
+        'build',
+        name,
+        '--config',
+        'vite.config.mjs',
+        '--outDir',
+        join(directory, `${name}-dist`),
+        '--emptyOutDir',
+      ],
+      {
+        cwd: directory,
+        stdio: 'inherit',
+        env: { ...process.env, NODE_ENV: mode },
+      },
+    );
     const assets = join(directory, `${name}-dist`, 'assets');
     return readdirSync(assets)
       .filter((file) => file.endsWith('.js'))
       .map((file) => readFileSync(join(assets, file), 'utf8'))
       .join('\n');
   };
-  const hooksOnly = build(
-    'hooks-app',
-    `import { createElement } from 'react';
+  const hooksSource = `import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { useSidebar, useToastManager } from '@utakata-ui/react/hooks';
+import { useAccessibilityRef, useSidebar, useToastManager } from '@utakata-ui/react/hooks';
 function Count() {
   const { toasts } = useToastManager();
-  return createElement('output', null, String(toasts.length) + String(typeof useSidebar));
+  const ref = useAccessibilityRef<HTMLOutputElement>({ name: 'Count' });
+  return createElement('output', { ref }, String(toasts.length) + String(typeof useSidebar));
 }
 createRoot(document.getElementById('root')!).render(createElement(Count));
-`,
-  );
+`;
+  const hooksOnly = build('hooks-app', hooksSource);
   assert.doesNotMatch(
     hooksOnly,
     marker,
     'A hook-only import must not bundle component parts',
+  );
+  assert.doesNotMatch(
+    hooksOnly,
+    diagnostics,
+    'A production build must not contain the development diagnostics',
+  );
+  assert.match(
+    build('hooks-development-app', hooksSource, 'development'),
+    diagnostics,
+    'Control: a development build must contain the diagnostics',
   );
   const control = build(
     'components-app',

@@ -13,7 +13,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
-import { documentationTags, inventory } from './public-api-jsdoc.mjs';
+import {
+  documentationTags,
+  inventory,
+  publicEntries,
+} from './public-api-jsdoc.mjs';
 
 // Verifies, against the packed npm tarball and without source aliases, that
 // the JSDoc written in source survives into the distributed declarations and
@@ -36,6 +40,9 @@ async function renderGuide(root) {
   const { componentManifest } = await import(
     pathToFileURL(join(root, 'dist/metadata/manifest.js')).href
   );
+  const { hookManifest } = await import(
+    pathToFileURL(join(root, 'dist/metadata/hooks.js')).href
+  );
   const sections = Object.entries(componentManifest.components).map(
     ([name, component]) =>
       [
@@ -45,10 +52,20 @@ async function renderGuide(root) {
         `\`\`\`tsx\n${component.example}\n\`\`\``,
       ].join('\n\n'),
   );
+  const hooks = Object.entries(hookManifest).map(([name, hook]) =>
+    [
+      `## ${name}`,
+      `Hook. Import it from ${hook.entries.map((entry) => `\`${entry}\``).join(' or ')}.`,
+      hook.description,
+      `**Requires**\n\n${hook.requires}`,
+      `**Accessibility**\n\n${hook.accessibility}`,
+    ].join('\n\n'),
+  );
   const guide = [
     '# Using @utakata-ui/react',
     'See the TypeScript declarations linked from the public exports for Props, defaults, and constraints. Use the composition and accessibility guidance below and verify your finished UI.',
     ...sections,
+    ...hooks,
   ];
   return `${guide.join('\n\n')}\n`;
 }
@@ -154,22 +171,24 @@ function verifyHover(app, service, hover, problems) {
   }
 }
 
-function verifyDeclarations(checker, exports, problems) {
+function verifyDeclarations(checker, entryExports, problems) {
   const source = inventory();
   const snippets = [];
   // TypeScript renders @see links differently when their target is local to
   // the source module. Check their presence and preserve the other tag text.
   const tagContract = (tags) =>
     tags.map(({ name, text }) => (name === 'see' ? [name] : [name, text]));
-  for (const item of source) {
-    const symbol = exports.get(item.name);
+  for (const { item, entry } of source.flatMap((item) =>
+    item.entries.map((entry) => ({ item, entry })),
+  )) {
+    const symbol = entryExports[entry].get(item.name);
     if (
       ts
         .displayPartsToString(symbol?.getDocumentationComment(checker))
         .trim() !== item.summary
     )
       problems.push(
-        `${item.name}: source summary did not reach the packed declaration`,
+        `${item.name}: source summary did not reach the packed declaration of ${entry}`,
       );
     const tags = documentationTags(symbol, checker);
     for (const tag of tags)
@@ -180,8 +199,10 @@ function verifyDeclarations(checker, exports, problems) {
       JSON.stringify(tagContract(item.tags))
     )
       problems.push(
-        `${item.name}: source tags did not reach the packed declaration`,
+        `${item.name}: source tags did not reach the packed declaration of ${entry}`,
       );
+    // The same declaration in another entry has the same examples.
+    if (entry !== item.entries[0]) continue;
     const examples = examplesFromTags(tags);
     if (
       tags.some(
@@ -250,25 +271,42 @@ function verifyExamples(app, exports, snippets, problems) {
 export async function verify(app) {
   const problems = [];
   const hover = `import { ${expectations.map((item) => item.symbol).join(', ')} } from '@utakata-ui/react';\nvoid [${expectations.map((item) => item.symbol).join(', ')}];\n`;
-  const service = languageService(app, { 'hover.tsx': hover });
+  const service = languageService(app, {
+    'hover.tsx': hover,
+    ...Object.fromEntries(
+      Object.keys(publicEntries).map((entry, index) => [
+        `entry-${index}.ts`,
+        `import * as entry from '@utakata-ui/react${entry.slice(1)}';\nvoid entry;\n`,
+      ]),
+    ),
+  });
   verifyHover(app, service, hover, problems);
   const program = service.getProgram();
   const checker = program.getTypeChecker();
-  const fixture = program.getSourceFile(join(app, 'hover.tsx'));
-  const module = checker.getSymbolAtLocation(
-    fixture.statements[0].moduleSpecifier,
+  const exportsOf = (file) =>
+    new Map(
+      checker
+        .getExportsOfModule(
+          checker.getSymbolAtLocation(
+            program.getSourceFile(join(app, file)).statements[0]
+              .moduleSpecifier,
+          ),
+        )
+        .map((symbol) => [
+          symbol.name,
+          symbol.flags & ts.SymbolFlags.Alias
+            ? checker.getAliasedSymbol(symbol)
+            : symbol,
+        ]),
+    );
+  const entryExports = Object.fromEntries(
+    Object.keys(publicEntries).map((entry, index) => [
+      entry,
+      exportsOf(`entry-${index}.ts`),
+    ]),
   );
-  const exports = new Map(
-    checker
-      .getExportsOfModule(module)
-      .map((symbol) => [
-        symbol.name,
-        symbol.flags & ts.SymbolFlags.Alias
-          ? checker.getAliasedSymbol(symbol)
-          : symbol,
-      ]),
-  );
-  const snippets = verifyDeclarations(checker, exports, problems);
+  const exports = entryExports['.'];
+  const snippets = verifyDeclarations(checker, entryExports, problems);
   verifyDialogPopup(checker, exports, problems);
   verifyExamples(app, exports, snippets, problems);
 

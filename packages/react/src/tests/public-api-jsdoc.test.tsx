@@ -12,6 +12,8 @@ import { Button } from '../components/Button.js';
 import { componentManifest } from '../metadata/manifest.js';
 // Track all public exports in Vitest's affected-test graph.
 import '../index.js';
+import '../components.js';
+import '../hooks.js';
 
 const repoRoot = resolve(import.meta.dirname, '../../../..');
 const baselinePath = 'scripts/public-api-jsdoc-baseline.json';
@@ -30,6 +32,17 @@ const key = (item: { kind: string; name: string }) =>
 
 describe('public API JSDoc', { timeout: 60_000 }, () => {
   const items = api.inventory();
+
+  it('covers every public entry and lists a shared declaration once', () => {
+    const find = (name: string) =>
+      items.filter((item: { name: string }) => item.name === name);
+    expect(find('Button')).toMatchObject([{ entries: ['.', './components'] }]);
+    expect(find('useSidebar')).toMatchObject([{ entries: ['.', './hooks'] }]);
+    for (const name of ['useAccessibilityRef', 'AccessibilityRefTarget'])
+      expect(find(name), name).toMatchObject([
+        { entries: ['./hooks'], documented: true },
+      ]);
+  });
 
   it('allows the baseline only to shrink', () => {
     expect(
@@ -122,6 +135,19 @@ describe('public API JSDoc', { timeout: 60_000 }, () => {
           ),
         ),
       ).toBe(false));
+    it('fails when a hook exported only from the hooks entry loses its comment', () => {
+      const file = resolve(repoRoot, 'packages/react/src/hooks.ts');
+      const text = readFileSync(file, 'utf8').replace(
+        /\/\*\*(?:(?!\*\/)[\s\S])*\*\/\nexport function useAccessibilityRef/,
+        'export function useAccessibilityRef',
+      );
+      expect(
+        api
+          .inventory(api.createPublicProgram(new Map([[file, text]])))
+          .find((item: { name: string }) => item.name === 'useAccessibilityRef')
+          .documented,
+      ).toBe(false);
+    });
     it('fails when the comment only repeats the name', () =>
       expect(
         check(

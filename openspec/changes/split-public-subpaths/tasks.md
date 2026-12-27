@@ -9,11 +9,11 @@
 
 - [x] 単体テスト `packages/react/src/tests/entrypoints.test.tsx`（export の一致・同一性・入口を混ぜた Toast と Sidebar）を追加する。
 - [x] `scripts/verify-react-package.mjs` に、pack 後の `/components`・`/hooks` の型の正例と負例、SSR、フックだけの Vite ビルドにコンポーネントが含まれないこと（コンポーネントを読み込む対照ビルドで検出できることも確認）を React 18 と 19 で追加する。
-- [ ] `pnpm exec vitest run packages/react/src/tests/entrypoints.test.tsx`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm build`、`pnpm test:agents`、`pnpm check:jsdoc`、`pnpm spec:validate` を実行する。
-- [ ] Quality CI で pack 後の配布物の検証（`scripts/verify-react-package.mjs`）を実行する。
-- [ ] AEL CLI で `ael check --strict` を実行する（`.ael/` の変更は人による確認が必要）。
+- [x] `pnpm exec vitest run packages/react/src/tests/entrypoints.test.tsx`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm build`、`pnpm test:agents`、`pnpm check:jsdoc`、`pnpm spec:validate` を実行する。
+- [x] Quality CI で pack 後の配布物の検証（`scripts/verify-react-package.mjs`）を実行する。
+- [x] AEL CLI で `ael check --strict` を実行する（`.ael/` の変更は人による確認が必要）。
 
 ## 3. 残り（別の変更）
 
-- [ ] `useAccessibilityRef`・`useFormResetKey` の公開可否と契約を決める。
-- [ ] 公開フックの metadata・MCP・Docs のページと、#177 の棚卸しを `/components`・`/hooks` に広げる。
+- [x] `useAccessibilityRef`・`useFormResetKey` の公開可否と契約を決める（`publish-accessibility-ref-hook`）。
+- [x] 公開フックの metadata・MCP・Docs のページと、#177 の棚卸しを `/components`・`/hooks` に広げる（`publish-accessibility-ref-hook`）。

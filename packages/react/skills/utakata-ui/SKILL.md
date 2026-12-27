@@ -19,7 +19,7 @@ This copy ships with `@utakata-ui/react` 1.2.1 and applies to 1.x. When asked wh
 
 ## Set up and style
 
-- Import components from `@utakata-ui/react`. `@utakata-ui/react/components` and `@utakata-ui/react/hooks` export the same declarations; follow the style the application already uses and never deep-import other `dist/` files.
+- Import components from `@utakata-ui/react`. `@utakata-ui/react/components` and `@utakata-ui/react/hooks` export the same declarations, except that `useAccessibilityRef` is only in `/hooks`; follow the style the application already uses and never deep-import other `dist/` files.
 - Import `@utakata-ui/react/styles.css` once; it includes Lism CSS. Add `lism-css` as a direct dependency when importing its primitives directly.
 - Run `@utakata-ui/cli init` or `add` only when the user explicitly asks to copy component source for modification.
 - Lay out with the exported Lism primitives before writing custom wrappers. Components and parts that render DOM also accept Lism styling Props and responsive values such as `w={{ base: '100%', md: 'auto' }}`; component Props and accessibility constraints take precedence. Use `ref`, not Lism's `forwardedRef`.
@@ -62,6 +62,11 @@ Pick here, then read the component's JSDoc and `USAGE.md` section before writing
 - Loading with a known layout: `Skeleton`; without one: `Spinner`; a measurable amount: `Progress`. Nothing to show: `Empty`.
 - Tabular data: `Table`. Rows with a title and actions: `Item`. Grouped content: `Card`. Plotted data with a table alternative: `Chart`. One slide at a time: `Carousel`. Resizable panes: `Resizable`. Other overflowing content: `ScrollArea`.
 - A status word: `Badge`. A person: `Avatar`. A key: `Kbd`. A divider: `Separator`.
+
+**Hooks** (`@utakata-ui/react/hooks`; read their `USAGE.md` sections)
+
+- Showing a toast: `useToastManager`, inside `Toast.Provider`. A sidebar control beyond `Sidebar.Trigger`: `useSidebar`, inside `Sidebar.Provider`.
+- Your own control, only when no component fits: `useAccessibilityRef` warns in development about a missing name. It adds no role, label or keyboard behavior.
 
 ## What stays with you
 
