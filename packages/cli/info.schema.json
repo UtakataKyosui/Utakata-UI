@@ -262,7 +262,7 @@
             "properties": {
               "path": {
                 "type": "string",
-                "description": "The utakata-ui entry inside a skill directory."
+                "description": "The utakata-ui entry inside a skill directory, or the packaged Skill under the name pnpm uses when utakata-ui is taken (pnpm-@utakata-ui+react-utakata-ui)."
               },
               "scope": {
                 "enum": ["project", "user"]
