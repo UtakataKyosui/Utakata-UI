@@ -113,13 +113,13 @@ export const recipes = [
     },
     responsibilities: {
       ja: [
-        'ボタン内の `Spinner` には `decorative` を指定し、処理中であることはボタンの文言で示します。装飾でない `Spinner` をボタン内に置くと名前が重複します。',
+        'ボタン内の `Spinner` には `isDecorative` を指定し、処理中であることはボタンの文言で示します。装飾でない `Spinner` をボタン内に置くと名前が重複します。',
         '`focusableWhenDisabled` を指定すると、処理中もボタンにフォーカスが残ります。指定しない場合、無効にした時点でフォーカスが失われることがあります。',
         '処理中の再実行を無視する二重送信の防止、リクエスト、失敗時の通知はアプリが用意します。この例のモックは常に成功します。',
         '結果は `role="status"` の領域で伝えます。ボタンの文言の変化だけでは読み上げられないことがあります。',
       ],
       en: [
-        'Mark the `Spinner` inside the button as `decorative` and state the pending state in the button text. A non-decorative `Spinner` inside a button duplicates the name.',
+        'Mark the `Spinner` inside the button as `isDecorative` and state the pending state in the button text. A non-decorative `Spinner` inside a button duplicates the name.',
         'With `focusableWhenDisabled`, focus stays on the button while it is busy. Without it, focus can be lost when the button becomes disabled.',
         'Your app ignores repeated clicks while the request runs, and provides the request and failure handling. The mock here always succeeds.',
         'Announce the result in a `role="status"` region. A change of button text alone may not be announced.',
@@ -139,13 +139,13 @@ export const recipes = [
     },
     responsibilities: {
       ja: [
-        'ツールチップは名前の代わりになりません。アイコンだけのボタンには `iconOnly` と `aria-label` で名前を付けます。',
+        'ツールチップは名前の代わりになりません。アイコンだけのボタンには `isIconOnly` と `aria-label` で名前を付けます。',
         '`Tooltip.Trigger` の `render` に `Button` を渡し、1つのボタンに合成します。ボタンを入れ子にしないでください。',
         'ツールチップはホバーとキーボードのフォーカスで開き、Escape キーで閉じます。タッチ操作では表示されない場合があるため、操作に必要な情報をツールチップだけに置かないでください。',
         'ツールチップには短い文字だけを入れます。リンクやボタンなど操作できる内容には Popover を使います。',
       ],
       en: [
-        'A tooltip is not a name. Name an icon-only button with `iconOnly` and `aria-label`.',
+        'A tooltip is not a name. Name an icon-only button with `isIconOnly` and `aria-label`.',
         'Pass the `Button` to `Tooltip.Trigger`’s `render` so they become one button. Do not nest buttons.',
         'The tooltip opens on hover and keyboard focus and closes with Escape. It may not appear on touch, so do not put information needed to operate only in the tooltip.',
         'Keep tooltips to short text. Use Popover for interactive content such as links or buttons.',
@@ -388,13 +388,13 @@ export const recipes = [
       ja: [
         '`title` に操作、`description` に結果を具体的に書きます。開く・キャンセル・Escape では削除しません。',
         '最初のフォーカスはキャンセルに置かれます。確定ボタンは `onConfirm` の処理中に `aria-disabled` になり、二重には実行されません。',
-        '削除リクエスト、認可、失敗時の文言はアプリが用意します。`onConfirm` から Promise を返すと、失敗したときに `errorMessage` を示して開いたままになります。この例のモックは 1 回目に失敗します。',
+        '削除リクエスト、認可、失敗時の文言はアプリが用意します。`onConfirm` から Promise を返すと、失敗したときに `confirmErrorMessage` を示して開いたままになります。この例のモックは 1 回目に失敗します。',
         '本番でトリガー自体が削除により消える場合は、`open` を制御し、閉じた後のフォーカス先をアプリが決めます。',
       ],
       en: [
         'Name the action in `title` and the consequence in `description`. Opening, cancelling and Escape never delete.',
         'Initial focus goes to Cancel. While `onConfirm` runs the confirm button is `aria-disabled` and cannot run twice.',
-        'Your app provides the delete request, authorization and failure wording. Return a Promise from `onConfirm` so a failure shows `errorMessage` and keeps the dialog open. The mock here fails on the first attempt.',
+        'Your app provides the delete request, authorization and failure wording. Return a Promise from `onConfirm` so a failure shows `confirmErrorMessage` and keeps the dialog open. The mock here fails on the first attempt.',
         'If deleting removes the trigger in production, control `open` and decide where focus goes after the dialog closes.',
       ],
     },

@@ -27,7 +27,7 @@ export default function ItemExample() {
           <Button
             variant="ghost"
             size="sm"
-            iconOnly
+            isIconOnly
             aria-label="月次レポートを削除"
           >
             <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">

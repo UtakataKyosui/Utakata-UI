@@ -91,7 +91,7 @@ export const tooltipManifest = {
     'Do not attach a tooltip to a natively disabled button; it cannot receive focus. Use Button focusableWhenDisabled or visible explanatory text.',
   ],
   example:
-    '<Tooltip.Provider><Tooltip.Root><Tooltip.Trigger render={<Button iconOnly aria-label="コピー" />}>⧉</Tooltip.Trigger><Tooltip.Portal><Tooltip.Positioner sideOffset={6}><Tooltip.Popup>クリップボードにコピー</Tooltip.Popup></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root></Tooltip.Provider>',
+    '<Tooltip.Provider><Tooltip.Root><Tooltip.Trigger render={<Button isIconOnly aria-label="コピー" />}>⧉</Tooltip.Trigger><Tooltip.Portal><Tooltip.Positioner sideOffset={6}><Tooltip.Popup>クリップボードにコピー</Tooltip.Popup></Tooltip.Positioner></Tooltip.Portal></Tooltip.Root></Tooltip.Provider>',
   accessibility:
     'Base UI opens the tooltip on hover and keyboard focus, keeps it open while hovered and closes it with Escape. Utakata-UI adds role="tooltip" and aria-describedby on the trigger while the popup is mounted. The consumer provides the trigger name and keeps essential information visible elsewhere.',
 } as const;

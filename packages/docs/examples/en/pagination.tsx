@@ -8,7 +8,7 @@ export default function PaginationExample() {
           <Pagination.Previous disabled>Previous</Pagination.Previous>
         </Pagination.Item>
         <Pagination.Item>
-          <Pagination.Link href="#page-1" active>
+          <Pagination.Link href="#page-1" isCurrent>
             1
           </Pagination.Link>
         </Pagination.Item>

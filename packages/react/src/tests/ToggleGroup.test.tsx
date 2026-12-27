@@ -36,7 +36,7 @@ const item: ToggleGroupItemProps = { value: 'bold', variant: 'outline' };
 // @ts-expect-error Every item needs a value.
 const noValue: ToggleGroupItemProps = { children: 'Bold' };
 // @ts-expect-error Icon-only items keep the Toggle name requirement.
-const unnamedIcon: ToggleGroupItemProps = { value: 'b', iconOnly: true };
+const unnamedIcon: ToggleGroupItemProps = { value: 'b', isIconOnly: true };
 // @ts-expect-error Pressed state belongs to ToggleGroup.Root.
 const pressedItem: ToggleGroupItemProps = { value: 'b', pressed: true };
 void [

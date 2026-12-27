@@ -25,7 +25,7 @@ export type TextFieldType =
   | 'tel'
   | 'url';
 
-// Props that TextField generates from `label`, `description` and `error`, or
+// Props that TextField generates from `label`, `description` and `errorMessage`, or
 // that would replace the native input. Removed here and re-added as `never`.
 type GeneratedProps =
   | 'className'
@@ -72,7 +72,7 @@ export type TextFieldProps = WithLismProps<
        * marks the input invalid and links the message; omit it or pass an
        * empty string when the value is valid.
        */
-      error?: string;
+      errorMessage?: string;
       /**
        * Native input type for single-line text.
        * @defaultValue 'text'
@@ -115,7 +115,7 @@ function hasContent(node: ReactNode) {
  * TextField renders `Field.Root`, a visible `Field.Label`, one native input
  * and, when given, `Field.Description` and `Field.Error`. Base UI generates the
  * IDs, so the label names the input and the description and error describe it.
- * A non-blank `error` sets `aria-invalid` and shows the message; without it,
+ * A non-blank `errorMessage` sets `aria-invalid` and shows the message; without it,
  * Base UI's own validation (for example `required` on submit) still shows the
  * browser message. The public Props disallow `aria-label`, `aria-labelledby`,
  * `aria-describedby`, `aria-errormessage`, `aria-invalid`, `children` and
@@ -143,7 +143,7 @@ export const TextField = withLism(
       style,
       label,
       description,
-      error,
+      errorMessage,
       size = 'md',
       type = 'text',
       name,
@@ -153,7 +153,8 @@ export const TextField = withLism(
     ref,
   ) {
     const accessibilityRef = useAccessibilityRef(textFieldTarget, ref);
-    const invalid = typeof error === 'string' && error.trim() !== '';
+    const invalid =
+      typeof errorMessage === 'string' && errorMessage.trim() !== '';
     return (
       <Field.Root
         name={name}
@@ -175,7 +176,11 @@ export const TextField = withLism(
         {hasContent(description) ? (
           <Field.Description>{description}</Field.Description>
         ) : null}
-        {invalid ? <Field.Error match>{error}</Field.Error> : <Field.Error />}
+        {invalid ? (
+          <Field.Error match>{errorMessage}</Field.Error>
+        ) : (
+          <Field.Error />
+        )}
       </Field.Root>
     );
   }),

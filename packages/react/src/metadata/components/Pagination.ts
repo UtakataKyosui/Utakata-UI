@@ -4,11 +4,11 @@ export const paginationQualityRules = [
   {
     id: 'pagination.structure',
     requirement:
-      'Root is a named nav landmark containing a list; page links keep their href and exactly one active link exposes aria-current="page".',
+      'Root is a named nav landmark containing a list; page links keep their href and exactly one current link exposes aria-current="page".',
     verification: 'automated',
     severity: 'error',
     remediation:
-      'Compose Root > List > Item > Link with href; set active on the current page only and give Root a specific aria-label when several paginations exist.',
+      'Compose Root > List > Item > Link with href; set isCurrent on the current page only and give Root a specific aria-label when several paginations exist.',
   },
   {
     id: 'pagination.disabled-direction',
@@ -66,7 +66,7 @@ export const paginationManifest = {
     Root: 'native nav props; aria-label defaults to "ページ送り" unless aria-labelledby is set',
     List: 'native ul props',
     Item: 'native li props',
-    Link: 'native a props; href required, active=false',
+    Link: 'native a props; href required, isCurrent=false',
     Previous:
       'native a props; disabled=false; enabled requires href, disabled forbids it; children default "前のページ"',
     Next: 'native a props; disabled=false; enabled requires href, disabled forbids it; children default "次のページ"',
@@ -74,7 +74,7 @@ export const paginationManifest = {
       'native span props + label (default "省略されたページ"); visual "…" is aria-hidden',
   },
   props: {
-    active: {
+    isCurrent: {
       type: 'boolean; Link only, renders aria-current="page"',
       default: false,
     },
@@ -86,13 +86,13 @@ export const paginationManifest = {
   composition:
     'Pagination.Root > Pagination.List > Pagination.Item > Link | Previous | Next | Ellipsis. The consumer computes pages and URLs; links are plain anchors and work without JavaScript. Use independently of Table. Buttons are not nested inside links.',
   avoid: [
-    'Do not mark more than one Link active.',
+    'Do not mark more than one Link as isCurrent.',
     'Do not place Button inside a link or use buttons for URL-based pagination.',
     'Do not keep href on a disabled Previous/Next.',
     'Do not keep the Japanese defaults (the Root name, the Previous/Next text and the Ellipsis label) on a page in another language; pass aria-label, children and label in the page language.',
   ],
   example:
-    '<Pagination.Root aria-label="検索結果のページ"><Pagination.List><Pagination.Item><Pagination.Previous disabled /></Pagination.Item><Pagination.Item><Pagination.Link href="?page=1" active>1</Pagination.Link></Pagination.Item><Pagination.Item><Pagination.Link href="?page=2">2</Pagination.Link></Pagination.Item><Pagination.Item><Pagination.Ellipsis /></Pagination.Item><Pagination.Item><Pagination.Next href="?page=2" /></Pagination.Item></Pagination.List></Pagination.Root>',
+    '<Pagination.Root aria-label="検索結果のページ"><Pagination.List><Pagination.Item><Pagination.Previous disabled /></Pagination.Item><Pagination.Item><Pagination.Link href="?page=1" isCurrent>1</Pagination.Link></Pagination.Item><Pagination.Item><Pagination.Link href="?page=2">2</Pagination.Link></Pagination.Item><Pagination.Item><Pagination.Ellipsis /></Pagination.Item><Pagination.Item><Pagination.Next href="?page=2" /></Pagination.Item></Pagination.List></Pagination.Root>',
   accessibility:
-    'Native nav, list and link semantics. The active link uses aria-current="page" and a non-color visual cue. Disabled Previous/Next render role="link" with aria-disabled and no href, so they leave the Tab order. Consumers provide the landmark label, page URLs and clearer link names when numbers are ambiguous.',
+    'Native nav, list and link semantics. The current link uses aria-current="page" and a non-color visual cue. Disabled Previous/Next render role="link" with aria-disabled and no href, so they leave the Tab order. Consumers provide the landmark label, page URLs and clearer link names when numbers are ambiguous.',
 } as const;

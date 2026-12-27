@@ -38,7 +38,7 @@ export function renderConfirmDialog(
         cancelLabel="Cancel"
         confirmLabel="Delete"
         pendingLabel="Deleting…"
-        errorMessage={(error) => `Could not delete: ${String(error)}`}
+        confirmErrorMessage={(error) => `Could not delete: ${String(error)}`}
         variant="destructive"
         onConfirm={onConfirm}
       />

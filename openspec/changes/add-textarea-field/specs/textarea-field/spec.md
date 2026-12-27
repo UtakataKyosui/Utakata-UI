@@ -16,7 +16,7 @@
 
 ### Requirement: 説明文とエラー文を関連付ける
 
-`TextareaField` は `description` をtextareaの説明として関連付け、空白以外を含む `error` を受け取ったときはtextareaを無効な状態にしてエラー文を関連付けなければならない（SHALL）。
+`TextareaField` は `description` をtextareaの説明として関連付け、空白以外を含む `errorMessage` を受け取ったときはtextareaを無効な状態にしてエラー文を関連付けなければならない（SHALL）。
 
 #### Scenario: 説明文を指定する
 
@@ -25,12 +25,12 @@
 
 #### Scenario: エラー文を指定する
 
-- **WHEN** 利用者が空白以外を含む `error` を指定する
+- **WHEN** 利用者が空白以外を含む `errorMessage` を指定する
 - **THEN** textareaに `aria-invalid` が設定され、エラー文が表示されてtextareaに関連付けられる
 
 #### Scenario: エラー文が空である
 
-- **WHEN** `error` を省略するか、空文字または空白のみを指定する
+- **WHEN** `errorMessage` を省略するか、空文字または空白のみを指定する
 - **THEN** エラーなしとして扱い、`required` などの Base UI の検証は引き続き機能する
 
 ### Requirement: 複数行の入力値を受け付ける

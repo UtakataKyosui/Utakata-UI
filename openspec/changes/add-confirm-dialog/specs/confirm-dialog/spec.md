@@ -2,11 +2,11 @@
 
 ### Requirement: 名前・説明・操作ラベルを必須にする
 
-ConfirmDialog は `title`、`description`、`confirmLabel`、`cancelLabel`、`errorMessage`、`onConfirm` を必須の props としなければならない（SHALL）。`children`、`aria-label`、`aria-labelledby`、`aria-describedby` は型で拒否しなければならない（SHALL）。開いたダイアログは `role="alertdialog"` として `title` で名前付けられ、`description` で説明されなければならない（SHALL）。
+ConfirmDialog は `title`、`description`、`confirmLabel`、`cancelLabel`、`confirmErrorMessage`、`onConfirm` を必須の props としなければならない（SHALL）。`children`、`aria-label`、`aria-labelledby`、`aria-describedby` は型で拒否しなければならない（SHALL）。開いたダイアログは `role="alertdialog"` として `title` で名前付けられ、`description` で説明されなければならない（SHALL）。
 
 #### Scenario: 必須の props が欠ける
 
-- **WHEN** 利用者が `title`、`description`、`confirmLabel`、`cancelLabel`、`errorMessage`、`onConfirm` のいずれかを省くか、`children` や名前付け ARIA 属性を渡す
+- **WHEN** 利用者が `title`、`description`、`confirmLabel`、`cancelLabel`、`confirmErrorMessage`、`onConfirm` のいずれかを省くか、`children` や名前付け ARIA 属性を渡す
 - **THEN** 型検査が失敗する
 
 #### Scenario: ダイアログが開く
@@ -53,12 +53,12 @@ ConfirmDialog は `trigger` で開く非制御モードと、`open` と `onOpenC
 
 ### Requirement: 成功で閉じ、失敗で開いたままにする
 
-Promise が解決するか `onConfirm` が同期的に正常終了したら、ダイアログは閉じなければならない（SHALL）。Promise が拒否されるか `onConfirm` が同期的に throw したら、ダイアログは開いたまま `errorMessage` を `role="alert"` 要素に表示しなければならない（SHALL）。
+Promise が解決するか `onConfirm` が同期的に正常終了したら、ダイアログは閉じなければならない（SHALL）。Promise が拒否されるか `onConfirm` が同期的に throw したら、ダイアログは開いたまま `confirmErrorMessage` を `role="alert"` 要素に表示しなければならない（SHALL）。
 
 #### Scenario: 確定が失敗する
 
 - **WHEN** `onConfirm` の Promise が拒否される
-- **THEN** ダイアログは開いたまま `role="alert"` に `errorMessage`（関数なら投げられた値から生成した文言）が表示され、確定ボタンは再び操作可能になる
+- **THEN** ダイアログは開いたまま `role="alert"` に `confirmErrorMessage`（関数なら投げられた値から生成した文言）が表示され、確定ボタンは再び操作可能になる
 
 #### Scenario: 失敗後に再確定して成功する
 

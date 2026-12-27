@@ -439,7 +439,7 @@ describe('inspect public props', () => {
     const names = real.map((item) => item.component);
     expect(names.length).toBeGreaterThan(200);
     expect(names).toEqual(expect.arrayContaining(['Button', 'Alert.Root']));
-    expect(find(real, 'Pagination.Link', 'active')?.own).toBe(true);
+    expect(find(real, 'Pagination.Link', 'isCurrent')?.own).toBe(true);
     expect(find(real, 'Resizable.Group', 'onLayoutChange')?.own).toBe(true);
   });
 });

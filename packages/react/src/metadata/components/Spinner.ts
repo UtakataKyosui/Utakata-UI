@@ -17,7 +17,7 @@ export const spinnerQualityRules = [
     verification: 'automated',
     severity: 'error',
     remediation:
-      'Use decorative inside Button or next to visible progress text, and write the processing state in that text.',
+      'Use isDecorative inside Button or next to visible progress text, and write the processing state in that text.',
   },
   {
     id: 'spinner.motion-theme',
@@ -58,22 +58,22 @@ export const spinnerManifest = {
       type: 'string; not allowed when decorative',
       default: '読み込み中',
     },
-    decorative: {
+    isDecorative: {
       type: 'boolean; true hides the Spinner and rejects tabIndex and contentEditable',
       default: false,
     },
   },
   sizes: ['sm', 'md', 'lg'],
   composition:
-    'Standalone Spinners render role="status" with a visually hidden label. Inside Button use decorative and write the state in the button text, e.g. "保存中". The ring uses currentColor and --ui-spinner-size. No display delay or process management.',
+    'Standalone Spinners render role="status" with a visually hidden label. Inside Button use isDecorative and write the state in the button text, e.g. "保存中". The ring uses currentColor and --ui-spinner-size. No display delay or process management.',
   avoid: [
     'Do not pass an empty label; the type system cannot reject empty strings.',
     'Do not render a non-decorative Spinner inside a Button; it duplicates the name.',
     'Do not keep the Japanese default label ("読み込み中") on a page in another language; pass label in the page language.',
   ],
-  example: '<Button disabled><Spinner size="sm" decorative />保存中</Button>',
+  example: '<Button disabled><Spinner size="sm" isDecorative />保存中</Button>',
   accessibility:
-    'Non-decorative: role="status" with a visually hidden label; the ring is aria-hidden. decorative omits the status and label. Under prefers-reduced-motion the rotation stops and the ring stays as a static shape. Announcement timing depends on the screen reader.',
+    'Non-decorative: role="status" with a visually hidden label; the ring is aria-hidden. isDecorative omits the status and label. Under prefers-reduced-motion the rotation stops and the ring stays as a static shape. Announcement timing depends on the screen reader.',
 } as const;
 
 /** Size of a Spinner: `sm`, `md` (default) or `lg`; derived from the manifest. */

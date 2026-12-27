@@ -25,7 +25,7 @@ export default function ConfirmBeforeDeleteExample() {
         cancelLabel="キャンセル"
         confirmLabel="削除する"
         pendingLabel="削除中…"
-        errorMessage="ファイルを削除できませんでした。もう一度お試しください。"
+        confirmErrorMessage="ファイルを削除できませんでした。もう一度お試しください。"
         variant="destructive"
         onConfirm={async () => {
           await removeFile();

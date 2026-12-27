@@ -32,10 +32,16 @@ export default function ButtonExample() {
         <Button variant="destructive">アカウントを削除</Button>
         <Button variant="link">詳細を表示</Button>
         <a href="https://utakata-ui.dev/">ドキュメントへ移動（リンク）</a>
-        <Button iconOnly square aria-label="追加">
+        <Button isIconOnly isSquare aria-label="追加">
           +
         </Button>
-        <Button iconOnly square size="lg" variant="outline" aria-label="設定">
+        <Button
+          isIconOnly
+          isSquare
+          size="lg"
+          variant="outline"
+          aria-label="設定"
+        >
           *
         </Button>
       </Flex>

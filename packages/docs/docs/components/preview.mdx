@@ -68,7 +68,7 @@ Buttonと同じ見た目で、別のページへ移動するリンクです。`h
 
 詳しい使い方とAPIは[Separator](/components/separator)を参照してください。
 
-横・縦の区切りです。既定は装飾として支援技術から隠し、`decorative={false}`で意味のある区切りにします。
+横・縦の区切りです。既定は装飾として支援技術から隠し、`isDecorative={false}`で意味のある区切りにします。
 
 `Separator`は操作しない区切りです。フォーカス可能になる`tabIndex`・`contentEditable`は型で禁止しています。サイズ変更操作には専用のコンポーネントを使用してください。
 
@@ -94,7 +94,7 @@ Buttonと同じ見た目で、別のページへ移動するリンクです。`h
 
 詳しい使い方とAPIは[Spinner](/components/spinner)を参照してください。
 
-3つのサイズと、ボタン内で`decorative`として使う例です。単独では`role="status"`と視覚的に隠れたラベルで処理中を伝えます。
+3つのサイズと、ボタン内で`isDecorative`として使う例です。単独では`role="status"`と視覚的に隠れたラベルで処理中を伝えます。
 
 <Component path="spinner" />
 
@@ -172,7 +172,7 @@ Buttonと同じ見た目で、別のページへ移動するリンクです。`h
 
 詳しい使い方とAPIは[Pagination](/components/pagination)を参照してください。
 
-通常のリンクでページを移動します。現在のページは`active`で示し、先頭では「前のページ」が無効になりTabキーの移動先から外れます。
+通常のリンクでページを移動します。現在のページは`isCurrent`で示し、先頭では「前のページ」が無効になりTabキーの移動先から外れます。
 
 <Component path="pagination" />
 
@@ -188,7 +188,7 @@ Buttonと同じ見た目で、別のページへ移動するリンクです。`h
 
 詳しい使い方とAPIは[Sidebar](/components/sidebar)を参照してください。
 
-名前を付けたナビゲーションのランドマークとして、現在地へのリンクを並べるサイドバーです。広い画面では`Sidebar.Trigger`（`aria-expanded`と`aria-controls`を持つボタン）で折りたたみ・展開でき、折りたたむとリンクはTabキーの移動先と支援技術から外れます。狭い画面（既定は768px未満）ではSheetに切り替わり、左から開くモーダルで、見える閉じるボタン・Escape・背景の押下で閉じてフォーカスはTriggerに戻ります。画面幅が変わってフォーカスのある要素が消えるときも、フォーカスはTriggerに移ります。現在のページのリンクには`current`を付け、太字と線でも示します。保存した開閉状態、リンク先、ルーティング、mainランドマーク、スキップリンクは利用側の責任です。アイコンだけの縮小表示や幅の変更、キーボードショートカットは提供しません。
+名前を付けたナビゲーションのランドマークとして、現在地へのリンクを並べるサイドバーです。広い画面では`Sidebar.Trigger`（`aria-expanded`と`aria-controls`を持つボタン）で折りたたみ・展開でき、折りたたむとリンクはTabキーの移動先と支援技術から外れます。狭い画面（既定は768px未満）ではSheetに切り替わり、左から開くモーダルで、見える閉じるボタン・Escape・背景の押下で閉じてフォーカスはTriggerに戻ります。画面幅が変わってフォーカスのある要素が消えるときも、フォーカスはTriggerに移ります。現在のページのリンクには`isCurrent`を付け、太字と線でも示します。保存した開閉状態、リンク先、ルーティング、mainランドマーク、スキップリンクは利用側の責任です。アイコンだけの縮小表示や幅の変更、キーボードショートカットは提供しません。
 
 <Component path="sidebar" />
 
@@ -214,7 +214,7 @@ Buttonと同じ見た目で、別のページへ移動するリンクです。`h
 
 詳しい使い方とAPIは[TextField](/components/textfield)を参照してください。
 
-ラベル付きの1行入力欄です。見えるラベルを`label`（文字列）で必ず渡します。`description`の補足と`error`のエラー文は入力欄に自動で関連付けられ、空でない`error`を渡すと入力欄が無効な値の状態になります。`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid`と、`value`と`defaultValue`の同時指定は型で拒否します。文言が適切かどうかは型では確認できないため、エラーには直し方を書いてください。複数行の入力やラベルを独自に組み立てる場合は`Field`と`Input`・`Textarea`を使います。
+ラベル付きの1行入力欄です。見えるラベルを`label`（文字列）で必ず渡します。`description`の補足と`errorMessage`のエラー文は入力欄に自動で関連付けられ、空でない`errorMessage`を渡すと入力欄が無効な値の状態になります。`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid`と、`value`と`defaultValue`の同時指定は型で拒否します。文言が適切かどうかは型では確認できないため、エラーには直し方を書いてください。複数行の入力やラベルを独自に組み立てる場合は`Field`と`Input`・`Textarea`を使います。
 
 <Component path="textfield" />
 
@@ -222,7 +222,7 @@ Buttonと同じ見た目で、別のページへ移動するリンクです。`h
 
 詳しい使い方とAPIは[TextareaField](/components/textareafield)を参照してください。
 
-ラベル付きの複数行入力欄です。見えるラベルを`label`（文字列）で必ず渡します。`description`の補足と`error`のエラー文は入力欄に自動で関連付けられ、空でない`error`を渡すと入力欄が無効な値の状態になります。改行は値にそのまま残ります。`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid`と、`value`と`defaultValue`の同時指定は型で拒否します。`maxLength`の上限は`description`などの見える文字でも伝えてください。1行の入力には`TextField`、ラベルを独自に組み立てる場合は`Field`と`Textarea`を使います。
+ラベル付きの複数行入力欄です。見えるラベルを`label`（文字列）で必ず渡します。`description`の補足と`errorMessage`のエラー文は入力欄に自動で関連付けられ、空でない`errorMessage`を渡すと入力欄が無効な値の状態になります。改行は値にそのまま残ります。`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid`と、`value`と`defaultValue`の同時指定は型で拒否します。`maxLength`の上限は`description`などの見える文字でも伝えてください。1行の入力には`TextField`、ラベルを独自に組み立てる場合は`Field`と`Textarea`を使います。
 
 <Component path="textareafield" />
 
@@ -325,7 +325,7 @@ Buttonと同じ見た目で、別のページへ移動するリンクです。`h
 
 詳しい使い方とAPIは[Toggle](/components/toggle)を参照してください。
 
-押下状態を`aria-pressed`と塗り・枠線で示すボタンです。アイコンだけの場合は`iconOnly`と`aria-label`が必須です。
+押下状態を`aria-pressed`と塗り・枠線で示すボタンです。アイコンだけの場合は`isIconOnly`と`aria-label`が必須です。
 
 <Component path="toggle" />
 
@@ -389,7 +389,7 @@ Triggerに紐づく非モーダルのポップアップです。`Popover.Title`�
 
 詳しい使い方とAPIは[ConfirmDialog](/components/confirmdialog)を参照してください。
 
-削除などの操作を確認する、AlertDialogを基にしたダイアログです。`title`（質問）・`description`（確定した結果）・`cancelLabel`・`confirmLabel`・`onConfirm`・`errorMessage`を必ず渡し、タイトルや説明、ボタンの構成はコンポーネントが組み立てます。開くとキャンセルにフォーカスし、開く・キャンセル・Escapeでは`onConfirm`を呼びません。`onConfirm`がPromiseを返すと、完了するまで確定ボタンを無効（フォーカスは残ります）にして二重実行を防ぎ、成功したときだけ閉じてフォーカスを元のボタンに戻します。失敗したときは開いたまま`errorMessage`を知らせ、もう一度確定できます。文言が適切かどうかは型では確認できないため、操作と結果を具体的に書いてください。
+削除などの操作を確認する、AlertDialogを基にしたダイアログです。`title`（質問）・`description`（確定した結果）・`cancelLabel`・`confirmLabel`・`onConfirm`・`confirmErrorMessage`を必ず渡し、タイトルや説明、ボタンの構成はコンポーネントが組み立てます。開くとキャンセルにフォーカスし、開く・キャンセル・Escapeでは`onConfirm`を呼びません。`onConfirm`がPromiseを返すと、完了するまで確定ボタンを無効（フォーカスは残ります）にして二重実行を防ぎ、成功したときだけ閉じてフォーカスを元のボタンに戻します。失敗したときは開いたまま`confirmErrorMessage`を知らせ、もう一度確定できます。文言が適切かどうかは型では確認できないため、操作と結果を具体的に書いてください。
 
 <Component path="confirmdialog" />
 

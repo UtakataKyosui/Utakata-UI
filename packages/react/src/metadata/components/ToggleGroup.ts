@@ -17,7 +17,7 @@ export const toggleGroupQualityRules = [
     verification: 'automated',
     severity: 'error',
     remediation:
-      'Name the root with aria-label or aria-labelledby, and give each item visible text or iconOnly with aria-label.',
+      'Name the root with aria-label or aria-labelledby, and give each item visible text or isIconOnly with aria-label.',
   },
   {
     id: 'toggle-group.roving-focus',
@@ -73,7 +73,7 @@ export const toggleGroupManifest = {
   parts: ['Root', 'Item'],
   partProps: {
     Root: 'Base UI ToggleGroupProps (value, defaultValue, onValueChange, multiple, disabled, loopFocus) + orientation; aria-label or aria-labelledby required',
-    Item: 'Toggle props (variant, size, iconOnly, disabled) + required value; pressed props are owned by Root',
+    Item: 'Toggle props (variant, size, isIconOnly, disabled) + required value; pressed props are owned by Root',
   },
   props: {
     value: { type: 'string[]; controlled', default: undefined },
