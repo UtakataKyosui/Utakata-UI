@@ -119,6 +119,7 @@ because a component was not added.
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | Root README/accessibility policy                             | Changed-file Biome; agent checks if instructions changed                                           |
 | GitHub Issue/PR templates, label workflows and Actions lock  | Changed-file Biome; workflow changes also trigger lockfile verification                            |
+| OpenSpec artifacts                                           | Changed-file Biome; every checks job validates all OpenSpec artifacts                              |
 | Docs content/examples                                        | Docs build; types/Markuplint for source examples                                                   |
 | React component/API/metadata                                 | Types, related unit tests, React build/packed consumers, Docs, browser, fallow; Markuplint for TSX |
 | React CSS                                                    | React/Docs build, rendered browser checks, fallow                                                  |
