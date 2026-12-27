@@ -39,8 +39,9 @@ for (const locale of ['en', 'ja'] as const) {
   const copy = labels[locale];
 
   test.describe(locale, () => {
+    test.use({ fixturePath: `/?effect-save-reader=${locale}` });
+
     test.beforeEach(async ({ page, screenReader }) => {
-      await page.goto(`/?effect-save-reader=${locale}`);
       const heading = page.getByRole('heading', {
         name: copy.save.title,
         exact: true,
@@ -151,8 +152,9 @@ for (const locale of ['en', 'ja'] as const) {
 }
 
 test.describe('detector', () => {
+  test.use({ fixturePath: '/?effect-save-reader=en' });
+
   test.beforeEach(async ({ page, screenReader }) => {
-    await page.goto('/?effect-save-reader=en');
     const heading = page.getByRole('heading', {
       name: labels.en.save.title,
       exact: true,

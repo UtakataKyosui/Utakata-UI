@@ -31,7 +31,18 @@ export {
 
 // NVDA ships with logging off, and speech is judged from its IO log. The log
 // also records typed keys, so outside CI it takes NVDA_IO_LOG=1.
-export const test = screenReaderTest.extend({
+export const test = screenReaderTest.extend<{ fixturePath: string }>({
+  fixturePath: ['/', { option: true }],
+  // The adapter starts the reader after this fixture, so load the test page
+  // here and not in beforeEach. NVDA takes its first focus event from Firefox
+  // while it starts. When Firefox was loading a page at that moment, NVDA gave
+  // up on the event after 0.5 s and its record of the foreground window stayed
+  // "Desktop" for the whole test, however often the window changed (#210).
+  page: async ({ page, fixturePath }, use) => {
+    await page.goto(fixturePath);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await use(page);
+  },
   screenReaderStartOptions: async ({ screenReaderStartOptions }, use) => {
     await use(
       (process.env.CI || process.env.NVDA_IO_LOG === '1') && nvda.default()
