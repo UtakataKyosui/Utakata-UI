@@ -9,6 +9,12 @@ import {
   restoreEvidenceCache,
   selectEvidence,
 } from './ci-evidence.mjs';
+import {
+  changesSince,
+  readLocalClaims,
+  relatedTestsSuffice,
+  selectLocalUnit,
+} from './ci-local.mjs';
 import { browserJobs, requiredJobs, selectScope } from './ci-policy.mjs';
 import {
   selectSuiteEvidence,
@@ -20,7 +26,7 @@ import { lookupVerifiedBase } from './verified-runs.mjs';
 export { selectScope } from './ci-policy.mjs';
 
 // Browser jobs without reusable evidence, split into the reusable workflow's
-// two matrices. An empty matrix list skips that job definition.
+// matrices. An empty matrix list skips that job definition.
 export function browserPlan(required, reuse) {
   const planned = required
     ? browserJobs.filter((job) => !reuse[`browser:${job.id}`])
@@ -31,6 +37,7 @@ export function browserPlan(required, reuse) {
     );
   return {
     browser_plan: JSON.stringify(planned.map((job) => job.name)),
+    chromium_projects: ids('chromium'),
     browser_projects: ids('browser'),
     screen_readers: ids('screen-reader'),
   };
@@ -146,6 +153,26 @@ if (
   ];
   const suiteReuse = selectSuiteEvidence(inputs, suiteRecords, projects);
   validateWholeJobReuse(inputs, projects, reuse, suiteReuse);
+  if (
+    event === 'pull_request' &&
+    process.env.HEAD_REPOSITORY === process.env.GITHUB_REPOSITORY &&
+    requiredJobs(scope).unit &&
+    !reuse.unit
+  ) {
+    const local = selectLocalUnit({
+      claims: readLocalClaims(base),
+      unit: inputs.unit,
+      baseUnit:
+        baseline && relatedTestsSuffice(changesSince(base, 'HEAD'))
+          ? fingerprints(base).unit
+          : undefined,
+      records: [...records, ...suiteRecords],
+    });
+    if (local) {
+      reuse.unit = local;
+      delete suiteReuse.unit;
+    }
+  }
   const plan = browserPlan(requiredJobs(scope).browser, reuse);
   const run = Object.fromEntries(
     Object.entries(requiredJobs(scope)).map(([gate, needed]) => [
@@ -179,7 +206,7 @@ if (
         )
         .map(
           ([label, key, needed]) =>
-            `- ${label}: ${reuse[key] ? `reused SHA \`${reuse[key].sha}\` from [run ${reuse[key].runId}](${reuse[key].url}), attempt ${reuse[key].attempt}` : needed ? 'run' : 'unaffected by this change'}`,
+            `- ${label}: ${reuse[key]?.source === 'local' ? `passed locally (${reuse[key].environment}), recorded in commit \`${reuse[key].sha}\`` : reuse[key] ? `reused SHA \`${reuse[key].sha}\` from [run ${reuse[key].runId}](${reuse[key].url}), attempt ${reuse[key].attempt}` : needed ? 'run' : 'unaffected by this change'}`,
         )
         .join('\n')}\n${Object.entries(suiteReuse)
         .flatMap(([project, suites]) =>

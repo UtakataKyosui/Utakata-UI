@@ -162,6 +162,33 @@ an unavailable source commit, or expired evidence causes fresh execution.
 Runs that reuse suites can export evidence for suites they actually executed.
 They cannot supply whole-tree, full Chromium or release proof for that project.
 
+### Local unit results
+
+`pnpm test:local` runs unit tests before CI and lets the pull request skip the
+`unit` job. `pnpm check`, which the pre-commit hook runs, includes it.
+
+- It runs the tests related to the change from `origin/main`
+  (`vitest run --changed`), and always the library tests that read files, the
+  Vitest tests outside `packages/react` and the CLI tests. Deleted files and changes outside `packages/react/src` TypeScript that
+  affect unit inputs run the entire suite. `pnpm test:local --full` forces that.
+- Stage changes first. A pass is recorded for the staged tree, and the
+  `prepare-commit-msg` hook adds it as a `Local-Unit-Verification` commit
+  trailer. After committing, run it and then `git commit --amend --no-edit`.
+- Unstaged or untracked unit inputs, or a Node version outside `engines`, are
+  not recorded. A repeated run with identical inputs is skipped.
+
+Quality skips `unit` only for same-repository pull requests whose tested merge
+tree has exactly the recorded unit input hash. A related-tests result also needs
+a base verified by CI with the recorded base hash; without one, only a `--full`
+result counts. Results expire after 14 days. A failed or unknown CI result for the
+same inputs outranks them. The summary shows the commit, Node version and OS.
+
+The trailer is a statement by someone with push access, not authenticated proof.
+It therefore never applies to main, manual runs or releases, never supplies
+evidence to later runs, and never makes a run a verified baseline. Main runs the
+unit tests again on GitHub when no earlier CI run passed for the same inputs.
+Browser, build, docs and static checks always need CI evidence.
+
 pnpm stores are cached by setup-node's lockfile key; installs remain frozen.
 Build and Release use separate store keys including their workflow policy,
 package-manager pin and lockfile. A native compiler smoke check verifies the
@@ -179,8 +206,17 @@ are reused as verification evidence. The Linux browser jobs use the official
 Playwright Ubuntu 24.04 image for browser executables and OS libraries. Update
 its version tag and SHA-256 digest together when changing the pinned Playwright
 dependency. In warm mode the job uses the browsers supplied by the image.
-`browser.yml` runs Chromium, Firefox and WebKit light/dark as six independent matrix
-jobs, with `fail-fast: false` to retain both sets of evidence. The Chromium
+`browser.yml` reports Chromium, Firefox and WebKit light/dark as six independent
+results, with `fail-fast: false` to retain both sets of evidence. Each Chromium
+theme runs in two `chromium-shard` jobs that only record their tests. The
+`browser (chromium-*)` job then requires both shard reports, merges them, and
+checks every required rule and suite across the merged results. A missing,
+failed, timed-out or unrun test in either shard fails that job. Because
+`playwright merge-reports` exits 0 even when a reporter fails, the job also
+requires `status: passed` in `browser-evidence.json`. Evidence and
+reuse keep using the `browser (chromium-*)` job names. Rerunning failed jobs
+replaces only the failed shard's report. When adding a shard, update the matrix,
+its total and the report's shard list together. The Chromium
 jobs use up to three workers, limited by the CPUs available to the process.
 Firefox and WebKit jobs use two workers. All jobs use
 zero retries. On PR #240 (run 49997643284), Chromium ran 314 tests per theme
