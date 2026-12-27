@@ -21,6 +21,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./packages/react/src/tests/test-setup.ts'],
     include: [
+      'packages/api-conventions/src/**/*.test.mjs',
       'packages/cli/src/**/*.test.ts',
       'packages/react/src/**/*.test.tsx',
       // Screen reader test helpers. Not *.test.ts: Playwright would run it.

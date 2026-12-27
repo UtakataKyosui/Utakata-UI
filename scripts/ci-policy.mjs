@@ -32,6 +32,12 @@ const rules = [
   [/^packages\/react\/src\/tests\//, ['tests', 'fallow']],
   [/^packages\/react\/src\/components\/.*\.tsx$/, ['markup']],
   [/^packages\/react\/.*(?:\.(md|txt)|\/LICENSE)$/, ['react']],
+  // Vitest runs the public prop conventions with the other unit tests. They
+  // also compare the README tables with the rules.
+  [
+    /^packages\/api-conventions\/|^scripts\/(?:base-revision|check-baselines(?:\.test)?)\.mjs$/,
+    ['tests', 'fallow'],
+  ],
   [/^packages\/cli\/|^scripts\/verify-cli-package\.mjs$/, ['cli', 'fallow']],
   [/^packages\/cli\/src\/registry\.mjs$/, ['docs']],
   [/^packages\/docs\/scripts\/generate-registry\.mjs$/, ['cli', 'fallow']],

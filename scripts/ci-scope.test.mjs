@@ -187,6 +187,29 @@ test('JSDoc verification changes select source and packed checks', () => {
   }
 });
 
+test('public prop convention changes run unit tests without package, docs or browser gates', () => {
+  for (const file of [
+    'packages/api-conventions/src/rules.mjs',
+    'packages/api-conventions/src/public-api.test.mjs',
+    'packages/api-conventions/baseline.json',
+    'packages/api-conventions/README.md',
+    'scripts/base-revision.mjs',
+    'scripts/check-baselines.mjs',
+    'scripts/check-baselines.test.mjs',
+  ]) {
+    const scope = selectScope([file]);
+    assert.equal(scope.tests, true, file);
+    assert.equal(scope.fallow, true, file);
+    for (const flag of ['full', 'browser', 'docs', 'react', 'build'])
+      assert.equal(scope[flag], false, `${file}: ${flag}`);
+    assert.deepEqual(inputGates(file), ['checks', 'unit'], file);
+  }
+  assert.equal(
+    selectScope(['packages/api-conventions/package.json']).full,
+    true,
+  );
+});
+
 test('CSS keeps browser/build checks; docs MCP config selects docs without a separate package gate', () => {
   assert.equal(
     selectScope(['packages/react/src/styles/styles.css']).browser,

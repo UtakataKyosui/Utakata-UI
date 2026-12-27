@@ -69,6 +69,14 @@
         "packages::react::src::tests::public-api-jsdoc.test::public_api_jsdoc::documents_every_own_public_export_that_is_not_in_the_shrinking_baseline": {
           "file": "packages/react/src/tests/public-api-jsdoc.test.tsx",
           "body_hash": "144b5b59c80993f9fa77f0a3f54dc666fb68532fc2e2be23d9e7b3e368038b1d"
+        },
+        "scripts::check-baselines.test::a_missing_or_unresolvable_base_revision_fails": {
+          "file": "scripts/check-baselines.test.mjs",
+          "body_hash": "aab9eea6949d2989cd46af82743e3a92af529a924411fa0ab4f678e970fa16f0"
+        },
+        "scripts::check-baselines.test::the_never_reused_scope_job_checks_baselines_unconditionally_before_selecting_gates": {
+          "file": "scripts/check-baselines.test.mjs",
+          "body_hash": "713f2b643b6db8f5c043c5d6aa422f6332155bcaecfacf05f8d9477423bc40e0"
         }
       }
     },
@@ -93,6 +101,34 @@
         "scripts::ci-gate.test::aggregate_permits_only_irrelevant_skips_every_missing_or_nonpassing_required_gate_fails": {
           "file": "scripts/ci-gate.test.mjs",
           "body_hash": "a575d8ec25a719d200cc1e449f9b23108329d986858beed365056a02638c14ff"
+        }
+      }
+    },
+    "invariant.api_convention_violations_only_shrink": {
+      "verifier_symbols": {
+        "packages::api-conventions::src::public-api.test::public_api_conventions::allows_the_baseline_only_to_shrink": {
+          "file": "packages/api-conventions/src/public-api.test.mjs",
+          "body_hash": "c10b51d9cd665ffe9b0c0643d768f9bfa685b26d8d9a95e64ebadf439bc232f3"
+        },
+        "packages::api-conventions::src::public-api.test::public_api_conventions::reports_no_violation_outside_the_baseline_and_exceptions": {
+          "file": "packages/api-conventions/src/public-api.test.mjs",
+          "body_hash": "51c23524aa67ed2ee2f36e60cb146ad7a5a07f84df884cd0e3e2913360cddf73"
+        },
+        "scripts::check-baselines.test::the_never_reused_scope_job_checks_baselines_unconditionally_before_selecting_gates": {
+          "file": "scripts/check-baselines.test.mjs",
+          "body_hash": "713f2b643b6db8f5c043c5d6aa422f6332155bcaecfacf05f8d9477423bc40e0"
+        }
+      }
+    },
+    "invariant.unresolved_api_is_not_conforming": {
+      "verifier_symbols": {
+        "packages::api-conventions::src::inspect.test::inspect_public_props::fails_when_component_props_cannot_be_resolved": {
+          "file": "packages/api-conventions/src/inspect.test.mjs",
+          "body_hash": "c12fc137b0be8f29ed8acc92f5f90384c15bafe716f9439c2d4f415026401902"
+        },
+        "packages::api-conventions::src::inspect.test::inspect_public_props::fails_when_no_public_component_is_found": {
+          "file": "packages/api-conventions/src/inspect.test.mjs",
+          "body_hash": "79898eb516117f1c4b560664cd60c72bd7bb6c43dbbd6e4ab9953384c8ee9402"
         }
       }
     }
