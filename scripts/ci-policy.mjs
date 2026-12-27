@@ -38,7 +38,11 @@ const rules = [
     /^packages\/api-conventions\/|^scripts\/(?:base-revision|check-baselines(?:\.test)?)\.mjs$/,
     ['tests', 'fallow'],
   ],
-  [/^packages\/cli\/|^scripts\/verify-cli-package\.mjs$/, ['cli', 'fallow']],
+  // @utakata-ui/react ships the CLI, so CLI changes also recheck its tarball.
+  [
+    /^packages\/cli\/|^scripts\/verify-(?:cli-package|bundled-cli)\.mjs$/,
+    ['cli', 'react', 'fallow'],
+  ],
   [/^packages\/cli\/src\/registry\.mjs$/, ['docs']],
   [/^packages\/docs\/scripts\/generate-registry\.mjs$/, ['cli', 'fallow']],
   [/^packages\/docs\//, ['docs']],

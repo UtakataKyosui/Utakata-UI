@@ -32,6 +32,7 @@ TypeScript は `moduleResolution: "Bundler"` を使用してください。
 独自コントロールの名前の付け忘れを開発時に知らせる `useAccessibilityRef` は、`@utakata-ui/react/hooks` だけから読み込めます。
 構成、使用例、アクセシビリティ上の利用者の責任は、同梱の [利用ガイド](./dist/USAGE.md) で確認できます。
 v1 から更新する場合は、[移行ガイド](https://utakata-ui.dev/migration-v2) で破壊的変更を確認してください。
+Node.js 22 以降では、同梱の CLI `utakata-ui` で利用環境の確認（`info`）、配色の検査（`a11y`）、ソースの取り込み（`init`・`add`）ができます。`pnpm exec utakata-ui --help`、npm では `npm exec --no -- utakata-ui --help` を実行してください。Node.js の要件は CLI だけのもので、コンポーネントの対応環境には影響しません。詳細は同梱の [CLI ガイド](./dist/cli/README.md) を参照してください。
 更新時の確認事項と変更点は、同梱の [変更履歴](./CHANGELOG.md) を参照してください。
 詳細は [リポジトリ](https://github.com/UtakataKyosui/Utakata-UI) を参照してください。
 

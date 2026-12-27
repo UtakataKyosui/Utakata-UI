@@ -331,9 +331,12 @@ test('CLI work has its own gate; shared browser and release policy invalidate al
   for (const file of [
     'packages/cli/src/index.mjs',
     'scripts/verify-cli-package.mjs',
+    'scripts/verify-bundled-cli.mjs',
   ]) {
     const scope = selectScope([file]);
     assert.equal(scope.cli, true);
+    // @utakata-ui/react bundles the CLI, so its packed check must run too.
+    assert.equal(scope.react, true);
     assert.equal(scope.build, true);
     assert.equal(scope.browser, false);
     assert.equal(scope.tests, false);

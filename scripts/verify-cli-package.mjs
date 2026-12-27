@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { writeRegistry } from '../packages/docs/scripts/generate-registry.mjs';
 
-async function verifyHTTP(cwd, registry, version) {
+async function verifyHTTP(cwd, registry, spec) {
   const server = createServer(async (request, response) => {
     if (!/^\/(registry|button)\.json$/.test(request.url ?? '')) {
       response.writeHead(404).end();
@@ -26,7 +26,7 @@ async function verifyHTTP(cwd, registry, version) {
         '--offline',
         '--yes',
         '--',
-        `@utakata-ui/cli@${version}`,
+        spec,
         'add',
         'button',
         '--registry',
@@ -53,8 +53,17 @@ async function verifyHTTP(cwd, registry, version) {
 }
 
 if (!process.argv[2])
-  throw new Error('Usage: node scripts/verify-cli-package.mjs <cli.tgz>');
+  throw new Error(
+    'Usage: node scripts/verify-cli-package.mjs <cli.tgz | react.tgz>',
+  );
 const archive = resolve(process.argv[2]);
+// Both @utakata-ui/cli and @utakata-ui/react provide the same utakata-ui bin.
+const { name: packageName } = JSON.parse(
+  execFileSync('tar', ['-xzOf', archive, 'package/package.json'], {
+    encoding: 'utf8',
+  }),
+);
+const bundled = packageName === '@utakata-ui/react';
 const cwd = await mkdtemp(join(tmpdir(), 'utakata-cli-consumer-'));
 try {
   await writeFile(
@@ -66,19 +75,18 @@ try {
     ['install', '--ignore-scripts', '--no-audit', '--no-fund', archive],
     { cwd, stdio: 'inherit', timeout: 120_000 },
   );
+  const packageRoot = join(cwd, 'node_modules', packageName);
   const metadata = JSON.parse(
-    await readFile(
-      join(cwd, 'node_modules/@utakata-ui/cli/package.json'),
-      'utf8',
-    ),
+    await readFile(join(packageRoot, 'package.json'), 'utf8'),
   );
-  assert.equal(metadata.bin['utakata-ui'], 'bin/utakata-ui.mjs');
-  assert.equal(Object.keys(metadata.dependencies ?? {}).length, 0);
+  const spec = `${packageName}@${metadata.version}`;
+  const cliRoot = bundled ? join(packageRoot, 'dist/cli') : packageRoot;
+  const cli = join(cliRoot, 'bin/utakata-ui.mjs');
+  assert.equal(join(packageRoot, metadata.bin['utakata-ui']), cli);
+  if (!bundled)
+    assert.equal(Object.keys(metadata.dependencies ?? {}).length, 0);
   for (const file of ['LICENSE', 'README.md'])
-    assert.ok(
-      (await readFile(join(cwd, 'node_modules/@utakata-ui/cli', file))).length,
-    );
-  const cli = join(cwd, 'node_modules/@utakata-ui/cli/bin/utakata-ui.mjs');
+    assert.ok((await readFile(join(cliRoot, file))).length);
   const config = join(cwd, 'colors.json');
   const check = {
     name: 'body',
@@ -109,7 +117,7 @@ try {
   }
   const registry = join(cwd, 'registry');
   await writeRegistry(registry);
-  // The CLI runs below use --offline so @utakata-ui/cli resolves from the
+  // The CLI runs below use --offline so the package resolves from the
   // installed tarball, which means init installs the components' dependencies
   // from the npm cache. Warm it here, so the check does not depend on an
   // earlier step (or a restored CI cache) having fetched them. The warm-up
@@ -144,16 +152,7 @@ try {
   const invoke = (...args) =>
     execFileSync(
       'npm',
-      [
-        'exec',
-        '--offline',
-        '--yes',
-        '--',
-        `@utakata-ui/cli@${metadata.version}`,
-        ...args,
-        '--cwd',
-        cwd,
-      ],
+      ['exec', '--offline', '--yes', '--', spec, ...args, '--cwd', cwd],
       { cwd, encoding: 'utf8', timeout: 120_000 },
     );
   assert.match(invoke('list', '--registry', registry), /button\tButton/);
@@ -246,10 +245,7 @@ try {
     code: 'ENOENT',
   });
   const infoSchema = JSON.parse(
-    await readFile(
-      join(cwd, 'node_modules/@utakata-ui/cli/info.schema.json'),
-      'utf8',
-    ),
+    await readFile(join(cliRoot, 'info.schema.json'), 'utf8'),
   );
   const infoRun = spawnSync(
     process.execPath,
@@ -270,13 +266,14 @@ try {
     infoReport.schemaVersion,
     infoSchema.properties.schemaVersion.const,
   );
-  assert.equal(infoReport.mode, 'source');
+  // The installed library itself counts as npm usage next to copied source.
+  assert.equal(infoReport.mode, bundled ? 'mixed' : 'source');
   assert.ok(
     infoReport.source.files.some((file) => file.endsWith('Button.tsx')),
   );
-  await verifyHTTP(cwd, registry, metadata.version);
+  await verifyHTTP(cwd, registry, spec);
   console.log(
-    'Packed CLI: package-name execution, init, saved defaults, list, dry-run, source installation, repeat installation, info JSON with its shipped schema, HTTP download and a11y exit codes passed.',
+    `Packed CLI in ${packageName}: package-name execution, init, saved defaults, list, dry-run, source installation, repeat installation, info JSON with its shipped schema, HTTP download and a11y exit codes passed.`,
   );
 } finally {
   await rm(cwd, { recursive: true, force: true });

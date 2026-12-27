@@ -21,25 +21,35 @@ Use only one of the two approaches within a single app.
 
 ## Requirements [#requirements]
 
-The CLI needs Node.js 22 or later. The target project uses React 18.3.1 or later, React DOM, TypeScript and a bundler that resolves CSS imports.
+The CLI ships with `@utakata-ui/react` (versions up to 1.2.1 do not include it). Running it needs Node.js 22 or later. This applies to the CLI only; the environments supported by the components do not change. The target project uses React 18.3.1 or later, React DOM, TypeScript and a bundler that resolves CSS imports.
 
-Components are fetched from the registry served by the docs site. Publishing the docs and publishing the CLI to npm are separate tasks. How to try it inside the repository is described below.
+Components are fetched from the registry served by the docs site. Publishing the docs and publishing the npm package are separate tasks. How to try it inside the repository is described below.
 
 ## Initialize, list and add commands [#commands]
 
-Replace `REGISTRY_URL` with `/registry/v1` under the URL where these docs are published. example.com is only an example. If you publish under a subpath, include that path.
+Replace `REGISTRY_URL` with `/registry/v1` under the URL where these docs are published. example.com is only an example. If you publish under a subpath, include that path. Set `UI_VERSION` to a published `@utakata-ui/react` version that includes the CLI.
 
 ```sh
 REGISTRY_URL="https://example.com/registry/v1"
+UI_VERSION="x.y.z"
 
-npx -y @utakata-ui/cli@0.3.1 init --registry "$REGISTRY_URL" --dry-run
-npx -y @utakata-ui/cli@0.3.1 init --registry "$REGISTRY_URL"
-npx -y @utakata-ui/cli@0.3.1 list
-npx -y @utakata-ui/cli@0.3.1 add button dialog field --dry-run
-npx -y @utakata-ui/cli@0.3.1 add button dialog field
+npx -y "@utakata-ui/react@$UI_VERSION" init --registry "$REGISTRY_URL" --dry-run
+npx -y "@utakata-ui/react@$UI_VERSION" init --registry "$REGISTRY_URL"
+npx -y "@utakata-ui/react@$UI_VERSION" list
+npx -y "@utakata-ui/react@$UI_VERSION" add button dialog field --dry-run
+npx -y "@utakata-ui/react@$UI_VERSION" add button dialog field
 ```
 
-With pnpm, you can replace `npx -y @utakata-ui/cli@0.3.1` with `pnpm dlx @utakata-ui/cli@0.3.1`. Specify a published CLI version.
+With pnpm, you can replace `npx -y "@utakata-ui/react@$UI_VERSION"` with `pnpm dlx "@utakata-ui/react@$UI_VERSION"`. This runs the CLI temporarily and does not add it to your app. The first run also downloads dependencies such as React to a temporary location.
+
+In an app that has `@utakata-ui/react` installed, use the CLI of that same version directly:
+
+```sh
+pnpm exec utakata-ui list --registry "$REGISTRY_URL"
+npm exec --no -- utakata-ui list --registry "$REGISTRY_URL"
+```
+
+Keep `--no` with npm. When the package is not installed, it stops npm from running an unrelated package of the same name.
 
 `init` saves `schemaVersion: 1`, `registry` and `directory` in `utakata.json`, copies shared CSS and LICENSE, and automatically installs Base UI and Lism CSS. It does not add components yet. Add the CSS import as described below. Existing application entry files are not edited automatically.
 
@@ -66,7 +76,7 @@ Your app provides React, React DOM and their type definitions. When you copy sou
 The default location is `src/components/utakata/`. You can change it with `--dir` and set the project root with `--cwd`. The location is restricted to paths under the project root.
 
 ```sh
-npx -y @utakata-ui/cli@0.3.1 add button --registry "$REGISTRY_URL" --cwd ./my-app --dir src/components/utakata
+npx -y "@utakata-ui/react@$UI_VERSION" add button --registry "$REGISTRY_URL" --cwd ./my-app --dir src/components/utakata
 ```
 
 In apps where `@/` maps to `src/`, import as follows. If you use another alias or relative paths, match your actual location.
@@ -91,7 +101,7 @@ Files with identical content are left unchanged, and the add stops if an existin
 `--dry-run` prints the plan without writing. Specify `--overwrite` only when you have compared your local edits with the source and want to update. You can check what will be overwritten first.
 
 ```sh
-npx -y @utakata-ui/cli@0.3.1 add button --registry "$REGISTRY_URL" --overwrite --dry-run
+npx -y "@utakata-ui/react@$UI_VERSION" add button --registry "$REGISTRY_URL" --overwrite --dry-run
 ```
 
 Copied source is not updated by npm package updates. The registry records the UI version at build time in `packageVersion`. If you need a reproducible source, keep the same build output at a versioned URL.
@@ -118,18 +128,17 @@ The build generates the dedicated JSON from the React source and places it in `p
 
 `pnpm dev` does not generate the registry. To try it over HTTP, run `pnpm --filter @utakata-ui/docs preview` after building and specify `/registry/v1` under that URL.
 
-## Publish the CLI to npm [#publishing]
+## Migrate from `@utakata-ui/cli` [#migrate-cli]
 
-The CLI is the `packages/cli` package with no extra runtime dependencies. Components are fetched from the registry, so you do not need to publish the React package to npm before publishing the CLI.
+The CLI used to be a separate package, `@utakata-ui/cli`. Its commands, options, `utakata.json` and color check formats, and exit codes are unchanged. You do not need to change configuration files or copied source.
 
-```sh
-pnpm check
-pnpm --filter @utakata-ui/cli pack --pack-destination /tmp
-node scripts/verify-cli-package.mjs /tmp/utakata-ui-cli-0.3.1.tgz
-```
+| Before                                | After                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `npx -y @utakata-ui/cli@0.3.1 …`      | `npx -y "@utakata-ui/react@$UI_VERSION" …`                                                  |
+| `pnpm dlx @utakata-ui/cli@0.3.1 …`    | `pnpm dlx "@utakata-ui/react@$UI_VERSION" …`                                                |
+| `@utakata-ui/cli` as a dependency     | Remove `@utakata-ui/cli`, then install an `@utakata-ui/react` version that includes the CLI |
+| Using `@utakata-ui/react` up to 1.2.1 | Keep using `@utakata-ui/cli@0.3.1` until you update                                         |
 
-The first release can also be published from the GitHub Actions `Release CLI` workflow. Confirm publish rights for the `@utakata-ui` npm scope, and set a Granular Access Token with publish rights for the scope and Bypass 2FA as the `NPM_TOKEN` secret in the GitHub `npm` environment.
+Both packages provide the same `utakata-ui` command. If you install both, the package manager decides which one runs, so keep only one.
 
-Increase the stable `version` in `packages/cli/package.json` and land it on main. `Release CLI` (`.github/workflows/release-cli.yml`) verifies and automatically publishes that version with OIDC. Edits without a version change and tag pushes do not publish. For a manual check, select main and `release_mode: verify` (the default). Manual publication uses `oidc`, or `token` with the Environment token. Do not publish the same version twice. See the [repository publishing guide](https://github.com/UtakataKyosui/Utakata-UI/blob/main/.github/NPM-PUBLISHING.md) for details.
-
-Configure the npm Trusted Publisher with owner `UtakataKyosui`, repository `Utakata-UI`, workflow `release-cli.yml` and environment `npm`. The GitHub `npm` Environment permits only the main branch and requires no manual approval. Creating a PR does not publish; landing a version increase on main triggers automatic publication.
+Apps that only use copied source, and CI jobs that only check colors, can use the temporary run. It downloads more dependencies than `@utakata-ui/cli` did (React, Base UI and Lism CSS), so use your package manager's cache in CI.

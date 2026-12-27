@@ -84,4 +84,4 @@ WebKit（Safari）では、CSS グリッドの直下に置いた `Button` や `L
 
 ## ソースを取り込む場合 [#cli]
 
-`@utakata-ui/cli init` は Base UI と Lism CSS を自動インストールします。`packageManager` フィールド、lockfile の順に package manager を判定し、判定できなければ npm を使います。`--package-manager pnpm` で指定できます。`--no-install` ではコマンドを表示するだけ、`--dry-run` ではファイルも依存も変更しません。コピーした CSS の import は利用側で追加します。[CLI の手順](/registry)を参照してください。
+CLI の `utakata-ui init` は Base UI と Lism CSS を自動インストールします。`packageManager` フィールド、lockfile の順に package manager を判定し、判定できなければ npm を使います。`--package-manager pnpm` で指定できます。`--no-install` ではコマンドを表示するだけ、`--dry-run` ではファイルも依存も変更しません。コピーした CSS の import は利用側で追加します。[CLI の手順](/registry)を参照してください。

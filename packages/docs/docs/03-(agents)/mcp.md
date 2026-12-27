@@ -55,20 +55,22 @@ MCP 専用の npm パッケージをインストールする必要はありま�
 
 公開サイトの版と、アプリで実際に使っている版は一致しない場合があります。AI エージェントは次の順に参照してください。
 
-1. `npx -y @utakata-ui/cli info --json --cwd <アプリのディレクトリ>` で、導入方式（`npm` / `source` / `mixed` / `none` / `unknown`）、実際に解決した版、manifest と型の場所を取得します。読み取り専用で、ネットワーク接続・依存の導入・ファイルの書き込みは行いません。利用先のコードや manifest も実行しません。
+1. アプリのディレクトリで `pnpm exec utakata-ui info --json`（npm では `npm exec --no -- utakata-ui info --json`）を実行し、導入方式（`npm` / `source` / `mixed` / `none` / `unknown`）、実際に解決した版、manifest と型の場所を取得します。読み取り専用で、ネットワーク接続・依存の導入・ファイルの書き込みは行いません。利用先のコードや manifest も実行しません。
 2. npm 版は、インストール済みの `@utakata-ui/react/manifest` と型定義を読みます。コピー版は `utakata.json` が指すローカルのソースを読みます。併用している場合は、画面ごとの import に合わせて判断します。
 3. 公開 MCP とドキュメントは補助として使います。`info` はネットワークに接続せず公開サイトの版を検証しないため、`references.public.versionMatch` は常に `unknown` です。公開側の対象版は前の節の `/version.json` やページ冒頭の `version` で確認し、`npm.resolvedVersion` と比べてください。ローカルにない API を公開ドキュメントだけを根拠に使わないでください。
 
    たとえば次のように比べます。`DOCS_URL` は、このページを開いている公開サイトの URL です。
 
    ```bash
-   npx -y @utakata-ui/cli info --json --cwd apps/web | jq -r '.npm.resolvedVersion'
+   pnpm exec utakata-ui info --json | jq -r '.npm.resolvedVersion'
    curl -fsS "$DOCS_URL/version.json" | jq -r '.version'
    ```
 
+   `@utakata-ui/react` 1.2.1 以前と、npm 版をインストールしていないアプリでは、[CLI を一時実行](/registry#commands)し、`--cwd` でアプリを指定します。`npm.resolvedVersion` は、実行した CLI の版ではなく、アプリで解決された版です。
+
    2 つの版が違うときは、インストール済みの manifest と型定義を優先します。
 
-`info` の出力は `schemaVersion: 1` で、`diagnostics` の `code` は安定した識別子です。依存の宣言のみ・未導入・壊れた `utakata.json`・manifest のない旧版も JSON で返し、終了コードは 0（調査完了）、1（一部または全部の調査に失敗）、2（引数の誤り）です。コピー版の来歴やローカル変更は記録されていないため、`originVersion` と `revision` は `null`、`localChanges` は `unknown` になります。出力には絶対パスが含まれるため、公開する場合は加工してください。出力形式と出力例は `@utakata-ui/cli` に同梱の `info.schema.json`（出力例は `examples`）で確認できます。参照先は `references.order` の順に使います。`per-import` は、各 import が指す npm 版またはコピー版を参照するという意味です。
+`info` の出力は `schemaVersion: 1` で、`diagnostics` の `code` は安定した識別子です。依存の宣言のみ・未導入・壊れた `utakata.json`・manifest のない旧版も JSON で返し、終了コードは 0（調査完了）、1（一部または全部の調査に失敗）、2（引数の誤り）です。コピー版の来歴やローカル変更は記録されていないため、`originVersion` と `revision` は `null`、`localChanges` は `unknown` になります。出力には絶対パスが含まれるため、公開する場合は加工してください。出力形式と出力例は `node_modules/@utakata-ui/react/dist/cli/info.schema.json`（出力例は `examples`）で確認できます。参照先は `references.order` の順に使います。`per-import` は、各 import が指す npm 版またはコピー版を参照するという意味です。
 
 
 ## Markdown で読む [#markdown]

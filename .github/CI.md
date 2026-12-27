@@ -126,7 +126,7 @@ because a component was not added.
 | React unit fixture                                           | Types, related unit tests, fallow                                                                  |
 | Public prop conventions, base-revision/baseline checks       | Changed-file Biome, unit tests, fallow                                                             |
 | Docs HTTP MCP configuration                                  | Docs build, agent Markdown contract and local HTTP delivery-route checks                           |
-| Dedicated registry CLI                                       | Changed-file Biome, CLI tests, packed CLI consumer, fallow                                         |
+| CLI (bundled into React)                                     | Changed-file Biome, CLI tests, packed CLI and React consumers, fallow                              |
 | Browser fixture/reporter                                     | Types, browser, fallow; Markuplint for markup                                                      |
 | Dependency/shared config/scope script/unknown implementation | Full gates                                                                                         |
 
@@ -386,6 +386,12 @@ the unit job. The build job also packs and installs it into an isolated
 consumer, then tests package-name execution, catalog listing, dry-run, source
 installation and repeated installs. Docs builds verify the registry's import
 graph and typecheck valid/invalid consumer code installed through the CLI.
+The React build copies the same CLI into `dist/cli`. `verify-react-package.mjs`
+ends with `verify-bundled-cli.mjs`, which checks the packed React tarball: a
+closed CLI file set, bin mode and shebang, no Node-only code or Node types behind
+the public entries (static graph and a Vite browser build, both with negative
+controls), the unchanged `packages/cli/tests` against the shipped files, and
+npm/pnpm local, pinned temporary (through a loopback registry) and tarball runs.
 `Release CLI` uses version-changing main pushes for `packages/cli/package.json` and its own `release-cli.yml` Trusted
 Publisher. It does not require a published React package; sources are fetched
 from the separately hosted Utakata UI registry.
