@@ -21,13 +21,13 @@ afterEach(() => {
 });
 
 // Type fixtures checked by pnpm typecheck without rendering invalid JSX.
-const namedIcon: ToggleProps = { iconOnly: true, 'aria-label': 'Bold' };
+const namedIcon: ToggleProps = { isIconOnly: true, 'aria-label': 'Bold' };
 const referencedIcon: ToggleProps = {
-  iconOnly: true,
+  isIconOnly: true,
   'aria-labelledby': 'bold-label',
 };
 // @ts-expect-error Icon-only toggles require an explicit name source.
-const unnamedIcon: ToggleProps = { iconOnly: true };
+const unnamedIcon: ToggleProps = { isIconOnly: true };
 // @ts-expect-error Variants are limited to the manifest.
 const unsupportedVariant: ToggleProps = { variant: 'solid' };
 // @ts-expect-error Sizes are limited to the manifest.
@@ -68,7 +68,7 @@ describe('Toggle', () => {
       'custom',
     );
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    expect(toggle).not.toHaveAttribute('iconOnly');
+    expect(toggle).not.toHaveAttribute('isIconOnly');
     expect(ref.current).toBe(toggle);
     expect(toggleManifest.props.variant.default).toBe('ghost');
     expect(toggleManifest.props.size.default).toBe('md');
@@ -119,7 +119,7 @@ describe('Toggle', () => {
     const view = render(
       <>
         <Toggle>Bold</Toggle>
-        <Toggle iconOnly aria-label="Italic">
+        <Toggle isIconOnly aria-label="Italic">
           <span aria-hidden="true">I</span>
         </Toggle>
       </>,

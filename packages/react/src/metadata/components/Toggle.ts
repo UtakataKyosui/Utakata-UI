@@ -17,7 +17,7 @@ export const toggleQualityRules = [
     verification: 'automated',
     severity: 'error',
     remediation:
-      'Provide visible text, or set iconOnly with aria-label or aria-labelledby and hide the icon with aria-hidden.',
+      'Provide visible text, or set isIconOnly with aria-label or aria-labelledby and hide the icon with aria-hidden.',
   },
   {
     id: 'toggle.disabled-no-submit',
@@ -75,7 +75,7 @@ export const toggleManifest = {
     },
     variant: { type: 'outline | ghost', default: 'ghost' },
     size: { type: 'sm | md | lg', default: 'md' },
-    iconOnly: {
+    isIconOnly: {
       type: 'boolean; true requires aria-label or aria-labelledby',
       default: false,
     },
@@ -90,9 +90,9 @@ export const toggleManifest = {
     'Do not change the label text when pressed; aria-pressed conveys the state.',
   ],
   example:
-    '<Toggle iconOnly aria-label="Bold" variant="outline"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2h5a3 3 0 0 1 0 6H4zM4 8h6a3 3 0 0 1 0 6H4z" /></svg></Toggle>',
+    '<Toggle isIconOnly aria-label="Bold" variant="outline"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2h5a3 3 0 0 1 0 6H4zM4 8h6a3 3 0 0 1 0 6H4z" /></svg></Toggle>',
   accessibility:
-    'Renders a native button with aria-pressed managed by Base UI. iconOnly requires an explicit name source at typecheck time; development diagnostics warn about missing names. Pressed state is shown by fill and border, not color alone.',
+    'Renders a native button with aria-pressed managed by Base UI. isIconOnly requires an explicit name source at typecheck time; development diagnostics warn about missing names. Pressed state is shown by fill and border, not color alone.',
 } as const;
 
 /** Sizes accepted by Toggle's `size` prop (`'sm' | 'md' | 'lg'`); derived from the manifest. Default `'md'`. */

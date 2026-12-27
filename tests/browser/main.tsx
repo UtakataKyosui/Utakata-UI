@@ -511,7 +511,7 @@ function DecorativeLoadingStates() {
       <Button>Before decorations</Button>
       <div contentEditable tabIndex={-1} suppressContentEditableWarning>
         <Skeleton {...untyped} style={{ width: 100, height: 16 }} />
-        <Spinner {...untyped} decorative />
+        <Spinner {...untyped} isDecorative />
       </div>
       <Button>After decorations</Button>
       <Spinner label="Syncing files" />
@@ -555,8 +555,8 @@ function ItemStates() {
           <Item.Meta>{itemLongText}</Item.Meta>
           <Item.Actions>
             <Button
-              iconOnly
-              square
+              isIconOnly
+              isSquare
               aria-label="Edit report"
               onClick={() => setEdit((n) => n + 1)}
             >
@@ -574,8 +574,8 @@ function ItemStates() {
               </svg>
             </Button>
             <Button
-              iconOnly
-              square
+              isIconOnly
+              isSquare
               aria-label="Delete report"
               onClick={() => setRemove((n) => n + 1)}
             >
@@ -884,7 +884,7 @@ function PaginationStates() {
             </Pagination.Previous>
           </Pagination.Item>
           <Pagination.Item>
-            <Pagination.Link href="#page-1" active>
+            <Pagination.Link href="#page-1" isCurrent>
               1
             </Pagination.Link>
           </Pagination.Item>
@@ -1619,7 +1619,7 @@ function ConfirmDialogStates() {
         cancelLabel="Keep member"
         confirmLabel="Remove"
         pendingLabel="Removing…"
-        errorMessage="Avery could not be removed. Try again."
+        confirmErrorMessage="Avery could not be removed. Try again."
         variant="destructive"
         onConfirm={() => {
           // The first attempt fails so the failure and retry path is covered.
@@ -1727,7 +1727,7 @@ function SidebarStates() {
               <Sidebar.GroupLabel>Project</Sidebar.GroupLabel>
               <Sidebar.Menu>
                 <Sidebar.MenuItem>
-                  <Sidebar.MenuButton href="#sidebar-overview" current>
+                  <Sidebar.MenuButton href="#sidebar-overview" isCurrent>
                     Overview
                   </Sidebar.MenuButton>
                 </Sidebar.MenuItem>
@@ -1762,7 +1762,7 @@ function SidebarStates() {
           <Sidebar.Footer>Version 1.0</Sidebar.Footer>
         </Sidebar.Root>
         <div className="fixture-sidebar-inset">
-          <Sidebar.Trigger iconOnly aria-label="Toggle navigation">
+          <Sidebar.Trigger isIconOnly aria-label="Toggle navigation">
             <svg aria-hidden="true" width="16" height="16">
               <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" />
             </svg>
@@ -2097,7 +2097,7 @@ function Fixture() {
             </Button>
           )),
         )}
-        <Button iconOnly aria-label="Close notification">
+        <Button isIconOnly aria-label="Close notification">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
             <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" />
           </svg>
@@ -2192,7 +2192,7 @@ function Fixture() {
         <Separator />
         <div className="fixture-row">
           <span>Profile</span>
-          <Separator decorative={false} orientation="vertical" />
+          <Separator isDecorative={false} orientation="vertical" />
           <span>Settings</span>
         </div>
       </section>
@@ -2240,7 +2240,7 @@ function Fixture() {
               size={size}
               label={`Invalid text field ${size}`}
               defaultValue="Invalid value"
-              error="Enter an address such as name@example.com."
+              errorMessage="Enter an address such as name@example.com."
             />
             <TextField
               size={size}
@@ -2263,7 +2263,7 @@ function Fixture() {
               size={size}
               label={`Invalid textarea field ${size}`}
               defaultValue="Hi"
-              error="Write at least 10 characters."
+              errorMessage="Write at least 10 characters."
             />
             <TextareaField
               size={size}

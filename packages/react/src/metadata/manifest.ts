@@ -90,12 +90,12 @@ const manifest = {
           type: 'sm | md | lg',
           default: 'md',
         },
-        iconOnly: {
+        isIconOnly: {
           type: 'boolean; true requires aria-label or aria-labelledby',
           default: false,
         },
-        square: {
-          type: 'boolean; allowed only with iconOnly',
+        isSquare: {
+          type: 'boolean; allowed only with isIconOnly',
           default: false,
         },
         disabled: {
@@ -113,7 +113,7 @@ const manifest = {
       ],
       sizes: ['sm', 'md', 'lg'],
       composition:
-        "Place visible text inside Button. For icon-only content use iconOnly with aria-label or aria-labelledby; add square for an equal-width target (sm 32px, md 40px, lg 48px; there is no xs). Use secondary for supporting actions and destructive for dangerous actions, with the consequence stated in text; confirmation (for example AlertDialog) is the consumer's responsibility. link styles an action as text but stays a button; for navigation use a real link element (an anchor with href), not a Button. Development diagnostics warn about missing name sources and dangling label/description references.",
+        "Place visible text inside Button. For icon-only content use isIconOnly with aria-label or aria-labelledby; add isSquare for an equal-width target (sm 32px, md 40px, lg 48px; there is no xs). Use secondary for supporting actions and destructive for dangerous actions, with the consequence stated in text; confirmation (for example AlertDialog) is the consumer's responsibility. link styles an action as text but stays a button; for navigation use a real link element (an anchor with href), not a Button. Development diagnostics warn about missing name sources and dangling label/description references.",
       avoid: [
         'Do not replace an action button with a non-semantic element.',
         'Do not use destructive for navigation or rely on its color alone; state the action in text.',
@@ -122,7 +122,7 @@ const manifest = {
       ],
       example: '<Button variant="solid" size="md">Save</Button>',
       accessibility:
-        'Retains Base UI native button semantics, disabled behavior, and keyboard support. iconOnly requires an explicit name source at typecheck time; empty or unresolved names need runtime and axe checks.',
+        'Retains Base UI native button semantics, disabled behavior, and keyboard support. isIconOnly requires an explicit name source at typecheck time; empty or unresolved names need runtime and axe checks.',
     },
     Field: {
       qualityRules: qualityRules.Field,

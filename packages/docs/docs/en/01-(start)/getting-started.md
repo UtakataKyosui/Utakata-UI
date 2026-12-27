@@ -77,11 +77,11 @@ UI components are grouped by purpose in the [component list](/en/components). Th
 
 ## Keeping usage accessible [#accessibility]
 
-A regular button with text has a name without extra ARIA attributes. An icon-only button needs `iconOnly` together with `aria-label` or `aria-labelledby`. Omitting the name is a TypeScript error.
+A regular button with text has a name without extra ARIA attributes. An icon-only button needs `isIconOnly` together with `aria-label` or `aria-labelledby`. Omitting the name is a TypeScript error.
 
 ```tsx
 <Button>Save</Button>
-<Button iconOnly aria-label="Close">
+<Button isIconOnly aria-label="Close">
   <span aria-hidden="true">×</span>
 </Button>
 ```
@@ -104,7 +104,7 @@ For a text action with icons beside it you can also use `ActionButton`, which re
 <ActionButton label="Save draft" startIcon={<SaveIcon />} />;
 ```
 
-For a labeled single-line input you can also use `TextField`, which requires a string `label`. It links the label, description and error internally, and the types reject `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-invalid`. A non-blank `error` marks the input invalid.
+For a labeled single-line input you can also use `TextField`, which requires a string `label`. It links the label, description and error internally, and the types reject `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-invalid`. A non-blank `errorMessage` marks the input invalid.
 
 ```tsx
 <TextField
@@ -128,7 +128,7 @@ For multi-line text, use `TextareaField`, which takes the same Props.
 
 Combine Field with `Field.Label` and Dialog with `Dialog.Title`, and add descriptions when needed. For a general dialog whose title is required by type, use `TitledDialog`, which requires `title`, a body and `closeLabel`; use `ConfirmDialog` to confirm an action. [Purpose-built entries and type guarantees](/en/purpose-built-apis) lists what these entries catch by type and what they cannot. Button, Field.Control, Dialog.Popup and other controls that need a name (form controls, triggers, popups and so on) report a missing name source or a broken `aria-labelledby` / `aria-describedby` reference with an `[Utakata-UI a11y]` warning during development. Dynamic label changes are checked again, and repeated identical warnings are suppressed. Warnings never stop the page.
 
-The diagnostics are a helper that checks common name sources; they are not a complete accessible name computation. Check complex references, CSS generated content and actual assistive technology output with axe and real devices. String types do not guarantee that a name is non-blank or well worded. Icon-only content without `iconOnly` cannot be detected by types either, so it needs a DOM check.
+The diagnostics are a helper that checks common name sources; they are not a complete accessible name computation. Check complex references, CSS generated content and actual assistive technology output with axe and real devices. String types do not guarantee that a name is non-blank or well worded. Icon-only content without `isIconOnly` cannot be detected by types either, so it needs a DOM check.
 
 Replace `process.env.NODE_ENV` with `production` in production builds (the same build assumption as React). Monitoring and warnings do not run in production, and nothing touches the DOM during SSR. If you change the standard theme with custom CSS, verify contrast, focus and zoom again.
 

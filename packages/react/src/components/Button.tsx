@@ -10,22 +10,22 @@ import { type WithLismProps, withLism } from './lism.js';
  * Accessibility-related Button props, enforced by the type system.
  *
  * @remarks
- * `iconOnly` requires a name source (`aria-label` or `aria-labelledby`) because
- * there is no visible text. `square` is available only together with `iconOnly`.
+ * `isIconOnly` requires a name source (`aria-label` or `aria-labelledby`) because
+ * there is no visible text. `isSquare` is available only together with `isIconOnly`.
  * The types check only that a name prop is present; whether the text is
  * meaningful, and whether a `aria-labelledby` id exists, are not verified
  * (development diagnostics warn about missing name sources and dangling references).
  */
 export type ButtonAccessibilityProps =
   | {
-      iconOnly?: false;
-      /** Square targets are available only with `iconOnly` (which requires a name). */
-      square?: never;
+      isIconOnly?: false;
+      /** Square targets are available only with `isIconOnly` (which requires a name). */
+      isSquare?: never;
     }
   | ({
-      iconOnly: true;
+      isIconOnly: true;
       /** Render an equal-width square target sized by `size` (sm 32px, md 40px, lg 48px). */
-      square?: boolean;
+      isSquare?: boolean;
     } & ({ 'aria-label': string } | { 'aria-labelledby': string }));
 
 /**
@@ -57,7 +57,7 @@ export type ButtonProps = WithLismProps<
  *
  * @remarks
  * Put visible text inside the button; visible text is a valid accessible name
- * and needs no extra ARIA. Icon-only buttons must set `iconOnly` and provide
+ * and needs no extra ARIA. Icon-only buttons must set `isIconOnly` and provide
  * `aria-label` or `aria-labelledby`. Confirming irreversible actions (for
  * example with `AlertDialog`) is the consumer's responsibility. Use
  * `LinkButton` or an anchor with `href`, not a Button, for navigation.
@@ -65,7 +65,7 @@ export type ButtonProps = WithLismProps<
  * @example
  * ```tsx
  * <Button variant="secondary">Save draft</Button>
- * <Button iconOnly square aria-label="Close">×</Button>
+ * <Button isIconOnly isSquare aria-label="Close">×</Button>
  * ```
  */
 export const Button = withLism(
@@ -74,8 +74,8 @@ export const Button = withLism(
       className,
       size = 'md',
       variant = 'solid',
-      iconOnly: _iconOnly,
-      square,
+      isIconOnly: _iconOnly,
+      isSquare,
       ...props
     },
     ref,
@@ -89,7 +89,7 @@ export const Button = withLism(
           'ui-button',
           `ui-button--${variant}`,
           `ui-button--${size}`,
-          square && 'ui-button--square',
+          isSquare && 'ui-button--square',
           className,
         ]
           .filter(Boolean)

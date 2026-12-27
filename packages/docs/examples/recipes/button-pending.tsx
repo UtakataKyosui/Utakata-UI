@@ -23,7 +23,7 @@ export default function ButtonPendingExample() {
       <Button disabled={publishing} focusableWhenDisabled onClick={onPublish}>
         {publishing ? (
           <>
-            <Spinner size="sm" decorative />
+            <Spinner size="sm" isDecorative />
             公開中…
           </>
         ) : (

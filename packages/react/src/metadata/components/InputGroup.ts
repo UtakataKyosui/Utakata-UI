@@ -26,7 +26,7 @@ export const inputGroupQualityRules = [
     verification: 'automated',
     severity: 'error',
     remediation:
-      'Give the button visible text or iconOnly with aria-label; keep the default type and place the addon after the input in the DOM.',
+      'Give the button visible text or isIconOnly with aria-label; keep the default type and place the addon after the input in the DOM.',
   },
   {
     id: 'input-group.keyboard',

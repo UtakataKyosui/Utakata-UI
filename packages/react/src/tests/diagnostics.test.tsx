@@ -14,22 +14,22 @@ afterEach(() => {
 });
 
 // These fixtures are checked by pnpm typecheck, without rendering invalid JSX.
-const namedIcon: ButtonProps = { iconOnly: true, 'aria-label': 'Save' };
+const namedIcon: ButtonProps = { isIconOnly: true, 'aria-label': 'Save' };
 const referencedIcon: ButtonProps = {
-  iconOnly: true,
+  isIconOnly: true,
   'aria-labelledby': 'save',
 };
 // @ts-expect-error Icon-only buttons require an explicit name source.
-const unnamedIcon: ButtonProps = { iconOnly: true };
+const unnamedIcon: ButtonProps = { isIconOnly: true };
 const squareIcon: ButtonProps = {
-  iconOnly: true,
-  square: true,
+  isIconOnly: true,
+  isSquare: true,
   'aria-label': 'Add',
 };
-// @ts-expect-error Square targets require iconOnly (and therefore a name).
-const squareText: ButtonProps = { square: true };
+// @ts-expect-error Square targets require isIconOnly (and therefore a name).
+const squareText: ButtonProps = { isSquare: true };
 // @ts-expect-error A square icon-only button still requires a name source.
-const squareUnnamed: ButtonProps = { iconOnly: true, square: true };
+const squareUnnamed: ButtonProps = { isIconOnly: true, isSquare: true };
 // @ts-expect-error There is no xs size.
 const extraSmall: ButtonProps = { size: 'xs' };
 void [
@@ -74,10 +74,10 @@ describe('development accessibility diagnostics', () => {
     render(
       <StrictMode>
         <Button ref={ref}>Save</Button>
-        <Button iconOnly aria-label="Close">
+        <Button isIconOnly aria-label="Close">
           <span aria-hidden="true">×</span>
         </Button>
-        <Button iconOnly aria-labelledby="external">
+        <Button isIconOnly aria-labelledby="external">
           <span aria-hidden="true">+</span>
         </Button>
         <span id="external">Add</span>
@@ -98,14 +98,14 @@ describe('development accessibility diagnostics', () => {
     expect(warn).not.toHaveBeenCalled();
     expect(ref.current).toBe(screen.getByText('Save'));
     expect(document.querySelector('[aria-label="Close"]')).not.toHaveAttribute(
-      'iconOnly',
+      'isIconOnly',
     );
   });
 
   it('detects empty names and ignores decorative children', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
-      <Button iconOnly aria-label="   ">
+      <Button isIconOnly aria-label="   ">
         <span aria-hidden="true">Save</span>
       </Button>,
     );

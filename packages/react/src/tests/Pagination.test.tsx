@@ -11,7 +11,7 @@ import { paginationChecks } from './quality/Pagination.checks.js';
 import { expectAutomatedQuality } from './quality-helpers.js';
 
 // Checked by pnpm typecheck.
-const page: PaginationLinkProps = { href: '?page=2', active: true };
+const page: PaginationLinkProps = { href: '?page=2', isCurrent: true };
 const enabled: PaginationDirectionProps = { href: '?page=2' };
 const disabled: PaginationDirectionProps = { disabled: true };
 // @ts-expect-error Page links need a URL.
@@ -23,7 +23,7 @@ const disabledWithHref: PaginationDirectionProps = {
   disabled: true,
   href: '?',
 };
-// @ts-expect-error The current page is set with active, not aria-current.
+// @ts-expect-error The current page is set with isCurrent, not aria-current.
 const rawCurrent: PaginationLinkProps = { href: '?', 'aria-current': 'page' };
 void [page, enabled, disabled, pageWithoutHref, enabledWithoutHref];
 const currentProps = { href: '?', 'aria-current': 'page' as const };

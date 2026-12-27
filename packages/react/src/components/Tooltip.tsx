@@ -134,7 +134,7 @@ const Popup = withLism(
  * ```tsx
  * <Tooltip.Provider>
  *   <Tooltip.Root>
- *     <Tooltip.Trigger render={<Button iconOnly aria-label="Copy" />}>⧉</Tooltip.Trigger>
+ *     <Tooltip.Trigger render={<Button isIconOnly aria-label="Copy" />}>⧉</Tooltip.Trigger>
  *     <Tooltip.Portal>
  *       <Tooltip.Positioner sideOffset={6}>
  *         <Tooltip.Popup>Copy to clipboard</Tooltip.Popup>

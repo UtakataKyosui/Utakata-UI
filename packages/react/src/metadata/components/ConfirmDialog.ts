@@ -22,11 +22,11 @@ export const confirmDialogQualityRules = [
   {
     id: 'confirm-dialog.async-confirmation',
     requirement:
-      'While the Promise returned by `onConfirm` is pending, repeated activation does not call it again, the confirming button stays focused with aria-disabled, and Cancel and Escape do not close the dialog. A resolved Promise closes the dialog and returns focus to the trigger; a rejected Promise or a throw keeps it open and shows `errorMessage` in a role="alert" element, and confirming again retries.',
+      'While the Promise returned by `onConfirm` is pending, repeated activation does not call it again, the confirming button stays focused with aria-disabled, and Cancel and Escape do not close the dialog. A resolved Promise closes the dialog and returns focus to the trigger; a rejected Promise or a throw keeps it open and shows `confirmErrorMessage` in a role="alert" element, and confirming again retries.',
     verification: 'automated',
     severity: 'error',
     remediation:
-      'Return the Promise of the confirmed work from `onConfirm` and pass an `errorMessage` that explains the failure.',
+      'Return the Promise of the confirmed work from `onConfirm` and pass an `confirmErrorMessage` that explains the failure.',
   },
   {
     id: 'confirm-dialog.initial-focus-containment',
@@ -86,7 +86,7 @@ export const confirmDialogManifest = {
       type: '() => void | Promise<unknown>; required',
       default: undefined,
     },
-    errorMessage: {
+    confirmErrorMessage: {
       type: 'string | ((error: unknown) => string); required failure message',
       default: undefined,
     },
@@ -112,7 +112,7 @@ export const confirmDialogManifest = {
     },
   },
   composition:
-    'ConfirmDialog renders an AlertDialog with the `trigger`, a Title from `title`, a Description from `description`, an alert area for `errorMessage`, then Cancel and the confirming button. Pass the trigger as an element, usually a Button with visible text, or control the dialog with `open` and `onOpenChange`. Return a Promise from `onConfirm` for asynchronous work: the dialog closes only when it resolves and stays open with the error message when it rejects. Use the AlertDialog parts for layouts this entry does not cover.',
+    'ConfirmDialog renders an AlertDialog with the `trigger`, a Title from `title`, a Description from `description`, an alert area for `confirmErrorMessage`, then Cancel and the confirming button. Pass the trigger as an element, usually a Button with visible text, or control the dialog with `open` and `onOpenChange`. Return a Promise from `onConfirm` for asynchronous work: the dialog closes only when it resolves and stays open with the error message when it rejects. Use the AlertDialog parts for layouts this entry does not cover.',
   avoid: [
     'Do not pass children, aria-label, aria-labelledby or aria-describedby; use `title` and `description`.',
     'Do not write a vague title or description such as "Are you sure?"; name the action and its consequence.',
@@ -120,7 +120,7 @@ export const confirmDialogManifest = {
     'Do not use the destructive variant for actions that are not dangerous.',
   ],
   example:
-    '<ConfirmDialog trigger={<Button variant="outline">report.pdf を削除</Button>} title="report.pdf を削除しますか？" description="ファイルは完全に削除され、元に戻せません。" cancelLabel="キャンセル" confirmLabel="削除する" pendingLabel="削除中…" errorMessage="削除できませんでした。もう一度お試しください。" variant="destructive" onConfirm={() => deleteFile()} />',
+    '<ConfirmDialog trigger={<Button variant="outline">report.pdf を削除</Button>} title="report.pdf を削除しますか？" description="ファイルは完全に削除され、元に戻せません。" cancelLabel="キャンセル" confirmLabel="削除する" pendingLabel="削除中…" confirmErrorMessage="削除できませんでした。もう一度お試しください。" variant="destructive" onConfirm={() => deleteFile()} />',
   accessibility:
-    'The types require `title`, `description`, `confirmLabel`, `cancelLabel`, `onConfirm` and `errorMessage`, and reject children and aria naming attributes, so the dialog always has a name, a description and labelled actions. Focus starts on Cancel, opening, Cancel and Escape never confirm, and outside presses do not close it. A pending confirmation keeps focus on the aria-disabled confirming button and blocks a second call; a failure is shown in a role="alert" element. Types cannot check wording, translation or blank strings; a blank title triggers a development warning. When confirming removes the trigger, the consumer decides where focus goes.',
+    'The types require `title`, `description`, `confirmLabel`, `cancelLabel`, `onConfirm` and `confirmErrorMessage`, and reject children and aria naming attributes, so the dialog always has a name, a description and labelled actions. Focus starts on Cancel, opening, Cancel and Escape never confirm, and outside presses do not close it. A pending confirmation keeps focus on the aria-disabled confirming button and blocks a second call; a failure is shown in a role="alert" element. Types cannot check wording, translation or blank strings; a blank title triggers a development warning. When confirming removes the trigger, the consumer decides where focus goes.',
 } as const;

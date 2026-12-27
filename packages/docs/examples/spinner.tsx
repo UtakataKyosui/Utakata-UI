@@ -7,7 +7,7 @@ export default function SpinnerExample() {
       <Spinner />
       <Spinner size="lg" label="ファイルをアップロード中" />
       <Button disabled>
-        <Spinner size="sm" decorative />
+        <Spinner size="sm" isDecorative />
         保存中
       </Button>
     </Flex>
