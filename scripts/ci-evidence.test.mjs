@@ -960,6 +960,9 @@ test('gate fingerprints retain dependencies, tests, policy, modes and deleted fi
   // Each gate's own workflow definition remains one of its inputs.
   for (const [path, affected] of [
     ['.github/workflows/actions.lock', []],
+    ['packages/api-conventions/src/rules.mjs', ['checks', 'unit']],
+    ['packages/api-conventions/baseline.json', ['checks', 'unit']],
+    ['scripts/base-revision.mjs', ['checks', 'unit']],
     ['.github/workflows/release.yml', []],
     ['scripts/ci-evidence.mjs', []],
     ['scripts/ci-scope.test.mjs', []],

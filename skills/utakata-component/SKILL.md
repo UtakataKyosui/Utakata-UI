@@ -11,7 +11,8 @@ and existing tests before editing. Read `packages/react/skills/utakata-ui/SKILL.
 
 Preserve Base UI interactions and Lism layout primitives. Match existing ref,
 className and CSS conventions. Keep exports, manifest defaults, variants and
-composition requirements aligned. Verify generated reference Markdown consumed by Blume MCP when manifest output changes.
+composition requirements aligned. Reuse the prop names and values in
+`packages/api-conventions/src/rules.mjs` and run `pnpm check:api` when public props change. Verify generated reference Markdown consumed by Blume MCP when manifest output changes.
 
 Add behavior-focused tests for affected accessible names, disabled behavior,
 label relationships, focus or dismissal. Follow the existing axe test pattern.

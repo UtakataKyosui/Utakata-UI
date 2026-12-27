@@ -1,0 +1,15 @@
+{
+  "name": "@utakata-ui/api-conventions",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Checks the names and value vocabulary of @utakata-ui/react public props.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "node src/cli.mjs",
+    "test": "pnpm --workspace-root exec vitest run packages/api-conventions/src"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
