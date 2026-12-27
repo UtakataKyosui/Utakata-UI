@@ -1,0 +1,108 @@
+# Design
+
+## Context
+
+- `scripts/public-api-jsdoc.mjs` は、`src/index.ts` の公開 API を TypeScript で列挙し、ソースの一部を差し替えて違反例を作れる。
+- `public-api-jsdoc.test.tsx` には、変更元の版の baseline と比べて「減る一方」を守る処理がある。
+- `Dialog.Popup` のように専用の Props 型を公開していない構成部品がある。`*Props` 型だけを調べると漏れる。
+- 試作では、公開部品の値から呼び出しの引数の型をたどり、構成部品を含む 285 件を約4秒で列挙できた（2026-12-27、`f554bd9`）。
+- 仕組みは `@fluentui/react-conformance` 0.20.1 を参考にした。型から Props を読み、部品共通の規則を当て、例外を登録する。コールバック名について同パッケージが見ているのは過去形だけなので、規則の中身は独自に定める。
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- 規則を1つ変えれば、検査と規則表の両方に反映される。
+- 失敗メッセージだけで、人間もエージェントも直し方が分かる。
+
+**Non-Goals:**
+
+- baseline の4件の改名、非推奨化、別名の追加。
+- 利用者向け lint の配布（ADR で次版に再評価と決定済み）。
+- CSS クラス名、`data-*` 属性、フック、型名の規則。
+- ref 転送、`className` の結合、Props の透過を調べる共通の描画テスト。型の検査とは仕組みが異なるため、別の変更で扱う。
+- 名前が意味として適切かどうかの自動判定。
+
+## Decisions
+
+### 1. 規則は `scripts/public-api-rules.mjs` に置く
+
+規則は保守者向けの方針なので、公開パッケージに入れない。
+**代替案**: `metadata/` に置いて manifest と共有する案。利用者に配る manifest に内部方針が混ざるため採らない。値の一覧は引き続き manifest を正とし、検査はそこから作られた型を見る。
+
+### 2. 専用の lint ではなく TypeScript の型検査 API を使う
+
+規則の対象は、`Omit`、共用体、`WithLismProps` を解決した後の Props である。ファイル単位の構文を見る lint では判定できない。
+**代替案**:
+
+- Biome のプラグイン: 構文だけを見るため、解決後の型を扱えない。
+- typescript-eslint: 型は使えるが、このリポジトリにない lint の系統が増える。
+- API Extractor: 公開 API の差分は出せるが、命名の規則は別に要る。
+
+### 3. 部品の値から Props を列挙する
+
+公開部品とその1段下の構成部品について、呼び出しの引数の型を調べる。共用体は分岐ごとにたどる。宣言が `packages/react/src/` にある Props だけを「自前」とし、`never` と `undefined` だけの Props（禁止の表明）は除く。`on<State>Change` に対応する状態は、継承した Props も含めて探す。
+
+### 4. 初期の規則
+
+| 規則                     | 内容                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `vocabulary/size`        | `sm` `md` `lg`                                                                                |
+| `vocabulary/variant`     | `solid` `secondary` `outline` `ghost` `subtle` `destructive` `link`                           |
+| `vocabulary/orientation` | `horizontal` `vertical`                                                                       |
+| `vocabulary/side`        | `top` `right` `bottom` `left`                                                                 |
+| `vocabulary/align`       | `inline-start` `inline-end` `block-start` `block-end`                                         |
+| `alias`                  | 下の表                                                                                        |
+| `boolean-name`           | `is` / `has` / `hide` / `no` / `disable` で始めない（直後が大文字の場合だけ）                 |
+| `callback-name`          | `on` + 過去形でない動作                                                                       |
+| `change-callback`        | 対応する状態の Props があり、第1引数が新しい値。第2引数を渡す場合は Base UI の `eventDetails` |
+
+| 標準                    | 別名として禁止                                                          |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `open` / `onOpenChange` | `isOpen` `visible` `show` / `onOpen` `onClose` `onToggle`               |
+| `disabled` / `required` | `isDisabled` / `isRequired`                                             |
+| `current`               | `active`                                                                |
+| `variant`               | `appearance` `kind` `color` `tone`                                      |
+| `error`                 | `errorMessage` `errorText`                                              |
+| `description`           | `helperText` `hint`                                                     |
+| `startIcon` / `endIcon` | `leftIcon` `iconLeft` / `rightIcon` `iconRight`                         |
+| `size`                  | `controlSize`（ネイティブの数値 `size` と衝突する部品だけ例外にできる） |
+| Lism の `g`             | `gap` `spacing`                                                         |
+
+`Alert.Feedback` の `message` はエラー以外の通知にも使うため、別名に含めない。値だけを渡す `onValueChange` も違反にしない。変更の元になるイベントがない部品もあり、引数を後から足しても利用者のコードは壊れないためである。
+
+**代替案**: 新しい Props 名をすべて辞書に登録させる案。部品固有の名前（`slides`、`keyboardStep` など）まで登録が要り、手間に見合わない。別名の表にない同義語は検出できないので、レビューで見つけたら表に足す。
+
+### 5. 違反は値まで含めたキーで記録する
+
+キーは `Alert.Root.variant|vocabulary/variant|default` の形にする。Props 単位にすると、記録済みの Props に別の違反を足しても通ってしまう。
+
+### 6. baseline と例外を分ける
+
+- **baseline**（`scripts/public-api-conventions-baseline.json`）: いつか直す既存の揺れ。増やせない。
+- **例外**（規則データ内）: 直さないと決めたもの。理由と参照先が必須で、増やすときは PR の差分でレビューする。
+
+最初の例外は `Resizable.Group` の `onLayoutChange`。サイズは意図して非制御なので、対応する `layout` がない。理由の参照先には、この設計を使う。
+
+変更元の版を取得する処理は JSDoc の検査と共有する。初回は変更元に baseline がないため、JSDoc と同じく固定した初期一覧と比べる。
+
+### 7. 既存の unit ゲートで実行する
+
+Vitest に載せれば、必須ゲートも CI のワークフローも増えない。`scripts/ci-policy.mjs` には、規則データか baseline だけの変更でもテストが動くように対象を足す。
+
+### 8. AEL に不変条件として記録する
+
+「新しい命名違反は増えない」を不変条件とし、テストに結び付ける。新しいスクリプトの所有者は `package_verification` とする。
+
+## Risks / Trade-offs
+
+- [例外が抜け道になる] → 理由と参照先を必須にし、使われない例外は失敗させる。妥当性はレビューで判断する。
+- [型の書き方によって列挙から漏れる] → 解決できない型と列挙 0 件を失敗にし、代表的な部品と構成部品が列挙に含まれることを固定のテストで確かめる。
+- [過去形の判定が `ed` で終わる動詞を誤検出する] → 該当したら例外に登録する。現在の自前のコールバックに該当はない。
+- [テスト時間が延びる] → TypeScript のプログラムを1ファイル内で使い回す。違反例は小さな仮想ソースで試し、全体の再構築を避ける。
+
+## Migration Plan
+
+1. この変更を `main` に入れる。公開 API は変わらないため、版の更新は不要。
+2. #355 は `main` を取り込むときに `controlSize` の例外と `width` の語彙（`hug` / `fill`）を加える。#355 が先に入った場合は、この変更に含める。
+3. 問題があれば、テストと規則データを取り消せば元に戻る。利用者への影響はない。
