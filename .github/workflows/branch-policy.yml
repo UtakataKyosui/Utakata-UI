@@ -1,0 +1,28 @@
+# Checks the base branch, release order and package version of a pull request
+# against .github/BRANCHING.md. It is separate from Quality because it must also
+# run when only the base branch changes (`edited`).
+name: Branch policy
+on:
+  pull_request:
+    branches: [main, "claude/release-*"]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+permissions:
+  contents: read
+concurrency:
+  group: branch-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  branch-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      # All branches: the check compares the PR with every release branch.
+      - uses: actions/checkout@v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check branch rules
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: node scripts/release-branches.mjs

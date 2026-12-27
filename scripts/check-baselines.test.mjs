@@ -219,3 +219,29 @@ test('the workflow step compares PRs and manual runs with origin/main and pushes
   assert.equal(step('push', shrunk), 1);
   assert.equal(step('push'), 1);
 });
+
+test('PRs to a release branch are compared with that branch', (t) => {
+  assert.match(steps[index], /BASE_REF: \$\{\{ github\.base_ref \}\}\n/);
+  assert.match(
+    steps[index - 1],
+    /git fetch --no-tags origin "refs\/heads\/\$BASE_REF:refs\/remotes\/origin\/\$BASE_REF"\n\s+git merge-base --is-ancestor "origin\/\$BASE_REF" HEAD\n/,
+  );
+  const { git, list, commit, run } = repository(t);
+  const script = steps[index].match(/^ {8}run: \|\n((?: {10}.*\n?)+)/m)[1];
+  const step = (BASE_REF) =>
+    run('bash', ['-e', '-o', 'pipefail', '-c', script], {
+      BASE_REF,
+      EVENT_NAME: 'pull_request',
+      PUSH_BEFORE: '',
+    }).status;
+  const [{ path, key }] = baselines;
+  const full = commit();
+  list(path, key, ['B']);
+  git('update-ref', 'refs/remotes/origin/main', commit());
+  list(path, key, ['A', 'B']);
+  commit();
+  const release = 'claude/release-2.0.0';
+  git('update-ref', `refs/remotes/origin/${release}`, full);
+  assert.equal(step(release), 0);
+  assert.equal(step('main'), 1);
+});
