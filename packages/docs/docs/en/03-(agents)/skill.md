@@ -4,17 +4,18 @@ title: Consumer Skill
 description: Use the Utakata-UI consumer Skill in your app
 ---
 
-The consumer Skill (`utakata-ui`) is a procedure that lets an AI agent identify how your app uses Utakata-UI, then read the installed manifest, types and documentation in order before implementing UI. It contains no API list. Version-specific details come from the manifest and types of the `@utakata-ui/react` installed in your app.
+The consumer Skill (`utakata-ui`) is a procedure that lets an AI agent identify how your app uses Utakata-UI, then read the installed manifest, types and documentation in order before implementing UI. It covers only how to choose components and what stays your responsibility; it does not repeat per-component usage or list values such as variants and sizes. Version-specific details come from the manifest, types and usage guide (`dist/USAGE.md`) of the `@utakata-ui/react` installed in your app.
 
 ## Scope [#scope]
 
-- It targets `@utakata-ui/react` 1.x. The same range is stated at the top of the Skill.
+- It targets `@utakata-ui/react` 1.x. The top of the Skill states this range and the package version it ships with. Ask your agent for the Skill's version: if it differs from the installed version, the agent is reading an old copy. The Skill bundled with 1.2.0 does not state its version.
+- It is for apps that use the npm package. Apps that use only copied source placed with `@utakata-ui/cli` are out of scope. In apps that use both, code that imports copied source follows the local source.
 - The Skill ships inside the `@utakata-ui/react` package. Only the copy that comes from `node_modules` is distributed; installing it separately from GitHub is not supported. Updating the package updates the Skill to the same version.
 - Only the consumer `utakata-ui` Skill is shipped. The repository's development Skills are not included.
 
 ## Install with pnpm [#pnpm]
 
-With pnpm 12.11.0 or later, adding `@utakata-ui/react` as a direct dependency lets pnpm link the bundled `utakata-ui` Skill into your agent's Skill directories. This applies to apps that use the npm package, not to copied source placed with `@utakata-ui/cli`.
+With pnpm 12.11.0 or later, adding `@utakata-ui/react` as a direct dependency lets pnpm link the bundled `utakata-ui` Skill into your agent's Skill directories. This does not work in apps that use only copied source.
 
 ```sh
 pnpm add @utakata-ui/react
@@ -26,7 +27,7 @@ pnpm approve
 - Only direct dependencies are linked. Transitive dependencies, `pnpm dlx` and `pnpm deploy` are not, and `pnpm install --prod` skips the Skills of devDependencies.
 - The links are symbolic links. pnpm lists them in a `.gitignore` in each directory, so they are not committed.
 - Approving with `skills: true` also links every Skill that later versions ship. Review the differences after updating. You can instead name the Skill, for example `skills: [utakata-ui]`.
-- If a `utakata-ui` copy installed earlier from GitHub with `npx skills` or `gh skill` remains, the agent may read it instead. Remove it as described in [Remove old copies](#remove-github).
+- If a `utakata-ui` copy installed earlier from GitHub with `npx skills` or `gh skill` remains, the agent may read it instead. Before you approve, remove it as described in [Remove old copies](#remove-github). If you approve while it is still there, pnpm links the bundled Skill under the name `pnpm-@utakata-ui+react-utakata-ui` instead. In that case, remove the old copy and run `pnpm install --force` to link it as `utakata-ui` again.
 
 ## Other package managers [#other-package-managers]
 
@@ -49,8 +50,8 @@ Earlier versions of this guide installed the Skill from GitHub with `npx skills`
 With `@utakata-ui/cli` 0.3.0 or later, `skills clean` searches these places, lists the copies installed from GitHub and removes them after you confirm. It keeps the bundled Skill in `node_modules` and copies without an installer record. Copies in your home directory are removed only with `--global`.
 
 ```sh
-npx -y @utakata-ui/cli@0.3.0 skills clean --dry-run
-npx -y @utakata-ui/cli@0.3.0 skills clean
+npx -y @utakata-ui/cli@0.3.1 skills clean --dry-run
+npx -y @utakata-ui/cli@0.3.1 skills clean
 ```
 
 After a copy installed with `npx skills add` is removed, `skills-lock.json` still lists it. Run `npx skills remove utakata-ui` or delete that entry.
@@ -70,7 +71,7 @@ If the bundled Skill is not linked afterwards, link it with [pnpm](#pnpm) or as 
 The Skill tells agents to read in this order. See [MCP](/en/mcp) for details.
 
 1. Identify the installation mode with `info --json` from `@utakata-ui/cli` when available, or from `package.json`, `utakata.json` and the actual imports.
-2. For the npm package, read the installed manifest and types; for copied source, read the local source.
+2. For the npm package, read the installed manifest and types and the bundled usage guide (`dist/USAGE.md`). For copied source, read the local source. In apps that use both, decide for each import in the screen being changed.
 3. Treat the hosted docs and MCP as supplementary. When they are unreachable or describe another version, do not guess APIs; prefer the types and source in your app.
 
 ## Limits [#limits]

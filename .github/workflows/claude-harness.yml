@@ -1,0 +1,58 @@
+# Owner-only pilot. The pinned action never checks out or executes the caller's code.
+name: Claude harness
+
+on:
+  issue_comment:
+    types: [created]
+
+# Each job declares its own permissions, which replace these entirely.
+permissions: {}
+
+concurrency:
+  group: claude-harness-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: >-
+      github.event.comment.user.login == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.event.comment.performed_via_github_app == null &&
+      startsWith(github.event.comment.body, '@claude ') &&
+      !startsWith(github.event.comment.body, '@claude --role implementation ')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+      # maintainer opens pull requests from existing branches; contents stays read-only.
+      pull-requests: write
+    steps:
+      - uses: UtakataKyosui/claude-sdk-harness@470da4c63a2bb70a683942ba556d9d222eccd095 # verified main
+        with:
+          roles: reviewer,designer,architect,maintainer
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          max_turns: "12"
+          max_budget_usd: "1"
+
+  implement:
+    # Enable only after checking preview deployments, the repository's write access and CI approval.
+    if: >-
+      vars.CLAUDE_IMPLEMENTATION_ENABLED == 'true' &&
+      github.event.comment.user.login == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.event.comment.performed_via_github_app == null &&
+      startsWith(github.event.comment.body, '@claude --role implementation ')
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: UtakataKyosui/claude-sdk-harness/.github/workflows/implement.yml@470da4c63a2bb70a683942ba556d9d222eccd095
+    with:
+      max_turns: "12"
+      max_budget_usd: "1"
+      protected_paths: scripts,packages/docs/vercel.json,packages/docs/blume.config.ts,skills,openspec,AGENTS.md
+    secrets:
+      claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
