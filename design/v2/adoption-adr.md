@@ -41,7 +41,7 @@
 
 - **`width`**　`hug`（省略時を含む）は幅の CSS を追加せず、内容と親レイアウトに従う。縦並びの flex など、子を引き伸ばす親の中では v1 と同じく広がる。`fill` は `inline-size: 100%`、`min-inline-size: 0` とし、長い文言を折り返す（`white-space: normal`、`overflow-wrap: anywhere`）。
 - **Lism との衝突**　`width` を指定した場合は、Lism の `w`・`min-w`・`max-w`・`sz`・`min-sz`・`max-sz` を型エラーにする。変数や spread 経由も、重複キーの `never` で拒否する。`width` を省略した場合、これらは v1 と同じく使える。`fx`・`fxg`・`fxb` は親レイアウトの指定として対象外。`any` などの動的な値、`className`、`style` は型では検出できない。
-- **`controlSize`**　最小寸法に加え、文字と余白を同じ段階の `Input` に合わせる。最小寸法だけでは、標準の行高で `sm` と `md` の実寸が同じになる（試作は最小寸法だけを変えている）。
+- **`controlSize`**　最小寸法に加え、文字と余白を同じ段階の `Input` に合わせる。最小寸法だけでは、標準の行高で `sm` と `md` の実寸が同じになる（試作は最小寸法だけを変えている）。公開 API の規則では `controlSize` は `size` の別名なので、`Field.Control` だけを例外に登録する（`packages/api-conventions/src/rules.mjs`）。
 - **Field.Control の幅**　`inline-size: 100%`、`min-inline-size: 0`、`box-sizing: border-box` を適用する。`type="checkbox"` と `"radio"` は幅の指定から除く。
 - **開発時診断**　寸法指定のための診断は追加しない。名前や関連付けの既存の診断を維持する。
 

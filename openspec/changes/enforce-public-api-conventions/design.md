@@ -106,6 +106,8 @@ React は大文字で始まる名前だけを部品として扱うので、自�
 
 最初の例外は `Resizable.Group` の `onLayoutChange`。サイズは意図して非制御で、継承した `layout` は Lism の別の意味の Props なので対にならない。理由の参照先は `.ael/api-conventions.k` の決定とする。OpenSpec の文書はアーカイブで移動し、参照が切れるためである。
 
+2つ目は `Field.Control` の `controlSize`。HTML の数値 `size` をそのまま使えるようにするため、大きさの段階には別の名前が要る。参照先は `design/v2/adoption-adr.md`。例外は部品ごとに登録するので、ほかの部品の `controlSize` は別名の違反のままになる。
+
 変更元の版を取得する処理は JSDoc の検査と共有する。初回は変更元に baseline がないため、JSDoc と同じく固定した初期一覧と比べる。
 
 ### 7. 既存の unit ゲートで実行し、baseline の減少だけは毎回確かめる

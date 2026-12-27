@@ -81,7 +81,7 @@ pnpm exec vitest run packages/api-conventions/src
 | `size`         | 共通の大きさの段階                                                   | CSS の長さ                                                                   | `size="sm"`                                  | `controlSize`                          |
 | `g`            | 子要素の間隔。Lism の Props                                          | 外側の余白                                                                   | `g="20"`                                     | `gap` `spacing`                        |
 
-`isCurrent` の別名は真偽値の場合だけ、`errorMessage` の別名は任意の文字列を受け付ける場合だけ違反になります。`controlSize` は、ネイティブの数値 `size` と衝突する部品に限り、例外に登録できます。
+`isCurrent` の別名は真偽値の場合だけ、`errorMessage` の別名は任意の文字列を受け付ける場合だけ違反になります。`controlSize` は、ネイティブの数値 `size` と衝突する部品に限り、例外に登録できます。今の登録は `Field.Control` だけです。
 
 ### エラー
 
