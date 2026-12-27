@@ -1,17 +1,33 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { createRef } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import JaChart from '../../../docs/examples/chart.js';
+import JaChartCanvas from '../../../docs/examples/chart-canvas.js';
+import EnChart from '../../../docs/examples/en/chart.js';
+import EnChartCanvas from '../../../docs/examples/en/chart-canvas.js';
 import {
   Chart,
   type ChartDataProps,
   type ChartLegendItemProps,
   type ChartMarkerProps,
   type ChartPlotProps,
+  type ChartSeriesStyle,
+  type ChartTheme,
+  getChartSeries,
+  readChartTheme,
 } from '../components/Chart.js';
 import {
   chartManifest,
   chartQualityRules,
 } from '../metadata/components/Chart.js';
+import { audit } from './audit.js';
 import { chartChecks, VisitsChart } from './quality/Chart.checks.js';
 import { expectAutomatedQuality } from './quality-helpers.js';
 
@@ -44,7 +60,21 @@ const data: ChartDataProps = { summary: 'Show data', children: 'table' };
 const dataNoSummary: ChartDataProps = { children: 'table' };
 // @ts-expect-error Chart.Root is a figure; its role is fixed.
 const rootRole = <Chart.Root role="img" />;
+// @ts-expect-error Only series 1 to 6 have a color, dash pattern and shape.
+const lookBadSeries = () => getChartSeries('7');
+// @ts-expect-error Series numbers are strings, as in Chart.LegendItem.
+const lookNumber = () => getChartSeries(1);
+// @ts-expect-error Canvas values need an element to resolve against.
+const themeNoElement = () => readChartTheme();
+const canvasDash = (theme: ChartTheme): number[] => theme.series['2'].dash;
+// @ts-expect-error CSS dash references are not canvas dash lengths.
+const cssDash = (style: ChartSeriesStyle): number[] => style.dash;
 void [
+  lookBadSeries,
+  lookNumber,
+  themeNoElement,
+  canvasDash,
+  cssDash,
   labelled,
   referenced,
   unnamed,
@@ -63,7 +93,10 @@ void [
   rootRole,
 ];
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('Chart', () => {
   it('forwards refs and merges classNames on every part', () => {
@@ -157,6 +190,81 @@ describe('Chart', () => {
       Object.keys(chartManifest.seriesMarkers).length,
     );
     expect(new Set(shapes).size).toBe(chartManifest.series.length);
+  });
+
+  it('returns the tokens and marker shape of every series without the DOM', () => {
+    for (const series of chartManifest.series)
+      expect(getChartSeries(series)).toEqual({
+        color: `var(--ui-chart-series-${series})`,
+        dash: `var(--ui-chart-dash-${series})`,
+        marker: chartManifest.seriesMarkers[series],
+      });
+    const { color, dash } = getChartSeries('2');
+    expect(
+      renderToStaticMarkup(<path stroke={color} strokeDasharray={dash} />),
+    ).toBe(
+      '<path stroke="var(--ui-chart-series-2)" stroke-dasharray="var(--ui-chart-dash-2)"></path>',
+    );
+  });
+
+  it('resolves chart tokens to canvas values and leaves the element unchanged', () => {
+    const { container } = render(<canvas />);
+    container.style.cssText = `color: rgb(1, 2, 3); --ui-chart-duration: .2s;
+      --ui-chart-dash-1: none;
+      --ui-chart-dash-2: 8 4; --ui-chart-dash-3: 2px, 3px;
+      --ui-chart-dash-4: wide; --ui-chart-dash-5: 0 0;`;
+    const canvas = container.querySelector('canvas') as HTMLCanvasElement;
+    const theme = readChartTheme(canvas);
+    expect(theme.textColor).toBe('rgb(1, 2, 3)');
+    expect(theme.duration).toBe(200);
+    // jsdom does not resolve var() in color; chart.renderer-values checks it.
+    expect(theme.series['1'].marker).toBe('circle');
+    expect(
+      chartManifest.series.map((series) => theme.series[series].dash),
+    ).toEqual([[], [8, 4], [2, 3], [], [], []]);
+    expect(canvas.childNodes).toHaveLength(0);
+    // The result is a snapshot; a second call sees the new values.
+    container.style.setProperty('--ui-chart-duration', '0s');
+    expect(theme.duration).toBe(200);
+    expect(readChartTheme(canvas).duration).toBe(0);
+    container.style.setProperty('--ui-chart-duration', '150ms');
+    expect(readChartTheme(canvas).duration).toBe(150);
+    container.style.setProperty('--ui-chart-duration', 'soon');
+    expect(readChartTheme(canvas).duration).toBe(0);
+  });
+
+  it.each([
+    ['ja SVG', JaChart],
+    ['en SVG', EnChart],
+    ['ja canvas', JaChartCanvas],
+    ['en canvas', EnChartCanvas],
+  ])('gives every value of the %s example as text', async (_, Example) => {
+    // jsdom has no canvas; browser tests cover the drawing.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const { container } = render(<Example />);
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+    expect(
+      screen
+        .getByRole('img')
+        .querySelector('a, button, input, [tabindex], [role="application"]'),
+    ).toBeNull();
+    const verify = () => {
+      const rows = within(screen.getByRole('table', { hidden: true }))
+        .getAllByRole('row', { hidden: true })
+        .slice(1);
+      const description = container.querySelector('.ui-chart__description');
+      for (const row of [rows[0], rows.at(-1)])
+        for (const cell of row?.children ?? [])
+          expect(description).toHaveTextContent(cell.textContent);
+      return rows.length;
+    };
+    const count = verify();
+    const period = screen.queryByRole('button');
+    if (period) {
+      fireEvent.click(period);
+      expect(verify()).toBeLessThan(count);
+    }
+    expect((await audit(container)).violations).toEqual([]);
   });
 
   it('keeps the data table closed until the disclosure opens', () => {

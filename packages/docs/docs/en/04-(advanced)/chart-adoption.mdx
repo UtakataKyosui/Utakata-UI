@@ -1,0 +1,231 @@
+---
+title: Using a chart renderer
+description: Combine SVG or canvas output with Chart, including the description, legend and data table.
+---
+
+Place SVG, a canvas or the output of a charting library inside `Chart.Plot`. `Chart` supplies the title, description, legend and data table, plus the color, dash pattern and marker shape of each series. No charting library is included; add the one you need to your application. See [Chart](/en/components/chart) for the API.
+
+## Match the look of each series [#series]
+
+Use the same series number in the plot and the legend. The color, dash pattern and marker shape then match, so readers can tell series apart without relying on color.
+
+| Renderer | Function | Values |
+| --- | --- | --- |
+| SVG | `getChartSeries('1')` | `color` and `dash` are CSS variable references; `marker` is the name of the shape |
+| Canvas | `readChartTheme(element)` | The resolved color, dash lengths and shape name of every series, plus the text color and the animation duration in milliseconds |
+
+- In SVG, CSS updates the colors when the theme changes. `Chart.Marker` also works inside an SVG, so data points can use the same shapes as the legend.
+- A canvas does not resolve CSS variables. Pass `readChartTheme` an element that is already rendered inside `Chart.Root`. You cannot call it on the server or during rendering.
+- Use both inside `Chart.Root`. In forced colors mode every series has the same system color, so dash patterns and shapes must tell them apart.
+- Show the line style in the legend too, with a line sample or words such as “dashed line”.
+
+## Draw on a canvas [#canvas]
+
+This example uses no external library. When you change the period, the plot, description and data table update from the same data.
+
+<Component path="en/chart-canvas" />
+
+`readChartTheme` returns the values at the time of the call. Call it again and redraw after these changes:
+
+- Detect changes to `prefers-color-scheme`, `forced-colors` and `prefers-reduced-motion` with the `change` event of `matchMedia`.
+- `matchMedia` cannot detect a theme switch built into your application. Redraw from the application after switching.
+
+## Who handles what [#responsibility]
+
+| Topic | What your application or charting library does |
+| --- | --- |
+| Size | Set the height of the plot in CSS. Let the width follow the parent, and track changes with `ResizeObserver` or similar |
+| High-resolution screens | Set the `width` and `height` of the canvas to its displayed size multiplied by `devicePixelRatio`. Redraw when that value changes, for example on zoom |
+| Updates | When the data changes, update the plot, description, legend and data table from the same data |
+| Animation | Use `--ui-chart-duration` in SVG and `duration` for a canvas. Both are 0 with reduced motion |
+| Cleanup | When the component unmounts, stop observers, event listeners and scheduled frames, and destroy library instances |
+
+## Keyboard access and text alternatives [#accessibility]
+
+- `Chart.Plot` is exposed to assistive technology as one image. Name it with `aria-label` or `aria-labelledby`.
+- If the library adds focusable elements or keyboard controls, turn them off. Put controls, such as a period switch, outside `Chart.Plot`.
+- State the main trend in `Chart.Description` and list every value in a `Table.Container` inside `Chart.Data`. Do not leave values only in hover content or canvas pixels.
+
+## Use Recharts [#recharts]
+
+[Recharts](https://recharts.github.io/) draws SVG. Add `recharts` to your application. The `responsive` prop needs version 3.3 or later.
+
+```tsx
+import { Chart, getChartSeries } from '@utakata-ui/react';
+import { Line, LineChart, XAxis, YAxis } from 'recharts';
+
+type Row = { month: string; web: number; app: number };
+const lines = [
+  { key: 'web', series: '1' },
+  { key: 'app', series: '2' },
+] as const;
+
+export function VisitsRecharts({ rows }: { rows: Row[] }) {
+  return (
+    <LineChart
+      responsive
+      data={rows}
+      accessibilityLayer={false}
+      margin={{ right: 24 }}
+      style={{ width: '100%', height: '14rem' }}
+    >
+      <XAxis
+        dataKey="month"
+        stroke="currentColor"
+        tick={{ fill: 'currentColor' }}
+      />
+      <YAxis stroke="currentColor" tick={{ fill: 'currentColor' }} />
+      {lines.map(({ key, series }) => {
+        const { color, dash } = getChartSeries(series);
+        return (
+          <Line
+            key={key}
+            dataKey={key}
+            stroke={color}
+            strokeDasharray={dash}
+            strokeWidth={2}
+            isAnimationActive={false}
+            activeDot={false}
+            dot={({ cx, cy, index }) => (
+              <Chart.Marker
+                key={index}
+                series={series}
+                x={Number(cx) - 6}
+                y={Number(cy) - 6}
+              />
+            )}
+          />
+        );
+      })}
+    </LineChart>
+  );
+}
+```
+
+- `accessibilityLayer={false}` turns off focus and arrow-key controls on the chart. They are on by default since 3.0.
+- If you add `Tooltip`, keep the same values in the data table. Use `Chart.Legend` instead of the Recharts `Legend`.
+
+## Use Chart.js [#chartjs]
+
+[Chart.js](https://www.chartjs.org/) draws on a canvas. Add `chart.js` to your application.
+
+```tsx
+import { type ChartTheme, readChartTheme } from '@utakata-ui/react';
+import {
+  CategoryScale,
+  Chart as ChartJs,
+  type ChartConfiguration,
+  LinearScale,
+  LineController,
+  LineElement,
+  PointElement,
+} from 'chart.js';
+import { useEffect, useRef } from 'react';
+
+ChartJs.register(
+  CategoryScale,
+  LinearScale,
+  LineController,
+  LineElement,
+  PointElement,
+);
+
+type Row = { month: string; web: number; app: number };
+const lines = [
+  { key: 'web', series: '1' },
+  { key: 'app', series: '2' },
+] as const;
+const pointStyles = {
+  circle: 'circle',
+  square: 'rect',
+  triangle: 'triangle',
+  diamond: 'rectRot',
+  cross: 'cross',
+  ring: 'circle',
+} as const;
+
+function getConfig(rows: Row[], theme: ChartTheme) {
+  const axis = {
+    ticks: { color: theme.textColor },
+    border: { color: theme.textColor },
+    grid: { display: false },
+  };
+  return {
+    type: 'line',
+    data: {
+      labels: rows.map((row) => row.month),
+      datasets: lines.map(({ key, series }) => {
+        const { color, dash, marker } = theme.series[series];
+        return {
+          data: rows.map((row) => row[key]),
+          borderColor: color,
+          borderDash: dash,
+          borderWidth: 2,
+          pointStyle: pointStyles[marker],
+          pointBackgroundColor: marker === 'ring' ? 'transparent' : color,
+          pointBorderColor: color,
+          pointRadius: 5,
+        };
+      }),
+    },
+    options: {
+      maintainAspectRatio: false,
+      animation: theme.duration > 0 ? { duration: theme.duration } : false,
+      events: [],
+      scales: { x: axis, y: { ...axis, beginAtZero: true } },
+    },
+  } satisfies ChartConfiguration<'line'>;
+}
+
+export function VisitsChartJs({ rows }: { rows: Row[] }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const chart = new ChartJs(canvas, getConfig(rows, readChartTheme(canvas)));
+    const controller = new AbortController();
+    const refresh = () => {
+      const { data, options } = getConfig(rows, readChartTheme(canvas));
+      chart.data = data;
+      chart.options = options;
+      chart.update('none');
+    };
+    for (const query of [
+      '(prefers-color-scheme: dark)',
+      '(forced-colors: active)',
+      '(prefers-reduced-motion: reduce)',
+    ])
+      window
+        .matchMedia(query)
+        .addEventListener('change', refresh, { signal: controller.signal });
+    return () => {
+      controller.abort();
+      chart.destroy();
+    };
+  }, [rows]);
+
+  return (
+    <div style={{ position: 'relative', height: '14rem' }}>
+      <canvas ref={canvasRef} />
+    </div>
+  );
+}
+```
+
+- The parent of the canvas must contain only the canvas and have `position: relative` and a height. Chart.js adjusts the size and resolution when the canvas or window is resized. If only `devicePixelRatio` changes, call `chart.resize()`.
+- `events: []` turns off hover. If you turn it on, keep the same values in the data table.
+- The `cross` shape is thinner than in the legend. To match it exactly, pass your own image or canvas as `pointStyle`.
+- Call `destroy()` before the canvas is removed.
+
+Place either component inside `Chart.Plot`. Use the same `rows` for the description and data table.
+
+```tsx
+<Chart.Plot aria-label="Line chart of monthly web and app visits">
+  <VisitsChartJs rows={rows} />
+</Chart.Plot>
+```
+
+A new `rows` array on every render recreates the Chart.js instance each time. Define it outside the component or keep it with `useMemo`.
+
+The library examples on this page were checked with Recharts 3.11.3 and Chart.js 4.6.4.

@@ -10,7 +10,10 @@ import {
   useMemo,
   useState,
 } from 'react';
-import type { ChartSeries } from '../metadata/components/Chart.js';
+import {
+  type ChartSeries,
+  chartManifest,
+} from '../metadata/components/Chart.js';
 import { withClassName } from './classNames.js';
 import { type WithLismProps, withLism } from './lism.js';
 
@@ -328,6 +331,154 @@ const Data = withLism(
   }),
 );
 
+type ChartSeriesMarker = (typeof chartManifest.seriesMarkers)[ChartSeries];
+
+/**
+ * The look of one series as CSS values, returned by {@link getChartSeries}.
+ *
+ * @remarks
+ * `color` and `dash` are `var()` references, so CSS updates them when the theme
+ * changes. They work in SVG attributes and CSS but not in a canvas context; use
+ * {@link readChartTheme} there.
+ */
+export type ChartSeriesStyle = {
+  /** `var(--ui-chart-series-N)`, for `stroke` and `fill`. */
+  color: string;
+  /** `var(--ui-chart-dash-N)`, for `strokeDasharray`. */
+  dash: string;
+  /** Name of the shape that {@link Chart}.Marker and the legend draw. */
+  marker: ChartSeriesMarker;
+};
+
+/**
+ * Resolved chart colors, dash patterns and duration, returned by
+ * {@link readChartTheme}.
+ *
+ * @remarks
+ * This is a snapshot. It does not change when the theme or a user preference
+ * changes; read it again and redraw.
+ */
+export type ChartTheme = {
+  /** Text color at the element, for axis labels and grid lines. */
+  textColor: string;
+  /** `--ui-chart-duration` in milliseconds; `0` under reduced motion. */
+  duration: number;
+  /** The look of every series. An empty `dash` array is a solid line. */
+  series: Record<
+    ChartSeries,
+    { color: string; dash: number[]; marker: ChartSeriesMarker }
+  >;
+};
+
+/**
+ * Returns the color, dash pattern and marker shape of a series for an SVG
+ * renderer, matching {@link Chart}.LegendItem with the same number.
+ *
+ * @remarks
+ * It reads no DOM, so it can run during render and on the server. Use the
+ * result inside {@link Chart}.Root, where forced colors replace the color
+ * tokens. In SVG, draw data points with {@link Chart}.Marker or the shape named
+ * by `marker`.
+ *
+ * @example
+ * ```tsx
+ * const visits = getChartSeries('1');
+ * const line = (
+ *   <polyline
+ *     points="0,30 50,20 100,5"
+ *     fill="none"
+ *     stroke={visits.color}
+ *     strokeDasharray={visits.dash}
+ *   />
+ * );
+ * ```
+ */
+export function getChartSeries(series: ChartSeries): ChartSeriesStyle {
+  return {
+    color: `var(--ui-chart-series-${series})`,
+    dash: `var(--ui-chart-dash-${series})`,
+    marker: chartManifest.seriesMarkers[series],
+  };
+}
+
+/** Parses a computed `<time>`; anything else means no animation. */
+function milliseconds(value: string) {
+  const match = /^([\d.]+)(ms|s)$/i.exec(value.trim());
+  const time =
+    Number(match?.[1]) * (match?.[2]?.toLowerCase() === 's' ? 1000 : 1);
+  return Number.isFinite(time) ? time : 0;
+}
+
+/** Parses a computed dash list; `none` and invalid lists mean a solid line. */
+function dashLengths(value: string) {
+  const lengths = value
+    .trim()
+    .split(/[\s,]+/)
+    .map((length) => Number(length.replace(/px$/i, '')));
+  return lengths.every((length) => Number.isFinite(length) && length >= 0) &&
+    lengths.some((length) => length > 0)
+    ? lengths
+    : [];
+}
+
+/**
+ * Reads the chart tokens at `element` as concrete colors and numbers for a
+ * canvas renderer.
+ *
+ * @remarks
+ * Call it in an effect or event handler with an element rendered inside
+ * {@link Chart}.Root, such as the canvas; it needs a connected element and
+ * does not run on the server. Call it again and redraw when
+ * `prefers-color-scheme`, `forced-colors` or `prefers-reduced-motion` changes,
+ * and when the application switches its own theme. The library does not
+ * observe these changes, size the canvas or destroy the renderer.
+ *
+ * @example
+ * ```tsx
+ * function drawVisits(canvas: HTMLCanvasElement) {
+ *   const { series } = readChartTheme(canvas);
+ *   const context = canvas.getContext('2d');
+ *   if (!context) return;
+ *   context.strokeStyle = series['1'].color;
+ *   context.setLineDash(series['1'].dash);
+ * }
+ * ```
+ */
+export function readChartTheme(element: Element): ChartTheme {
+  const computed = getComputedStyle(element);
+  // Custom properties keep `light-dark()`, `color-mix()` and system colors as
+  // written, so a hidden element resolves them through its `color`.
+  const probe = element.ownerDocument.createElement('span');
+  probe.style.cssText =
+    'display: none; forced-color-adjust: none; transition: none';
+  element.append(probe);
+  const probeStyle = getComputedStyle(probe);
+  const read = (series: ChartSeries) => {
+    probe.style.color = `var(--ui-chart-series-${series})`;
+    return {
+      color: probeStyle.color,
+      dash: dashLengths(computed.getPropertyValue(`--ui-chart-dash-${series}`)),
+      marker: chartManifest.seriesMarkers[series],
+    };
+  };
+  try {
+    return {
+      textColor: computed.color,
+      duration: milliseconds(computed.getPropertyValue('--ui-chart-duration')),
+      series: {
+        '1': read('1'),
+        '2': read('2'),
+        '3': read('3'),
+        '4': read('4'),
+        '5': read('5'),
+        '6': read('6'),
+      },
+    };
+  } finally {
+    probe.remove();
+  }
+}
+
 /**
  * A dependency-free accessible shell for charts. It supplies the figure,
  * caption, description, series legend and data-table alternative; the
@@ -339,7 +490,10 @@ const Data = withLism(
  * text, never by color alone; draw data points with the same shape as the
  * series marker. Colors come from `--ui-chart-series-1` to `-6`, dash patterns
  * from `--ui-chart-dash-N`, and animation should read `--ui-chart-duration`,
- * which is `0s` under reduced motion. Keep interactive controls outside Plot,
+ * which is `0s` under reduced motion. {@link getChartSeries} returns the colors
+ * and dash patterns for SVG and {@link readChartTheme} resolves them for a
+ * canvas. Turn off focusable elements and keyboard layers of the renderer.
+ * Keep interactive controls outside Plot,
  * and do not leave a value available only in a hover tooltip.
  * Description quality and equality of the data table with the plotted values
  * stay the consumer's responsibility.
