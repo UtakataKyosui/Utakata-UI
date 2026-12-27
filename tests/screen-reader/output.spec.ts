@@ -7,11 +7,12 @@ import {
   test,
 } from './reader.js';
 
+// The browser matrix covers every visual variant. Reader output needs only
+// the named field and modal; traversing 21 unrelated buttons adds minutes of
+// spoken usage hints on VoiceOver before reaching either target.
+test.use({ fixturePath: '/?reader' });
+
 test.beforeEach(async ({ page, screenReader }) => {
-  // The browser matrix covers every visual variant. Reader output needs only
-  // the named field and modal; traversing 21 unrelated buttons adds minutes of
-  // spoken usage hints on VoiceOver before reaching either target.
-  await page.goto('/?reader');
   const heading = page.getByRole('heading', {
     name: 'Layout contract / 表示検証',
     exact: true,
