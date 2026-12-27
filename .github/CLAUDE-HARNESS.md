@@ -23,7 +23,11 @@
 @claude --role architect このPRが AGENTS.md と ACCESSIBILITY.md の要求を満たすか確認して、対象ファイルと懸念点を挙げてください。IssueやPRは作成しないでください。
 ```
 
-Actions の Claude harness run、コメントの 👀 と 👍、結果本文、実行記録 artifact を確認します。レビュー・設計・保守の役割には contents: read、pull-requests: read、issues: write を与えています。Issue作成は可能ですが、コード変更やPR作成はできません。
+Actions の Claude harness run、コメントの 👀 と 👍、結果本文、実行記録 artifact を確認します。レビュー・設計・保守の役割が動く `review` ジョブには contents: read、pull-requests: write、issues: write を与えています。
+
+- どの役割も Issue を作成できます。コードの変更、ブランチの作成、Issue のクローズはできません。
+- PR を作成できるのは `maintainer` だけで、既存のブランチからに限ります。Settings > Actions > General の「Allow GitHub Actions to create and approve pull requests」も有効にしてください。
+- 権限を変えるときは、ワークフロー直下ではなく各ジョブの `permissions` を編集します。ジョブに `permissions` があると、直下の指定は使われません。
 
 ## implementation の試験
 

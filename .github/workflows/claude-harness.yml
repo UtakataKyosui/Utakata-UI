@@ -5,8 +5,8 @@ on:
   issue_comment:
     types: [created]
 
-permissions: 
-  pull-requests: write
+# Each job declares its own permissions, which replace these entirely.
+permissions: {}
 
 concurrency:
   group: claude-harness-${{ github.event.issue.number }}
@@ -25,7 +25,8 @@ jobs:
     permissions:
       contents: read
       issues: write
-      pull-requests: read
+      # maintainer opens pull requests from existing branches; contents stays read-only.
+      pull-requests: write
     steps:
       - uses: UtakataKyosui/claude-sdk-harness@470da4c63a2bb70a683942ba556d9d222eccd095 # verified main
         with:
