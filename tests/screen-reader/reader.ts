@@ -4,10 +4,7 @@ import {
   screenReader as nativeReader,
   nvda,
 } from '@guidepup/guidepup';
-import {
-  type ScreenReaderPlaywright,
-  screenReaderTest,
-} from '@guidepup/playwright';
+import type { ScreenReaderPlaywright } from '@guidepup/playwright';
 import {
   type Browser,
   expect,
@@ -16,11 +13,13 @@ import {
 } from '@playwright/test';
 import { attachNvdaLog, diagnoseReader } from './diagnosis.js';
 import {
+  announcedMain,
   diagnoseOnFailure,
   judgements,
   type SpeechMark,
   waitForSpeech,
 } from './speech.js';
+import { diagnoseVoiceOver, voiceOverTest } from './voiceover.js';
 
 export {
   markSpeech,
@@ -31,7 +30,7 @@ export {
 
 // NVDA ships with logging off, and speech is judged from its IO log. The log
 // also records typed keys, so outside CI it takes NVDA_IO_LOG=1.
-export const test = screenReaderTest.extend<{ fixturePath: string }>({
+export const test = voiceOverTest.extend<{ fixturePath: string }>({
   fixturePath: ['/', { option: true }],
   // The adapter starts the reader after this fixture, so load the test page
   // here and not in beforeEach. NVDA takes its first focus event from Firefox
@@ -95,8 +94,9 @@ export async function readerState(page: Page, reader: ScreenReaderPlaywright) {
 
 // Everything the reader said for one key press, joined in order. The reader
 // can follow the control's name and role with a separate usage hint (VoiceOver
-// says "You are currently on a text field..."), and the hint is often the last
-// phrase, so checking only the last phrase misses the announcement (#312).
+// says "You are currently on a text field..."), so read every phrase. VoiceOver
+// joins what it caught for one press into one phrase, and a hint that arrives
+// before Guidepup reads the name replaces it; voiceover.ts prevents that (#312).
 export async function pressAndCapture(
   reader: ScreenReaderPlaywright,
   key: string,
@@ -146,7 +146,16 @@ async function anchorReader(
   headingText: string,
 ) {
   await reader.navigateToWebContent();
-  if (reader.name !== nvda.name) return;
+  if (reader.name !== nvda.name) {
+    // Navigation ends by moving to the first item of the page, the fixture's
+    // main landmark. Without that announcement the reader is somewhere else,
+    // and a later failure would say nothing about the component.
+    if (!announcedMain(await reader.lastSpokenPhrase()))
+      throw new Error(
+        `VoiceOver did not enter the fixture page: ${await readerState(page, reader)}`,
+      );
+    return;
+  }
   // Firefox may focus the page before its virtual cursor is ready for
   // Ctrl+Home. Anchor the test at the fixture heading, then ask NVDA to
   // report focus. The actual controls are still reached with OS key presses.
@@ -199,6 +208,8 @@ export async function recordAndStop({
     }),
     contentType: 'application/json',
   });
+  if (test.info().status !== test.info().expectedStatus)
+    await diagnoseVoiceOver(page, screenReader).catch(() => {});
   // Firefox on Windows can hang closing its accessibility tree after NVDA has
   // exited. Close the page while the reader can still service it, then stop
   // the reader explicitly. Cleanup failures must fail, not be swallowed by
