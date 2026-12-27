@@ -50,8 +50,8 @@ Codex では `.agents/skills` を使います。リンクは `node_modules` を�
 `@utakata-ui/cli` 0.3.0 以降では、`skills clean` で上の場所を探し、GitHub から入れたコピーを一覧にして、確認してから消せます。`node_modules` の同梱の Skill と、記録のないコピーは消しません。ホームディレクトリのコピーは `--global` を付けたときだけ消します。
 
 ```sh
-npx -y @utakata-ui/cli@0.3.0 skills clean --dry-run
-npx -y @utakata-ui/cli@0.3.0 skills clean
+npx -y @utakata-ui/cli@0.3.1 skills clean --dry-run
+npx -y @utakata-ui/cli@0.3.1 skills clean
 ```
 
 `npx skills add` で入れたコピーを消した後は、`skills-lock.json` に記録が残ります。`npx skills remove utakata-ui` を実行するか、その記録を削除してください。
