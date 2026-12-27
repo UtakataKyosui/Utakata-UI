@@ -259,7 +259,7 @@ test('dependencies, shared configuration, unknown code and unverified bases use 
   assert.ok(Object.values(selectScope([], true)).every(Boolean));
 });
 
-test('GitHub templates and label automation select static checks only', () => {
+test('GitHub templates, label automation and OpenSpec select static checks only', () => {
   const files = [
     '.github/ISSUE_TEMPLATE/accessibility.yml',
     '.github/ISSUE_TEMPLATE/config.yml',
@@ -269,6 +269,9 @@ test('GitHub templates and label automation select static checks only', () => {
     '.github/workflows/label-issues.yml',
     '.github/workflows/label-pull-requests.yml',
     '.github/CI.md',
+    'openspec/config.yaml',
+    'openspec/changes/example/.openspec.yaml',
+    'openspec/changes/example/specs/example/spec.md',
   ];
   const checksOnly = {
     checks: true,
