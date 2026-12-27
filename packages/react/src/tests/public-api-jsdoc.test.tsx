@@ -1,8 +1,9 @@
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error The helper is a plain ESM script without declarations.
+import { readJsonAtBase } from '../../../../scripts/base-revision.mjs';
 // @ts-expect-error The inventory is a plain ESM script without declarations.
 import * as api from '../../../../scripts/public-api-jsdoc.mjs';
 import baselineJson from '../../../../scripts/public-api-jsdoc-baseline.json';
@@ -16,34 +17,8 @@ const repoRoot = resolve(import.meta.dirname, '../../../..');
 const baselinePath = 'scripts/public-api-jsdoc-baseline.json';
 type Baseline = { undocumented: string[] };
 const baseline: Baseline = baselineJson;
-const git = (...args: string[]) =>
-  execFileSync('git', args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  }).trim();
-
-function previousBaseline(): Baseline {
-  let revision: string;
-  if (process.env.GITHUB_EVENT_NAME === 'pull_request') {
-    const eventPath = process.env.GITHUB_EVENT_PATH;
-    if (!eventPath) throw new Error('Missing GitHub pull request event file');
-    const event = JSON.parse(readFileSync(eventPath, 'utf8'));
-    const sha = event.pull_request?.base?.sha;
-    if (typeof sha !== 'string' || !/^[0-9a-f]{40}$/.test(sha))
-      throw new Error('Missing GitHub pull request base commit');
-    revision = sha;
-  } else {
-    try {
-      revision = git('merge-base', 'HEAD', 'origin/main');
-    } catch {
-      return initialBaseline;
-    }
-  }
-  // An empty tree listing means the gate has not landed on the base yet.
-  if (!git('ls-tree', revision, '--', baselinePath)) return initialBaseline;
-  return JSON.parse(git('show', `${revision}:${baselinePath}`)) as Baseline;
-}
+const previousBaseline = (): Baseline =>
+  readJsonAtBase(baselinePath) ?? initialBaseline;
 
 function addedExceptions(current: Baseline, previous: Baseline) {
   const allowed = new Set(previous.undocumented);

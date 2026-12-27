@@ -1,0 +1,181 @@
+import { statSync } from 'node:fs';
+import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as defaultRules from './rules.mjs';
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+const quote = (values) => values.map((value) => `"${value}"`).join(', ');
+const isFunction = (prop) =>
+  prop.branches.some((branch) => branch.kinds.includes('function'));
+
+function* vocabularyProblems(prop, { vocabulary }) {
+  if (!Object.hasOwn(vocabulary, prop.name)) return;
+  const allowed = vocabulary[prop.name];
+  const fix = `accept only ${quote(allowed)} (a subset is fine)`;
+  for (const branch of prop.branches) {
+    const rejected = branch.literals.filter((item) => !allowed.includes(item));
+    // Kinds other than literals ("string", "number", ...) are open types.
+    const open = branch.kinds.filter((kind) => kind !== 'literal');
+    if (branch.openString) open.push('string');
+    for (const value of rejected)
+      yield {
+        rule: `vocabulary/${prop.name}`,
+        value,
+        problem: `accepts "${value}", which is not in the vocabulary; ${fix}`,
+      };
+    for (const value of open)
+      yield {
+        rule: `vocabulary/${prop.name}`,
+        value,
+        problem: `accepts any ${value} value; ${fix}`,
+      };
+  }
+}
+
+function* nameProblems(prop, { aliases, booleanPrefixes }) {
+  const standard = Object.keys(aliases).find((name) =>
+    aliases[name].includes(prop.name),
+  );
+  if (standard) {
+    yield {
+      rule: 'alias',
+      value: standard,
+      problem: `is a synonym of the standard name; rename it to "${standard}"`,
+    };
+    return;
+  }
+  const isBoolean = prop.branches.some(
+    ({ kinds }) =>
+      kinds.length > 0 && kinds.every((kind) => kind === 'boolean'),
+  );
+  const prefix = booleanPrefixes.find(
+    (item) =>
+      prop.name.startsWith(item) && /^[A-Z]/.test(prop.name.slice(item.length)),
+  );
+  if (isBoolean && prefix)
+    yield {
+      rule: 'boolean-name',
+      value: prefix,
+      problem: `is a boolean starting with "${prefix}"; use a positive name without the prefix`,
+    };
+}
+
+function changeProblem({ parameterCount, firstIsEvent, acceptsState }, state) {
+  if (parameterCount === 0)
+    return ['missing-value', `receives no argument; pass the new ${state}`];
+  if (firstIsEvent)
+    return [
+      'event-argument',
+      `receives an event first; pass the new ${state} first`,
+    ];
+  if (acceptsState === false)
+    return [
+      'other-value',
+      `receives a first argument that does not match the "${state}" prop; pass the new ${state} first`,
+    ];
+}
+
+function* callbackProblems(prop, propNames) {
+  if (!/^on[A-Z]/.test(prop.name) || !isFunction(prop)) return;
+  if (/[A-Z][^A-Z]*ed$/.test(prop.name))
+    yield {
+      rule: 'callback-name',
+      value: 'past-tense',
+      problem: 'is in the past tense; use "on" and the base form of the verb',
+    };
+  const name = prop.name.match(/^on([A-Z].*)Change$/)?.[1];
+  if (!name) return;
+  const state = name[0].toLowerCase() + name.slice(1);
+  if (!propNames.has(state))
+    yield {
+      rule: 'change-callback',
+      value: 'missing-state',
+      problem: `has no matching "${state}" prop; add it or name the callback after an existing state prop`,
+    };
+  for (const callback of prop.branches.flatMap((item) => item.callbacks)) {
+    const found = changeProblem(callback, state);
+    if (found)
+      yield { rule: 'change-callback', value: found[0], problem: found[1] };
+  }
+}
+
+/**
+ * Applies the convention rules to the own props of the inspected components.
+ * Returns deduplicated violations sorted by key.
+ */
+export function findViolations(components, rules = defaultRules) {
+  const violations = new Map();
+  for (const { component, props } of components) {
+    const propNames = new Set(props.map((prop) => prop.name));
+    for (const prop of props.filter((item) => item.own))
+      for (const { rule, value, problem } of [
+        ...vocabularyProblems(prop, rules),
+        ...nameProblems(prop, rules),
+        ...callbackProblems(prop, propNames),
+      ]) {
+        const path = `${component}.${prop.name}`;
+        const key = `${path}|${rule}|${value}`;
+        violations.set(key, {
+          key,
+          component,
+          prop: prop.name,
+          rule,
+          value,
+          message: `${path} ${problem} [${rule}].`,
+        });
+      }
+  }
+  return [...violations.values()].sort((a, b) => (a.key < b.key ? -1 : 1));
+}
+
+/** Whether `path` names a file inside the repository. */
+function repositoryFileExists(path) {
+  const file = resolve(repoRoot, path);
+  if (isAbsolute(path) || relative(repoRoot, file).startsWith('..'))
+    return false;
+  return statSync(file, { throwIfNoEntry: false })?.isFile() ?? false;
+}
+
+function exceptionProblems({ reason, decision }, fileExists) {
+  const problems = [];
+  if (!reason?.trim()) problems.push('the reason is empty');
+  if (!decision?.trim()) problems.push('the decision is empty');
+  else if (!fileExists(decision))
+    problems.push(`the decision file ${decision} does not exist`);
+  return problems;
+}
+
+/**
+ * Compares violations with the baseline and the registered exceptions. Every
+ * returned list must be empty for the check to pass. `baseline` and
+ * `previousBaseline` have the shape of baseline.json.
+ */
+export function evaluate({
+  violations,
+  baseline,
+  previousBaseline,
+  exceptions,
+  fileExists = repositoryFileExists,
+}) {
+  const current = new Set(violations.map(({ key }) => key));
+  const previous = new Set(previousBaseline.violations);
+  const listed = new Set([
+    ...baseline.violations,
+    ...exceptions.map(({ key }) => key),
+  ]);
+  return {
+    unlisted: violations.filter(({ key }) => !listed.has(key)),
+    added: baseline.violations.filter((key) => !previous.has(key)),
+    resolved: baseline.violations.filter((key) => !current.has(key)),
+    invalidExceptions: exceptions
+      .map((item) => ({
+        key: item.key,
+        problems: exceptionProblems(item, fileExists),
+      }))
+      .filter(({ problems }) => problems.length > 0),
+    staleExceptions: exceptions
+      .map(({ key }) => key)
+      .filter((key) => !current.has(key)),
+  };
+}

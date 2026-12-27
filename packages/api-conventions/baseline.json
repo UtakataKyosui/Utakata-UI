@@ -1,0 +1,9 @@
+{
+  "comment": "Existing violations of the public prop conventions. The list may only shrink: fix a violation and remove its key here.",
+  "violations": [
+    "Alert.Feedback.variant|vocabulary/variant|default",
+    "Alert.Root.variant|vocabulary/variant|default",
+    "ConfirmDialog.errorMessage|alias|error",
+    "Pagination.Link.active|alias|current"
+  ]
+}

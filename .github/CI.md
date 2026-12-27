@@ -113,6 +113,7 @@ because a component was not added.
 | React component/API/metadata                                 | Types, related unit tests, React build/packed consumers, Docs, browser, fallow; Markuplint for TSX |
 | React CSS                                                    | React/Docs build, rendered browser checks, fallow                                                  |
 | React unit fixture                                           | Types, related unit tests, fallow                                                                  |
+| Public prop conventions, base-revision reader                | Changed-file Biome, unit tests, fallow                                                             |
 | Docs HTTP MCP configuration                                  | Docs build, agent Markdown contract and local HTTP delivery-route checks                           |
 | Dedicated registry CLI                                       | Changed-file Biome, CLI tests, packed CLI consumer, fallow                                         |
 | Browser fixture/reporter                                     | Types, browser, fallow; Markuplint for markup                                                      |

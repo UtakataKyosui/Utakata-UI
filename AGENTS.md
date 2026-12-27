@@ -3,6 +3,7 @@
 ## Repository map
 
 - `packages/react/src`: Public exports in `index.ts`; components in `components/`, manifest and quality rules in `metadata/`, CSS in `styles/`, and tests in `tests/`.
+- `packages/api-conventions`: private checks for public prop names and value vocabulary; never published or imported by the library.
 - `packages/docs/blume.config.ts`: Blume's HTTP MCP at `/api/mcp`, serving generated component reference Markdown from the public manifest.
 - `packages/docs`: Blume documentation (ja default, en under `docs/en/`). Component pages under `docs/components/` and `docs/en/components/` are generated except `preview.mdx`; Japanese manifest text comes from `i18n/ja/`; English pages use the English examples in `examples/en/`.
 - `packages/react/skills/utakata-ui`: consumer-facing UI usage skill, shipped in the npm package; keep it consistent with the public API.
@@ -25,6 +26,14 @@ types, functions, own Props; not upstream Lism CSS/Base UI re-exports) needs a
 API change. Follow [JSDOC-GUIDE.md](JSDOC-GUIDE.md) for content, tags, sources
 of truth and the agent workflow. `scripts/public-api-jsdoc-baseline.json` lists
 exports not yet documented; it may only shrink.
+
+## Public prop names
+
+Shared prop names and value vocabulary are defined in
+`packages/api-conventions/src/rules.mjs`. Run `pnpm check:api` after adding or
+renaming public props. `packages/api-conventions/baseline.json` lists existing
+violations and may only shrink; an intentional exception goes in the rules with
+a reason and a decision reference.
 
 ## Public documentation
 

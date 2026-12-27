@@ -93,6 +93,7 @@ ael.Component("react") {
         ael.Forbid(ref.component("ci_policy")) { per = [ref.decision("library_independent_of_tooling")] }
         ael.Forbid(ref.component("package_verification")) { per = [ref.decision("library_independent_of_tooling")] }
         ael.Forbid(ref.component("repo_tooling")) { per = [ref.decision("library_independent_of_tooling")] }
+        ael.Forbid(ref.component("api_conventions")) { per = [ref.decision("library_independent_of_tooling")] }
     ]
 }
 
@@ -101,7 +102,7 @@ ael.Component("react_entry") {
     title = "Package entry point"
     statement = "index.ts defines the root public export surface; components.ts and hooks.ts define the @utakata-ui/react/components and @utakata-ui/react/hooks subpaths, re-exporting the same declarations as the root; styling.ts re-exports Lism style types; request.ts provides RequestState and matchRequest."
     satisfies = [ref.requirement("typed_request_feedback")]
-    preserves = [ref.invariant("manifest_lists_public_components"), ref.invariant("jsdoc_baseline_only_shrinks")]
+    preserves = [ref.invariant("manifest_lists_public_components"), ref.invariant("jsdoc_baseline_only_shrinks"), ref.invariant("api_convention_violations_only_shrink")]
     uses = [
         ael.Use(ref.component("react_components")) { purpose = "Uses shared styling types, date helpers and Lism utilities." }
         ael.Use(ref.component("react_metadata")) { purpose = "Re-exports componentManifest and quality rule types." }
@@ -247,7 +248,7 @@ impl.Bind(ref.component("ci_policy")) {
     ]
 }
 impl.Bind(ref.component("package_verification")) {
-    owns = [impl.glob("scripts/verify-*.mjs"), impl.glob("scripts/public-api-jsdoc.mjs")]
+    owns = [impl.glob("scripts/verify-*.mjs"), impl.glob("scripts/public-api-jsdoc.mjs"), impl.glob("scripts/base-revision.mjs")]
 }
 impl.Bind(ref.component("repo_tooling")) {
     owns = [

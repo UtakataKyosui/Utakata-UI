@@ -1,0 +1,9 @@
+{
+  "comment": "Frozen list used when the base revision has no baseline.json yet. Do not edit.",
+  "violations": [
+    "Alert.Feedback.variant|vocabulary/variant|default",
+    "Alert.Root.variant|vocabulary/variant|default",
+    "ConfirmDialog.errorMessage|alias|error",
+    "Pagination.Link.active|alias|current"
+  ]
+}

@@ -25,9 +25,18 @@
 
 ## Decisions
 
-### 1. 規則は `scripts/public-api-rules.mjs` に置く
+### 1. 非公開のワークスペースパッケージに置く
 
-規則は保守者向けの方針なので、公開パッケージに入れない。
+検出プログラム、規則データ、違反例を `packages/api-conventions`（`@utakata-ui/api-conventions`、`private`）にまとめる。規則は保守者向けの方針なので、公開パッケージに入れない。
+
+| ファイル                                  | 役割                                     |
+| ----------------------------------------- | ---------------------------------------- |
+| `src/rules.mjs`                           | 語彙、別名、例外のデータ                 |
+| `src/inspect.mjs`                         | 型から公開部品の Props を列挙する        |
+| `src/check.mjs`                           | 規則の判定と、baseline・例外の照合       |
+| `src/cli.mjs`                             | 手元で違反を一覧する                     |
+| `baseline.json` / `baseline-initial.json` | 既存の違反と、初回の比較に使う固定の一覧 |
+
 **代替案**: `metadata/` に置いて manifest と共有する案。利用者に配る manifest に内部方針が混ざるため採らない。値の一覧は引き続き manifest を正とし、検査はそこから作られた型を見る。
 
 ### 2. 専用の lint ではなく TypeScript の型検査 API を使う
@@ -79,10 +88,10 @@
 
 ### 6. baseline と例外を分ける
 
-- **baseline**（`scripts/public-api-conventions-baseline.json`）: いつか直す既存の揺れ。増やせない。
+- **baseline**（`baseline.json`）: いつか直す既存の揺れ。増やせない。
 - **例外**（規則データ内）: 直さないと決めたもの。理由と参照先が必須で、増やすときは PR の差分でレビューする。
 
-最初の例外は `Resizable.Group` の `onLayoutChange`。サイズは意図して非制御なので、対応する `layout` がない。理由の参照先には、この設計を使う。
+最初の例外は `Resizable.Group` の `onLayoutChange`。サイズは意図して非制御で、継承した `layout` は Lism の別の意味の Props なので対にならない。理由の参照先は `.ael/api-conventions.k` の決定とする。OpenSpec の文書はアーカイブで移動し、参照が切れるためである。
 
 変更元の版を取得する処理は JSDoc の検査と共有する。初回は変更元に baseline がないため、JSDoc と同じく固定した初期一覧と比べる。
 
@@ -92,7 +101,7 @@ Vitest に載せれば、必須ゲートも CI のワークフローも増えな
 
 ### 8. AEL に不変条件として記録する
 
-「新しい命名違反は増えない」を不変条件とし、テストに結び付ける。新しいスクリプトの所有者は `package_verification` とする。
+仕様は実装より先に `.ael/api-conventions.k` で定義する。「新しい命名違反は増えない」「型を解決できない部品を合格にしない」を不変条件とし、テストに結び付ける。所有者は新しい部品 `api_conventions` とし、`react` からの依存を禁止する。
 
 ## Risks / Trade-offs
 
@@ -104,5 +113,5 @@ Vitest に載せれば、必須ゲートも CI のワークフローも増えな
 ## Migration Plan
 
 1. この変更を `main` に入れる。公開 API は変わらないため、版の更新は不要。
-2. #355 は `main` を取り込むときに `controlSize` の例外と `width` の語彙（`hug` / `fill`）を加える。#355 が先に入った場合は、この変更に含める。
+2. #355 は `main` を取り込むときに `controlSize` を例外に登録し、語彙に `controlSize`（`size` と同じ値）と `width`（`hug` / `fill`）を加える。#355 が先に入った場合は、この変更に含める。
 3. 問題があれば、テストと規則データを取り消せば元に戻る。利用者への影響はない。

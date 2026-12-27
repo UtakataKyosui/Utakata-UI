@@ -28,6 +28,7 @@
     "test:agents": "node --test scripts/agent-hooks.test.mjs scripts/consumer-skill.test.mjs",
     "typecheck": "tsc --noEmit",
     "spec:validate": "openspec validate --all --strict",
+    "check:api": "pnpm --filter @utakata-ui/api-conventions check",
     "check:jsdoc": "node scripts/verify-jsdoc-dist.mjs"
   },
   "devDependencies": {

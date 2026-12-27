@@ -1,0 +1,85 @@
+import ael
+import ael.impl
+import ael.ref
+
+# Public API naming and vocabulary (openspec/changes/enforce-public-api-conventions).
+
+ael.Requirement("consistent_public_props") {
+    title = "One name and one vocabulary per public concept"
+    statement = "Props declared by @utakata-ui/react use the same name and the same value vocabulary for the same concept in every public component, so people and coding agents can reuse what they learned from another component."
+}
+
+ael.Invariant("api_convention_violations_only_shrink") {
+    category = "consistency"
+    title = "No new public prop convention violations"
+    statement = "Every own prop of every public component follows packages/api-conventions/src/rules.mjs, unless the violation is in the baseline, which never gains entries, or is a registered exception with a reason and a decision reference."
+    scope = [ref.component("api_conventions"), ref.component("react_entry")]
+}
+
+ael.Invariant("unresolved_api_is_not_conforming") {
+    category = "safety"
+    title = "Unresolved public props never count as conforming"
+    statement = "The inspection fails when it finds no public component or cannot resolve the props of one."
+    scope = [ref.component("api_conventions")]
+}
+
+ael.Decision("conventions_checked_on_resolved_types") {
+    title = "Check conventions on resolved public types in a private workspace package"
+    statement = "@utakata-ui/api-conventions reads component props from the TypeScript program of the public entry and applies rules kept as data; it is never published or imported by the library."
+    rationale = "Omit, unions and WithLismProps decide the final props, so only resolved types show what consumers see. A separate package keeps the detector, its rules and its invalid fixtures together without adding maintainer policy to the published manifest."
+    rejected_alternatives = {
+        syntax_lint = "Biome or ESLint syntax rules see one file and cannot tell own props from inherited ones after type composition."
+        rules_in_manifest = "The manifest ships to consumers; internal naming policy and known violations do not belong there."
+        prop_name_allowlist = "Registering every component-specific prop name costs more than it prevents; known synonyms are rejected instead."
+    }
+    motivated_by = [ref.requirement("consistent_public_props")]
+    governs = [ref.component("api_conventions")]
+}
+
+ael.Decision("public_prop_vocabulary") {
+    title = "Shared names and values for public props"
+    statement = "size is sm, md or lg; variant names an appearance and never default; the current location is current, not active; error text is error; state callbacks are on<State>Change with the new value first."
+    rationale = "These names already dominate the public API and match Base UI state callbacks, so existing components need the fewest exceptions."
+    rejected_alternatives = {
+        default_variant = "default says which value is used when omitted, not what it looks like, and hides the difference between components."
+        active_for_location = "active also describes pressed or focused states; current matches aria-current."
+        rename_now = "Renaming the existing violations would break consumers; the baseline records them for a separate decision."
+    }
+    motivated_by = [ref.requirement("consistent_public_props")]
+    governs = [ref.component("react_components"), ref.component("api_conventions")]
+}
+
+ael.Decision("resizable_layout_is_uncontrolled") {
+    title = "Resizable.Group reports layout without a controlled prop"
+    statement = "Resizable.Group keeps panel sizes uncontrolled: panels take defaultSize and the group reports sizes through onLayoutChange, an exception to pairing state callbacks with a prop."
+    rationale = "Sizes change continuously while dragging, and persistence only needs the reported layout. The layout prop that Lism contributes selects a CSS layout and is unrelated."
+    governs = [ref.component("react_resizable")]
+}
+
+ael.Component("api_conventions") {
+    title = "@utakata-ui/api-conventions"
+    statement = "Private workspace package that lists the own props of public components and reports naming and vocabulary violations."
+    satisfies = [ref.requirement("consistent_public_props")]
+    preserves = [ref.invariant("api_convention_violations_only_shrink"), ref.invariant("unresolved_api_is_not_conforming")]
+    uses = [
+        ael.Use(ref.component("package_verification")) { purpose = "Reuses the public-entry TypeScript program and the base-revision reader of the JSDoc contract." }
+        ael.Use(ref.component("react_entry")) { purpose = "Tests import the public entry so that component changes select them." }
+    ]
+}
+
+impl.Bind(ref.component("api_conventions")) { owns = [impl.glob("packages/api-conventions/**")] }
+
+impl.Bind(ref.invariant("api_convention_violations_only_shrink")) {
+    verified_by = [
+        impl.symbol("public_api_conventions::reports_no_violation_outside_the_baseline_and_exceptions", file="packages/api-conventions/src/public-api.test.mjs", purpose="Inspects the real public entry and fails on any unlisted violation.")
+        impl.symbol("public_api_conventions::allows_the_baseline_only_to_shrink", file="packages/api-conventions/src/public-api.test.mjs", purpose="Compares the baseline with the base revision and fails on added entries.")
+    ]
+    unverified = [impl.Gap { reason = "Synonyms missing from the alias table and names that are well-formed but misleading are not detected; reviewers must catch them." }]
+}
+
+impl.Bind(ref.invariant("unresolved_api_is_not_conforming")) {
+    verified_by = [
+        impl.symbol("inspect_public_props::fails_when_no_public_component_is_found", file="packages/api-conventions/src/inspect.test.mjs", purpose="Inspects an entry without components and asserts an error.")
+        impl.symbol("inspect_public_props::fails_when_component_props_cannot_be_resolved", file="packages/api-conventions/src/inspect.test.mjs", purpose="Inspects a component whose props are any and asserts an error.")
+    ]
+}
