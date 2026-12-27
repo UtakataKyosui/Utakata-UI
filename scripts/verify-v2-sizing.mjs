@@ -3,52 +3,67 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-// #180/#185: the unpublished v2 candidate, compiled and run against the packed
-// package in the consumer directory: declarations, SSR, hydration, refs,
-// events and controlled/uncontrolled values. jsdom comes from the workspace.
+// #184: the v2 sizing API against the packed package in the consumer
+// directory: declarations, SSR, hydration, refs, events and controlled or
+// uncontrolled values on the reference screen. jsdom comes from the workspace.
 // Its events are synthetic, so this is not keyboard or browser evidence.
-const sources = [
-  'v2-candidate-controls.tsx',
-  'v2-candidate.css',
-  'v2-reference-fixture.tsx',
-  'v2-reference.css',
-];
+const sources = ['v2-reference-fixture.tsx', 'v2-reference.css'];
 
-const types = `import { createRef, type ComponentProps } from 'react';
-import { candidateControls } from './v2-candidate-controls.js';
-const { Button, IconButton, Control } = candidateControls;
+const types = `import {
+  Button,
+  type ButtonProps,
+  Field,
+  type FieldControlProps,
+  IconButton,
+  type IconButtonProps,
+  InputGroup,
+  type InputGroupButtonProps,
+  Sidebar,
+  type SidebarTriggerProps,
+} from '@utakata-ui/react';
+import { createRef } from 'react';
 const buttonRef = createRef<HTMLElement>();
 const callbackRef = (element: HTMLElement | null) => void element;
-export const valid = <>
+export const valid = (wide: boolean) => <>
   <Button ref={buttonRef} size="sm" width="fill" type="submit" onClick={(event) => event.preventDefault()}>Save</Button>
+  <Button width={wide ? 'fill' : undefined} fx="1">Save</Button>
+  <Button w="100%" max-w="20rem">Save</Button>
   <IconButton ref={callbackRef} icon="x" label="Edit" size="lg" onClick={() => {}} />
-  <Control ref={buttonRef} controlSize="lg" value="a" onValueChange={(value: string) => value} />
-  <Control defaultValue="a" />
+  <Field.Control ref={buttonRef} controlSize="lg" size={20} value="a" onValueChange={(value: string) => value} />
+  <Field.Control defaultValue="a" w="10rem" />
+  <InputGroup.Button width="fill">Search</InputGroup.Button>
+  <Sidebar.Trigger width="hug">Menu</Sidebar.Trigger>
 </>;
-type ButtonProps = ComponentProps<typeof Button>;
-type IconProps = ComponentProps<typeof IconButton>;
-type ControlProps = ComponentProps<typeof Control>;
-// @ts-expect-error A numeric width is outside the candidate Button contract.
+// @ts-expect-error A numeric width is outside the Button contract.
 export const numericWidth: ButtonProps = { width: 320 };
 const legacyWidth = { w: '20rem' };
-// @ts-expect-error A spread cannot reintroduce an arbitrary Lism width.
+// @ts-expect-error A spread cannot reintroduce a Lism width.
 export const conflictingWidth: ButtonProps = { ...legacyWidth, width: 'fill' };
+// @ts-expect-error A spread cannot reintroduce a Lism width in JSX.
+export const jsxWidth = <Button {...legacyWidth} width="fill">Save</Button>;
+// @ts-expect-error InputGroup.Button inherits the exclusivity.
+export const groupWidth: InputGroupButtonProps = { ...legacyWidth, width: 'fill' };
+// @ts-expect-error Sidebar.Trigger inherits the exclusivity.
+export const triggerWidth: SidebarTriggerProps = { ...legacyWidth, width: 'fill' };
+// @ts-expect-error A square target has no width intent.
+export const squareWidth: ButtonProps = { iconOnly: true, square: true, 'aria-label': 'Add', width: 'fill' };
+// @ts-expect-error IconButton takes no width.
+export const iconWidth: IconButtonProps = { icon: 'x', label: 'Add', width: 'fill' };
 // @ts-expect-error An icon-only action requires an accessible label.
-export const unnamedIcon: IconProps = { icon: 'x' };
-// @ts-expect-error The candidate exposes controlSize for semantic sizing.
-export const htmlSize: ControlProps = { size: 30 };
+export const unnamedIcon: IconButtonProps = { icon: 'x' };
+// @ts-expect-error The semantic size is controlSize; size stays numeric.
+export const htmlSize: FieldControlProps = { size: 'lg' };
 // @ts-expect-error The size steps are sm, md and lg.
-export const unknownSize: ControlProps = { controlSize: 'xl' };
+export const unknownSize: FieldControlProps = { controlSize: 'xl' };
 // @ts-expect-error The value callback receives a string.
-export const wrongHandler: ControlProps = { onValueChange: (value: number) => value };
+export const wrongHandler: FieldControlProps = { onValueChange: (value: number) => value };
 // @ts-expect-error The ref receives an element, not a string.
 export const wrongRef = <Button ref={createRef<string>()}>Save</Button>;
 `;
 
 const app = `import { createRef, StrictMode, useState } from 'react';
-import { candidateControls } from './v2-candidate-controls.js';
+import { Button, Field, IconButton } from '@utakata-ui/react';
 import { V2ReferenceFixture } from './v2-reference-fixture.js';
-const { Button, IconButton, Control } = candidateControls;
 
 export const refs = {
   button: createRef<HTMLElement>(),
@@ -72,18 +87,20 @@ function Probe() {
         },
       }}
     >
-      <Button ref={refs.button} type="submit" onClick={() => events.push('button')}>
+      <Button width="fill" ref={refs.button} type="submit" onClick={() => events.push('button')}>
         Probe submit
       </Button>
       <IconButton ref={refs.icon} icon="x" label="Probe icon" onClick={() => events.push('icon')} />
-      <Control
+      <Field.Control
+        controlSize="lg"
+        size={20}
         ref={refs.uncontrolled}
         name="uncontrolled"
         aria-label="Uncontrolled"
         defaultValue="initial"
         onValueChange={(next) => events.push('uncontrolled:' + next)}
       />
-      <Control
+      <Field.Control
         ref={refs.controlled}
         name="controlled"
         aria-label="Controlled"
@@ -102,7 +119,7 @@ export function App({ title = 'server' }: { title?: string }) {
   return (
     <StrictMode>
       <p>{title}</p>
-      <V2ReferenceFixture candidate />
+      <V2ReferenceFixture />
       <Probe />
     </StrictMode>
   );
@@ -120,7 +137,9 @@ console.error = console.warn = (...values) => problems.push(values.join(' '));
 const html = renderToString(createElement(App));
 assert.deepEqual(problems, []);
 assert.equal(refs.button.current, null);
-assert.match(html, /data-candidate-size="md"/);
+assert.match(html, /ui-button--fill/);
+assert.match(html, /ui-field__control--lg/);
+assert.match(html, /size="20"/);
 assert.match(html, /value="initial"/);
 assert.match(html, /value="start"/);
 writeFileSync(new URL('./server.html', import.meta.url), html);
@@ -196,7 +215,7 @@ await click([...container.querySelectorAll('button')].find((button) => button.te
 assert.equal(container.querySelector('output').textContent, '設定を保存しました。');
 const trigger = container.querySelector('button[aria-label="Akari を編集"]');
 await click(trigger);
-assert.ok(window.document.querySelector('[role="dialog"]'), 'Dialog opens from the candidate IconButton');
+assert.ok(window.document.querySelector('[role="dialog"]'), 'Dialog opens from the IconButton');
 const elements = Object.values(refs).map((ref) => ref.current);
 await act(async () => root.unmount());
 assert.ok(elements.every(Boolean));
@@ -205,7 +224,7 @@ assert.deepEqual(problems, []);
 process.exit(0);
 `;
 
-export function verifyV2Candidate({ directory, run }) {
+export function verifyV2Sizing({ directory, run }) {
   const target = join(directory, 'v2');
   mkdirSync(target, { recursive: true });
   for (const file of sources)
@@ -250,5 +269,5 @@ export function verifyV2Candidate({ directory, run }) {
   ).href;
   run(process.execPath, ['v2/client.mjs', jsdom]);
   run(process.execPath, ['v2/client.mjs', jsdom, 'mismatch']);
-  console.log('v2 candidate verified against the packed package.');
+  console.log('v2 sizing API verified against the packed package.');
 }

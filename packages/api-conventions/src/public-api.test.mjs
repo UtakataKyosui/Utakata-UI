@@ -135,6 +135,43 @@ describe('public api conventions', { timeout: 60_000 }, () => {
       'Button.loading|boolean-name|missing-is',
     );
   });
+
+  it('limits controlSize to Field.Control and both sizing props to their values', () => {
+    const react = resolve(import.meta.dirname, '../../react/src');
+    const mutate = (path, edits) => {
+      const file = resolve(react, path);
+      const source = readFileSync(file, 'utf8');
+      return [
+        file,
+        edits.reduce((text, [from, to]) => {
+          expect(text.split(from), from).toHaveLength(2);
+          return text.replace(from, to);
+        }, source),
+      ];
+    };
+    const { unlisted } = checkPublicApi(
+      createPublicProgram(
+        new Map([
+          mutate('metadata/manifest.ts', [
+            ["controlSizes: ['sm',", "controlSizes: ['huge', 'sm',"],
+            ["widths: ['hug',", "widths: ['full', 'hug',"],
+          ]),
+          mutate('components/Spinner.tsx', [
+            ['label?: string;', "$& controlSize?: 'sm';"],
+          ]),
+        ]),
+      ),
+    );
+    const keys = unlisted.map(({ key }) => key);
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        'Button.width|vocabulary/width|full',
+        'Field.Control.controlSize|vocabulary/controlSize|huge',
+        'Spinner.controlSize|alias|size',
+      ]),
+    );
+    expect(keys).not.toContain('Field.Control.controlSize|alias|size');
+  });
 });
 
 describe('README tables', () => {

@@ -28,19 +28,35 @@
         }
       }
     },
-    "invariant.api_convention_violations_only_shrink": {
+    "invariant.button_width_excludes_lism_width": {
       "verifier_symbols": {
-        "packages::api-conventions::src::public-api.test::public_api_conventions::allows_the_baseline_only_to_shrink": {
-          "file": "packages/api-conventions/src/public-api.test.mjs",
-          "body_hash": "c10b51d9cd665ffe9b0c0643d768f9bfa685b26d8d9a95e64ebadf439bc232f3"
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::adds_width_classes_only_for_fill": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "d2bdc3d758a0fc18a63d902cc8db030a2a85229fa076d675f13bb4542a3826ef"
         },
-        "packages::api-conventions::src::public-api.test::public_api_conventions::reports_no_violation_outside_the_baseline_and_exceptions": {
-          "file": "packages/api-conventions/src/public-api.test.mjs",
-          "body_hash": "51c23524aa67ed2ee2f36e60cb146ad7a5a07f84df884cd0e3e2913360cddf73"
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::passes_fill_through_inputgroup_button_and_sidebar_trigger": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "9f0c64cd1fb356964b111a30e143226e8f7de0b0c414bc2d540d9e80fcec3f6c"
+        }
+      }
+    },
+    "invariant.control_target_floor": {
+      "verifier_symbols": {
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::applies_the_24px_floor_wherever_a_control_token_is_used": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "35cfca05d18eb32486d8f171489fbeaec4c06059145fb2093e2821076fc2df5f"
         },
-        "scripts::check-baselines.test::the_never_reused_scope_job_checks_baselines_unconditionally_before_selecting_gates": {
-          "file": "scripts/check-baselines.test.mjs",
-          "body_hash": "713f2b643b6db8f5c043c5d6aa422f6332155bcaecfacf05f8d9477423bc40e0"
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::keeps_iconbutton_square_at_every_size": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "691d6d638be0785800745b8adefef366ae706f21985de6adde6c3420c0c71627"
+        }
+      }
+    },
+    "invariant.control_tokens_owned_by_root": {
+      "verifier_symbols": {
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::declares_each_public_control_token_once_in_the_root_token_layer": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "db20ef8688ecb0f9c08814d251ca9362e502a65cb8681ad9386ce260868c2fdd"
         }
       }
     },
@@ -72,6 +88,38 @@
         }
       }
     },
+    "invariant.native_size_attribute_preserved": {
+      "verifier_symbols": {
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::keeps_the_native_size_attribute_and_defaults_controlsize_to_md": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "b732ba4f1ef4a5e4ed209214bffa1ac88ada2e213855ac3e60e5942698d1490b"
+        }
+      }
+    },
+    "invariant.unverified_is_not_passed": {
+      "verifier_symbols": {
+        "scripts::ci-gate.test::aggregate_permits_only_irrelevant_skips_every_missing_or_nonpassing_required_gate_fails": {
+          "file": "scripts/ci-gate.test.mjs",
+          "body_hash": "a575d8ec25a719d200cc1e449f9b23108329d986858beed365056a02638c14ff"
+        }
+      }
+    },
+    "invariant.api_convention_violations_only_shrink": {
+      "verifier_symbols": {
+        "packages::api-conventions::src::public-api.test::public_api_conventions::allows_the_baseline_only_to_shrink": {
+          "file": "packages/api-conventions/src/public-api.test.mjs",
+          "body_hash": "c10b51d9cd665ffe9b0c0643d768f9bfa685b26d8d9a95e64ebadf439bc232f3"
+        },
+        "packages::api-conventions::src::public-api.test::public_api_conventions::reports_no_violation_outside_the_baseline_and_exceptions": {
+          "file": "packages/api-conventions/src/public-api.test.mjs",
+          "body_hash": "51c23524aa67ed2ee2f36e60cb146ad7a5a07f84df884cd0e3e2913360cddf73"
+        },
+        "scripts::check-baselines.test::the_never_reused_scope_job_checks_baselines_unconditionally_before_selecting_gates": {
+          "file": "scripts/check-baselines.test.mjs",
+          "body_hash": "713f2b643b6db8f5c043c5d6aa422f6332155bcaecfacf05f8d9477423bc40e0"
+        }
+      }
+    },
     "invariant.unresolved_api_is_not_conforming": {
       "verifier_symbols": {
         "packages::api-conventions::src::inspect.test::inspect_public_props::fails_when_component_props_cannot_be_resolved": {
@@ -81,14 +129,6 @@
         "packages::api-conventions::src::inspect.test::inspect_public_props::fails_when_no_public_component_is_found": {
           "file": "packages/api-conventions/src/inspect.test.mjs",
           "body_hash": "79898eb516117f1c4b560664cd60c72bd7bb6c43dbbd6e4ab9953384c8ee9402"
-        }
-      }
-    },
-    "invariant.unverified_is_not_passed": {
-      "verifier_symbols": {
-        "scripts::ci-gate.test::aggregate_permits_only_irrelevant_skips_every_missing_or_nonpassing_required_gate_fails": {
-          "file": "scripts/ci-gate.test.mjs",
-          "body_hash": "a575d8ec25a719d200cc1e449f9b23108329d986858beed365056a02638c14ff"
         }
       }
     }

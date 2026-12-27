@@ -2,6 +2,8 @@
 
 [#180](https://github.com/UtakataKyosui/Utakata-UI/issues/180)・[#185](https://github.com/UtakataKyosui/Utakata-UI/issues/185)。両版の画面要件・計測方法・閾値は [#202 の比較基準](current-api-benchmark.md)。
 
+**これは実装前の試作の記録**（コミット [`d021c2c`](https://github.com/UtakataKyosui/Utakata-UI/tree/d021c2c)）。以下の数値・観測・手順はそのコミットに対するもので、書き換えていない。#184 の実装で候補は公開 API に置き換わり、候補の部品と CSS は削除した。`v2-reference*` の画面は実 API を使う1版だけになり、出荷ライブラリの 400% の横スクロールは「v1 の幅指定を戻した対照」として検出を確認する。実装後の確認は [移行の確認](migration-check.md) と `tests/browser/control-sizing.spec.ts`。
+
 | 試作箇所            | 現行                                                                | 候補                                                                                                        |
 | ------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Button / IconButton | 現行の `size`、標準の CSS                                           | 同じ部品に段階トークンを適用。標準は 44 CSS px 相当、テキストは高さ自動、アイコン操作は両軸の最小領域を確保 |
@@ -9,7 +11,7 @@
 | 検索結果            | 名前と行の編集ボタン                                                | 名前付きのコンテナーが広い場合だけ 2 列。ネストした別名コンテナーやコンテナー未指定時のケースを検証         |
 | 外部部品・局所 CSS  | アプリ所有の通知チェックボックス、ネイティブリンク、Portal 内の編集 | 同じ通知部品とリンク、同じ局所クラス・CSS。他の外部ライブラリとの統合は未検証                               |
 
-[候補のコード](../../tests/browser/v2-candidate-controls.tsx) · [候補の CSS](../../tests/browser/v2-candidate.css) · [両版のブラウザー操作](../../tests/browser/v2-reference.spec.ts) · [候補版の寸法検証](../../tests/browser/v2-candidate.spec.ts) · [実ズーム](../../tests/browser/v2-zoom.spec.ts) · [フォーカス表示と対象寸法](../../tests/browser/v2-focus.spec.ts) · [配布物の検証](../../scripts/verify-v2-candidate.mjs)
+[候補のコード](https://github.com/UtakataKyosui/Utakata-UI/blob/d021c2c/tests/browser/v2-candidate-controls.tsx) · [候補の CSS](https://github.com/UtakataKyosui/Utakata-UI/blob/d021c2c/tests/browser/v2-candidate.css) · [両版のブラウザー操作](https://github.com/UtakataKyosui/Utakata-UI/blob/d021c2c/tests/browser/v2-reference.spec.ts) · [候補版の寸法検証](https://github.com/UtakataKyosui/Utakata-UI/blob/d021c2c/tests/browser/v2-candidate.spec.ts) · [実ズーム](https://github.com/UtakataKyosui/Utakata-UI/blob/d021c2c/tests/browser/v2-zoom.spec.ts) · [フォーカス表示と対象寸法](https://github.com/UtakataKyosui/Utakata-UI/blob/d021c2c/tests/browser/v2-focus.spec.ts) · [配布物の検証](https://github.com/UtakataKyosui/Utakata-UI/blob/d021c2c/scripts/verify-v2-candidate.mjs)
 
 現行と候補で処理・DOM の意味・利用者向け文言を共有する。同じレイアウト要件で寸法の API と CSS だけを比較できる。サイズを決める処理は CSS を使い、React は選択されたサイズ・幅を属性へ変換する。この試作の時点では、ライブラリから候補 Props を公開していない。
 

@@ -68,6 +68,7 @@ import { MenubarMenu } from '../../packages/react/src/tests/MenubarMenu.js';
 import '../../packages/react/src/styles/styles.css';
 import './fixture.css';
 import { CarouselFixture, CarouselPage } from './carousel-fixture.js';
+import { ControlSizingFixture } from './control-sizing-fixture.js';
 import { EmptyFixture } from './empty-fixture.js';
 import { FieldWidthFixture } from './field-width-fixture.js';
 import { FocusAdjacentFixture } from './focus-adjacent-fixture.js';
@@ -2446,6 +2447,28 @@ function Fixture() {
           </InputGroup.Root>
         </Field.Root>
       </section>
+      <section aria-label="Button widths">
+        {componentManifest.components.Button.variants.flatMap((variant) =>
+          componentManifest.components.Button.sizes.map((size) => (
+            <Button
+              key={`${variant}-${size}`}
+              variant={variant}
+              size={size}
+              width="fill"
+            >
+              Wide {size} {variant}
+            </Button>
+          )),
+        )}
+      </section>
+      <Field.Root>
+        <Field.Label>Compact note</Field.Label>
+        <Field.Control controlSize="sm" />
+      </Field.Root>
+      <Field.Root>
+        <Field.Label>Spacious note</Field.Label>
+        <Field.Control controlSize="lg" />
+      </Field.Root>
     </main>
   );
 }
@@ -2482,12 +2505,10 @@ createRoot(root).render(
         <EffectRecipes runtime={effectRuntime} />
       </Suspense>
     </StrictMode>
+  ) : new URLSearchParams(location.search).has('control-sizing') ? (
+    <ControlSizingFixture />
   ) : new URLSearchParams(location.search).has('v2-reference') ? (
-    <V2ReferenceFixture
-      candidate={
-        new URLSearchParams(location.search).get('v2-reference') === 'candidate'
-      }
-    />
+    <V2ReferenceFixture />
   ) : new URLSearchParams(location.search).has('carousel') ? (
     <CarouselPage />
   ) : new URLSearchParams(location.search).has('focus-contrast') ? (
