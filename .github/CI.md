@@ -493,7 +493,11 @@ start: `osascript` times out on both of Guidepup's own start attempts. (2) The
 name is missing from the capture: Guidepup polls VoiceOver's last phrase, and a
 usage hint ("You are currently on a text field...") replaced the name before a
 poll read it. The tests set VoiceOver's hint delay to 600 s for (2), so hints are
-not part of this evidence. (1) has no fix here and still fails the job.
+not part of this evidence. (1) has no fix here and still fails the job: in run
+52118326727 a plain `osascript` answered in 0.1 s and no permission dialog was
+open, but VoiceOver's start request did not return. The runner had booted about
+two minutes earlier and its load average was 17; that this is the cause is
+unconfirmed.
 Each VoiceOver test first requires that VoiceOver announced the fixture's main
 landmark after navigation, and fails at once otherwise. Every failure attaches
 `voiceover-diagnosis` (what was captured, item texts, focus, frontmost
