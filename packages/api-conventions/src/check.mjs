@@ -51,32 +51,96 @@ function standardByValue(prop, valueAliases) {
   });
 }
 
-function* nameProblems(prop, { aliases, valueAliases, booleanPrefixes }) {
-  const standard =
-    Object.keys(aliases).find((name) => aliases[name].includes(prop.name)) ??
-    standardByValue(prop, valueAliases);
-  if (standard) {
-    yield {
-      rule: 'alias',
-      value: standard,
-      problem: `is a synonym of the standard name; rename it to "${standard}"`,
-    };
-    return;
-  }
-  const isBoolean = prop.branches.some(
+const upperFirst = (name) => name[0].toUpperCase() + name.slice(1);
+const lowerFirst = (name) => name[0].toLowerCase() + name.slice(1);
+
+const isBoolean = (prop) =>
+  prop.branches.some(
     ({ kinds }) =>
       kinds.length > 0 && kinds.every((kind) => kind === 'boolean'),
   );
-  const prefix = booleanPrefixes.find(
-    (item) =>
-      prop.name.startsWith(item) && /^[A-Z]/.test(prop.name.slice(item.length)),
+const isText = (prop) => prop.branches.some(({ openString }) => openString);
+
+/** Whether a standard with `kind` applies to the values the prop takes. */
+const takesKind = {
+  boolean: isBoolean,
+  text: isText,
+};
+
+const describeRole = ({ takes, not, example }) =>
+  `It takes ${takes}. Not for ${not}. Example: ${example}`;
+
+function findStandard(prop, { standards, valueAliases, platformBooleans }) {
+  const byName = Object.keys(standards).find((name) => {
+    const { aliases, kind } = standards[name];
+    return aliases.includes(prop.name) && (!kind || takesKind[kind](prop));
+  });
+  return (
+    byName ??
+    standardByValue(prop, valueAliases) ??
+    platformBooleans.find((name) => prop.name === `is${upperFirst(name)}`)
   );
-  if (isBoolean && prefix)
-    yield {
+}
+
+function aliasProblem(prop, rules) {
+  const standard = findStandard(prop, rules);
+  if (!standard) return undefined;
+  const role = Object.hasOwn(rules.standards, standard)
+    ? describeRole(rules.standards[standard])
+    : 'HTML and Base UI already use that name';
+  return {
+    rule: 'alias',
+    value: standard,
+    problem: `is another name for "${standard}"; rename it. ${role}`,
+  };
+}
+
+function booleanProblem(prop, { platformBooleans, negativeWords }) {
+  if (!isBoolean(prop) || platformBooleans.includes(prop.name))
+    return undefined;
+  const [, prefix, state = prop.name] =
+    /^(is|has|default)([A-Z].*)$/.exec(prop.name) ?? [];
+  const negative = negativeWords.find((word) =>
+    new RegExp(`^${word}[A-Z]`).test(lowerFirst(state)),
+  );
+  if (negative)
+    return {
       rule: 'boolean-name',
-      value: prefix,
-      problem: `is a boolean starting with "${prefix}"; use a positive name without the prefix`,
+      value: negative,
+      problem: `is a negative boolean ("${negative}"); name the positive state as is<State>`,
     };
+  if (prefix === 'is' || prefix === 'default') return undefined;
+  return {
+    rule: 'boolean-name',
+    value: 'missing-is',
+    problem: `is a boolean whose name does not say so; rename it to "is<State>", for example "is${upperFirst(state)}"`,
+  };
+}
+
+/** `errorMessage` is shown now, so a function that builds text is another role. */
+function errorProblem(prop) {
+  if (prop.name === 'errorMessage' && isFunction(prop))
+    return {
+      rule: 'error-message',
+      value: 'function',
+      problem:
+        'builds text for a later failure, but "errorMessage" is the text shown now; rename it to "<action>ErrorMessage", for example "confirmErrorMessage" for onConfirm',
+    };
+  const stem = /^(.+)Error(?:Text)?$/.exec(prop.name)?.[1];
+  if (stem && isText(prop))
+    return {
+      rule: 'error-message',
+      value: 'text',
+      problem: `is text, but "error" names a caught value; rename it to "${stem}ErrorMessage"`,
+    };
+}
+
+function nameProblems(prop, rules) {
+  const problem =
+    aliasProblem(prop, rules) ??
+    booleanProblem(prop, rules) ??
+    errorProblem(prop);
+  return problem ? [problem] : [];
 }
 
 function changeProblem(callback, state, hasState) {
@@ -100,6 +164,31 @@ function changeProblem(callback, state, hasState) {
     ];
 }
 
+/** The `<state>` or `is<State>` prop that `on<State>Change` reports. */
+function statePropOf(name, propNames) {
+  const controlled = lowerFirst(name);
+  const prefixed = `is${name}`;
+  return !propNames.has(controlled) && propNames.has(prefixed)
+    ? prefixed
+    : controlled;
+}
+
+function* changeProblems(prop, name, propNames) {
+  const state = statePropOf(name, propNames);
+  const hasState = propNames.has(state);
+  if (!hasState)
+    yield {
+      rule: 'change-callback',
+      value: 'missing-state',
+      problem: `has no matching "${state}" prop; add it or name the callback after an existing state prop`,
+    };
+  for (const callback of prop.branches.flatMap((item) => item.callbacks)) {
+    const found = changeProblem(callback, state, hasState);
+    if (found)
+      yield { rule: 'change-callback', value: found[0], problem: found[1] };
+  }
+}
+
 function* callbackProblems(prop, propNames) {
   if (!/^on[A-Z]/.test(prop.name) || !isFunction(prop)) return;
   if (/[A-Z][^A-Z]*ed$/.test(prop.name))
@@ -109,19 +198,7 @@ function* callbackProblems(prop, propNames) {
       problem: 'is in the past tense; use "on" and the base form of the verb',
     };
   const name = prop.name.match(/^on([A-Z].*)Change$/)?.[1];
-  if (!name) return;
-  const state = name[0].toLowerCase() + name.slice(1);
-  if (!propNames.has(state))
-    yield {
-      rule: 'change-callback',
-      value: 'missing-state',
-      problem: `has no matching "${state}" prop; add it or name the callback after an existing state prop`,
-    };
-  for (const callback of prop.branches.flatMap((item) => item.callbacks)) {
-    const found = changeProblem(callback, state, propNames.has(state));
-    if (found)
-      yield { rule: 'change-callback', value: found[0], problem: found[1] };
-  }
+  if (name) yield* changeProblems(prop, name, propNames);
 }
 
 /**

@@ -3,7 +3,22 @@
   "violations": [
     "Alert.Feedback.variant|vocabulary/variant|default",
     "Alert.Root.variant|vocabulary/variant|default",
-    "ConfirmDialog.errorMessage|alias|error",
-    "Pagination.Link.active|alias|current"
+    "Button.iconOnly|boolean-name|missing-is",
+    "Button.square|boolean-name|missing-is",
+    "ConfirmDialog.errorMessage|error-message|function",
+    "InputGroup.Button.iconOnly|boolean-name|missing-is",
+    "InputGroup.Button.square|boolean-name|missing-is",
+    "Pagination.Link.active|alias|isCurrent",
+    "Separator.decorative|boolean-name|missing-is",
+    "Sidebar.MenuButton.current|alias|isCurrent",
+    "Sidebar.Trigger.iconOnly|boolean-name|missing-is",
+    "Sidebar.Trigger.square|boolean-name|missing-is",
+    "Spinner.decorative|boolean-name|missing-is",
+    "TextField.error|alias|errorMessage",
+    "TextareaField.error|alias|errorMessage",
+    "Toggle.iconOnly|boolean-name|missing-is",
+    "Toggle.square|boolean-name|missing-is",
+    "ToggleGroup.Item.iconOnly|boolean-name|missing-is",
+    "ToggleGroup.Item.square|boolean-name|missing-is"
   ]
 }

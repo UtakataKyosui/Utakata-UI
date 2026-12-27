@@ -133,7 +133,7 @@ function presentType(context, propsBranch, name) {
 
 /**
  * State types that `on<State>Change` of `propsBranch` may report. The branch's
- * own state prop comes first, then its default state prop. Only a branch with
+ * own state prop (`<state>` or `is<State>`) comes first, then its default state prop. Only a branch with
  * neither is compared with the other branches, each kept as its own candidate.
  */
 function stateCandidates(context, callbackName, propsBranch, branches) {
@@ -141,7 +141,7 @@ function stateCandidates(context, callbackName, propsBranch, branches) {
   if (!state) return [];
   const controlled = state[0].toLowerCase() + state.slice(1);
   const stateOf = (branch) =>
-    [controlled, `default${state}`]
+    [controlled, `is${state}`, `default${state}`]
       .flatMap((name) => presentType(context, branch, name))
       .slice(0, 1);
   const own = stateOf(propsBranch);

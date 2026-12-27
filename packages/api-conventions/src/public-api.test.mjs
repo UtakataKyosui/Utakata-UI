@@ -5,7 +5,12 @@ import { createPublicProgram } from '../../../scripts/public-api-jsdoc.mjs';
 // Also tracks all public exports in Vitest's affected-test graph.
 import * as publicApi from '../../react/src/index.ts';
 import { checkPublicApi } from './cli.mjs';
-import { aliases, booleanPrefixes, vocabulary } from './rules.mjs';
+import {
+  negativeWords,
+  platformBooleans,
+  standards,
+  vocabulary,
+} from './rules.mjs';
 
 /** Re-exports of Lism CSS and Base UI, which the check leaves out. */
 const upstreamComponents = [
@@ -120,14 +125,14 @@ describe('public api conventions', { timeout: 60_000 }, () => {
     const source = readFileSync(file, 'utf8');
     const mutated = source.replace(
       'variant?: ButtonVariant;',
-      '$& isLoading?: boolean;',
+      '$& loading?: boolean;',
     );
     expect(mutated).not.toBe(source);
     const { unlisted } = checkPublicApi(
       createPublicProgram(new Map([[file, mutated]])),
     );
     expect(unlisted.map(({ key }) => key)).toContain(
-      'Button.isLoading|boolean-name|is',
+      'Button.loading|boolean-name|missing-is',
     );
   });
 });
@@ -155,7 +160,7 @@ describe('README tables', () => {
       );
   };
 
-  it('lists the vocabulary and boolean prefixes of rules.mjs', () => {
+  it('lists the vocabulary and boolean names of rules.mjs', () => {
     const rows = rowsUnder('## 規則');
     expect(rows.filter(([rule]) => rule.startsWith('`vocabulary/'))).toEqual(
       Object.entries(vocabulary).map(([name, values]) => [
@@ -163,14 +168,15 @@ describe('README tables', () => {
         code(values),
       ]),
     );
-    expect(rows.find(([rule]) => rule === '`boolean-name`')?.[1]).toContain(
-      `${code(booleanPrefixes)} で始めない`,
-    );
+    const text = lines.join('\n');
+    expect(text).toContain(`${code(platformBooleans)} は、そのまま使います`);
+    expect(text).toContain(`${code(negativeWords)} を付けた否定形`);
     expect(
       rows.slice(Object.keys(vocabulary).length).map(([rule]) => rule),
     ).toEqual([
       '`alias`',
       '`boolean-name`',
+      '`error-message`',
       '`callback-name`',
       '`change-callback`',
     ]);
@@ -178,9 +184,12 @@ describe('README tables', () => {
 
   it('lists the aliases of rules.mjs', () => {
     expect(rowsUnder('## 標準の名前')).toEqual(
-      Object.entries(aliases).map(([standard, names]) => [
+      Object.entries(standards).map(([standard, { aliases, example }]) => [
         code([standard]),
-        code(names),
+        expect.any(String),
+        expect.any(String),
+        code([example]),
+        code(aliases),
       ]),
     );
   });

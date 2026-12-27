@@ -3,9 +3,10 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { evaluate, findViolations } from './check.mjs';
 import {
-  aliases,
-  booleanPrefixes,
+  negativeWords,
+  platformBooleans,
   semanticOnly,
+  standards,
   valueAliases,
   vocabulary,
 } from './rules.mjs';
@@ -128,30 +129,73 @@ describe('convention rules', () => {
   });
 
   it.each(
-    Object.entries(aliases).flatMap(([standard, names]) =>
-      names.map((name) => [name, standard]),
+    Object.entries(standards).flatMap(([standard, { aliases, kind }]) =>
+      aliases.map((name) => [name, standard, kind]),
     ),
-  )('alias: rejects %s in favor of %s', (name, standard) => {
-    expect(keys(text(name))).toContain(`Sample.${name}|alias|${standard}`);
+  )('alias: rejects %s in favor of %s', (name, standard, kind) => {
+    const prop = kind === 'boolean' ? boolean(name) : text(name);
+    const [found] = check(prop).filter(({ rule }) => rule === 'alias');
+    expect(found.key).toBe(`Sample.${name}|alias|${standard}`);
+    const { takes, not, example } = standards[standard];
+    for (const part of [takes, not, example])
+      expect(found.message).toContain(part);
   });
 
   it('alias: accepts standard names', () => {
-    const names = Object.keys(aliases).filter(
+    const names = Object.keys(standards).filter(
       (name) => !Object.hasOwn(vocabulary, name),
     );
-    expect(keys(...names.map(text))).toEqual([]);
-  });
-
-  it.each(booleanPrefixes)('boolean-name: rejects the prefix %s', (prefix) => {
-    expect(keys(boolean(`${prefix}Label`))).toEqual([
-      `Sample.${prefix}Label|boolean-name|${prefix}`,
-    ]);
-  });
-
-  it('boolean-name: accepts positive names and words sharing a prefix', () => {
     expect(
-      keys(...['loading', 'disabled', 'issue', 'notify', 'hash'].map(boolean)),
+      keys(
+        ...names.map((name) =>
+          standards[name].kind === 'boolean' ? boolean(name) : text(name),
+        ),
+      ),
     ).toEqual([]);
+  });
+
+  it('alias: leaves other kinds of current and error alone', () => {
+    expect(
+      keys(
+        prop('current', branch(['number'])),
+        prop('error', branch(['other'])),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each(platformBooleans)(
+    'boolean-name: keeps the platform name %s',
+    (name) => {
+      expect(keys(boolean(name))).toEqual([]);
+      const prefixed = `is${name[0].toUpperCase()}${name.slice(1)}`;
+      expect(keys(boolean(prefixed))).toEqual([
+        `Sample.${prefixed}|alias|${name}`,
+      ]);
+    },
+  );
+
+  it.each(negativeWords)(
+    'boolean-name: rejects the negative word %s',
+    (word) => {
+      const positive = `${word}Label`;
+      const prefixed = `is${word[0].toUpperCase()}${word.slice(1)}Label`;
+      for (const name of [positive, prefixed])
+        expect(keys(boolean(name))).toEqual([
+          `Sample.${name}|boolean-name|${word}`,
+        ]);
+    },
+  );
+
+  it('boolean-name: requires is<State> and suggests it', () => {
+    expect(
+      keys(...['isLoading', 'defaultCollapsed', 'isNotified'].map(boolean)),
+    ).toEqual([]);
+    const [has, loading, issue] = check(
+      ...['loading', 'hasLabel', 'issue'].map(boolean),
+    );
+    expect(has.key).toBe('Sample.hasLabel|boolean-name|missing-is');
+    expect(issue.message).toContain('"isLoading"');
+    expect(loading.message).toContain('"isIssue"');
   });
 
   it('boolean-name: ignores functions and mixed types', () => {
@@ -163,8 +207,17 @@ describe('convention rules', () => {
     ).toEqual([]);
   });
 
-  it('reports a synonym such as isOpen only once', () => {
-    expect(keys(boolean('isOpen'))).toEqual(['Sample.isOpen|alias|open']);
+  it('error-message: separates current text, prepared text and caught values', () => {
+    const builder = branch(['string', 'function'], { openString: true });
+    expect(
+      keys(text('errorMessage'), prop('confirmErrorMessage', builder)),
+    ).toEqual([]);
+    expect(keys(prop('errorMessage', builder))).toEqual([
+      'Sample.errorMessage|error-message|function',
+    ]);
+    const [found] = check(text('confirmError'));
+    expect(found.key).toBe('Sample.confirmError|error-message|text');
+    expect(found.message).toContain('"confirmErrorMessage"');
   });
 
   it('callback-name: accepts the base form', () => {
@@ -179,12 +232,21 @@ describe('convention rules', () => {
   });
 
   it('callback-name: ignores other names and types', () => {
-    expect(keys(callback('oned'), boolean('onSpeed'))).toEqual([]);
+    expect(keys(callback('oned'), text('onSpeed'))).toEqual([]);
   });
 
   it('change-callback: accepts the new value first', () => {
     expect(
       keys(text('month'), callback('onMonthChange', { acceptsState: true })),
+    ).toEqual([]);
+  });
+
+  it('change-callback: pairs onCollapsedChange with isCollapsed', () => {
+    expect(
+      keys(
+        boolean('isCollapsed'),
+        callback('onCollapsedChange', { acceptsState: true }),
+      ),
     ).toEqual([]);
   });
 
@@ -229,10 +291,10 @@ describe('convention rules', () => {
     expect(
       keys(
         prop('size', branch(['literal'], { literals: ['sm'] }), bad, bad),
-        prop('isReady', branch(['string']), branch(['boolean'])),
+        prop('ready', branch(['string']), branch(['boolean'])),
       ),
     ).toEqual([
-      'Sample.isReady|boolean-name|is',
+      'Sample.ready|boolean-name|missing-is',
       'Sample.size|vocabulary/size|small',
     ]);
   });
@@ -243,10 +305,10 @@ describe('convention rules', () => {
       component: 'Sample',
       prop: 'active',
       rule: 'alias',
-      value: 'current',
+      value: 'isCurrent',
     });
     expect(alias.message).toContain('Sample.active');
-    expect(alias.message).toContain('"current"');
+    expect(alias.message).toContain('"isCurrent"');
     expect(size.message).toContain('"small"');
     expect(size.message).toContain('"sm", "md", "lg"');
   });

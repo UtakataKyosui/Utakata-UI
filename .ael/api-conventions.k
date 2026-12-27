@@ -6,7 +6,7 @@ import ael.ref
 
 ael.Requirement("consistent_public_props") {
     title = "One name and one vocabulary per public concept"
-    statement = "Props declared by @utakata-ui/react use the same name and the same value vocabulary for the same concept in every public component, so people and coding agents can reuse what they learned from another component."
+    statement = "Props declared by @utakata-ui/react use the same name and the same value vocabulary for the same concept in every public component, so people and coding agents can reuse what they learned from another component. The name alone tells what to pass, without reading its type or comment."
 }
 
 ael.Invariant("api_convention_violations_only_shrink") {
@@ -38,14 +38,27 @@ ael.Decision("conventions_checked_on_resolved_types") {
 
 ael.Decision("public_prop_vocabulary") {
     title = "Shared names and values for public props"
-    statement = "size is sm, md or lg; variant names an appearance and never default; the current location is current, not active; error text is error; state callbacks are on<State>Change with the new value first. tone (meaning), color (a color) and kind (a type of content) are separate from variant unless they select a visual form. The end of opening or closing is onOpenChangeComplete, never onOpen or onClose."
+    statement = "size is sm, md or lg; variant names an appearance and never default; state callbacks are on<State>Change with the new value first. tone (meaning), color (a color) and kind (a type of content) are separate from variant unless they select a visual form. The end of opening or closing is onOpenChangeComplete, never onOpen or onClose."
     rationale = "These names already dominate the public API and match Base UI state callbacks, so existing components need the fewest exceptions."
     rejected_alternatives = {
         default_variant = "default says which value is used when omitted, not what it looks like, and hides the difference between components."
-        active_for_location = "active also describes pressed or focused states; current matches aria-current."
         ban_tone_color_kind = "Banning these names outright rejects props for a different concept, such as a color for chart data."
         bare_open_close = "onOpen and onClose do not say whether they fire on the state change or after its animation."
         rename_now = "Renaming the existing violations would break consumers; the baseline records them for a separate decision."
+    }
+    motivated_by = [ref.requirement("consistent_public_props")]
+    governs = [ref.component("react_components"), ref.component("api_conventions")]
+}
+
+ael.Decision("prop_names_state_their_role") {
+    title = "A prop name states its role without its type"
+    statement = "errorMessage is the text of the error shown now and marks the control invalid; <action>ErrorMessage is the text prepared for a failed action; error is a caught value, never text. Booleans that HTML or Base UI already name keep that name; every other boolean is is<State>, such as isCurrent. icon, startIcon and endIcon are decorative graphics hidden from assistive technology, never information or controls. packages/api-conventions/src/rules.mjs keeps what each standard name takes, what it does not take and an example, and violation messages show them."
+    rationale = "Call sites, diffs and coding agents often see a name without its type. One name for different roles, or a bare adjective that could also be a value, forces the reader to gather more context."
+    rejected_alternatives = {
+        one_error_name = "Calling every error text error merged the current field error, prepared failure text and caught values."
+        bare_booleans = "current could be a page number and icon and iconOnly differed only by type."
+        is_for_every_boolean = "isOpen or isDisabled would differ from the open and disabled that HTML and Base UI parts of the same component take."
+        left_right_icons = "Left and right are wrong in right-to-left text; start and end follow the text direction."
     }
     motivated_by = [ref.requirement("consistent_public_props")]
     governs = [ref.component("react_components"), ref.component("api_conventions")]

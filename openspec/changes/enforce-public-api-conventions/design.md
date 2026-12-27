@@ -17,7 +17,7 @@
 
 **Non-Goals:**
 
-- baseline の4件の改名、非推奨化、別名の追加。
+- `Alert` の `variant="default"` の改名、非推奨化、別名の追加。
 - 利用者向け lint の配布（ADR で次版に再評価と決定済み）。
 - CSS クラス名、`data-*` 属性、フック、型名の規則。
 - ref 転送、`className` の結合、Props の透過を調べる共通の描画テスト。型の検査とは仕組みが異なるため、別の変更で扱う。
@@ -68,21 +68,24 @@ React は大文字で始まる名前だけを部品として扱うので、自�
 | `vocabulary/side`        | `top` `right` `bottom` `left`                                                                 |
 | `vocabulary/align`       | `inline-start` `inline-end` `block-start` `block-end`                                         |
 | `alias`                  | 下の表                                                                                        |
-| `boolean-name`           | `is` / `has` / `hide` / `no` / `disable` で始めない（直後が大文字の場合だけ）                 |
+| `boolean-name`           | 独自の真偽値は `is<State>`。HTML と Base UI にある名前はそのまま。否定形は不可                |
+| `error-message`          | `errorMessage` は今の文言、`<action>ErrorMessage` は失敗に備えた文言、`error` は捕捉した値    |
 | `callback-name`          | `on` + 過去形でない動作                                                                       |
 | `change-callback`        | 対応する状態の Props があり、第1引数が新しい値。第2引数を渡す場合は Base UI の `eventDetails` |
 
-| 標準                    | 別名として禁止                                                          |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `open` / `onOpenChange` | `isOpen` `visible` `show` / `onOpen` `onClose` `onToggle`               |
-| `disabled` / `required` | `isDisabled` / `isRequired`                                             |
-| `current`               | `active`                                                                |
-| `variant`               | `appearance`。`tone` `color` `kind` は見た目の形式を選ぶ場合だけ        |
-| `error`                 | `errorMessage` `errorText`                                              |
-| `description`           | `helperText` `hint`                                                     |
-| `startIcon` / `endIcon` | `leftIcon` `iconLeft` / `rightIcon` `iconRight`                         |
-| `size`                  | `controlSize`（ネイティブの数値 `size` と衝突する部品だけ例外にできる） |
-| Lism の `g`             | `gap` `spacing`                                                         |
+| 標準                    | 別名として禁止                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| `open` / `onOpenChange` | `isOpen` `visible` `show` `isVisible` `isShown` / `onOpen` `onClose` `onToggle` |
+| `disabled` / `required` | `isDisabled` / `isRequired`                                                     |
+| `isCurrent`             | 真偽値の `current` `active` `isActive`                                          |
+| `variant`               | `appearance`。`tone` `color` `kind` は見た目の形式を選ぶ場合だけ                |
+| `errorMessage`          | 文言の `error` `errorText`                                                      |
+| `description`           | `helperText` `hint`                                                             |
+| `startIcon` / `endIcon` | `leftIcon` `iconLeft` / `rightIcon` `iconRight`                                 |
+| `size`                  | `controlSize`（ネイティブの数値 `size` と衝突する部品だけ例外にできる）         |
+| Lism の `g`             | `gap` `spacing`                                                                 |
+
+名前は、型やコメントを見なくても何を渡すか分かるものにする。当初は `errorMessage` を `error` の別名としたが、`TextField.error`（今の文言）と `ConfirmDialog.errorMessage`（失敗に備えた文言）は役割が違い、統一すると曖昧になるため改めた。`current` はページ番号とも読め、`icon` と `iconOnly` は型でしか見分けられないので、独自の真偽値には `is` を付ける。`open` や `disabled` に `is` を付けると、同じ部品の中で HTML や Base UI の Props と名前が分かれるため付けない。
 
 `variant` は見た目の形式、`tone` は意味、`color` は色、`kind` は内容の種類を表す。一律に別名とすると、グラフの色のような別の概念まで拒むため、`solid` `outline` `ghost` `subtle` `link` を受け付ける場合だけ別名とみなす。現在の自前の Props に `tone`・`color`・`kind` はない（2026-12-27 に全部品を確認）。`variant` の `destructive` は公開済みなので残す。
 

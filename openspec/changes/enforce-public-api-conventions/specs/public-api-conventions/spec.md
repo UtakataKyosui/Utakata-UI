@@ -70,8 +70,8 @@
 
 #### Scenario: 別名を使う
 
-- **WHEN** 新しい部品が開閉状態を `isOpen`、または現在位置を `active` として公開する
-- **THEN** 検査は標準の名前である `open` または `current` を示して失敗する
+- **WHEN** 新しい部品が開閉状態を `isOpen`、または現在位置を真偽値の `active` として公開する
+- **THEN** 検査は標準の名前である `open` または `isCurrent` を示して失敗する
 
 #### Scenario: 別の概念を表す
 
@@ -88,13 +88,46 @@
 - **WHEN** 部品が `onOpenChangeComplete` を公開する
 - **THEN** 検査は合格し、`onClose` を公開した場合は `onOpenChange` を示して失敗する
 
-### Requirement: 真偽値の Props を肯定形で名付ける
+### Requirement: 名前だけで役割を伝える
 
-自前の真偽値の Props は、`is` または `has` で始まる名前や、`hide`、`no`、`disable` で始まる否定形の名前を使ってはならない（MUST NOT）。
+標準の名前は、渡すもの、渡さないもの、使用例を規則データに持たなければならない（MUST）。別名の違反は、その3つを示さなければならない（MUST）。
 
-#### Scenario: 接頭辞を付ける
+#### Scenario: 別名の違反を直す
 
-- **WHEN** 新しい真偽値の Props を `isRequired` または `hideLabel` と名付ける
+- **WHEN** 部品が、今出ているエラーの文言を `error` として公開する
+- **THEN** 検査は `errorMessage` と、渡すもの、渡さないもの、使用例を示して失敗する
+
+### Requirement: エラーの役割を区別する
+
+今出ているエラーの文言は `errorMessage`、操作の失敗に備えた文言は `<action>ErrorMessage` としなければならない（MUST）。`error` は捕捉した値にだけ使い、文言に使ってはならない（MUST NOT）。
+
+#### Scenario: 失敗に備えた文言を渡す
+
+- **WHEN** `errorMessage` が、捕捉した値から文言を作る関数を受け付ける
+- **THEN** 検査は `<action>ErrorMessage` を示して失敗する
+
+#### Scenario: 捕捉した値を渡す
+
+- **WHEN** 文字列ではない `error` を公開する
+- **THEN** 検査は合格する
+
+### Requirement: 真偽値の Props を is で名付ける
+
+HTML または Base UI にある真偽値の名前は、そのまま使わなければならない（MUST）。それ以外の自前の真偽値の Props は、`is<State>`、非制御の初期値は `default<State>` としなければならない（MUST）。否定形の名前を使ってはならない（MUST NOT）。
+
+#### Scenario: 独自の真偽値に is がない
+
+- **WHEN** 新しい真偽値の Props を `loading` と名付ける
+- **THEN** 検査は `isLoading` を示して失敗する
+
+#### Scenario: 標準の名前に is を付ける
+
+- **WHEN** 新しい真偽値の Props を `isRequired` と名付ける
+- **THEN** 検査は `required` を示して失敗する
+
+#### Scenario: 否定形にする
+
+- **WHEN** 新しい真偽値の Props を `hideLabel` または `isNotReady` と名付ける
 - **THEN** 検査は失敗する
 
 #### Scenario: 真偽値を返す関数
@@ -104,7 +137,7 @@
 
 ### Requirement: コールバックの形を揃える
 
-自前のコールバックは `on` に続けて過去形でない動作を示す名前にしなければならない（MUST）。`on<State>Change` は、対応する状態の Props が同じ部品にあり、第1引数で新しい値を受け取らなければならない（MUST）。
+自前のコールバックは `on` に続けて過去形でない動作を示す名前にしなければならない（MUST）。`on<State>Change` は、対応する状態の Props（`<state>` または `is<State>`）が同じ部品にあり、第1引数で新しい値を受け取らなければならない（MUST）。
 
 #### Scenario: 状態と対になる
 

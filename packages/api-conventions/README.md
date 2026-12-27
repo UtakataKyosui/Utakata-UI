@@ -27,25 +27,26 @@ pnpm exec vitest run packages/api-conventions/src
 
 ## 規則
 
-規則のデータは `src/rules.mjs` にあります。規則を変えるときは、この文書の表も同じ PR で直します。語彙、接頭辞、別名の表がデータと違うと、テストが失敗します。
+規則のデータは `src/rules.mjs` にあります。規則を変えるときは、この文書の表も同じ PR で直します。語彙、真偽値、標準の名前の説明がデータと違うと、テストが失敗します。
 
 語彙は一部だけを使っても構いません。任意の `string` や、数値などの別の型を受け付けると違反になります。
 
 `width` だけは、文字列リテラルだけを受け付ける場合に限って調べます。`number | string` の `width` は CSS の長さで、語彙の対象ではありません。
 
-| 規則                     | 内容                                                                                    |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| `vocabulary/size`        | `sm` `md` `lg`                                                                          |
-| `vocabulary/controlSize` | `sm` `md` `lg`                                                                          |
-| `vocabulary/width`       | `hug` `fill`                                                                            |
-| `vocabulary/variant`     | `solid` `secondary` `outline` `ghost` `subtle` `destructive` `link`                     |
-| `vocabulary/orientation` | `horizontal` `vertical`                                                                 |
-| `vocabulary/side`        | `top` `right` `bottom` `left`                                                           |
-| `vocabulary/align`       | `inline-start` `inline-end` `block-start` `block-end`                                   |
-| `alias`                  | 「標準の名前」の表にある別名を使わない                                                  |
-| `boolean-name`           | 真偽値の Props を `is` `has` `hide` `no` `disable` で始めない（直後が大文字の場合だけ） |
-| `callback-name`          | コールバックは `on` に過去形でない動作を続ける（`onConfirmed` ではなく `onConfirm`）    |
-| `change-callback`        | `on<State>Change` には対応する状態の Props があり、第1引数で新しい値を受け取る          |
+| 規則                     | 内容                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `vocabulary/size`        | `sm` `md` `lg`                                                                       |
+| `vocabulary/controlSize` | `sm` `md` `lg`                                                                       |
+| `vocabulary/width`       | `hug` `fill`                                                                         |
+| `vocabulary/variant`     | `solid` `secondary` `outline` `ghost` `subtle` `destructive` `link`                  |
+| `vocabulary/orientation` | `horizontal` `vertical`                                                              |
+| `vocabulary/side`        | `top` `right` `bottom` `left`                                                        |
+| `vocabulary/align`       | `inline-start` `inline-end` `block-start` `block-end`                                |
+| `alias`                  | 「標準の名前」の表にある別名を使わない                                               |
+| `boolean-name`           | 独自の真偽値の Props は `is` に状態を続ける。否定形にしない                          |
+| `error-message`          | エラーの文言、失敗に備えた文言、捕捉した値を名前で区別する                           |
+| `callback-name`          | コールバックは `on` に過去形でない動作を続ける（`onConfirmed` ではなく `onConfirm`） |
+| `change-callback`        | `on<State>Change` には対応する状態の Props があり、第1引数で新しい値を受け取る       |
 
 `change-callback` の違反は、次の値で区別します。
 
@@ -65,22 +66,44 @@ pnpm exec vitest run packages/api-conventions/src
 
 ## 標準の名前
 
-| 標準           | 使わない別名                  |
-| -------------- | ----------------------------- |
-| `open`         | `isOpen` `visible` `show`     |
-| `onOpenChange` | `onOpen` `onClose` `onToggle` |
-| `disabled`     | `isDisabled`                  |
-| `required`     | `isRequired`                  |
-| `current`      | `active`                      |
-| `variant`      | `appearance`                  |
-| `error`        | `errorMessage` `errorText`    |
-| `description`  | `helperText` `hint`           |
-| `startIcon`    | `leftIcon` `iconLeft`         |
-| `endIcon`      | `rightIcon` `iconRight`       |
-| `size`         | `controlSize`                 |
-| `g`            | `gap` `spacing`               |
+名前は、型やコメントを見なくても、何を渡すか分かるものにします。違反メッセージにも、渡すもの、渡さないもの、例が出ます。
 
-`g` は Lism の Props です。`controlSize` は、ネイティブの数値 `size` と衝突する部品に限り、例外に登録できます。
+| 標準           | 渡すもの                                                             | 渡さないもの                                                                 | 例                                           | 使わない別名                           |
+| -------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------- |
+| `open`         | 開いているかどうか                                                   | アニメーションが終わったかどうか                                             | `open={menuOpen}`                            | `visible` `show` `isVisible` `isShown` |
+| `onOpenChange` | 次の開閉状態を受け取る関数                                           | アニメーションの完了（onOpenChangeComplete）、利用者の操作（onConfirm など） | `onOpenChange={(open) => setMenuOpen(open)}` | `onOpen` `onClose` `onToggle`          |
+| `isCurrent`    | 現在の場所かどうか                                                   | ページ番号、押下やフォーカスの状態                                           | `isCurrent={page === 2}`                     | `current` `active` `isActive`          |
+| `variant`      | 見た目の形式                                                         | 意味（tone）、色（color）、内容の種類（kind）                                | `variant="outline"`                          | `appearance`                           |
+| `errorMessage` | 今出ているエラーの文言。直し方を書く。渡すと入力欄が無効の状態になる | 捕捉した値（error）、操作の失敗に備えた文言（操作名 + ErrorMessage）         | `errorMessage="Enter a name."`               | `error` `errorText`                    |
+| `description`  | 常に表示する補足                                                     | エラー（errorMessage）                                                       | `description="Up to 20 characters"`          | `helperText` `hint`                    |
+| `startIcon`    | ラベルの前に置く装飾の図。読み上げられない                           | ラベルにない情報、操作できる要素                                             | `startIcon={<SaveIcon />}`                   | `leftIcon` `iconLeft`                  |
+| `endIcon`      | ラベルの後に置く装飾の図。読み上げられない                           | ラベルにない情報、操作できる要素                                             | `endIcon={<ArrowIcon />}`                    | `rightIcon` `iconRight`                |
+| `size`         | 共通の大きさの段階                                                   | CSS の長さ                                                                   | `size="sm"`                                  | `controlSize`                          |
+| `g`            | 子要素の間隔。Lism の Props                                          | 外側の余白                                                                   | `g="20"`                                     | `gap` `spacing`                        |
+
+`isCurrent` の別名は真偽値の場合だけ、`errorMessage` の別名は任意の文字列を受け付ける場合だけ違反になります。`controlSize` は、ネイティブの数値 `size` と衝突する部品に限り、例外に登録できます。
+
+### エラー
+
+| 名前                  | 渡すもの                                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| errorMessage          | 今出ているエラーの文言。関数は渡せない                                                         |
+| 操作名 + ErrorMessage | 操作が失敗したときに出す文言。捕捉した値から文言を作る関数でもよい（confirmErrorMessage など） |
+| error                 | 捕捉した例外そのもの。文言には使わない                                                         |
+
+`errorMessage` が関数を受け付ける場合と、`confirmError` のような文言の Props は、`error-message` の違反になります。
+
+### 真偽値
+
+- HTML か Base UI にある名前、`open` `defaultOpen` `disabled` `required` `readOnly` `checked` `defaultChecked` `pressed` `defaultPressed` `multiple` `modal` `invalid` は、そのまま使います。`isOpen` のように `is` を付けると別名の違反になります。
+- それ以外は `is` に状態を続けます。非制御の初期値は `defaultCollapsed` のように `default` を付けます。
+- `hide` `no` `not` `disable` を付けた否定形は使えません。
+
+`isDateDisabled` のように、真偽値を返す関数にも `is` を使えます。
+
+### アイコン
+
+`icon` `startIcon` `endIcon` は、どれもラベルを補う装飾の図です。支援技術からは隠れるので、情報はラベルに書き、操作できる要素は入れません。左右ではなく前後で名付けるのは、右から左へ書く言語で位置が入れ替わるためです。図の中身は検査できないので、レビューで確かめます。
 
 ### `variant`・`tone`・`color`・`kind`
 
@@ -127,8 +150,9 @@ pnpm exec vitest run packages/api-conventions/src
 
 ## 検出できないこと
 
-- 別名の表にない同義語。レビューで見つけたら `aliases` に加えます。
+- 別名の表にない同義語。レビューで見つけたら `standards` に加えます。
 - 規則の形には合うが、意味が合っていない名前。任意の `string` を受け付ける `kind` で見た目を選ぶ場合も含みます。
+- 名前の役割と、実際に渡された値の意味が合っているか。
 - 状態と同じ名前の継承した Props が、別の意味を持つ場合。`Resizable.Group` の `layout` は Lism の Props で、`onLayoutChange` とは対応しません。
 - `ed` で終わらない過去形（`onSent` など）。逆に、`onEmbed` のように原形が `ed` で終わる名前は誤って報告されるので、例外に登録します。
 - 大文字で始まる補助関数。オブジェクトを1つ受け取るもの（`FormatDate(date: Date)` など）は部品として調べます。

@@ -75,12 +75,12 @@ const files = {
     };
 
     // React renders strings, arrays and null, so these are components.
-    export declare function Label(props: { isLoading: boolean }): string;
+    export declare function Label(props: { loading: boolean }): string;
     export declare function List(props: { rows?: number }): string[];
     export declare function NoProps(): null;
 
     declare const Root: (props: { children?: ReactNode }) => ReactElement;
-    declare const Item: (props: { isLoading?: boolean }) => ReactElement;
+    declare const Item: (props: { loading?: boolean }) => ReactElement;
     declare const Sub: (props: { depth?: number }) => ReactElement;
     export const Example = Object.assign(Root, {
       Item: Object.assign(Item, { Sub }),
@@ -110,6 +110,10 @@ const files = {
     export declare function DefaultMismatch(props:
       | { mode: 'controlled'; value: string; onValueChange: (value: string) => void }
       | { mode: 'uncontrolled'; defaultValue: string; onValueChange: (value: number) => void }
+    ): ReactNode;
+    export declare function PrefixedState(props:
+      | { isCollapsed: boolean; onCollapsedChange?: (isCollapsed: boolean) => void }
+      | { isCollapsed: boolean; onCollapsedChange?: (isCollapsed: string) => void }
     ): ReactNode;
     export declare function DefaultMatch(props:
       | { value: string; defaultValue?: never; onValueChange?: (value: string) => void }
@@ -306,14 +310,15 @@ describe('inspect public props', () => {
       'NoProps',
       'NoStateInBranch',
       'OtherStates',
+      'PrefixedState',
       'StateInOtherBranch',
       'Union',
     ]);
     expect(prop('Compound.Root', 'side')?.own).toBe(true);
     expect(prop('Compound.Part', 'active')?.own).toBe(false);
     expect(prop('Example', 'children')?.own).toBe(true);
-    expect(prop('Example.Item', 'isLoading')?.own).toBe(true);
-    expect(prop('Label', 'isLoading')?.own).toBe(true);
+    expect(prop('Example.Item', 'loading')?.own).toBe(true);
+    expect(prop('Label', 'loading')?.own).toBe(true);
   });
 
   it('finds a prop in only one union branch', () => {
@@ -384,6 +389,7 @@ describe('inspect public props', () => {
   it.each([
     ['StateInOtherBranch', 'onPageChange', [true, true]],
     ['DefaultMismatch', 'onValueChange', [true, false]],
+    ['PrefixedState', 'onCollapsedChange', [true, false]],
     ['DefaultMatch', 'onValueChange', [true, true]],
     ['NeverMismatch', 'onPageChange', [true, false]],
     ['NoStateInBranch', 'onPageChange', [true, true, false]],
@@ -417,8 +423,8 @@ describe('inspect public props', () => {
     expect(keys.filter((key) => key.startsWith('DefaultMatch.'))).toEqual([]);
     expect(keys).toEqual(
       expect.arrayContaining([
-        'Example.Item.isLoading|boolean-name|is',
-        'Label.isLoading|boolean-name|is',
+        'Example.Item.loading|boolean-name|missing-is',
+        'Label.loading|boolean-name|missing-is',
       ]),
     );
   });
