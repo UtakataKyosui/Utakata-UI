@@ -22,6 +22,8 @@ const rules = [
   ],
   [/^packages\/react\/skills\//, ['agents']],
   [/^\.ael\//, []],
+  // The checks job validates every OpenSpec artifact.
+  [/^openspec\//, []],
   [
     /^packages\/react\/(?!src\/tests\/)(?!.*\.(md|txt)$)(?!.*\/LICENSE$)/,
     ['react', 'browser', 'docs', 'fallow'],
