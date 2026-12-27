@@ -1,7 +1,7 @@
 # CI execution policy
 
-Quality always starts on PR updates and main pushes so the required
-`accessibility` check always reports. Scope selection first runs the dependency-free
+Quality always starts on updates of PRs to main or a `claude/release-*` branch
+and on main pushes, so the required `accessibility` check always reports. Scope selection first runs the dependency-free
 CI regression suite. No required check is hidden behind workflow path filters.
 
 Each gate hashes its committed inputs, including dependency pins, verification
@@ -22,11 +22,16 @@ Gate hashes do not cover the base revision, so reused unit evidence cannot prove
 that a baseline only shrinks. `scripts/check-baselines.mjs` therefore runs in the
 `scope` job of every Quality run, without dependencies and without reuse. It
 rejects entries in the public prop and JSDoc baselines that are absent at the
-base: the fetched `origin/main` for PRs and manual runs, or the commit before a
-push to main. A manual run on a branch behind main can fail for entries main has
+base: the fetched base branch for PRs, `origin/main` for manual runs, or the
+commit before a push to main. A manual run on a branch behind main can fail for entries main has
 since removed; update the branch. A baseline that does not exist at the base is
 compared with its initial list. A missing or unresolvable base and malformed
 data fail. The unit tests keep their own comparison for local runs.
+
+`branch-policy.yml` checks PR base branches, release order and package versions
+against [BRANCHING.md](BRANCHING.md). It is a separate workflow because it also
+runs on `edited`, when only the base branch of a PR changes. It installs no
+dependencies.
 
 Quality first checks the Actions cache for the same Git ref and all five
 gate input hashes. This uses the cache service independently of the GitHub
@@ -381,6 +386,30 @@ must match (either side may be abbreviated). Only https origins
 version or commit than main, for example after a failed or rate-limited
 deployment, or that Vercel's routing or functions differ from the local build.
 
+#### Production delivery record (2026-12-27 UTC, #186)
+
+These passed against `https://utakata-ui-docs.vercel.app`, each with 120
+Markdown/HTML pages and 120 MCP `get_page` results (ja/en). They describe the
+named versions and commits only; later deployments need their own runs.
+
+| Compared package            | Commit served and expected                                | Evidence                                                                                            |
+| --------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 1.2.0, packed from source   | `91d03e95dfae`, the commit in the npm provenance of 1.2.0 | [run 51700676385](https://github.com/UtakataKyosui/Utakata-UI/actions/runs/51700676385), 2026-12-25 |
+| 1.2.0, packed from source   | `7f3888c32f27`                                            | [run 52033411815](https://github.com/UtakataKyosui/Utakata-UI/actions/runs/52033411815), 2026-12-27 |
+| 1.2.1, npm registry tarball | `a659b083a2fd`                                            | Manual run, 2026-12-27 11:24 UTC, Linux, Node 24.16.0; no Actions run                               |
+
+- sha256 of the 1.2.1 tarball:
+  `416c690e9c6c9e5473941621d5a3e494dd105e0d0fdf315ee80abf68dc009c32`.
+- The Actions runs pack the checked-out source; they do not download the npm
+  tarball. 1.2.1 was published from `5867f152e3af`, an ancestor of the
+  `a659b083a2fd` that production served in the manual run.
+- In the manual run, expecting `7f3888c32f27` instead failed with
+  `version-mismatch`, as intended.
+- To compare a published tarball, build `packages/react`, set the two variables
+  above and pass the `.tgz` path to
+  `packages/docs/scripts/verify-delivery-routes.mjs`. Behind an HTTP proxy also
+  set `NODE_USE_ENV_PROXY=1`.
+
 The dedicated registry CLI has dependency-free Node tests (`pnpm test:cli`) in
 the unit job. The build job also packs and installs it into an isolated
 consumer, then tests package-name execution, catalog listing, dry-run, source
@@ -481,14 +510,41 @@ commit and source fingerprint. WebKit is not Safari; no iOS or comprehension
 claim follows. The broad residual manual rules remain unverified.
 
 Output assertions read every phrase the reader spoke for the key press under
-test, not only the last one. VoiceOver often follows the name and role with a
-usage hint ("You are currently on a text field..."), so the last phrase alone
-missed the announcement (#312). Known runner-side failures that the tests do
-not hide or retry: VoiceOver failing to start (`osascript` ETIMEDOUT), NVDA
-unable to focus the Firefox window from `navigateToWebContent` (another window
-such as Performance Options in front), and Firefox hanging while the page closes
-in `afterEach`. Each one fails the job; rerun the job and record the run ID in
-#210 (NVDA) or #312 (VoiceOver).
+test, not only the last one. Known runner-side failures that the tests do
+not hide or retry: VoiceOver failing to start (`osascript` ETIMEDOUT), another
+window taking the focus from Firefox, and Firefox hanging while the page closes
+in `afterEach` (both causes unknown). Each one fails the job; rerun the job and
+record the run ID in #210 (NVDA) or #312 (VoiceOver).
+
+The test page is loaded before the reader starts (`fixturePath`). When NVDA
+started while Firefox was still loading, NVDA could drop its first focus event
+and then report the window title as `Desktop` for the whole test, so
+`navigateToWebContent` failed with "Unable to focus the application window"
+although it could bring Firefox to the front (#210). The same error also occurs
+when another window really has the focus: in run 52105189526 the Windows Start
+menu search opened just after NVDA started, for an unknown reason. `nvda.log`
+tells the two apart: `Desktop` after `error executing event: gainFocus`, or the
+name of the other window. On NVDA, `reader-diagnosis` lists the
+open windows, their parent processes and whether they respond, and `desktop` is
+a screenshot. Both are recorded on a failure to reach the page or to hear
+speech, 30 s into a hung page close, and once per worker for comparison.
+
+VoiceOver failures seen so far (#312) are of two kinds. (1) VoiceOver does not
+start: `osascript` times out on both of Guidepup's own start attempts. (2) The
+name is missing from the capture: Guidepup polls VoiceOver's last phrase, and a
+usage hint ("You are currently on a text field...") replaced the name before a
+poll read it. The tests set VoiceOver's hint delay to 600 s for (2), so hints are
+not part of this evidence. (1) has no fix here and still fails the job: in run
+52118326727 a plain `osascript` answered in 0.1 s and no permission dialog was
+open, but VoiceOver's start request did not return. The runner had booted about
+two minutes earlier and its load average was 17; that this is the cause is
+unconfirmed.
+Each VoiceOver test first requires that VoiceOver announced the fixture's main
+landmark after navigation, and fails at once otherwise. Every failure attaches
+`voiceover-diagnosis` (what was captured, item texts, focus, frontmost
+application, `osascript` response time, load and processes) and a desktop
+screenshot. The `(-600)` and `(-1712)` `osascript failed` lines in the log are
+Guidepup polling VoiceOver while it starts; passing runs have them too.
 
 ### VoiceOver is temporarily manual
 
