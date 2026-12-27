@@ -482,11 +482,23 @@ claim follows. The broad residual manual rules remain unverified.
 
 Output assertions read every phrase the reader spoke for the key press under
 test, not only the last one. Known runner-side failures that the tests do
-not hide or retry: VoiceOver failing to start (`osascript` ETIMEDOUT), NVDA
-unable to focus the Firefox window from `navigateToWebContent` (another window
-such as Performance Options in front), and Firefox hanging while the page closes
-in `afterEach`. Each one fails the job; rerun the job and record the run ID in
-#210 (NVDA) or #312 (VoiceOver).
+not hide or retry: VoiceOver failing to start (`osascript` ETIMEDOUT), another
+window taking the focus from Firefox, and Firefox hanging while the page closes
+in `afterEach` (both causes unknown). Each one fails the job; rerun the job and
+record the run ID in #210 (NVDA) or #312 (VoiceOver).
+
+The test page is loaded before the reader starts (`fixturePath`). When NVDA
+started while Firefox was still loading, NVDA could drop its first focus event
+and then report the window title as `Desktop` for the whole test, so
+`navigateToWebContent` failed with "Unable to focus the application window"
+although it could bring Firefox to the front (#210). The same error also occurs
+when another window really has the focus: in run 52105189526 the Windows Start
+menu search opened just after NVDA started, for an unknown reason. `nvda.log`
+tells the two apart: `Desktop` after `error executing event: gainFocus`, or the
+name of the other window. On NVDA, `reader-diagnosis` lists the
+open windows, their parent processes and whether they respond, and `desktop` is
+a screenshot. Both are recorded on a failure to reach the page or to hear
+speech, 30 s into a hung page close, and once per worker for comparison.
 
 VoiceOver failures seen so far (#312) are of two kinds. (1) VoiceOver does not
 start: `osascript` times out on both of Guidepup's own start attempts. (2) The
