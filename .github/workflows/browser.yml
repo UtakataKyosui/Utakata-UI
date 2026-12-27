@@ -12,9 +12,12 @@ on:
         type: string
         default: warm
       # Quality passes only the jobs without reusable evidence.
+      chromium_projects:
+        type: string
+        default: '["chromium-light","chromium-dark"]'
       browser_projects:
         type: string
-        default: '["chromium-light","chromium-dark","firefox-light","firefox-dark","webkit-light","webkit-dark"]'
+        default: '["firefox-light","firefox-dark","webkit-light","webkit-dark"]'
       # VoiceOver is temporarily manual-only; see .github/CI.md.
       screen_readers:
         type: string
@@ -26,22 +29,29 @@ on:
         type: choice
         options: [warm, cold]
         default: cold
+      chromium_projects:
+        type: string
+        default: '["chromium-light","chromium-dark"]'
       browser_projects:
         type: string
-        default: '["chromium-light","chromium-dark","firefox-light","firefox-dark","webkit-light","webkit-dark"]'
+        default: '["firefox-light","firefox-dark","webkit-light","webkit-dark"]'
       screen_readers:
         type: string
         default: '["nvda-firefox","voiceover-webkit"]'
 permissions:
   contents: read
+  actions: read
 jobs:
-  browser:
-    name: browser (${{ matrix.project }})
-    if: inputs.browser_projects != '[]'
+  # Each shard runs half of the Chromium suite. The `browser` result for the
+  # theme comes from chromium-report, which checks both halves together.
+  chromium-shard:
+    name: chromium-shard (${{ matrix.project }}, ${{ matrix.shard }}/2)
+    if: inputs.chromium_projects != '[]'
     strategy:
       fail-fast: false
       matrix:
-        project: ${{ fromJSON(inputs.browser_projects) }}
+        project: ${{ fromJSON(inputs.chromium_projects) }}
+        shard: [1, 2]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     container:
@@ -52,8 +62,7 @@ jobs:
         shell: bash
     env:
       CI: "true"
-      BROWSER: ${{ startsWith(matrix.project, 'chromium') && 'chromium' || startsWith(matrix.project, 'firefox') && 'firefox' || 'webkit' }}
-      PLAYWRIGHT_CONFIG: ${{ startsWith(matrix.project, 'chromium') && 'playwright.config.ts' || 'playwright.cross-browser.config.ts' }}
+      BROWSER: chromium
     steps:
       - name: Start wall-clock budget
         id: budget
@@ -85,14 +94,161 @@ jobs:
       # The real page zoom test loads an extension, which the headless shell
       # cannot do. The warm container image already includes this build.
       - name: Download full Chromium into the cold directory
-        if: inputs.cache_mode == 'cold' && env.BROWSER == 'chromium'
+        if: inputs.cache_mode == 'cold'
         run: pnpm exec playwright install --no-shell chromium
       - name: Rendered accessibility and keyboard behavior
         id: browser-tests
         env:
           CI_BROWSER_PROJECT: ${{ matrix.project }}
           CI_SUITE_REUSE: ${{ inputs.suite_reuse }}
+          CI_BROWSER_SHARD: ${{ matrix.shard }}/2
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: blob-report/shard-${{ matrix.shard }}.zip
+          STARTED: ${{ steps.budget.outputs.started }}
+        run: |
+          # GitHub mounts HOME and the checkout with the host runner's UID.
+          export HOME=/root
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          tests_started=$(date +%s)
+          echo "- Checkout through test setup: $(( tests_started - STARTED ))s" >> "$GITHUB_STEP_SUMMARY"
+          trap 'echo "- Playwright run: $(( $(date +%s) - tests_started ))s" >> "$GITHUB_STEP_SUMMARY"' EXIT
+          pnpm test:a11y:browser --project=${{ matrix.project }} --shard="$CI_BROWSER_SHARD"
+      # No attempt suffix: a rerun of one shard replaces only its own report.
+      - name: Upload shard report
+        if: always() && (steps.browser-tests.outcome == 'success' || steps.browser-tests.outcome == 'failure')
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: chromium-shard-${{ matrix.project }}-${{ matrix.shard }}
+          path: blob-report/shard-${{ matrix.shard }}.zip
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - name: Record and enforce browser job budget
+        if: always()
+        env:
+          STARTED: ${{ steps.budget.outputs.started }}
+          PROJECT: ${{ matrix.project }} ${{ matrix.shard }}/2
+          CACHE_MODE: ${{ inputs.cache_mode }}
+        run: |
+          elapsed=$(( $(date +%s) - STARTED ))
+          echo "- $PROJECT steps ($CACHE_MODE): ${elapsed}s / 540s from checkout through evidence upload. See Initialize containers for image setup." >> "$GITHUB_STEP_SUMMARY"
+          test "$elapsed" -le 540
+
+  chromium-report:
+    name: browser (${{ matrix.project }})
+    needs: chromium-shard
+    # Also report failed shards. A cancelled run says nothing about results.
+    if: ${{ !cancelled() && inputs.chromium_projects != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(inputs.chromium_projects) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CI: "true"
+      CI_BROWSER_PROJECT: ${{ matrix.project }}
+      CI_SUITE_REUSE: ${{ inputs.suite_reuse }}
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4.3.0
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: "24.16.0"
+          cache: ${{ inputs.cache_mode != 'cold' && 'pnpm' || '' }}
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            package.json
+      - run: pnpm install --frozen-lockfile
+      - name: Download every shard report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT: ${{ matrix.project }}
+        run: |
+          for shard in 1 2; do
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+              --name "chromium-shard-$PROJECT-$shard" --dir blob-report
+          done
+      - name: Require every shard and rule across the merged results
+        id: merge
+        env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/chromium-suites.json
+        run: |
+          test -s blob-report/shard-1.zip
+          test -s blob-report/shard-2.zip
+          pnpm exec playwright merge-reports --config=playwright.config.ts blob-report
+          # merge-reports exits 0 even when the required-check reporter fails.
+          jq --exit-status '.status == "passed"' test-results/browser-evidence.json
+      - name: Verify component suite reports
+        if: inputs.suite_inputs != ''
+        env:
+          CI_SUITE_REUSE: ${{ inputs.suite_reuse }}
+          CI_SUITE_INPUTS: ${{ inputs.suite_inputs }}
+          CI_BROWSER_PROJECT: ${{ matrix.project }}
+        run: node scripts/ci-suites.mjs verify "$CI_BROWSER_PROJECT" test-results/chromium-suites.json
+      - name: Upload browser evidence
+        if: always() && (steps.merge.outcome == 'success' || steps.merge.outcome == 'failure')
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: browser-accessibility-${{ github.sha }}-${{ matrix.project }}-attempt-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: error
+          retention-days: 14
+
+  browser:
+    name: browser (${{ matrix.project }})
+    if: inputs.browser_projects != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(inputs.browser_projects) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+      options: --ipc=host
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: "true"
+      BROWSER: ${{ startsWith(matrix.project, 'firefox') && 'firefox' || 'webkit' }}
+      PLAYWRIGHT_CONFIG: playwright.cross-browser.config.ts
+    steps:
+      - name: Start wall-clock budget
+        id: budget
+        run: echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4.3.0
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: "24.16.0"
+          cache: ${{ inputs.cache_mode != 'cold' && 'pnpm' || '' }}
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            package.json
+      - name: Install dependencies with selected cache mode
+        env:
+          CACHE_MODE: ${{ inputs.cache_mode }}
+        run: |
+          if [[ "$CACHE_MODE" == cold ]]; then
+            pnpm install --frozen-lockfile --store-dir "$RUNNER_TEMP/cold-pnpm-store"
+            echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/cold-browsers" >> "$GITHUB_ENV"
+          else
+            pnpm install --frozen-lockfile
+          fi
+      - name: Download selected browser into the cold directory
+        if: inputs.cache_mode == 'cold'
+        run: pnpm exec playwright install --only-shell "$BROWSER"
+      - name: Rendered accessibility and keyboard behavior
+        id: browser-tests
+        env:
+          CI_BROWSER_PROJECT: ${{ matrix.project }}
           STARTED: ${{ steps.budget.outputs.started }}
         run: |
           # GitHub mounts HOME and the checkout with the host runner's UID.
@@ -102,13 +258,6 @@ jobs:
           echo "- Checkout through test setup: $(( tests_started - STARTED ))s" >> "$GITHUB_STEP_SUMMARY"
           trap 'echo "- Playwright run: $(( $(date +%s) - tests_started ))s" >> "$GITHUB_STEP_SUMMARY"' EXIT
           pnpm test:a11y:browser --config="$PLAYWRIGHT_CONFIG" --project=${{ matrix.project }}
-      - name: Verify component suite reports
-        if: startsWith(matrix.project, 'chromium-') && inputs.suite_inputs != ''
-        env:
-          CI_SUITE_REUSE: ${{ inputs.suite_reuse }}
-          CI_SUITE_INPUTS: ${{ inputs.suite_inputs }}
-          CI_BROWSER_PROJECT: ${{ matrix.project }}
-        run: node scripts/ci-suites.mjs verify "$CI_BROWSER_PROJECT" test-results/chromium-suites.json
       - name: Upload browser evidence
         if: always() && (steps.browser-tests.outcome == 'success' || steps.browser-tests.outcome == 'failure')
         uses: actions/upload-artifact@v4.6.2

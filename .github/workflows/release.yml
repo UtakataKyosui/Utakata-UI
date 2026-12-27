@@ -63,6 +63,9 @@ jobs:
   browser-accessibility:
     needs: prior
     if: needs.prior.outputs.browser == 'run'
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/browser.yml
   verify:
     needs: prior

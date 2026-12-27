@@ -55,6 +55,9 @@ const excluded = new Set<string>(
     : [],
 );
 
+// A shard only records its tests. The merged report checks every required rule.
+const shard = process.env.CI_BROWSER_SHARD;
+
 export default defineConfig({
   testDir: './tests/browser',
   testIgnore: [
@@ -70,26 +73,28 @@ export default defineConfig({
   // About 315 Chromium tests ran 6.0 minutes on GitHub-hosted runners, so the
   // earlier 360 s limit left tests unrun. 480 s still fits the 540 s job budget.
   globalTimeout: process.env.CI ? 480_000 : 540_000,
-  reporter: [
-    ['list'],
-    ['html', { open: 'never' }],
-    ...(isChromiumMatrixJob && process.env.PLAYWRIGHT_JSON_OUTPUT_FILE
-      ? [['json'] as const]
-      : []),
-    [
-      './scripts/required-browser-checks.mjs',
-      {
-        requiredIds: browserRuleIds.filter(
-          (id) => !excluded.has(id.split('.')[0] ?? ''),
-        ),
-        projects: process.env.CI_BROWSER_PROJECT
-          ? [process.env.CI_BROWSER_PROJECT]
-          : undefined,
-        manualRules,
-        coverage,
-      },
-    ],
-  ],
+  reporter: shard
+    ? [['list'], ['blob']]
+    : [
+        ['list'],
+        ['html', { open: 'never' }],
+        ...(isChromiumMatrixJob && process.env.PLAYWRIGHT_JSON_OUTPUT_FILE
+          ? [['json'] as const]
+          : []),
+        [
+          './scripts/required-browser-checks.mjs',
+          {
+            requiredIds: browserRuleIds.filter(
+              (id) => !excluded.has(id.split('.')[0] ?? ''),
+            ),
+            projects: process.env.CI_BROWSER_PROJECT
+              ? [process.env.CI_BROWSER_PROJECT]
+              : undefined,
+            manualRules,
+            coverage,
+          },
+        ],
+      ],
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
