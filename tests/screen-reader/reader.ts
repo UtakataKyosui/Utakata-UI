@@ -152,6 +152,15 @@ export async function recordAndStop({
 }) {
   if (test.info().status !== test.info().expectedStatus)
     await attachNvdaLog(screenReader).catch(() => {});
+  // The required-check reporter needs this to name the browser in the ledger.
+  await test.info().attach('environment', {
+    body: JSON.stringify({
+      browser: browser.version(),
+      platform: process.platform,
+      node: process.version,
+    }),
+    contentType: 'application/json',
+  });
   await test.info().attach('screen-reader-output', {
     body: JSON.stringify({
       reader: screenReader.name,

@@ -50,6 +50,8 @@ const rules = [
     ['browser', 'types', 'fallow'],
   ],
   [/^tests\/browser\/.*\.(tsx|html)$/, ['markup']],
+  // Vitest compares this registry with the public types and the manifest.
+  [/^tests\/browser\/coverage\.ts$/, ['tests']],
   // Vitest covers the speech helpers (speech.unit.ts).
   [/^tests\/screen-reader\//, ['tests']],
   [

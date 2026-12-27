@@ -48,6 +48,30 @@ function validateRecord(record, { projects, requiredIds, requireAttachments }) {
   );
 }
 
+const hasBrowserVersion = (runtime) =>
+  typeof runtime?.browser === 'string' && runtime.browser.trim() !== '';
+
+/** Required projects whose tests did not record the browser that ran them. */
+const missingRuntimes = ({ projects, requireAttachments }, runtime) =>
+  requireAttachments
+    ? projects.filter((project) => !hasBrowserVersion(runtime?.[project]))
+    : [];
+
+/** Checks that covered one component, from its registered states and props. */
+function coveredCases(coverage, title) {
+  const ran = (id) => title.includes(`[${id}]`);
+  return Object.entries(coverage).flatMap(([component, entry]) => [
+    ...Object.entries(entry.states)
+      .filter(([, id]) => ran(id))
+      .map(([state]) => ({ component, state })),
+    ...Object.entries(entry.props ?? {}).flatMap(([prop, values]) =>
+      Object.entries(values)
+        .filter(([, id]) => ran(id))
+        .map(([value]) => ({ component, prop, value })),
+    ),
+  ]);
+}
+
 function matchesEvidenceContext(
   evidence,
   { commit, contract, source, environment },
@@ -76,6 +100,9 @@ export function validateEvidence(evidence, context) {
     evidence.status === 'passed' &&
     evidence.missing?.length === 0 &&
     evidence.axeFailures?.length === 0 &&
+    evidence.runtimeFailures?.length === 0 &&
+    missingRuntimes(evidence.requirements, evidence.environment.runtime)
+      .length === 0 &&
     Array.isArray(evidence.records) &&
     evidence.records.length > 0 &&
     evidence.records.every((record) =>
@@ -95,6 +122,8 @@ export default class RequiredBrowserChecks {
     this.requireAttachments = options.requireAttachments ?? true;
     this.axeFailures = [];
     this.attachments = new Map();
+    this.runtime = {};
+    this.runtimeFailures = [];
     this.outputFile =
       options.outputFile ?? 'test-results/browser-evidence.json';
   }
@@ -102,6 +131,8 @@ export default class RequiredBrowserChecks {
   onBegin(config, suite) {
     this.axeFailures = [];
     this.attachments.clear();
+    this.runtime = {};
+    this.runtimeFailures = [];
     this.config = config;
     this.source = sourceFingerprint();
     this.tests = suite.allTests();
@@ -120,6 +151,22 @@ export default class RequiredBrowserChecks {
       { projects: this.projects, requiredIds: this.requiredIds },
       [...this.rulesByTest.values()],
     );
+  }
+
+  // Merged shard reports run on another machine without the browsers, so the
+  // tests themselves report the browser and platform they ran on.
+  recordRuntime(test, name, content) {
+    if (name !== 'environment') return;
+    const project = test.parent.project()?.name;
+    try {
+      const { browser, platform, node } = JSON.parse(content);
+      const runtime = { browser, platform, node };
+      this.runtime[project] ??= runtime;
+      if (JSON.stringify(this.runtime[project]) !== JSON.stringify(runtime))
+        this.runtimeFailures.push(`${project}: more than one environment`);
+    } catch {
+      this.runtimeFailures.push(`${project}: unreadable environment`);
+    }
   }
 
   onTestEnd(test, result) {
@@ -148,7 +195,9 @@ export default class RequiredBrowserChecks {
       }
       let sha256;
       try {
-        sha256 = digest(readFileSync(path));
+        const content = readFileSync(path);
+        sha256 = digest(content);
+        this.recordRuntime(test, attachment.name, content.toString());
       } catch {
         this.axeFailures.push(
           `${test.title}: missing attachment ${attachment.name}`,
@@ -164,6 +213,26 @@ export default class RequiredBrowserChecks {
     this.attachments.set(result, attachments);
   }
 
+  runtimeProblems() {
+    return [
+      ...this.runtimeFailures,
+      ...missingRuntimes(this, this.runtime).map(
+        (project) => `${project}: no recorded browser version`,
+      ),
+    ];
+  }
+
+  /** Labelled reasons why the recorded tests cannot pass the gate. */
+  problems(unverified = []) {
+    return [
+      ['No tests ran:', this.tests?.length ? [] : ['none']],
+      ['Unverified tests:', unverified.map(({ title }) => title)],
+      ['Missing coverage:', this.missing ?? []],
+      ['Axe or attachment failures:', this.axeFailures],
+      ['Unverified environment:', this.runtimeProblems()],
+    ].filter(([, items]) => items.length > 0);
+  }
+
   onEnd(result) {
     const unverified = this.tests?.filter(
       (test) =>
@@ -177,11 +246,9 @@ export default class RequiredBrowserChecks {
               !this.attachments.get(result)?.length),
         ),
     );
+    const problems = this.problems(unverified);
     let failed =
-      !this.tests?.length ||
-      unverified?.length ||
-      this.missing?.length ||
-      this.axeFailures.length ||
+      problems.length > 0 ||
       this.source !== sourceFingerprint() ||
       (result && result.status !== 'passed');
     if (this.tests) {
@@ -218,7 +285,9 @@ export default class RequiredBrowserChecks {
             name,
             use,
           })),
+          runtime: this.runtime,
         },
+        runtimeFailures: this.runtimeProblems(),
         status: failed ? 'failed' : 'passed',
         missing: this.missing,
         axeFailures: this.axeFailures,
@@ -226,11 +295,7 @@ export default class RequiredBrowserChecks {
           title: test.titlePath(),
           location: test.location,
           ...this.rulesByTest.get(test),
-          cases: Object.entries(this.coverage).flatMap(([component, entry]) =>
-            Object.entries(entry.states)
-              .filter(([, id]) => test.title.includes(`[${id}]`))
-              .map(([state]) => ({ component, state })),
-          ),
+          cases: coveredCases(this.coverage, test.title),
           status: unverified.includes(test) ? 'unverified' : 'passed',
           attempts: test.results.map((attempt) => ({
             status: attempt.status,
@@ -276,8 +341,7 @@ export default class RequiredBrowserChecks {
       console.error(
         'Required browser checks have failed or unverified results.',
       );
-      if (this.missing?.length)
-        console.error('Missing coverage:', this.missing);
+      for (const problem of problems) console.error(...problem);
       return { status: 'failed' };
     }
   }
