@@ -32,6 +32,20 @@ export const SidebarContext = createContext<SidebarContextValue | null>(null);
  * Call it inside `Sidebar.Provider`; outside a provider it throws. Import it
  * from `@utakata-ui/react/hooks` (or the package root) and the provider from
  * `@utakata-ui/react/components` (or the root): every entry shares one context.
+ * A custom control must provide its own name and `aria-expanded`; prefer
+ * `Sidebar.Trigger`, which does.
+ *
+ * @example
+ * ```tsx
+ * function MenuButton() {
+ *   const { expanded, toggle } = useSidebar();
+ *   return (
+ *     <Button aria-expanded={expanded} onClick={toggle}>
+ *       Menu
+ *     </Button>
+ *   );
+ * }
+ * ```
  */
 export function useSidebar() {
   const context = useContext(SidebarContext);

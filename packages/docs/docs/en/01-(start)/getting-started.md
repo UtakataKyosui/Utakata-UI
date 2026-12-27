@@ -64,8 +64,8 @@ import { useToastManager } from '@utakata-ui/react/hooks';
 ```
 
 - `@utakata-ui/react/components` exports the components, their parts, types such as Props, and the Lism CSS layout components. It does not export hooks.
-- `@utakata-ui/react/hooks` exports `useToastManager` and `useSidebar`. When you import only hooks, the component code is not bundled.
-- Every entry exports the same declarations. Call `useToastManager` inside `Toast.Provider` and `useSidebar` inside `Sidebar.Provider`. Mixing entries still shares the provider state.
+- `@utakata-ui/react/hooks` exports `useAccessibilityRef`, `useSidebar` and `useToastManager`. When you import only hooks, the component code is not bundled. See [Hooks](/en/hooks) for their usage.
+- An export with the same name is the same declaration in every entry. `useAccessibilityRef` is only in `@utakata-ui/react/hooks`. Call `useToastManager` inside `Toast.Provider` and `useSidebar` inside `Sidebar.Provider`. Mixing entries still shares the provider state.
 - Import `componentManifest`, the quality rules and `matchRequest` from `@utakata-ui/react` (the manifest is also available from `@utakata-ui/react/manifest`).
 - Use `moduleResolution: "Bundler"` to resolve the types. Internal files that the package `exports` field does not list cannot be imported.
 

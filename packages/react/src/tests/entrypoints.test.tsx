@@ -21,7 +21,10 @@ const rootOnly = [
   'matchRequest',
   'qualityRules',
 ];
-const publicHooks = ['useSidebar', 'useToastManager'];
+// Hooks that the root exported before the subpaths existed. New hooks are
+// exported from `@utakata-ui/react/hooks` only.
+const rootHooks = ['useSidebar', 'useToastManager'];
+const publicHooks = ['useAccessibilityRef', ...rootHooks];
 
 const packageJson = JSON.parse(
   readFileSync(join(import.meta.dirname, '../../package.json'), 'utf8'),
@@ -58,7 +61,7 @@ describe('public entry points', () => {
 
   it('keeps every root export and adds nothing new to the root', () => {
     expect(Object.keys(root).sort()).toEqual(
-      [...Object.keys(components), ...publicHooks, ...rootOnly].sort(),
+      [...Object.keys(components), ...rootHooks, ...rootOnly].sort(),
     );
   });
 
@@ -66,8 +69,10 @@ describe('public entry points', () => {
     const rootValues = root as Record<string, unknown>;
     for (const [name, value] of Object.entries(components))
       expect(value, name).toBe(rootValues[name]);
-    for (const [name, value] of Object.entries(hooks))
-      expect(value, name).toBe(rootValues[name]);
+    for (const name of rootHooks)
+      expect((hooks as Record<string, unknown>)[name], name).toBe(
+        rootValues[name],
+      );
   });
 
   it('exports every manifest component from the components entry', () => {

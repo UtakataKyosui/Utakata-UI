@@ -64,8 +64,8 @@ import { useToastManager } from '@utakata-ui/react/hooks';
 ```
 
 - `@utakata-ui/react/components` はコンポーネント、パーツ、Props などの型、Lism CSS のレイアウト用コンポーネントを公開します。フックは含みません。
-- `@utakata-ui/react/hooks` は `useToastManager` と `useSidebar` を公開します。フックだけを読み込んだとき、コンポーネントのコードはバンドルに含まれません。
-- どの入口から読み込んでも同じ実体です。`useToastManager` は `Toast.Provider`、`useSidebar` は `Sidebar.Provider` の内側で呼び出してください。入口を混ぜても Provider の状態は共有されます。
+- `@utakata-ui/react/hooks` は `useAccessibilityRef`、`useSidebar`、`useToastManager` を公開します。フックだけを読み込んだとき、コンポーネントのコードはバンドルに含まれません。使い方は[フック](/hooks)を参照してください。
+- 同じ名前のものは、どの入口から読み込んでも同じ実体です。`useAccessibilityRef` は `@utakata-ui/react/hooks` だけにあります。`useToastManager` は `Toast.Provider`、`useSidebar` は `Sidebar.Provider` の内側で呼び出してください。入口を混ぜても Provider の状態は共有されます。
 - `componentManifest`・品質ルール・`matchRequest` は `@utakata-ui/react` から読み込みます（manifest は `@utakata-ui/react/manifest` からも読み込めます）。
 - 型の解決には `moduleResolution: "Bundler"` を使ってください。パッケージの `exports` に書かれていない内部ファイルは読み込めません。
 

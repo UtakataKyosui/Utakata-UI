@@ -39,22 +39,44 @@ const ownDeclaration = (symbol) =>
     declaration.getSourceFile().fileName.startsWith(`${sourceRoot}${sep}`),
   );
 
+/** Package entries whose exports are listed, and the source file of each. */
+export const publicEntries = {
+  '.': 'index.ts',
+  './components': 'components.ts',
+  './hooks': 'hooks.ts',
+};
+
 /**
- * Lists every symbol exported from `src/index.ts` that Utakata-UI declares
+ * Lists every symbol exported from the public entries that Utakata-UI declares
  * itself (re-exports of Lism CSS or Base UI declarations are excluded and
- * documented upstream). A symbol is documented when its declaration carries a
- * non-empty JSDoc summary that is not just the symbol's own name.
+ * documented upstream). A declaration re-exported from several entries is one
+ * item; `entries` names them. A symbol is documented when its declaration
+ * carries a non-empty JSDoc summary that is not just the symbol's own name.
  */
 export function inventory(program = createPublicProgram()) {
   const checker = program.getTypeChecker();
-  const entry = program.getSourceFile(join(sourceRoot, 'index.ts'));
-  const module = checker.getSymbolAtLocation(entry);
   const result = [];
-  for (const exported of checker.getExportsOfModule(module)) {
+  const listed = new Map();
+  const exportsOf = (file) =>
+    checker.getExportsOfModule(
+      checker.getSymbolAtLocation(
+        program.getSourceFile(join(sourceRoot, file)),
+      ),
+    );
+  for (const [entry, exported] of Object.entries(publicEntries).flatMap(
+    ([name, file]) => exportsOf(file).map((symbol) => [name, symbol]),
+  )) {
     const target =
       exported.flags & ts.SymbolFlags.Alias
         ? checker.getAliasedSymbol(exported)
         : exported;
+    const known = listed
+      .get(target)
+      ?.find(({ name }) => name === exported.name);
+    if (known) {
+      known.entries.push(entry);
+      continue;
+    }
     const declaration = ownDeclaration(target);
     if (!declaration) continue;
     const summary = ts
@@ -63,14 +85,17 @@ export function inventory(program = createPublicProgram()) {
     const trivial =
       !summary ||
       summary.replace(/\W/g, '').toLowerCase() === exported.name.toLowerCase();
-    result.push({
+    const item = {
       name: exported.name,
+      entries: [entry],
       kind: target.flags & ts.SymbolFlags.Value ? 'value' : 'type',
       file: declaration.getSourceFile().fileName.slice(repoRoot.length + 1),
       documented: !trivial,
       summary,
       tags: documentationTags(target, checker),
-    });
+    };
+    result.push(item);
+    listed.set(target, [...(listed.get(target) ?? []), item]);
   }
   return result.sort((a, b) => a.name.localeCompare(b.name));
 }
