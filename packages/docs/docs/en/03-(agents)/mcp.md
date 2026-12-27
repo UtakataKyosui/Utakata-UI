@@ -39,7 +39,7 @@ Every component page (the same in HTML, Markdown and the MCP `get_page` tool) op
 ```json
 {
   "name": "@utakata-ui/react",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "formatVersion": 1,
   "commit": "<12-character commit>"
 }
