@@ -12,14 +12,15 @@
 - 既存の違反は、減らすことだけができる baseline に記録する。
 - 名前だけで役割が分かるように、公開済みの Props を改名する（**BREAKING**）。`2.0.0` への版更新と同時に `main` へ入れる。
 
-  | 部品                                                                           | 前                   | 後                       |
-  | ------------------------------------------------------------------------------ | -------------------- | ------------------------ |
-  | `TextField`、`TextareaField`                                                   | `error`              | `errorMessage`           |
-  | `ConfirmDialog`                                                                | `errorMessage`       | `confirmErrorMessage`    |
-  | `Pagination.Link`                                                              | `active`             | `isCurrent`              |
-  | `Sidebar.MenuButton`                                                           | `current`            | `isCurrent`              |
-  | `Button`、`InputGroup.Button`、`Sidebar.Trigger`、`Toggle`、`ToggleGroup.Item` | `iconOnly`、`square` | `isIconOnly`、`isSquare` |
-  | `Separator`、`Spinner`                                                         | `decorative`         | `isDecorative`           |
+  | 部品                                                                           | 前             | 後                    |
+  | ------------------------------------------------------------------------------ | -------------- | --------------------- |
+  | `TextField`、`TextareaField`                                                   | `error`        | `errorMessage`        |
+  | `ConfirmDialog`                                                                | `errorMessage` | `confirmErrorMessage` |
+  | `Pagination.Link`                                                              | `active`       | `isCurrent`           |
+  | `Sidebar.MenuButton`                                                           | `current`      | `isCurrent`           |
+  | `Button`、`InputGroup.Button`、`Sidebar.Trigger`、`Toggle`、`ToggleGroup.Item` | `iconOnly`     | `isIconOnly`          |
+  | `Button`、`InputGroup.Button`、`Sidebar.Trigger`                               | `square`       | `isSquare`            |
+  | `Separator`、`Spinner`                                                         | `decorative`   | `isDecorative`        |
 
 - 意図した例外は、理由と決定の参照先を付けて baseline とは別に登録する。
 - 互換用の別名と非推奨期間は設けない。`Alert` の `variant="default"` は baseline に残し、別の変更で判断する。

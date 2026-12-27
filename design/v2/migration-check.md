@@ -44,6 +44,31 @@ v1 でも `Field.Root` の中では幅いっぱいに広がっていた。ADR �
 
 Firefox・Safari・製品版 Chrome、実機、スクリーンリーダー、OS の強制カラー、公開後の npm・registry からの取得。
 
+## 改名を含めた再確認（2026-12-27、コミット `ddff2a6`）
+
+改名した Props をすべて使う v1 のアプリを新しく作り、移行ガイドの表どおりに置き換えた。型のある画面と、型検査を受けない JavaScript の両方を含む。
+
+- **npm**: 公開済みの `1.2.1` から、`2.0.0` の tarball へ更新。
+- **ソースコピー**: `1.2.1` のリリースコミットから作った registry で導入し、`2.0.0` の registry で上書き。上書きなしの `add` は、差分のあるファイルで停止した。
+
+`tsc`、Vite のクライアント／SSR ビルド、Chromium での hydration と操作を、React 19.3 で確かめた。2経路の結果は同じだった。
+
+| 確認                                      | v1             | 2.0.0（置き換え前）                  | 2.0.0（移行後） |
+| ----------------------------------------- | -------------- | ------------------------------------ | --------------- |
+| 型検査                                    | エラーなし     | 古い名前を使う 12 要素すべてでエラー | エラーなし      |
+| 入力エラーの表示と関連付け                | あり           | なし                                 | あり            |
+| `Pagination`・`Sidebar` の `aria-current` | あり           | なし                                 | あり            |
+| `ConfirmDialog` の失敗の文言              | あり           | 空                                   | あり            |
+| 装飾の `Spinner`                          | 読み上げ対象外 | `role="status"` になる               | 読み上げ対象外  |
+| JavaScript の `error`・`active`           | 動作           | 型検査では見つからず、消える         | 動作            |
+| `Button isSquare`・`IconButton`           | 40×40          | 50×44・44×44                         | 44×44           |
+| Dialog の起動・Esc・フォーカス復帰        | 成功           | 成功                                 | 成功            |
+| 320 CSS px の横はみ出し                   | なし           | なし                                 | なし            |
+
+`--ui-control-min-md: 2.5rem` とガイドの局所 CSS で、アイコン操作は 40×40、`size={8}` の入力欄は 151×46 になった（npm）。
+
+見つかった点: `Toggle` と `ToggleGroup.Item` は、型が `isSquare`（v1 の `square`）を受け付けるが、使っていない。値は DOM に渡り、React が開発時に警告する。v1 からの挙動で、移行ガイドでは削除を案内する。
+
 ## 拡張契約と操作対象の基準の照合
 
 [拡張契約](style-extension.md)（#203）と[操作対象の基準](control-accessibility.md)（#179）の項目を、現在の証拠に対応付ける。「型」は `pnpm typecheck` と pack 後の fixture、「自動」は Vitest または Playwright、「未検証」は記録のある確認がないことを示す。`control-sizing`・`v2-reference`・`v2-layout` は Firefox・WebKit でも実行する設定で、`v2-focus`・`v2-zoom` は Chromium だけを対象にする。Firefox・WebKit の `control-sizing` は CI の結果が出るまで未検証。`v2-layout` の強制カラーの結果は Chromium の模擬としてだけ扱う。

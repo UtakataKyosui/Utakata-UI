@@ -120,14 +120,15 @@
 3. `Field.Control` が固有幅ではなく配置先の幅になる。flex の行内に置いた画面は特に確認する。
 4. 次の Props を改名する（2026-12-27 決定）。値と動作は変わらず、古い名前は型エラーになる。規則は `.ael/api-conventions.k` の `prop_names_state_their_role`。
 
-| 部品                                                                           | v1                    | v2                        |
-| ------------------------------------------------------------------------------ | --------------------- | ------------------------- |
-| `TextField`、`TextareaField`                                                   | `error`               | `errorMessage`            |
-| `ConfirmDialog`                                                                | `errorMessage`        | `confirmErrorMessage`     |
-| `Pagination.Link`                                                              | `active`              | `isCurrent`               |
-| `Sidebar.MenuButton`                                                           | `current`             | `isCurrent`               |
-| `Button`、`InputGroup.Button`、`Sidebar.Trigger`、`Toggle`、`ToggleGroup.Item` | `iconOnly` / `square` | `isIconOnly` / `isSquare` |
-| `Separator`、`Spinner`                                                         | `decorative`          | `isDecorative`            |
+| 部品                                                                           | v1             | v2                    |
+| ------------------------------------------------------------------------------ | -------------- | --------------------- |
+| `TextField`、`TextareaField`                                                   | `error`        | `errorMessage`        |
+| `ConfirmDialog`                                                                | `errorMessage` | `confirmErrorMessage` |
+| `Pagination.Link`                                                              | `active`       | `isCurrent`           |
+| `Sidebar.MenuButton`                                                           | `current`      | `isCurrent`           |
+| `Button`、`InputGroup.Button`、`Sidebar.Trigger`、`Toggle`、`ToggleGroup.Item` | `iconOnly`     | `isIconOnly`          |
+| `Button`、`InputGroup.Button`、`Sidebar.Trigger`                               | `square`       | `isSquare`            |
+| `Separator`、`Spinner`                                                         | `decorative`   | `isDecorative`        |
 
 `NavigationMenu.Link` の `active` は Base UI の Props なので変えない。JavaScript から使う場合は型エラーが出ないため、上の名前を検索して置き換える。
 

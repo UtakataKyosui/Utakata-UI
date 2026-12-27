@@ -19,9 +19,10 @@ v2.0 は、名前だけで役割が分かるように一部の Props を改名�
 | `Pagination.Link`                                                              | `active`       | `isCurrent`           | 現在のページかどうか                                     |
 | `Sidebar.MenuButton`                                                           | `current`      | `isCurrent`           | 現在の場所かどうか                                       |
 | `Button`、`InputGroup.Button`、`Sidebar.Trigger`、`Toggle`、`ToggleGroup.Item` | `iconOnly`     | `isIconOnly`          | アイコンだけの操作かどうか。`true` では名前の指定が必須  |
-| 同上                                                                           | `square`       | `isSquare`            | 正方形にするかどうか                                     |
+| `Button`、`InputGroup.Button`、`Sidebar.Trigger`                               | `square`       | `isSquare`            | 正方形にするかどうか                                     |
 | `Separator`、`Spinner`                                                         | `decorative`   | `isDecorative`        | 装飾だけで、支援技術に伝えないかどうか                   |
 
+- `Toggle` と `ToggleGroup.Item` の `square` は、v1 でも型が受け付けるだけで効果がありませんでした。改名せずに削除してください。
 - `NavigationMenu.Link` の `active` は Base UI の Props なので、変わりません。
 - TypeScript では、JSX に直接書いた古い名前が型エラーになります。JavaScript、`any` の値、spread で渡した値では検出されないことがあります。その場合、エラーの文言や現在位置が表示も読み上げもされなくなるので、プロジェクト全体を検索して置き換えてください。
 - `ConfirmDialog` は、`TextField` と違って `errorMessage` が古い名前です。一括置換ではなく、部品ごとに確認してください。

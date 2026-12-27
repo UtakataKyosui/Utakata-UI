@@ -19,9 +19,10 @@ Values and behavior do not change. The old names no longer work, so replace them
 | `Pagination.Link`                                                              | `active`       | `isCurrent`           | Whether the link is the current page                                          |
 | `Sidebar.MenuButton`                                                           | `current`      | `isCurrent`           | Whether the item is the current location                                      |
 | `Button`, `InputGroup.Button`, `Sidebar.Trigger`, `Toggle`, `ToggleGroup.Item` | `iconOnly`     | `isIconOnly`          | Whether the action shows only an icon; `true` requires a name                 |
-| Same as above                                                                  | `square`       | `isSquare`            | Whether to make the target square                                             |
+| `Button`, `InputGroup.Button`, `Sidebar.Trigger`                               | `square`       | `isSquare`            | Whether to make the target square                                             |
 | `Separator`, `Spinner`                                                         | `decorative`   | `isDecorative`        | Whether it is decoration only, hidden from assistive technology               |
 
+- `square` on `Toggle` and `ToggleGroup.Item` was accepted by the types in v1 but had no effect. Remove it instead of renaming it.
 - `active` on `NavigationMenu.Link` is a Base UI prop and does not change.
 - TypeScript reports old names written directly in JSX. JavaScript, `any` values and spread objects may not be reported. Error text or the current location would then be neither shown nor announced, so search the whole project.
 - For `ConfirmDialog`, unlike `TextField`, `errorMessage` is the old name. Check each component instead of replacing everything at once.

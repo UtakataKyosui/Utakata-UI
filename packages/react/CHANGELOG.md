@@ -14,7 +14,8 @@
 - `ConfirmDialog`：`errorMessage` → `confirmErrorMessage`
 - `Pagination.Link`：`active` → `isCurrent`
 - `Sidebar.MenuButton`：`current` → `isCurrent`
-- `Button`・`InputGroup.Button`・`Sidebar.Trigger`・`Toggle`・`ToggleGroup.Item`：`iconOnly` → `isIconOnly`、`square` → `isSquare`
+- `Button`・`InputGroup.Button`・`Sidebar.Trigger`・`Toggle`・`ToggleGroup.Item`：`iconOnly` → `isIconOnly`
+- `Button`・`InputGroup.Button`・`Sidebar.Trigger`：`square` → `isSquare`（`Toggle`・`ToggleGroup.Item` の `square` は以前から効果がないため、削除してください）
 - `Separator`・`Spinner`：`decorative` → `isDecorative`
 
 寸法と幅も一部変わります。
