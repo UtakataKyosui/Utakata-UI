@@ -76,6 +76,7 @@ import { InteractionFixture } from './interaction-fixture.js';
 import { LayoutFixture } from './layout-fixture.js';
 import { LismFixture } from './lism-fixture.js';
 import { PaletteFixture } from './palette-fixture.js';
+import { PublicPropsFixture } from './public-props-fixture.js';
 import { ScrollAreaFixture } from './scroll-area-fixture.js';
 import { StretchResizeFixture } from './stretch-resize-fixture.js';
 import { UnstyledControlFixture } from './unstyled-control-fixture.js';
@@ -2502,6 +2503,8 @@ createRoot(root).render(
     <StretchResizeFixture />
   ) : new URLSearchParams(location.search).has('field-width') ? (
     <FieldWidthFixture />
+  ) : new URLSearchParams(location.search).has('public-props') ? (
+    <PublicPropsFixture />
   ) : new URLSearchParams(location.search).has('scroll-area') ? (
     <ScrollAreaFixture />
   ) : new URLSearchParams(location.search).has('lism') ? (

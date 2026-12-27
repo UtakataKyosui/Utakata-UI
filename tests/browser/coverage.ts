@@ -1,3 +1,22 @@
+/** Rule of the test that renders the `props` values registered below. */
+const publicProps = 'coverage.public-props';
+
+function checkedBy<const V extends string>(check: string, values: V[]) {
+  return Object.fromEntries(values.map((value) => [value, check])) as Record<
+    V,
+    string
+  >;
+}
+const actionVariants = checkedBy(publicProps, [
+  'solid',
+  'secondary',
+  'outline',
+  'ghost',
+  'destructive',
+  'link',
+]);
+const controlSizes = checkedBy(publicProps, ['sm', 'md', 'lg']);
+
 /** Explicit review contract. Never derive expected values from the manifest:
  * adding a public value must require a deliberate fixture/coverage review. */
 export const coverage = {
@@ -147,6 +166,12 @@ export const coverage = {
       running: 'spinner.motion-theme',
       reducedMotion: 'spinner.motion-theme',
     },
+    props: {
+      contentEditable: {
+        excluded:
+          'Native HTML attribute passed through unchanged; Spinner has no editable design or behavior.',
+      },
+    },
   },
   Card: {
     axes: { headingLevels: ['1', '2', '3', '4', '5', '6'] },
@@ -185,6 +210,11 @@ export const coverage = {
     axes: { variants: ['default', 'destructive'] },
     selector: '.ui-alert',
     states: { static: 'alert.visual-theme', longContent: 'alert.visual-theme' },
+    props: {
+      'Root.role': checkedBy(publicProps, ['status', 'alert']),
+      'Feedback.role': checkedBy(publicProps, ['status', 'alert']),
+      'Feedback.variant': checkedBy(publicProps, ['default', 'destructive']),
+    },
   },
   Avatar: {
     axes: { sizes: ['sm', 'md', 'lg'] },
@@ -203,6 +233,9 @@ export const coverage = {
     axes: {},
     selector: '.ui-scroll-area',
     states: { overflow: 'scroll-area.native-scroll' },
+    props: {
+      scrollbar: checkedBy(publicProps, ['auto', 'hidden']),
+    },
   },
   Table: {
     axes: {},
@@ -216,6 +249,17 @@ export const coverage = {
       closed: 'chart.keyboard-theme-motion',
       open: 'chart.keyboard-theme-motion',
       reducedMotion: 'chart.keyboard-theme-motion',
+    },
+    props: {
+      // Every legend item renders the Marker that the `series` axis measures.
+      'LegendItem.series': checkedBy('coverage.public-configurations', [
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+        '6',
+      ]),
     },
   },
   Breadcrumb: {
@@ -241,6 +285,10 @@ export const coverage = {
       expanded: 'sidebar.keyboard',
       collapsed: 'sidebar.responsive-focus',
     },
+    props: {
+      'Trigger.variant': actionVariants,
+      'Trigger.size': controlSizes,
+    },
   },
   Input: {
     axes: { sizes: ['sm', 'md', 'lg'] },
@@ -260,6 +308,16 @@ export const coverage = {
       described: 'baseline.rendered-axe',
       invalid: 'baseline.rendered-axe',
       disabled: 'baseline.rendered-axe',
+    },
+    props: {
+      type: checkedBy(publicProps, [
+        'text',
+        'email',
+        'password',
+        'search',
+        'tel',
+        'url',
+      ]),
     },
   },
   TextareaField: {
@@ -464,6 +522,9 @@ export const coverage = {
       open: 'confirm-dialog.initial-focus-containment',
       closed: 'confirm-dialog.dismissal-focus-return',
     },
+    props: {
+      variant: checkedBy(publicProps, ['solid', 'destructive']),
+    },
   },
   TitledDialog: {
     axes: {},
@@ -492,6 +553,10 @@ export const coverage = {
       disabled: 'input-group.visual-states',
       readOnly: 'input-group.visual-states',
     },
+    props: {
+      'Button.variant': actionVariants,
+      'Button.size': controlSizes,
+    },
   },
   ToggleGroup: {
     axes: { orientations: ['horizontal', 'vertical'] },
@@ -500,6 +565,10 @@ export const coverage = {
       single: 'toggle-group.keyboard',
       multiple: 'toggle-group.keyboard',
       disabled: 'toggle-group.keyboard',
+    },
+    props: {
+      'Item.variant': checkedBy(publicProps, ['outline', 'ghost']),
+      'Item.size': controlSizes,
     },
   },
   DatePicker: {
@@ -521,6 +590,9 @@ export const coverage = {
       range: 'calendar.visual-states',
       disabled: 'calendar.keyboard',
       today: 'calendar.visual-states',
+    },
+    props: {
+      mode: { single: 'calendar.keyboard', range: 'calendar.visual-states' },
     },
   },
   Resizable: {
@@ -547,7 +619,11 @@ type Entry = {
   axes: Record<string, readonly (string | number)[]>;
   selector: string;
   states: Record<string, string>;
+  /** Enumerated props that no axis measures, keyed by `Part.prop` or `prop`. */
+  props?: Record<string, Record<string, string> | Excluded>;
 };
+/** A value set left out of the guarantee. The ledger keeps the reason. */
+type Excluded = { excluded: string };
 type Component = {
   qualityRules: readonly { id: string; verification: string }[];
   verificationStates: readonly string[];
@@ -597,22 +673,123 @@ export function validateCoverage(
       )
     )
       throw new Error(`Public axes need fixture review: ${name}`);
-    for (const rule of Object.values(entry.states)) {
-      if (
-        !rule.startsWith('baseline.') &&
-        rule !== 'coverage.public-configurations' &&
-        !component.qualityRules.some(
-          (candidate) =>
-            candidate.id === rule && candidate.verification === 'browser',
-        )
-      )
-        throw new Error(`Unknown browser state check: ${name}: ${rule}`);
-    }
+    validateChecks(name, entry, component);
   }
 }
 
+const sharedChecks = ['coverage.public-configurations', publicProps];
+
+function validateChecks(name: string, entry: Entry, component: Component) {
+  const own = component.qualityRules
+    .filter(({ verification }) => verification === 'browser')
+    .map(({ id }) => id);
+  const known = [...sharedChecks, ...own];
+  const unknown = [...Object.values(entry.states), ...propChecks(entry)].find(
+    (rule) => !rule.startsWith('baseline.') && !known.includes(rule),
+  );
+  if (unknown)
+    throw new Error(`Unknown browser state check: ${name}: ${unknown}`);
+}
+
+type InspectedProp = {
+  name: string;
+  own: boolean;
+  branches: readonly { literals: readonly string[] }[];
+};
+type InspectedComponent = {
+  component: string;
+  props: readonly InspectedProp[];
+};
+
+const axisOfProp: Record<string, string> = {
+  variant: 'variants',
+  size: 'sizes',
+  orientation: 'orientations',
+  side: 'sides',
+  shape: 'shapes',
+  align: 'aligns',
+  series: 'series',
+  level: 'headingLevels',
+};
+
+const isExcluded = (values: object): values is Excluded => 'excluded' in values;
+const sameValues = (
+  left: readonly (string | number)[],
+  right: readonly (string | number)[],
+) => [...left].map(String).sort().join() === [...right].sort().join();
+
+/** Own props with string literal values, such as `InputGroup` `Button.size`. */
+function enumeratedProps(components: readonly InspectedComponent[]) {
+  return components.flatMap(({ component, props }) => {
+    const [name = '', ...parts] = component.split('.');
+    return props
+      .filter(({ own }) => own)
+      .map((prop) => ({
+        name,
+        key: [...parts, prop.name].join('.'),
+        axis: axisOfProp[prop.name],
+        values: [...new Set(prop.branches.flatMap((item) => item.literals))],
+      }))
+      .filter(({ values }) => values.length > 0);
+  });
+}
+
+function registeredValues(values: Record<string, string> | Excluded) {
+  if (!isExcluded(values)) return Object.keys(values);
+  if (!values.excluded.trim()) throw new Error('Excluded values need a reason');
+  return undefined;
+}
+
+/**
+ * Compares the string literal values that the public types accept with this
+ * registry, so a value added only to a type cannot pass unreviewed. One axis
+ * measures one part; the same prop on another part needs its own entry.
+ * Numeric literals, booleans and open strings are not enumerated here.
+ */
+export function validatePublicProps(
+  components: readonly InspectedComponent[],
+  registry: Record<string, Entry> = coverage,
+) {
+  const unused = new Set(
+    Object.entries(registry).flatMap(([name, { props = {} }]) =>
+      Object.keys(props).map((key) => `${name}: ${key}`),
+    ),
+  );
+  const measured = new Set<string>();
+  for (const { name, key, axis, values } of enumeratedProps(components)) {
+    const entry = registry[name];
+    const id = `${name}: ${key}`;
+    const explicit = entry?.props?.[key];
+    let registered: readonly (string | number)[] | undefined;
+    if (explicit) {
+      unused.delete(id);
+      registered = registeredValues(explicit);
+      if (!registered) continue;
+    } else if (axis && !measured.has(`${name}: ${axis}`)) {
+      measured.add(`${name}: ${axis}`);
+      registered = entry?.axes[axis];
+    }
+    if (!registered || !sameValues(registered, values))
+      throw new Error(
+        `Public prop values need fixture review: ${id} accepts ${values.join(' | ')}`,
+      );
+  }
+  if (unused.size > 0)
+    throw new Error(
+      `Stale public prop registration: ${[...unused].join(', ')}`,
+    );
+}
+
+const propChecks = (entry: Entry) =>
+  Object.values(entry.props ?? {}).flatMap((values) =>
+    isExcluded(values) ? [] : Object.values(values),
+  );
+
 export const requiredStateRuleIds = [
   ...new Set(
-    Object.values(coverage).flatMap((entry) => Object.values(entry.states)),
+    Object.values<Entry>(coverage).flatMap((entry) => [
+      ...Object.values(entry.states),
+      ...propChecks(entry),
+    ]),
   ),
 ];

@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { digest } from './evidence-contract.mjs';
 import RequiredBrowserChecks, {
   validateEvidence,
 } from './required-browser-checks.mjs';
@@ -28,6 +29,12 @@ const fixture = (project, status = 'passed') => ({
   parent: { project: () => ({ name: project }) },
   expectedStatus: 'passed',
   results: [{ status }],
+});
+
+const environmentAttachment = (browser) => ({
+  name: 'environment',
+  contentType: 'application/json',
+  body: Buffer.from(JSON.stringify({ browser, platform: 'linux' })),
 });
 
 test('evidence persists rule mapping, failures and residual checks; stale results cannot pass', () => {
@@ -194,6 +201,7 @@ test('reporter rejects incomplete, invalid and unreadable axe attachments even w
           contentType: 'application/json',
           body: Buffer.from(JSON.stringify(axe)),
         },
+        environmentAttachment('150.0'),
       ];
       reporter.onBegin({}, { allTests: () => [testCase] });
       reporter.onTestEnd(testCase, testCase.results[0]);
@@ -292,6 +300,82 @@ test('saved evidence must retain every required rule in every required project',
       validateEvidence(
         { ...evidence, requirements: changedContract },
         expected,
+      ),
+      false,
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('evidence names the browser that ran each required project', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'utakata-runtime-'));
+  const outputFile = join(directory, 'evidence.json');
+  const record = (...attachments) => {
+    const reporter = new RequiredBrowserChecks({
+      requiredIds: ['input.visual-theme'],
+      projects: ['chromium-light'],
+      coverage: {
+        Input: {
+          states: { enabled: 'input.visual-theme', open: 'other.rule' },
+          props: {
+            type: { email: 'input.visual-theme', url: 'other.rule' },
+            mode: { excluded: 'Native attribute.' },
+          },
+        },
+      },
+      outputFile,
+    });
+    const testCase = { ...fixture('chromium-light'), id: 'input' };
+    testCase.results = [{ status: 'passed', attachments }];
+    reporter.onBegin({}, { allTests: () => [testCase] });
+    reporter.onTestEnd(testCase, testCase.results[0]);
+    const result = reporter.onEnd({ status: 'passed' });
+    return { result, evidence: JSON.parse(readFileSync(outputFile, 'utf8')) };
+  };
+  try {
+    const measured = {
+      name: 'measured',
+      contentType: 'application/json',
+      body: Buffer.from('{}'),
+    };
+    const { result, evidence } = record(
+      measured,
+      environmentAttachment('150.0'),
+    );
+    assert.equal(result, undefined);
+    assert.equal(
+      evidence.environment.runtime['chromium-light'].browser,
+      '150.0',
+    );
+    assert.deepEqual(evidence.records[0].cases, [
+      { component: 'Input', state: 'enabled' },
+      { component: 'Input', prop: 'type', value: 'email' },
+    ]);
+    for (const attachments of [
+      [measured],
+      [environmentAttachment(undefined)],
+      [environmentAttachment(' ')],
+      [{ ...environmentAttachment('1'), body: Buffer.from('not JSON') }],
+      [environmentAttachment('150.0'), environmentAttachment('151.0')],
+    ]) {
+      const { result, evidence } = record(...attachments);
+      assert.deepEqual(result, { status: 'failed' });
+      assert.equal(evidence.status, 'failed');
+      assert.equal(evidence.runtimeFailures.length > 0, true);
+    }
+    // Saved evidence without the browser version is rejected as well.
+    const environment = { ...evidence.environment, runtime: {} };
+    const environmentHash = digest(JSON.stringify(environment));
+    assert.equal(
+      validateEvidence(
+        { ...evidence, environment, environmentHash },
+        {
+          commit: evidence.commit,
+          contract: evidence.contract,
+          source: evidence.source,
+          environment: environmentHash,
+        },
       ),
       false,
     );

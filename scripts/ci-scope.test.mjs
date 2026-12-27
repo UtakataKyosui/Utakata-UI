@@ -365,3 +365,13 @@ test('new browser JSX fixtures retain static markup validation', () => {
   assert.equal(scope.markup, true);
   assert.equal(scope.browser, true);
 });
+
+test('the public coverage registry reruns the unit tests that check it', () => {
+  const registry = 'tests/browser/coverage.ts';
+  const jobs = requiredJobs(selectScope([registry]));
+  assert.equal(jobs.unit, true);
+  assert.equal(jobs.browser, true);
+  // Its content is also part of the reusable unit evidence.
+  assert.ok(inputGates(registry).includes('unit'));
+  assert.ok(!inputGates('tests/browser/coverage.spec.ts').includes('unit'));
+});

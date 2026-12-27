@@ -271,8 +271,11 @@ The reporter writes `test-results/browser-evidence.json` and saves inline JSON
 attachments under `test-results/evidence/`. The ledger records the commit,
 working-tree dirty flag, timestamp, rule-contract hash, project/use settings,
 Node/Playwright/platform, test locations, rule IDs, every attempt and its
-duration/errors/artifact paths. Browser versions and actual measurements are
-in the linked per-test attachments. Manifest manual rules and shared manual
+duration/errors/artifact paths. `environment.runtime` holds the browser version,
+platform and Node version that each project's tests reported; Chromium reports
+are merged on another machine, so the other environment fields describe that
+machine. A required project without a browser version, or with two different
+ones, fails the gate. Actual measurements are in the linked per-test attachments. Manifest manual rules and shared manual
 rules remain `unverified` under `residual`. The reporter independently rejects
 violations, incomplete or unreadable `*-axe` attachments. Global timeout,
 expected failures, missing rules/themes, no results or any unsuccessful attempt
@@ -287,6 +290,15 @@ reviewed values: adding a component/value without reviewing fixtures fails.
 The configuration test verifies actual rendered axis combinations (including
 variant × size), and state entries reference required browser rule IDs. Each
 ledger record links those component/state entries to the executed rule test.
+
+Vitest (`coverage.test.tsx`) also reads the string literal values that the public
+TypeScript props accept and compares them with this registry. A value added only
+to a type, or an enumerated prop on another part of the component, fails until
+it is registered: as an axis, under `props` with the rule that checks each
+value, or as `excluded` with a reason. `coverage.public-props` renders the `props`
+values that no other rule checks. Numeric literals, booleans and open strings
+are not enumerated; states stay a reviewed list. Changing the registry selects
+the unit gate as well as the browser gate.
 This is axis coverage plus registered state transitions, not an assertion that
 every axis × state × input × content permutation has run. Some older component
 rules still combine properties; their assertions and failure artifacts remain
