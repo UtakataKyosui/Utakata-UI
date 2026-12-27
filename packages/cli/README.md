@@ -25,6 +25,7 @@ npx -y @utakata-ui/cli skills clean
 
 - 探す場所は、プロジェクトルートから git のルートまでの各ディレクトリにある `.claude/skills`、`.agents/skills`、`.codex/skills` と、ホームディレクトリの `.claude/skills`、`.agents/skills`、`.codex/skills`、`.config/agents/skills` です。
 - 消すのは、`gh skill install` が SKILL.md に記録した取得元、または `npx skills` の `skills-lock.json` が、Utakata-UI リポジトリを指すコピーだけです。`node_modules` の同梱 Skill とそこへのリンク、記録のないコピー（手動でコピーしたものなど）、壊れたリンクは消さずに一覧に表示します。
+- 古いコピーが残ったまま pnpm で承認すると、同梱の Skill は `pnpm-@utakata-ui+react-utakata-ui` という別名で連携されます。この別名も同梱の Skill として一覧に表示し、消しません。古いコピーを消した後に `pnpm install --force` を実行すると、`utakata-ui` に戻ります。
 - シンボリックリンクはリンクだけを消し、リンク先はたどりません。
 - 消す前に一覧を表示して確認します。端末以外から実行するときは `--yes` が必要です。`--dry-run` は一覧だけを表示します。
 - ホームディレクトリのコピーは一覧に表示しますが、`--global` を付けたときだけ消します。

@@ -248,7 +248,8 @@ function confirmText(
  * and outside presses do not close the dialog. When `onConfirm` returns a
  * Promise the confirming button stays focusable but is disabled
  * (`aria-disabled`) until it settles, and Cancel and Escape are blocked. The
- * dialog closes when the Promise resolves and focus returns to the trigger;
+ * dialog closes when the Promise resolves and focus returns to the trigger,
+ * so do not close it yourself inside `onConfirm`;
  * when it rejects the dialog stays open and shows `errorMessage` in a
  * `role="alert"` element. Types cannot check wording, translation or blank
  * strings; a blank `title` triggers a development warning. When confirming

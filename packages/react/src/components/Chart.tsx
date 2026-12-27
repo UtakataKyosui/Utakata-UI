@@ -339,7 +339,8 @@ const Data = withLism(
  * text, never by color alone; draw data points with the same shape as the
  * series marker. Colors come from `--ui-chart-series-1` to `-6`, dash patterns
  * from `--ui-chart-dash-N`, and animation should read `--ui-chart-duration`,
- * which is `0s` under reduced motion. Keep interactive controls outside Plot.
+ * which is `0s` under reduced motion. Keep interactive controls outside Plot,
+ * and do not leave a value available only in a hover tooltip.
  * Description quality and equality of the data table with the plotted values
  * stay the consumer's responsibility.
  *

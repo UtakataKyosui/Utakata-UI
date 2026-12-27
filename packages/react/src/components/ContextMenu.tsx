@@ -33,6 +33,11 @@ const Popup = namedPart(
  * and the ContextMenu key / Shift+F10 on a focused element inside the Trigger
  * open it. Items, groups and separators are the DropdownMenu parts, so they
  * share its styling, roving focus, typeahead, dismissal and focus return.
+ *
+ * @remarks
+ * Run each action from Item `onClick`. Put a focusable element inside the
+ * Trigger, and offer the same actions through a visible control such as a
+ * DropdownMenu: many users cannot discover or perform a right click or long press.
  */
 export const ContextMenu = {
   Root: BaseContextMenu.Root,

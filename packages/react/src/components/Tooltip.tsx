@@ -125,7 +125,8 @@ const Popup = withLism(
  * popup and closes it with Escape; Utakata-UI adds `role="tooltip"` and
  * `aria-describedby` on the Trigger while the popup is mounted. The consumer
  * provides the trigger's accessible name. Do not attach it to a natively disabled
- * button (it cannot receive focus) or put interactive content in it; use Popover.
+ * button (it cannot receive focus): use `<Button focusableWhenDisabled disabled>`
+ * so focus can reveal it. Do not put interactive content in it; use Popover.
  *
  * @defaultValue Hover `delay` is 600ms, `closeDelay` 0, `side` `"top"`.
  *

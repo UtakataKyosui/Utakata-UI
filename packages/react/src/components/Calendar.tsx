@@ -336,6 +336,11 @@ const groupTarget = {
  * A dependency-free month grid for one day or a day range. Dates are ISO
  * strings; names come from Intl in `locale`. Focus uses a single Tab stop
  * with arrow, Home, End, PageUp and PageDown navigation.
+ *
+ * @remarks
+ * Pass `today` when rendering on the server, because the default is the local
+ * date of the machine that renders. Pair it with an Input for typed entry, or
+ * use DatePicker in a form.
  */
 export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
   function Calendar(props, ref) {

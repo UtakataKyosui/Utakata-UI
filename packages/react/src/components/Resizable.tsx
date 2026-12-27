@@ -486,7 +486,8 @@ const Handle = withLism(
  * two Panels and needs `aria-label` or `aria-labelledby` (required by types);
  * a development warning reports a Handle without neighbouring Panels. Handles
  * resize with pointer drag and the arrow keys, Home and End (an APG window
- * splitter without collapse). `panelId` values must be unique within a Group,
+ * splitter without collapse); Group `keyboardStep` sets the percent moved per
+ * arrow key. Give a vertical Group a height. `panelId` values must be unique within a Group,
  * which types cannot check. Sizes are uncontrolled percentages; persisting a
  * layout, collapsible panels, pixel units, a single-pointer alternative where
  * WCAG 2.5.7 applies, and not shrinking content below its needs are the

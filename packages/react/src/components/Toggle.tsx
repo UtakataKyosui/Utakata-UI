@@ -38,7 +38,12 @@ const toggleTarget = {
   nameFromContent: true,
 };
 
-/** A pressed/unpressed button. Keep the label constant; aria-pressed conveys state. */
+/**
+ * A pressed/unpressed button. Keep the label constant; aria-pressed conveys state.
+ *
+ * @remarks
+ * Use Button for an action and Switch for a setting that applies immediately.
+ */
 export const Toggle = withLism(
   forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(
     {
