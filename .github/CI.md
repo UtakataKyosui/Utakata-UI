@@ -481,14 +481,25 @@ commit and source fingerprint. WebKit is not Safari; no iOS or comprehension
 claim follows. The broad residual manual rules remain unverified.
 
 Output assertions read every phrase the reader spoke for the key press under
-test, not only the last one. VoiceOver often follows the name and role with a
-usage hint ("You are currently on a text field..."), so the last phrase alone
-missed the announcement (#312). Known runner-side failures that the tests do
+test, not only the last one. Known runner-side failures that the tests do
 not hide or retry: VoiceOver failing to start (`osascript` ETIMEDOUT), NVDA
 unable to focus the Firefox window from `navigateToWebContent` (another window
 such as Performance Options in front), and Firefox hanging while the page closes
 in `afterEach`. Each one fails the job; rerun the job and record the run ID in
 #210 (NVDA) or #312 (VoiceOver).
+
+VoiceOver failures seen so far (#312) are of two kinds. (1) VoiceOver does not
+start: `osascript` times out on both of Guidepup's own start attempts. (2) The
+name is missing from the capture: Guidepup polls VoiceOver's last phrase, and a
+usage hint ("You are currently on a text field...") replaced the name before a
+poll read it. The tests set VoiceOver's hint delay to 600 s for (2), so hints are
+not part of this evidence. (1) has no fix here and still fails the job.
+Each VoiceOver test first requires that VoiceOver announced the fixture's main
+landmark after navigation, and fails at once otherwise. Every failure attaches
+`voiceover-diagnosis` (what was captured, item texts, focus, frontmost
+application, `osascript` response time, load and processes) and a desktop
+screenshot. The `(-600)` and `(-1712)` `osascript failed` lines in the log are
+Guidepup polling VoiceOver while it starts; passing runs have them too.
 
 ### VoiceOver is temporarily manual
 
