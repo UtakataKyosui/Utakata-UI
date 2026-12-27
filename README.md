@@ -56,12 +56,12 @@ function Example() {
 
 ## パッケージ
 
-| パッケージ                                                             | 役割                                                   |
-| ---------------------------------------------------------------------- | ------------------------------------------------------ |
-| [`@utakata-ui/react`](https://www.npmjs.com/package/@utakata-ui/react) | UI ライブラリ本体と公開 manifest（標準の導入方法）     |
-| [`@utakata-ui/cli`](https://www.npmjs.com/package/@utakata-ui/cli)     | ソース取得と配色の利用契約（コントラスト等）の検査 CLI |
+| パッケージ                                                             | 役割                                                        |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [`@utakata-ui/react`](https://www.npmjs.com/package/@utakata-ui/react) | UI ライブラリ本体、公開 manifest、CLI（標準の導入方法）     |
+| [`@utakata-ui/cli`](https://www.npmjs.com/package/@utakata-ui/cli)     | 旧 CLI パッケージ。以後の CLI は `@utakata-ui/react` に同梱 |
 
-コンポーネントの実装自体を書き換えたい場合は、CLI でソースを取り込めます（[ソースを取り込んで改変する](https://utakata-ui-docs.vercel.app/registry)）。
+CLI `utakata-ui` は、利用環境の確認、配色の検査、ソースの取り込みに使います（1.2.1 までの `@utakata-ui/react` には含まれません）。コンポーネントの実装自体を書き換えたい場合は、CLI でソースを取り込めます（[ソースを取り込んで改変する](https://utakata-ui-docs.vercel.app/registry)）。
 
 ## コミュニティと開発への参加
 

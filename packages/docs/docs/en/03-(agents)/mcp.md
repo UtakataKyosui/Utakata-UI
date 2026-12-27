@@ -55,20 +55,22 @@ Every component page (the same in HTML, Markdown and the MCP `get_page` tool) op
 
 The hosted site and the version your app runs can differ. AI agents should read in this order:
 
-1. Run `npx -y @utakata-ui/cli info --json --cwd <app directory>` to get the installation mode (`npm`, `source`, `mixed`, `none` or `unknown`), the actually resolved version, and the manifest and type locations. It is read-only: it does not use the network, install dependencies or write files, and it never executes your app's code or manifest.
+1. In the app directory, run `pnpm exec utakata-ui info --json` (with npm, `npm exec --no -- utakata-ui info --json`) to get the installation mode (`npm`, `source`, `mixed`, `none` or `unknown`), the actually resolved version, and the manifest and type locations. It is read-only: it does not use the network, install dependencies or write files, and it never executes your app's code or manifest.
 2. For the npm package, read the installed `@utakata-ui/react/manifest` and type declarations. For copied source, read the local files that `utakata.json` points to. When both exist, decide per import on each screen.
 3. Use the hosted MCP and documentation as supplementary references. `info` does not connect to the network or verify the hosted site's version, so `references.public.versionMatch` is always `unknown`. Check the hosted version with `/version.json` or the `version` at the top of each page (see the previous section) and compare it with `npm.resolvedVersion`. Do not use an API that is absent locally on the strength of the hosted docs alone.
 
    For example, compare them like this, where `DOCS_URL` is the URL of the hosted site you are reading:
 
    ```bash
-   npx -y @utakata-ui/cli info --json --cwd apps/web | jq -r '.npm.resolvedVersion'
+   pnpm exec utakata-ui info --json | jq -r '.npm.resolvedVersion'
    curl -fsS "$DOCS_URL/version.json" | jq -r '.version'
    ```
 
+   With `@utakata-ui/react` up to 1.2.1, or in an app that does not install the npm package, [run the CLI temporarily](/en/registry#commands) and pass the app with `--cwd`. `npm.resolvedVersion` is the version resolved in your app, not the version of the CLI you ran.
+
    When the two versions differ, prefer the installed manifest and type declarations.
 
-The output uses `schemaVersion: 1` and `diagnostics[].code` values are stable identifiers. Declared-only dependencies, missing installs, broken `utakata.json` and older versions without a manifest are all returned as JSON. Exit codes are 0 (inspection completed), 1 (inspection partly or fully failed) and 2 (invalid arguments). Copied source records no origin or local-change data, so `originVersion` and `revision` are `null` and `localChanges` is `unknown`. The output contains absolute paths; sanitize it before publishing. The format and a sample output (under `examples`) are in `info.schema.json`, shipped with `@utakata-ui/cli`. Consult references in the order of `references.order`; `per-import` means using the npm package or copied source that each import points to.
+The output uses `schemaVersion: 1` and `diagnostics[].code` values are stable identifiers. Declared-only dependencies, missing installs, broken `utakata.json` and older versions without a manifest are all returned as JSON. Exit codes are 0 (inspection completed), 1 (inspection partly or fully failed) and 2 (invalid arguments). Copied source records no origin or local-change data, so `originVersion` and `revision` are `null` and `localChanges` is `unknown`. The output contains absolute paths; sanitize it before publishing. The format and a sample output (under `examples`) are in `node_modules/@utakata-ui/react/dist/cli/info.schema.json`. Consult references in the order of `references.order`; `per-import` means using the npm package or copied source that each import points to.
 
 
 ## Read Markdown [#markdown]

@@ -21,25 +21,35 @@ CLI は **Base UI + Lism CSS** の構成に合わせた専用 registry から、
 
 ## 前提 [#requirements]
 
-CLI には Node.js 22 以降が必要です。利用先は React 18.3.1 以降・React DOM・TypeScript と、CSS import を解決するバンドラーを使用します。
+CLI は `@utakata-ui/react` に同梱しています（1.2.1 までの版には含まれません）。実行には Node.js 22 以降が必要です。これは CLI だけの要件で、コンポーネントを使うアプリの対応環境は変わりません。利用先は React 18.3.1 以降・React DOM・TypeScript と、CSS import を解決するバンドラーを使用します。
 
-コンポーネントの取得先は、docs サイトが配信する registry です。docs の公開と CLI の npm 公開は別の作業です。リポジトリ内での試し方は後述します。
+コンポーネントの取得先は、docs サイトが配信する registry です。docs の公開と npm パッケージの公開は別の作業です。リポジトリ内での試し方は後述します。
 
 ## 初期化・一覧・追加コマンド [#commands]
 
-`REGISTRY_URL` を、この docs を公開した URL の `/registry/v1` に置き換えて実行します。example.com は例示用です。サブパスで公開する場合は、そのパスも含めてください。
+`REGISTRY_URL` を、この docs を公開した URL の `/registry/v1` に置き換えて実行します。example.com は例示用です。サブパスで公開する場合は、そのパスも含めてください。`UI_VERSION` には、CLI を同梱した公開済みの `@utakata-ui/react` の版を指定します。
 
 ```sh
 REGISTRY_URL="https://example.com/registry/v1"
+UI_VERSION="x.y.z"
 
-npx -y @utakata-ui/cli@0.3.1 init --registry "$REGISTRY_URL" --dry-run
-npx -y @utakata-ui/cli@0.3.1 init --registry "$REGISTRY_URL"
-npx -y @utakata-ui/cli@0.3.1 list
-npx -y @utakata-ui/cli@0.3.1 add button dialog field --dry-run
-npx -y @utakata-ui/cli@0.3.1 add button dialog field
+npx -y "@utakata-ui/react@$UI_VERSION" init --registry "$REGISTRY_URL" --dry-run
+npx -y "@utakata-ui/react@$UI_VERSION" init --registry "$REGISTRY_URL"
+npx -y "@utakata-ui/react@$UI_VERSION" list
+npx -y "@utakata-ui/react@$UI_VERSION" add button dialog field --dry-run
+npx -y "@utakata-ui/react@$UI_VERSION" add button dialog field
 ```
 
-pnpm なら `npx -y @utakata-ui/cli@0.3.1` を `pnpm dlx @utakata-ui/cli@0.3.1` に置き換えられます。CLI のバージョンは公開済みの番号を指定してください。
+pnpm なら `npx -y "@utakata-ui/react@$UI_VERSION"` を `pnpm dlx "@utakata-ui/react@$UI_VERSION"` に置き換えられます。この方法は CLI を一時的に実行し、アプリの依存には追加しません。初回は React などの依存も一時領域へダウンロードします。
+
+`@utakata-ui/react` をインストール済みのアプリでは、同じ版の CLI をそのまま使えます。
+
+```sh
+pnpm exec utakata-ui list --registry "$REGISTRY_URL"
+npm exec --no -- utakata-ui list --registry "$REGISTRY_URL"
+```
+
+npm では `--no` を付けてください。パッケージが見つからないときに、npm にある同名の別パッケージを実行しないためです。
 
 `init` はプロジェクトルートの `utakata.json` に `schemaVersion: 1`・`registry`・`directory` を保存し、配置先に共有 CSS と LICENSE を用意して、Base UI と Lism CSS を自動インストールします。コンポーネントはまだ追加しません。CSS の import は後述のとおり追加してください。既存のエントリーファイルは自動編集しません。
 
@@ -66,7 +76,7 @@ React・React DOM とその型定義はアプリ側で用意します。ソー�
 既定の配置先は `src/components/utakata/` です。`--dir` で変更でき、`--cwd` で利用先のプロジェクトルートを指定できます。配置先はプロジェクトルートの下に限定しています。
 
 ```sh
-npx -y @utakata-ui/cli@0.3.1 add button --registry "$REGISTRY_URL" --cwd ./my-app --dir src/components/utakata
+npx -y "@utakata-ui/react@$UI_VERSION" add button --registry "$REGISTRY_URL" --cwd ./my-app --dir src/components/utakata
 ```
 
 `@/` が `src/` に対応するアプリでは、次のように読み込みます。別の alias や相対パスを使う場合は、実際の配置先に合わせてください。
@@ -91,7 +101,7 @@ CSS はグローバルエントリー（Next.js ならルート layout 等）で
 `--dry-run` は書き込みを行わず予定を表示します。ローカルの編集と取得元の内容を比較して更新する場合だけ `--overwrite` を指定してください。上書きの対象を先に確認できます。
 
 ```sh
-npx -y @utakata-ui/cli@0.3.1 add button --registry "$REGISTRY_URL" --overwrite --dry-run
+npx -y "@utakata-ui/react@$UI_VERSION" add button --registry "$REGISTRY_URL" --overwrite --dry-run
 ```
 
 コピーしたソースは npm パッケージの更新では更新されません。registry はそのビルド時点の UI バージョンを `packageVersion` に記録しています。再現可能な取得先が必要な場合は、同じビルド成果物をバージョン別の URL で保持してください。
@@ -118,18 +128,17 @@ node packages/cli/bin/utakata-ui.mjs add button --registry packages/docs/.vercel
 
 `pnpm dev` は registry を生成しません。HTTP で試す場合はビルド後に `pnpm --filter @utakata-ui/docs preview` を使い、その URL の `/registry/v1` を指定します。
 
-## CLI を npm で公開する [#publishing]
+## `@utakata-ui/cli` から移行する [#migrate-cli]
 
-CLI は追加の実行時依存を持たない `packages/cli` パッケージです。コンポーネント本体は registry から取得するため、CLI を公開するために React パッケージを先に npm 公開する必要はありません。
+以前は CLI を別パッケージ `@utakata-ui/cli` で配布していました。コマンド、オプション、`utakata.json` と配色検査の設定形式、終了コードは変わりません。設定ファイルやコピー済みのソースを変更する必要はありません。
 
-```sh
-pnpm check
-pnpm --filter @utakata-ui/cli pack --pack-destination /tmp
-node scripts/verify-cli-package.mjs /tmp/utakata-ui-cli-0.3.1.tgz
-```
+| これまで                               | これから                                                                                |
+| -------------------------------------- | --------------------------------------------------------------------------------------- |
+| `npx -y @utakata-ui/cli@0.3.1 …`       | `npx -y "@utakata-ui/react@$UI_VERSION" …`                                              |
+| `pnpm dlx @utakata-ui/cli@0.3.1 …`     | `pnpm dlx "@utakata-ui/react@$UI_VERSION" …`                                            |
+| 依存に追加した `@utakata-ui/cli`       | `@utakata-ui/cli` を削除してから、CLI を同梱した版の `@utakata-ui/react` をインストール |
+| `@utakata-ui/react` 1.2.1 以前を使用中 | 更新するまで `@utakata-ui/cli@0.3.1` を使用                                             |
 
-初回も GitHub Actions の `Release CLI` から公開できます。npm の `@utakata-ui` スコープの公開権限を確認し、対象スコープへの公開権限と Bypass 2FA を持つ Granular Access Token を GitHub の `npm` Environment の Secret `NPM_TOKEN` に設定します。
+2 つのパッケージは同じ `utakata-ui` コマンドを提供します。両方をインストールすると、どちらが実行されるかはパッケージマネージャーによって変わるため、片方だけにしてください。
 
-通常は `packages/cli/package.json` の安定版 `version` を増やして main に反映すると、`Release CLI`（`.github/workflows/release-cli.yml`）が検証後に OIDC で自動公開します。バージョンが変わらない編集やタグ push では公開しません。手動実行では main を選び、`release_mode: verify`（既定）で検証できます。公開を手動で行う場合は `oidc`、または Environment の Token を使う `token` を選びます。同じバージョンを重複公開しないでください。設定詳細は [リポジトリの公開手順](https://github.com/UtakataKyosui/Utakata-UI/blob/main/.github/NPM-PUBLISHING.md) を参照してください。
-
-npm Trusted Publisher は owner `UtakataKyosui`、repository `Utakata-UI`、workflow `release-cli.yml`、environment `npm` として設定します。GitHub の `npm` Environment は branch `main` のみ許可し、手動承認を要求しません。PR の作成だけでは npm 公開は実行されず、バージョン更新の main への反映が自動公開の契機になります。
+コピー版だけを使うアプリや、配色検査だけを CI で実行する場合は、一時実行を使えます。`@utakata-ui/cli` より多くの依存（React、Base UI、Lism CSS）をダウンロードするため、CI ではパッケージマネージャーのキャッシュを使ってください。

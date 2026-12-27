@@ -9,7 +9,7 @@ description: アプリで Utakata-UI の利用者向け Skill を使う
 ## 対象 [#scope]
 
 - 対応するのは `@utakata-ui/react` 1.x です。Skill の冒頭に、対応範囲と同梱元のパッケージの版を記載しています。エージェントに Skill の版を尋ね、インストール済みの版と違えば古いコピーを読んでいます。1.2.0 に同梱の Skill には版の記載がありません。
-- 対象は npm 版を使うアプリです。コピー版（`@utakata-ui/cli` で配置したソース）だけを使うアプリは対象外です。両方を使うアプリでは、コピー元から import している箇所はローカルのソースを参照します。
+- 対象は npm 版を使うアプリです。コピー版（CLI で配置したソース）だけを使うアプリは対象外です。両方を使うアプリでは、コピー元から import している箇所はローカルのソースを参照します。
 - Skill は `@utakata-ui/react` のパッケージに同梱されています。`node_modules` から入るものだけを配布し、GitHub から個別に導入する方法は案内しません。パッケージを更新すると Skill も同じ版になります。
 - 同梱されるのは利用者向けの `utakata-ui` Skill だけです。このリポジトリの開発用 Skill は含みません。
 
@@ -47,12 +47,14 @@ Codex では `.agents/skills` を使います。リンクは `node_modules` を�
 - プロジェクト: `.claude/skills/utakata-ui`、`.agents/skills/utakata-ui`、`.codex/skills/utakata-ui`
 - ホームディレクトリ: `~/.claude/skills/utakata-ui`、`~/.agents/skills/utakata-ui`、`~/.codex/skills/utakata-ui`、`~/.config/agents/skills/utakata-ui`
 
-`@utakata-ui/cli` 0.3.0 以降では、`skills clean` で上の場所を探し、GitHub から入れたコピーを一覧にして、確認してから消せます。`node_modules` の同梱の Skill と、記録のないコピーは消しません。ホームディレクトリのコピーは `--global` を付けたときだけ消します。
+`@utakata-ui/react` に同梱の CLI の `skills clean` で上の場所を探し、GitHub から入れたコピーを一覧にして、確認してから消せます（1.2.1 までの版には CLI が含まれないため、`npx -y @utakata-ui/cli@0.3.1 skills clean` を使います）。`node_modules` の同梱の Skill と、記録のないコピーは消しません。ホームディレクトリのコピーは `--global` を付けたときだけ消します。
 
 ```sh
-npx -y @utakata-ui/cli@0.3.1 skills clean --dry-run
-npx -y @utakata-ui/cli@0.3.1 skills clean
+pnpm exec utakata-ui skills clean --dry-run
+pnpm exec utakata-ui skills clean
 ```
+
+npm では `pnpm exec` を `npm exec --no --` に置き換えます。
 
 `npx skills add` で入れたコピーを消した後は、`skills-lock.json` に記録が残ります。`npx skills remove utakata-ui` を実行するか、その記録を削除してください。
 
@@ -70,7 +72,7 @@ npx -y @utakata-ui/cli@0.3.1 skills clean
 
 Skill は次の順に参照するよう案内します。詳しくは [MCP](/mcp) を参照してください。
 
-1. `@utakata-ui/cli` の `info --json`（利用できる場合）、または `package.json`・`utakata.json`・実際の import で導入方式を確認する。
+1. 同梱の CLI の `info --json`（利用できる場合）、または `package.json`・`utakata.json`・実際の import で導入方式を確認する。
 2. npm 版はインストール済みの manifest と型、同梱の利用ガイド（`dist/USAGE.md`）を読む。コピー版はローカルのソースを読む。両方を使うアプリでは、変更する画面の import ごとに判断する。
 3. 公開ドキュメントと MCP は補助とする。取得できない場合や版が異なる場合は、存在しない API を推測せず、アプリ内の型とソースを優先する。
 

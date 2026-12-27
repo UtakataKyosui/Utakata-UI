@@ -35,11 +35,11 @@ description: Utakata-UI のリポジトリ構成、開発環境、コマンド�
 
 `packages` 配下を次のワークスペースに分けています。
 
-| ディレクトリ     | パッケージ                    | 役割                                                   |
-| ---------------- | ----------------------------- | ------------------------------------------------------ |
-| `packages/docs`  | `@utakata-ui/docs`（private） | 一般公開用のドキュメントサイト                         |
-| `packages/react` | `@utakata-ui/react`           | UI ライブラリ本体と公開 manifest（標準の導入方法）     |
-| `packages/cli`   | `@utakata-ui/cli`             | ソース取得と配色の利用契約（コントラスト等）の検査 CLI |
+| ディレクトリ     | パッケージ                    | 役割                                                |
+| ---------------- | ----------------------------- | --------------------------------------------------- |
+| `packages/docs`  | `@utakata-ui/docs`（private） | 一般公開用のドキュメントサイト                      |
+| `packages/react` | `@utakata-ui/react`           | UI ライブラリ本体と公開 manifest（標準の導入方法）  |
+| `packages/cli`   | `@utakata-ui/cli`             | CLI のソース。ビルド時に `@utakata-ui/react` へ同梱 |
 
 docs は UI 本体をワークスペース依存として参照し、Blume の HTTP MCP でドキュメントを提供します。UI 本体は docs に依存しません。
 

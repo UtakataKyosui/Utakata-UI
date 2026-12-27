@@ -306,7 +306,7 @@ async function readSourceConfig(root, source, diagnostics) {
       'unsupported',
       'UNSUPPORTED_SCHEMA',
       `${configName} schemaVersion ${JSON.stringify(config.schemaVersion)} is not supported by this CLI.`,
-      'Update @utakata-ui/cli or check which version wrote the file.',
+      'Update the package that provides utakata-ui, or check which version wrote the file.',
       diagnostics,
     );
     return undefined;

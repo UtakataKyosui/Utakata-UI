@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { verifyBundledCli } from './verify-bundled-cli.mjs';
 import { verifyV2Candidate } from './verify-v2-candidate.mjs';
 
 const archive = resolve(process.argv[2]);
@@ -2186,3 +2187,4 @@ export default {
 } finally {
   rmSync(directory, { recursive: true, force: true });
 }
+await verifyBundledCli(archive);
