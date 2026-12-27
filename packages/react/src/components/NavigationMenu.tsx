@@ -114,6 +114,12 @@ const Link = namedPart(
  * list of links and triggers that open panels of more links. It is a
  * disclosure-style navigation, not an application menu bar: Tab visits each
  * link and trigger and panel links are ordinary links.
+ *
+ * @remarks
+ * A panel stays open after one of its links is activated; set `closeOnClick` on
+ * the Link for single-page routing. Mark the current page with Link `active`
+ * rather than `aria-current`. Add no `role="menu"`, `tabIndex` or key handlers.
+ * Use Menubar or DropdownMenu for commands.
  */
 export const NavigationMenu = {
   Root,

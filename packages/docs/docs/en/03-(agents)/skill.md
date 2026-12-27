@@ -4,7 +4,7 @@ title: Consumer Skill
 description: Use the Utakata-UI consumer Skill in your app
 ---
 
-The consumer Skill (`utakata-ui`) is a procedure that lets an AI agent identify how your app uses Utakata-UI, then read the installed manifest, types and documentation in order before implementing UI. It does not list values such as variants and sizes. Version-specific details come from the manifest and types of the `@utakata-ui/react` installed in your app.
+The consumer Skill (`utakata-ui`) is a procedure that lets an AI agent identify how your app uses Utakata-UI, then read the installed manifest, types and documentation in order before implementing UI. It covers only how to choose components and what stays your responsibility; it does not repeat per-component usage or list values such as variants and sizes. Version-specific details come from the manifest, types and usage guide (`dist/USAGE.md`) of the `@utakata-ui/react` installed in your app.
 
 ## Scope [#scope]
 

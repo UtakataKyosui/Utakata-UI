@@ -431,7 +431,10 @@ const MenuButton = withLism(
  * `aria-labelledby`. Collapsing hides it from the accessibility tree and Tab
  * order; the Trigger keeps a constant name and exposes `aria-expanded`. Mark
  * only the current page link with `current`. Use `useSidebar` for state.
- * Dialog focus and dismissal on narrow viewports come from Sheet.
+ * Dialog focus and dismissal on narrow viewports come from Sheet; its close
+ * control reads Root's `closeLabel`, so translate that for other languages.
+ * If you persist the open state, apply it before the first paint.
+ * Use DropdownMenu or Menubar for actions; this is for navigation.
  *
  * @example
  * ```tsx
