@@ -565,8 +565,10 @@ resolves closing keywords such as `Closes #123` and `Fixes #456`. The workflow
 adds the labels from all matching issues in this repository, deduplicates
 shared labels, and preserves existing PR labels. Removing a closing reference
 or changing an issue label does not remove labels already added to the PR.
-`pull_request_target` lets the default-branch workflow label fork PRs. The job
-uses only the GitHub API and never checks out PR code.
+The workflow uses `pull_request` because GitHub blocks `pull_request_target` in
+public repositories by default, which ended every run in `startup_failure`.
+Fork PRs receive a read-only token, so they are skipped; label them by hand. The
+job uses only the GitHub API and never checks out PR code.
 
 ## Automatic PR branch updates
 

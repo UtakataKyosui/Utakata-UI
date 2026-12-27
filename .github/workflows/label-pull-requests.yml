@@ -1,14 +1,19 @@
 name: Label pull requests from closing issues
 
 on:
-  pull_request_target:
+  # GitHub blocks pull_request_target in public repositories by default.
+  pull_request:
     types: [opened, edited, reopened]
 
 permissions: {}
 
 jobs:
   label:
-    if: github.event.pull_request.state == 'open' && github.base_ref == github.event.repository.default_branch
+    # Fork PRs get a read-only token, so they cannot be labeled here.
+    if: >-
+      github.event.pull_request.state == 'open' &&
+      github.base_ref == github.event.repository.default_branch &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
