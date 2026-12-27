@@ -131,6 +131,14 @@
           "body_hash": "79898eb516117f1c4b560664cd60c72bd7bb6c43dbbd6e4ab9953384c8ee9402"
         }
       }
+    },
+    "invariant.valid_extension_not_diagnosed": {
+      "verifier_symbols": {
+        "packages::react::src::tests::diagnostics.test::development_accessibility_diagnostics::reports_only_the_broken_control_among_allowed_local_extensions": {
+          "file": "packages/react/src/tests/diagnostics.test.tsx",
+          "body_hash": "ad37b7b2b617437a06f7dd04bff673e731c8c8fefcfb0048bd0f429fcc9ae696"
+        }
+      }
     }
   }
 }

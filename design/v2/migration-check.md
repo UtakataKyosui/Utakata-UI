@@ -43,3 +43,27 @@ v1 でも `Field.Root` の中では幅いっぱいに広がっていた。ADR �
 ## 未検証
 
 Firefox・Safari・製品版 Chrome、実機、スクリーンリーダー、OS の強制カラー、公開後の npm・registry からの取得。
+
+## 拡張契約と操作対象の基準の照合
+
+[拡張契約](style-extension.md)（#203）と[操作対象の基準](control-accessibility.md)（#179）の項目を、現在の証拠に対応付ける。「型」は `pnpm typecheck` と pack 後の fixture、「自動」は Vitest または Playwright、「未検証」は記録のある確認がないことを示す。`control-sizing`・`v2-reference`・`v2-layout` は Firefox・WebKit でも実行する設定で、`v2-focus`・`v2-zoom` は Chromium だけを対象にする。Firefox・WebKit の `control-sizing` は CI の結果が出るまで未検証。`v2-layout` の強制カラーの結果は Chromium の模擬としてだけ扱う。
+
+| 項目                                                                                                               | 由来       | 区分             | 証拠                                                                   |
+| ------------------------------------------------------------------------------------------------------------------ | ---------- | ---------------- | ---------------------------------------------------------------------- |
+| 名前のないアイコン操作、禁止した ARIA Props（spread を含む）                                                       | #203       | 型               | `verify-react-package.mjs`、`diagnostics.test.tsx` の型 fixture        |
+| `width` と Lism の寸法指定の衝突（変数・spread を含む）                                                            | #203       | 型               | `control-sizing.test.tsx`、`verify-v2-sizing.mjs`                      |
+| 空の名前、解決できない参照の開発時診断                                                                             | #203       | 自動             | `diagnostics.test.tsx`、`IconButton.test.tsx`                          |
+| 素の HTML の `style`、外部の入力、局所クラス付き Button を診断しない（空の名前の対照あり）                         | #203       | 自動             | `diagnostics.test.tsx`                                                 |
+| 寸法の下限を割る CSS の検出                                                                                        | #203・#179 | 自動             | `control-sizing.spec.ts`、`v2-focus.spec.ts` の対照                    |
+| 解決順、`style`、検出範囲、利用者の再検証の公開                                                                    | #203       | 文書             | 日英の移行ガイド「局所的に拡張する」                                   |
+| 利用者向けの厳格 lint                                                                                              | #203       | 対象外           | 次のリリースで再評価                                                   |
+| 24×24 の下限と、トークンに追従する寸法                                                                             | #179       | 自動             | `control-sizing.spec.ts`（共有ボタン部品を含む）                       |
+| 小さいターゲットの間隔                                                                                             | #179       | 自動             | `v2-focus.spec.ts`（重なる配置の対照あり）。アプリの画面は利用側が確認 |
+| 320 CSS px、狭い配置先、長文、RTL                                                                                  | #179       | 自動             | `control-sizing.spec.ts`、`v2-layout.spec.ts`                          |
+| 文字 200%                                                                                                          | #179       | 自動             | `v2-layout.spec.ts`、`control-sizing.spec.ts`（IconButton）            |
+| キーボード操作とフォーカス表示、強制カラーの模擬                                                                   | #179       | 自動             | `v2-reference.spec.ts`、`v2-focus.spec.ts`                             |
+| 名前・説明・エラーの関連付け                                                                                       | #179       | 自動             | `control-sizing.spec.ts`、`v2-reference.spec.ts`                       |
+| Button の hover・keyboard focus の文字コントラスト                                                                 | #179       | 自動             | `layout.spec.ts` の `theme.interaction-contrast`                       |
+| error 表示と v2 の画面固有の CSS のコントラスト                                                                    | #179       | 未検証           | axe は閉じた状態の `v2-reference.spec.ts` のみ                         |
+| 実ブラウザーズーム 200%・400%                                                                                      | #179       | 自動（Chromium） | `v2-zoom.spec.ts`。他のブラウザーと手動操作は未検証                    |
+| 支援技術の出力、文言の適切さ、実機、OS の強制カラー、対応下限の製品版（Chrome 120・Firefox 128・Safari 17.2 など） | #179       | 未検証           | —                                                                      |

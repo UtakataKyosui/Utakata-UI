@@ -1,4 +1,12 @@
-import { Button, Field, IconButton, InputGroup } from '@utakata-ui/react';
+import {
+  ActionButton,
+  Button,
+  ButtonGroup,
+  Field,
+  IconButton,
+  InputGroup,
+  LinkButton,
+} from '@utakata-ui/react';
 import './control-sizing.css';
 
 const longText =
@@ -41,6 +49,34 @@ export function ControlSizingFixture() {
           </Field.Root>
         </section>
       ))}
+      <section aria-label="Shared button components">
+        {sizes.map((size) => (
+          <div key={size} className="control-sizing-row">
+            <LinkButton size={size} href="#shared" data-probe={`link-${size}`}>
+              Open
+            </LinkButton>
+            <ActionButton
+              size={size}
+              label="Add"
+              startIcon={icon}
+              data-probe={`action-${size}`}
+            />
+            <ButtonGroup aria-label={`Actions ${size}`}>
+              <Button size={size} data-probe={`group-first-${size}`}>
+                One
+              </Button>
+              <Button size={size} data-probe={`group-last-${size}`}>
+                Two
+              </Button>
+            </ButtonGroup>
+          </div>
+        ))}
+        <ButtonGroup aria-label="Workspace actions" data-probe="long-group">
+          <Button>Save the workspace</Button>
+          <Button>Discard all changes</Button>
+          <Button>Notify the whole team</Button>
+        </ButtonGroup>
+      </section>
       <section aria-label="Widths">
         <div className="control-sizing-row">
           <Button data-probe="hug">Save</Button>
