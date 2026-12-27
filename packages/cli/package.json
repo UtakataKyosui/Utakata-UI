@@ -1,6 +1,6 @@
 {
   "name": "@utakata-ui/cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Install Utakata UI source components and check declared color accessibility contracts.",
   "license": "MIT",
   "author": "UtakataKyosui (https://github.com/UtakataKyosui)",

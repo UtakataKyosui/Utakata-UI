@@ -50,8 +50,8 @@ Earlier versions of this guide installed the Skill from GitHub with `npx skills`
 With `@utakata-ui/cli` 0.3.0 or later, `skills clean` searches these places, lists the copies installed from GitHub and removes them after you confirm. It keeps the bundled Skill in `node_modules` and copies without an installer record. Copies in your home directory are removed only with `--global`.
 
 ```sh
-npx -y @utakata-ui/cli@0.3.0 skills clean --dry-run
-npx -y @utakata-ui/cli@0.3.0 skills clean
+npx -y @utakata-ui/cli@0.3.1 skills clean --dry-run
+npx -y @utakata-ui/cli@0.3.1 skills clean
 ```
 
 After a copy installed with `npx skills add` is removed, `skills-lock.json` still lists it. Run `npx skills remove utakata-ui` or delete that entry.
