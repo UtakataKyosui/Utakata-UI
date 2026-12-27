@@ -1,7 +1,7 @@
 # CI execution policy
 
-Quality always starts on PR updates and main pushes so the required
-`accessibility` check always reports. Scope selection first runs the dependency-free
+Quality always starts on updates of PRs to main or a `claude/release-*` branch
+and on main pushes, so the required `accessibility` check always reports. Scope selection first runs the dependency-free
 CI regression suite. No required check is hidden behind workflow path filters.
 
 Each gate hashes its committed inputs, including dependency pins, verification
@@ -22,11 +22,16 @@ Gate hashes do not cover the base revision, so reused unit evidence cannot prove
 that a baseline only shrinks. `scripts/check-baselines.mjs` therefore runs in the
 `scope` job of every Quality run, without dependencies and without reuse. It
 rejects entries in the public prop and JSDoc baselines that are absent at the
-base: the fetched `origin/main` for PRs and manual runs, or the commit before a
-push to main. A manual run on a branch behind main can fail for entries main has
+base: the fetched base branch for PRs, `origin/main` for manual runs, or the
+commit before a push to main. A manual run on a branch behind main can fail for entries main has
 since removed; update the branch. A baseline that does not exist at the base is
 compared with its initial list. A missing or unresolvable base and malformed
 data fail. The unit tests keep their own comparison for local runs.
+
+`branch-policy.yml` checks PR base branches, release order and package versions
+against [BRANCHING.md](BRANCHING.md). It is a separate workflow because it also
+runs on `edited`, when only the base branch of a PR changes. It installs no
+dependencies.
 
 Quality first checks the Actions cache for the same Git ref and all five
 gate input hashes. This uses the cache service independently of the GitHub
