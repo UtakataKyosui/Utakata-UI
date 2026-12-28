@@ -181,7 +181,7 @@ const cases: Record<string, () => ReactNode> = {
     <Pagination.Root aria-label="Pages">
       <Pagination.List>
         <Pagination.Item>
-          <Pagination.Link href="#1" active>
+          <Pagination.Link href="#1" isCurrent>
             1
           </Pagination.Link>
         </Pagination.Item>
@@ -462,7 +462,7 @@ const cases: Record<string, () => ReactNode> = {
         <Sidebar.Content>
           <Sidebar.Menu>
             <Sidebar.MenuItem>
-              <Sidebar.MenuButton href="#overview" current>
+              <Sidebar.MenuButton href="#overview" isCurrent>
                 Overview
               </Sidebar.MenuButton>
             </Sidebar.MenuItem>

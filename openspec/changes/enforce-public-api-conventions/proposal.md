@@ -10,19 +10,21 @@
 - 命名と語彙の規則を1か所のデータで定義し、保守者向けの規則表を文書化する。
 - 公開部品が自前で宣言した Props を型から列挙し、規則違反を既存の `pnpm test` で失敗させる。Base UI・Lism・HTML 由来の Props は対象外。
 - 既存の違反は、減らすことだけができる baseline に記録する。
-- 名前だけで役割が分かるように、公開済みの Props を改名する（**BREAKING**）。`2.0.0` への版更新と同時に `main` へ入れる。
+- 名前だけで役割が分かるように、公開済みの Props に新しい名前を加える。1.3.0 を移行期間の版とし、古い名前も非推奨の別名として同じ動作のまま残す。古い名前の削除は v2 で行う。
 
-  | 部品                                                                           | 前                   | 後                       |
-  | ------------------------------------------------------------------------------ | -------------------- | ------------------------ |
-  | `TextField`、`TextareaField`                                                   | `error`              | `errorMessage`           |
-  | `ConfirmDialog`                                                                | `errorMessage`       | `confirmErrorMessage`    |
-  | `Pagination.Link`                                                              | `active`             | `isCurrent`              |
-  | `Sidebar.MenuButton`                                                           | `current`            | `isCurrent`              |
-  | `Button`、`InputGroup.Button`、`Sidebar.Trigger`、`Toggle`、`ToggleGroup.Item` | `iconOnly`、`square` | `isIconOnly`、`isSquare` |
-  | `Separator`、`Spinner`                                                         | `decorative`         | `isDecorative`           |
+  | 部品                                                                           | 前             | 後                    |
+  | ------------------------------------------------------------------------------ | -------------- | --------------------- |
+  | `TextField`、`TextareaField`                                                   | `error`        | `errorMessage`        |
+  | `ConfirmDialog`                                                                | `errorMessage` | `confirmErrorMessage` |
+  | `Pagination.Link`                                                              | `active`       | `isCurrent`           |
+  | `Sidebar.MenuButton`                                                           | `current`      | `isCurrent`           |
+  | `Button`、`InputGroup.Button`、`Sidebar.Trigger`、`Toggle`、`ToggleGroup.Item` | `iconOnly`     | `isIconOnly`          |
+  | `Button`、`InputGroup.Button`、`Sidebar.Trigger`                               | `square`       | `isSquare`            |
+  | `Separator`、`Spinner`                                                         | `decorative`   | `isDecorative`        |
 
+- `Toggle`・`ToggleGroup.Item` の `square` には効果がないため、新しい名前を作らず非推奨にする。
 - 意図した例外は、理由と決定の参照先を付けて baseline とは別に登録する。
-- 互換用の別名と非推奨期間は設けない。`Alert` の `variant="default"` は baseline に残し、別の変更で判断する。
+- 両方の名前を渡したときは新しい名前の値を使う。`Alert` の `variant="default"` は baseline に残し、別の変更で判断する。
 
 ## Capabilities
 

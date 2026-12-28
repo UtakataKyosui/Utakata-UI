@@ -4,6 +4,8 @@ title: 導入方法
 description: Utakata-UI を React アプリケーションに導入し、最初のコンポーネントを表示するまでの手順
 ---
 
+1.2 までに書いたコードはそのまま動きます。1.3 で名前が変わった Props と v2 の予定は、[v2 に備える](/prepare-v2)を参照してください。
+
 ## 必要な環境 [#requirements]
 
 | 項目             | 要件                                           |
@@ -77,11 +79,11 @@ UI コンポーネントは用途別に[コンポーネント一覧](/components
 
 ## アクセシビリティを保つ使い方 [#accessibility]
 
-通常のテキスト付きボタンは追加の ARIA 属性なしで名前を持ちます。アイコンだけのボタンは `iconOnly` と `aria-label` または `aria-labelledby` を指定します。名前の指定を省略すると TypeScript のエラーになります。
+通常のテキスト付きボタンは追加の ARIA 属性なしで名前を持ちます。アイコンだけのボタンは `isIconOnly` と `aria-label` または `aria-labelledby` を指定します。名前の指定を省略すると TypeScript のエラーになります。
 
 ```tsx
 <Button>保存</Button>
-<Button iconOnly aria-label="閉じる">
+<Button isIconOnly aria-label="閉じる">
   <span aria-hidden="true">×</span>
 </Button>
 ```
@@ -104,7 +106,7 @@ UI コンポーネントは用途別に[コンポーネント一覧](/components
 <ActionButton label="下書きを保存" startIcon={<SaveIcon />} />;
 ```
 
-ラベル付きの 1 行入力欄では、文字列の `label` を必須にする `TextField` も使えます。ラベル・補足・エラーの関連付けは内部で生成され、`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid` は型で拒否されます。空でない `error` は入力欄を無効な値の状態にします。
+ラベル付きの 1 行入力欄では、文字列の `label` を必須にする `TextField` も使えます。ラベル・補足・エラーの関連付けは内部で生成され、`aria-label`・`aria-labelledby`・`aria-describedby`・`aria-invalid` は型で拒否されます。空でない `errorMessage` は入力欄を無効な値の状態にします。
 
 ```tsx
 <TextField
@@ -128,7 +130,7 @@ UI コンポーネントは用途別に[コンポーネント一覧](/components
 
 Field は `Field.Label`、Dialog は `Dialog.Title` を組み合わせます。説明は必要な場合に追加します。タイトルを型で必須にしたい一般的なダイアログには、`title`・本文・`closeLabel` を必須にする `TitledDialog` を、操作の確認には `ConfirmDialog` を使えます。用途別の入口が型で防げる誤用と防げない点は[用途別の入口と型の保証](/purpose-built-apis)にまとめています。Button・Field.Control・Dialog.Popup をはじめ、名前が必要な操作要素（フォーム部品・トリガー・ポップアップなど）は、開発時に名前の取得元の欠落や `aria-labelledby` / `aria-describedby` の参照切れを `[Utakata-UI a11y]` 警告で通知します。動的なラベル変更も再確認し、同じ警告の連発を抑えます。警告は画面を停止しません。
 
-診断は一般的な名前の取得元を確認する補助機能であり、完全な Accessible Name 計算ではありません。複雑な参照関係、CSS 生成コンテンツや支援技術の実際の読み上げは axe と実機で確認してください。文字列型は空白の名前や文言の適切さを保証しません。`iconOnly` を省略したアイコンだけの内容も型では判別できないため、DOM 検査が必要です。
+診断は一般的な名前の取得元を確認する補助機能であり、完全な Accessible Name 計算ではありません。複雑な参照関係、CSS 生成コンテンツや支援技術の実際の読み上げは axe と実機で確認してください。文字列型は空白の名前や文言の適切さを保証しません。`isIconOnly` を省略したアイコンだけの内容も型では判別できないため、DOM 検査が必要です。
 
 本番ビルドでは `process.env.NODE_ENV` を `production` に置換してください（React と同じビルド前提）。本番では監視・警告を実行しません。SSR では DOM を参照しません。標準テーマを独自 CSS で変更した場合もコントラスト・フォーカス・拡大表示を再検証してください。
 

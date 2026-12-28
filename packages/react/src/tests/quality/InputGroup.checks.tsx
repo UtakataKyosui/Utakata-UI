@@ -95,7 +95,7 @@ export const inputGroupChecks: Record<string, QualityCheck> = {
               <InputGroup.Button onClick={() => searches++}>
                 Search
               </InputGroup.Button>
-              <InputGroup.Button iconOnly aria-label="Clear">
+              <InputGroup.Button isIconOnly aria-label="Clear">
                 <span aria-hidden="true">×</span>
               </InputGroup.Button>
             </InputGroup.Addon>

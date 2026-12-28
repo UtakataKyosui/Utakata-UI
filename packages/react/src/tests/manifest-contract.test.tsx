@@ -835,7 +835,7 @@ describe('public manifest contract', () => {
   it('exposes strict icon naming and development diagnostics', () => {
     expect(componentManifest.components.Button).toMatchObject({
       props: {
-        iconOnly: {
+        isIconOnly: {
           default: false,
           type: 'boolean; true requires aria-label or aria-labelledby',
         },

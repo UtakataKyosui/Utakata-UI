@@ -13,8 +13,8 @@ export default function ButtonWithTooltipExample() {
             <Tooltip.Trigger
               render={
                 <Button
-                  iconOnly
-                  square
+                  isIconOnly
+                  isSquare
                   variant="outline"
                   aria-label="下書きを保存"
                   onClick={() => setMessage('下書きを保存しました。')}

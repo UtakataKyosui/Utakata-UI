@@ -6,6 +6,8 @@ import { type WithLismProps, withLism } from './lism.js';
 /** Status or decorative rendering. Decorative spinners are unfocusable and non-editable. */
 export type SpinnerAccessibilityProps =
   | {
+      isDecorative?: false;
+      /** @deprecated Use `isDecorative`. It will be removed in v2. */
       decorative?: false;
       /**
        * Visually hidden status text. Must not be empty. The default
@@ -18,13 +20,23 @@ export type SpinnerAccessibilityProps =
       tabIndex?: number;
       contentEditable?: ComponentPropsWithoutRef<'span'>['contentEditable'];
     }
-  | {
-      /** Hides the Spinner; visible text nearby must state the progress. */
-      decorative: true;
+  | ((
+      | {
+          /** Hides the Spinner; visible text nearby must state the progress. */
+          isDecorative: true;
+          /** @deprecated Use `isDecorative`. It will be removed in v2. */
+          decorative?: boolean;
+        }
+      | {
+          isDecorative?: undefined;
+          /** @deprecated Use `isDecorative`. It will be removed in v2. */
+          decorative: true;
+        }
+    ) & {
       label?: never;
       tabIndex?: never;
       contentEditable?: never;
-    };
+    });
 
 /** Spinner props. The component owns its graphic and status semantics. */
 export type SpinnerProps = WithLismProps<
@@ -47,7 +59,7 @@ export type SpinnerProps = WithLismProps<
     dangerouslySetInnerHTML?: never;
     // Declared as never (not only omitted): TypeScript skips excess-property
     // checks for hyphenated JSX attributes, so omission alone would allow them.
-    /** The name comes from label; use decorative to hide the Spinner. */
+    /** The name comes from label; use isDecorative to hide the Spinner. */
     'aria-hidden'?: never;
     /** The name comes from label. */
     'aria-label'?: never;
@@ -63,6 +75,7 @@ export const Spinner = withLism(
       className,
       size = 'md',
       decorative = false,
+      isDecorative = decorative,
       label = '読み込み中',
       tabIndex,
       contentEditable,
@@ -78,7 +91,7 @@ export const Spinner = withLism(
   ) {
     const classes = withClassName(`ui-spinner ui-spinner--${size}`, className);
     const ring = <span className="ui-spinner__ring" aria-hidden="true" />;
-    if (decorative)
+    if (isDecorative)
       return (
         <span
           {...props}

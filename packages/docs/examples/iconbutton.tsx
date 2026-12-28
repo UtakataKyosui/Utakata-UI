@@ -27,6 +27,7 @@ export default function IconButtonExample() {
         onClick={() => setSaved((value) => value + 1)}
       />
       <IconButton icon={<SaveIcon />} label="保存（小）" size="sm" />
+      <IconButton icon={<SaveIcon />} label="保存（大）" size="lg" />
       <IconButton icon={<SaveIcon />} label="保存（無効）" disabled />
       <p role="status">保存回数: {saved}</p>
     </Flex>

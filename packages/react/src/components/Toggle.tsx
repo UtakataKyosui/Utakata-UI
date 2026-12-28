@@ -17,9 +17,11 @@ import { type WithLismProps, withLism } from './lism.js';
  *
  * @remarks
  * Pressed state is uncontrolled via `defaultPressed` or controlled with
- * `pressed` and `onPressedChange`. `iconOnly` requires `aria-label` or
+ * `pressed` and `onPressedChange`. `isIconOnly` requires `aria-label` or
  * `aria-labelledby`; visible text is a valid name. Keep the label constant
- * when pressed. Inside a ToggleGroup use `ToggleGroup.Item`, where the group
+ * when pressed. There is no square variant, so `isSquare` is a type error and
+ * the deprecated `square` has no effect.
+ * Inside a ToggleGroup use `ToggleGroup.Item`, where the group
  * owns the pressed state.
  *
  * @defaultValue `size` is `'md'`, `variant` is `'ghost'`, `defaultPressed` is `false`.
@@ -29,12 +31,17 @@ export type ToggleProps = WithLismProps<
     className?: string;
     size?: ToggleSize;
     variant?: ToggleVariant;
-  } & ButtonAccessibilityProps
+  } & ButtonAccessibilityProps & {
+      // An optional `never` also rejects it when props arrive through a spread.
+      isSquare?: never;
+      /** @deprecated It has no effect on a Toggle. It will be removed in v2. */
+      square?: boolean;
+    }
 >;
 
 const toggleTarget = {
   name: 'Toggle',
-  fix: 'Provide visible text, or iconOnly with aria-label or a valid aria-labelledby.',
+  fix: 'Provide visible text, or isIconOnly with aria-label or a valid aria-labelledby.',
   nameFromContent: true,
 };
 
@@ -50,6 +57,7 @@ export const Toggle = withLism(
       className,
       size = 'md',
       variant = 'ghost',
+      isIconOnly: _isIconOnly,
       iconOnly: _iconOnly,
       ...props
     },

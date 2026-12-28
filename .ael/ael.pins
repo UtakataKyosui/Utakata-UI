@@ -44,6 +44,38 @@
         }
       }
     },
+    "invariant.button_width_excludes_lism_width": {
+      "verifier_symbols": {
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::adds_width_classes_only_for_fill": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "d2bdc3d758a0fc18a63d902cc8db030a2a85229fa076d675f13bb4542a3826ef"
+        },
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::passes_fill_through_inputgroup_button_and_sidebar_trigger": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "9f0c64cd1fb356964b111a30e143226e8f7de0b0c414bc2d540d9e80fcec3f6c"
+        }
+      }
+    },
+    "invariant.control_target_floor": {
+      "verifier_symbols": {
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::applies_the_24px_floor_wherever_a_control_token_is_used": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "35cfca05d18eb32486d8f171489fbeaec4c06059145fb2093e2821076fc2df5f"
+        },
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::keeps_iconbutton_square_at_every_size": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "691d6d638be0785800745b8adefef366ae706f21985de6adde6c3420c0c71627"
+        }
+      }
+    },
+    "invariant.control_tokens_owned_by_root": {
+      "verifier_symbols": {
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::declares_each_public_control_token_once_in_the_root_token_layer": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "3ea696bb0fe88e63b4a4d1adcf0603abb2bc4a4eb6c264d46e8c838353e56b6c"
+        }
+      }
+    },
     "invariant.jsdoc_baseline_only_shrinks": {
       "verifier_symbols": {
         "packages::react::src::tests::public-api-jsdoc.test::public_api_jsdoc::allows_the_baseline_only_to_shrink": {
@@ -72,6 +104,14 @@
         }
       }
     },
+    "invariant.native_size_attribute_preserved": {
+      "verifier_symbols": {
+        "packages::react::src::tests::control-sizing.test::control_sizing_contract::keeps_the_native_size_attribute_and_defaults_controlsize_to_md": {
+          "file": "packages/react/src/tests/control-sizing.test.tsx",
+          "body_hash": "b732ba4f1ef4a5e4ed209214bffa1ac88ada2e213855ac3e60e5942698d1490b"
+        }
+      }
+    },
     "invariant.unresolved_api_is_not_conforming": {
       "verifier_symbols": {
         "packages::api-conventions::src::inspect.test::inspect_public_props::fails_when_component_props_cannot_be_resolved": {
@@ -89,6 +129,14 @@
         "scripts::ci-gate.test::aggregate_permits_only_irrelevant_skips_every_missing_or_nonpassing_required_gate_fails": {
           "file": "scripts/ci-gate.test.mjs",
           "body_hash": "a575d8ec25a719d200cc1e449f9b23108329d986858beed365056a02638c14ff"
+        }
+      }
+    },
+    "invariant.valid_extension_not_diagnosed": {
+      "verifier_symbols": {
+        "packages::react::src::tests::diagnostics.test::development_accessibility_diagnostics::reports_only_the_broken_control_among_allowed_local_extensions": {
+          "file": "packages/react/src/tests/diagnostics.test.tsx",
+          "body_hash": "ad37b7b2b617437a06f7dd04bff673e731c8c8fefcfb0048bd0f429fcc9ae696"
         }
       }
     }

@@ -1,3 +1,9 @@
+/* The v2 default. 1.x ships 2.5rem, so the candidate opts in; :where keeps
+   the overrides that the tests add stronger. */
+:where(:root:has([data-candidate-scope])) {
+  --ui-control-min-md: 2.75rem;
+}
+
 [data-candidate-scope] {
   container: v2-reference / inline-size;
 }

@@ -14,7 +14,7 @@ function ErrorExample() {
       <TextField
         label="Email"
         description="Used only for receipts."
-        error={error}
+        errorMessage={error}
         defaultValue="x"
       />
       <button type="button" onClick={() => setError('')}>
@@ -79,7 +79,7 @@ export const textFieldChecks: Record<string, QualityCheck> = {
     expect(screen.queryByText('Enter an address such as a@b.jp.')).toBe(null);
 
     // Blank errors count as no error, so the input is never invalid without text.
-    const blank = render(<TextField label="Name" error="   " />);
+    const blank = render(<TextField label="Name" errorMessage="   " />);
     const name = screen.getByRole('textbox', { name: 'Name' });
     expect(name).not.toHaveAttribute('aria-invalid');
     expect(name).not.toHaveAttribute('aria-describedby');

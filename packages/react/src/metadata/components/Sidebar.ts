@@ -4,11 +4,11 @@ export const sidebarQualityRules = [
   {
     id: 'sidebar.landmark',
     requirement:
-      'Sidebar.Root is a nav landmark named by aria-label or aria-labelledby; menu items are list items, the current link exposes aria-current="page" (only links marked current), and a Group with a GroupLabel is a group named by that label.',
+      'Sidebar.Root is a nav landmark named by aria-label or aria-labelledby; menu items are list items, the current link exposes aria-current="page" (only links marked isCurrent), and a Group with a GroupLabel is a group named by that label.',
     verification: 'automated',
     severity: 'error',
     remediation:
-      'Name the sidebar (for example "Main"), mark only the link to the current page with current, and put the visible group name in Sidebar.GroupLabel; resolve development diagnostics.',
+      'Name the sidebar (for example "Main"), mark only the link to the current page with isCurrent, and put the visible group name in Sidebar.GroupLabel; resolve development diagnostics.',
   },
   {
     id: 'sidebar.trigger-state',
@@ -103,7 +103,7 @@ export const sidebarManifest = {
       'native div props plus open, defaultOpen, onOpenChange (wide viewport) and mobileBreakpoint',
     Root: 'native nav props plus closeLabel; requires aria-label or aria-labelledby',
     Trigger:
-      'Utakata-UI ButtonProps (iconOnly requires aria-label or aria-labelledby); aria-expanded and aria-controls are set by the component',
+      'Utakata-UI ButtonProps (isIconOnly requires aria-label or aria-labelledby); aria-expanded and aria-controls are set by the component',
     Header: 'native div props',
     Content: 'native div props; scrolls when the content is long',
     Footer: 'native div props',
@@ -112,7 +112,7 @@ export const sidebarManifest = {
     Menu: 'native ul props',
     MenuItem: 'native li props',
     MenuButton:
-      'native a props + Base UI render plus current; requires href or render',
+      'native a props + Base UI render plus isCurrent; requires href or render',
   },
   props: {
     open: {
@@ -125,21 +125,25 @@ export const sidebarManifest = {
       type: 'ReactNode (narrow close control text)',
       default: '閉じる',
     },
-    current: { type: 'boolean (Sidebar.MenuButton)', default: false },
+    isCurrent: { type: 'boolean (Sidebar.MenuButton)', default: false },
+    current: {
+      type: 'boolean; deprecated, use isCurrent; removed in v2',
+      default: false,
+    },
   },
   defaults: { open: true, mobileOpen: false, mobileBreakpoint: 768 },
   composition:
-    'Wrap the page layout in Sidebar.Provider. Place Sidebar.Trigger (in the page header, outside the collapsible sidebar) and Sidebar.Root, named for example "Main", beside your main content. Inside Root use Header, Content with Groups (GroupLabel then Menu > MenuItem > MenuButton) and Footer. Mark the link to the current page with current. Use the --ui-sidebar-width custom property for the wide width. useSidebar() returns open, setOpen, isMobile and expanded for custom controls. Provide your own main landmark and skip link; collapsible groups compose with Collapsible. The sidebar is not an icon rail, has no resize handle and no keyboard shortcut.',
+    'Wrap the page layout in Sidebar.Provider. Place Sidebar.Trigger (in the page header, outside the collapsible sidebar) and Sidebar.Root, named for example "Main", beside your main content. Inside Root use Header, Content with Groups (GroupLabel then Menu > MenuItem > MenuButton) and Footer. Mark the link to the current page with isCurrent. Use the --ui-sidebar-width custom property for the wide width. useSidebar() returns open, setOpen, isMobile and expanded for custom controls. Provide your own main landmark and skip link; collapsible groups compose with Collapsible. The sidebar is not an icon rail, has no resize handle and no keyboard shortcut.',
   avoid: [
     'Do not use the sidebar for menus of actions; use DropdownMenu or Menubar.',
     'Do not omit the sidebar name or the trigger name, and do not change the trigger label with its state; aria-expanded exposes it.',
-    'Do not mark more than the current location with current, and do not rely on color to show the current page.',
+    'Do not mark more than the current location with isCurrent, and do not rely on color to show the current page.',
     'Do not re-implement dialog focus, dismissal or the breakpoint behavior; Sidebar.Root reuses Sheet.',
     'Do not restore a persisted expanded state after first paint; persistence is the consumer responsibility.',
     'Do not keep the Japanese default closeLabel ("閉じる") on a page in another language; pass closeLabel in the page language.',
   ],
   example:
-    '<Sidebar.Provider><Sidebar.Root aria-label="Main"><Sidebar.Content><Sidebar.Group><Sidebar.GroupLabel>Project</Sidebar.GroupLabel><Sidebar.Menu><Sidebar.MenuItem><Sidebar.MenuButton href="/" current>Overview</Sidebar.MenuButton></Sidebar.MenuItem></Sidebar.Menu></Sidebar.Group></Sidebar.Content></Sidebar.Root><main><Sidebar.Trigger aria-label="Main menu" iconOnly>Menu</Sidebar.Trigger></main></Sidebar.Provider>',
+    '<Sidebar.Provider><Sidebar.Root aria-label="Main"><Sidebar.Content><Sidebar.Group><Sidebar.GroupLabel>Project</Sidebar.GroupLabel><Sidebar.Menu><Sidebar.MenuItem><Sidebar.MenuButton href="/" isCurrent>Overview</Sidebar.MenuButton></Sidebar.MenuItem></Sidebar.Menu></Sidebar.Group></Sidebar.Content></Sidebar.Root><main><Sidebar.Trigger aria-label="Main menu" isIconOnly>Menu</Sidebar.Trigger></main></Sidebar.Provider>',
   accessibility:
     'Sidebar.Root is a named nav landmark; when collapsed on wide viewports it is hidden from assistive technology and the Tab order. Sidebar.Trigger is a named button exposing aria-expanded and aria-controls. Narrow viewports use the modal Sheet, so Base UI Dialog keeps focus trapping, Escape, backdrop dismissal and focus return; the close control has visible text. The current link exposes aria-current="page" and a non-color marker. Names are required by types for Root and an icon-only Trigger; development diagnostics and axe checks cover dynamic names. Consumers own link destinations, routing, the main landmark, skip links and persisted state.',
 } as const;

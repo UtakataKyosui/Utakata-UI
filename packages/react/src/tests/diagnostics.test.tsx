@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button, type ButtonProps } from '../components/Button.js';
 import { Dialog } from '../components/Dialog.js';
 import { Field } from '../components/Field.js';
+import { IconButton } from '../components/IconButton.js';
 import { settle } from './quality-helpers.js';
 
 afterEach(() => {
@@ -14,22 +15,22 @@ afterEach(() => {
 });
 
 // These fixtures are checked by pnpm typecheck, without rendering invalid JSX.
-const namedIcon: ButtonProps = { iconOnly: true, 'aria-label': 'Save' };
+const namedIcon: ButtonProps = { isIconOnly: true, 'aria-label': 'Save' };
 const referencedIcon: ButtonProps = {
-  iconOnly: true,
+  isIconOnly: true,
   'aria-labelledby': 'save',
 };
 // @ts-expect-error Icon-only buttons require an explicit name source.
-const unnamedIcon: ButtonProps = { iconOnly: true };
+const unnamedIcon: ButtonProps = { isIconOnly: true };
 const squareIcon: ButtonProps = {
-  iconOnly: true,
-  square: true,
+  isIconOnly: true,
+  isSquare: true,
   'aria-label': 'Add',
 };
-// @ts-expect-error Square targets require iconOnly (and therefore a name).
-const squareText: ButtonProps = { square: true };
+// @ts-expect-error Square targets require isIconOnly (and therefore a name).
+const squareText: ButtonProps = { isSquare: true };
 // @ts-expect-error A square icon-only button still requires a name source.
-const squareUnnamed: ButtonProps = { iconOnly: true, square: true };
+const squareUnnamed: ButtonProps = { isIconOnly: true, isSquare: true };
 // @ts-expect-error There is no xs size.
 const extraSmall: ButtonProps = { size: 'xs' };
 void [
@@ -41,6 +42,16 @@ void [
   squareUnnamed,
   extraSmall,
 ];
+
+// Stands for a third-party control that names its own input.
+function ExternalDateInput({ label }: { label: string }) {
+  return (
+    <label className="external-date">
+      {label}
+      <input type="date" style={{ inlineSize: '12rem' }} />
+    </label>
+  );
+}
 
 describe('development accessibility diagnostics', () => {
   it('warns for missing names on each public control without crashing', async () => {
@@ -74,10 +85,10 @@ describe('development accessibility diagnostics', () => {
     render(
       <StrictMode>
         <Button ref={ref}>Save</Button>
-        <Button iconOnly aria-label="Close">
+        <Button isIconOnly aria-label="Close">
           <span aria-hidden="true">×</span>
         </Button>
-        <Button iconOnly aria-labelledby="external">
+        <Button isIconOnly aria-labelledby="external">
           <span aria-hidden="true">+</span>
         </Button>
         <span id="external">Add</span>
@@ -98,14 +109,56 @@ describe('development accessibility diagnostics', () => {
     expect(warn).not.toHaveBeenCalled();
     expect(ref.current).toBe(screen.getByText('Save'));
     expect(document.querySelector('[aria-label="Close"]')).not.toHaveAttribute(
-      'iconOnly',
+      'isIconOnly',
     );
+  });
+
+  it('reports only the broken control among allowed local extensions', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(
+      <StrictMode>
+        <button type="button" style={{ minHeight: 10, width: 10 }}>
+          Native
+        </button>
+        <a href="/help" style={{ fontSize: 8 }}>
+          Help
+        </a>
+        <ExternalDateInput label="Renewal date" />
+        <Button
+          className="workspace-settings__save"
+          style={{ marginBlockStart: '1rem' }}
+          w="10rem"
+        >
+          Save settings
+        </Button>
+        <Field.Root>
+          <Field.Label>Verification code</Field.Label>
+          <Field.Control
+            className="code-field"
+            size={8}
+            style={{ letterSpacing: '0.2em' }}
+          />
+        </Field.Root>
+        <IconButton className="toolbar-action" icon="+" label="Add" />
+        {/* Known-invalid control: the only element that may warn. */}
+        <IconButton className="toolbar-action" icon="+" label="   " />
+      </StrictMode>,
+    );
+    await settle();
+    await waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(warn.mock.calls).toEqual([
+      [
+        expect.stringMatching(
+          /^\[Utakata-UI a11y\] IconButton: No accessible name source/,
+        ),
+      ],
+    ]);
   });
 
   it('detects empty names and ignores decorative children', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(
-      <Button iconOnly aria-label="   ">
+      <Button isIconOnly aria-label="   ">
         <span aria-hidden="true">Save</span>
       </Button>,
     );

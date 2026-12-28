@@ -97,7 +97,7 @@ describe('accessibility regression checks', () => {
 
   it('audits explicitly named icon-only buttons', async () => {
     const { container } = render(
-      <Button iconOnly aria-label="Close">
+      <Button isIconOnly aria-label="Close">
         <span aria-hidden="true">×</span>
       </Button>,
     );
