@@ -53,8 +53,9 @@ const Label = withLism(
  * `controlSize`.
  *
  * @remarks
- * The native numeric `size` stays the HTML attribute. `controlSize` does not
- * change the width; use Lism `w` or local CSS to set it.
+ * The native numeric `size` stays the HTML attribute. The control takes the
+ * width of its container (except checkbox and radio); use Lism `w` or local
+ * CSS when it needs its own width.
  */
 export type FieldControlProps = FieldPartProps<typeof BaseField.Control> & {
   /**

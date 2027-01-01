@@ -395,11 +395,6 @@ export type SidebarMenuButtonProps = WithLismProps<
     className?: string;
     /** Marks the link to the current page; sets `aria-current="page"`. */
     isCurrent?: boolean;
-    /**
-     * @deprecated Use `isCurrent`, which wins when both are passed. It will be
-     * removed in v2.
-     */
-    current?: boolean;
     'aria-current'?: never;
   } & (
       | { href: string; render?: useRender.RenderProp }
@@ -411,7 +406,7 @@ export type SidebarMenuButtonProps = WithLismProps<
 const MenuButton = withLism(
   forwardRef<HTMLAnchorElement, SidebarMenuButtonProps>(
     function SidebarMenuButton(
-      { className, render, current, isCurrent = current, ...props },
+      { className, render, isCurrent, ...props },
       ref,
     ) {
       return useRender({

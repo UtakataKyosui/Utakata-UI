@@ -103,7 +103,7 @@ describe('control sizing contract', () => {
       css.indexOf('@layer utakata.components {'),
     );
     for (const [token, value] of tokens.map(
-      (token, index) => [token, ['2rem', '2.5rem', '3rem'][index]] as const,
+      (token, index) => [token, ['2rem', '2.75rem', '3rem'][index]] as const,
     )) {
       // Components read the token; redeclaring it would block theme overrides.
       expect(css.match(new RegExp(`${token}\\s*:`, 'g'))).toHaveLength(1);

@@ -65,10 +65,6 @@ export const textareaFieldManifest = {
       type: 'string; a non-blank message marks the textarea invalid',
       default: undefined,
     },
-    error: {
-      type: 'string; deprecated, use errorMessage; removed in v2',
-      default: undefined,
-    },
     rows: { type: 'number; visible text lines', default: 3 },
     size: { type: 'sm | md | lg', default: 'md' },
     value: {

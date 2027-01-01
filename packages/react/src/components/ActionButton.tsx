@@ -54,8 +54,6 @@ export type ActionButtonProps = WithLismProps<
     'aria-labelledby'?: never;
     isIconOnly?: never;
     isSquare?: never;
-    iconOnly?: never;
-    square?: never;
   }
 >;
 

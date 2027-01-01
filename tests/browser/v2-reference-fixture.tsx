@@ -7,10 +7,7 @@ import {
   Stack,
 } from '@utakata-ui/react';
 import { type SyntheticEvent, useId, useState } from 'react';
-import { candidateControls } from './v2-candidate-controls.js';
 import './v2-reference.css';
-
-const currentControls = { Button, IconButton, Control: Field.Control };
 
 // App-owned component that models the label and DOM contract of a preference widget.
 function PreferenceCheckbox() {
@@ -21,16 +18,7 @@ function PreferenceCheckbox() {
   );
 }
 
-function Settings({
-  searchHeading,
-  candidate,
-}: {
-  searchHeading: string;
-  candidate: boolean;
-}) {
-  const { Button: Action, Control } = candidate
-    ? candidateControls
-    : currentControls;
+function Settings({ searchHeading }: { searchHeading: string }) {
   const heading = useId();
   const [name, setName] = useState('');
   const [invalid, setInvalid] = useState(false);
@@ -44,17 +32,13 @@ function Settings({
   }
 
   return (
-    <section
-      lang="ja"
-      aria-labelledby={heading}
-      data-candidate-scope={candidate ? '' : undefined}
-    >
+    <section lang="ja" aria-labelledby={heading}>
       <h2 id={heading}>ワークスペースの設定</h2>
       <form {...{ onSubmit: save }}>
         <Stack g="1rem">
           <Field.Root invalid={invalid}>
             <Field.Label>表示名</Field.Label>
-            <Control
+            <Field.Control
               name="displayName"
               value={name}
               onValueChange={(value) => {
@@ -75,7 +59,7 @@ function Settings({
             <PreferenceCheckbox />
           </fieldset>
           <Flex g="0.5rem" fxw="wrap">
-            <Action type="submit">設定を保存</Action>
+            <Button type="submit">設定を保存</Button>
             <a className="v2-reference-link" href={`#${searchHeading}`}>
               メンバーの編集へ移動
             </a>
@@ -89,18 +73,7 @@ function Settings({
 
 const initialMembers = ['Akari', 'Itsuki', 'Koharu'];
 
-function SearchAndEdit({
-  heading,
-  candidate,
-}: {
-  heading: string;
-  candidate: boolean;
-}) {
-  const {
-    Button: Action,
-    IconButton: IconAction,
-    Control,
-  } = candidate ? candidateControls : currentControls;
+function SearchAndEdit({ heading }: { heading: string }) {
   const [members, setMembers] = useState(initialMembers);
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<number>();
@@ -131,25 +104,17 @@ function SearchAndEdit({
   }
 
   return (
-    <section
-      lang="ja"
-      aria-labelledby={heading}
-      data-candidate-scope={candidate ? '' : undefined}
-    >
+    <section lang="ja" aria-labelledby={heading}>
       <h2 id={heading}>メンバーの検索と編集</h2>
       <Stack g="1rem">
         <Field.Root>
           <Field.Label>メンバー名で検索</Field.Label>
-          <Control value={query} onValueChange={setQuery} />
+          <Field.Control value={query} onValueChange={setQuery} />
         </Field.Root>
         {matching.length ? (
           <ul className="v2-reference-members">
             {matching.map(({ name, index }) => (
-              <li
-                className="v2-reference-member"
-                data-candidate-row={candidate ? '' : undefined}
-                key={index}
-              >
+              <li className="v2-reference-member" key={index}>
                 <span>{name}</span>
                 <Dialog.Root
                   open={editing === index}
@@ -164,7 +129,7 @@ function SearchAndEdit({
                 >
                   <Dialog.Trigger
                     render={
-                      <IconAction
+                      <IconButton
                         icon={
                           <svg
                             viewBox="0 0 24 24"
@@ -196,7 +161,7 @@ function SearchAndEdit({
                         <Stack g="1rem">
                           <Field.Root invalid={invalid}>
                             <Field.Label>メンバー名</Field.Label>
-                            <Control
+                            <Field.Control
                               value={draft}
                               onValueChange={(value) => {
                                 setDraft(value);
@@ -208,10 +173,10 @@ function SearchAndEdit({
                             </Field.Error>
                           </Field.Root>
                           <Flex g="0.5rem" fxw="wrap">
-                            <Dialog.Close render={<Action variant="outline" />}>
+                            <Dialog.Close render={<Button variant="outline" />}>
                               取消
                             </Dialog.Close>
-                            <Action type="submit">変更を保存</Action>
+                            <Button type="submit">変更を保存</Button>
                           </Flex>
                         </Stack>
                       </form>
@@ -230,18 +195,14 @@ function SearchAndEdit({
   );
 }
 
-export function V2ReferenceFixture({
-  candidate = false,
-}: {
-  candidate?: boolean;
-}) {
+export function V2ReferenceFixture() {
   const searchHeading = useId();
   return (
     <main lang="ja" className="v2-reference">
-      <h1>現行 API の比較用画面</h1>
+      <h1>v2 サイズ API の参照画面</h1>
       <Stack g="1.5rem">
-        <Settings searchHeading={searchHeading} candidate={candidate} />
-        <SearchAndEdit heading={searchHeading} candidate={candidate} />
+        <Settings searchHeading={searchHeading} />
+        <SearchAndEdit heading={searchHeading} />
       </Stack>
     </main>
   );

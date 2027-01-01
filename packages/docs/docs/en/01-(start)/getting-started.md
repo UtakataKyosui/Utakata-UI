@@ -4,7 +4,7 @@ title: Installation
 description: Add Utakata-UI to a React application and render your first component
 ---
 
-Code written for 1.2 or earlier keeps working. For the props renamed in 1.3 and the plan for v2, see [Prepare for v2](/en/prepare-v2).
+If you are updating from v1, check the breaking changes in [Migrating from v1 to v2.0](/en/migration-v2) first.
 
 ## Requirements [#requirements]
 

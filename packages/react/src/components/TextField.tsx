@@ -74,11 +74,6 @@ export type TextFieldProps = WithLismProps<
        */
       errorMessage?: string;
       /**
-       * @deprecated Use `errorMessage`, which wins when both are passed. It
-       * will be removed in v2.
-       */
-      error?: string;
-      /**
        * Native input type for single-line text.
        * @defaultValue 'text'
        */
@@ -148,8 +143,7 @@ export const TextField = withLism(
       style,
       label,
       description,
-      error,
-      errorMessage = error,
+      errorMessage,
       size = 'md',
       type = 'text',
       name,

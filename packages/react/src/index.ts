@@ -109,7 +109,6 @@ export type {
 } from './components/Command.js';
 export { Command } from './components/Command.js';
 export type {
-  ConfirmDialogErrorProps,
   ConfirmDialogOpenProps,
   ConfirmDialogProps,
 } from './components/ConfirmDialog.js';

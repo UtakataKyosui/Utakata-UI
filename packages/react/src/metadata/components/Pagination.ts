@@ -78,10 +78,6 @@ export const paginationManifest = {
       type: 'boolean; Link only, renders aria-current="page"',
       default: false,
     },
-    active: {
-      type: 'boolean; deprecated, use isCurrent; removed in v2',
-      default: false,
-    },
     disabled: {
       type: 'boolean; Previous/Next only, removes href and click handling',
       default: false,

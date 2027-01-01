@@ -6,7 +6,7 @@ test.use({ viewport: { width: 640, height: 900 } });
 const sizes = ['sm', 'md', 'lg'] as const;
 const steps = [
   ['sm', 32],
-  ['md', 40],
+  ['md', 44],
   ['lg', 48],
 ] as const;
 // Components that share Button's size classes.
@@ -100,19 +100,19 @@ test('[button.control-size] Button sizes follow the control tokens and keep the 
   expect((await boxes(page))['square-md']?.height).toBeLessThan(24);
 });
 
-test('[button.control-size] the md token raises the target to 44px', async ({
+test('[button.control-size] the md token restores the v1 minimum', async ({
   page,
 }) => {
   await page.addStyleTag({
-    content: ':root { --ui-control-min-md: 2.75rem; }',
+    content: ':root { --ui-control-min-md: 2.5rem; }',
   });
-  const opened = await boxes(page);
-  await attach('md-44', opened);
-  expect(opened['square-md']?.width).toBe(44);
-  expect(opened['square-md']?.height).toBe(44);
-  expect(opened['icon-md']?.width).toBe(44);
-  expect(opened['text-md']?.minHeight).toBe('44px');
-  expect(opened['control-md']?.minHeight).toBe('44px');
+  const restored = await boxes(page);
+  await attach('v1-md', restored);
+  expect(restored['square-md']?.width).toBe(40);
+  expect(restored['square-md']?.height).toBe(40);
+  expect(restored['icon-md']?.width).toBe(40);
+  expect(restored['text-md']?.minHeight).toBe('40px');
+  expect(restored['control-md']?.minHeight).toBe('40px');
 });
 
 test('[button.control-size] LinkButton, ActionButton and ButtonGroup follow the control tokens', async ({
@@ -127,14 +127,14 @@ test('[button.control-size] LinkButton, ActionButton and ButtonGroup follow the 
       expect(standard[probe]?.height, probe).toBeGreaterThanOrEqual(minimum);
     }
 
-  const open = await page.addStyleTag({
-    content: ':root { --ui-control-min-md: 2.75rem; }',
+  const restore = await page.addStyleTag({
+    content: ':root { --ui-control-min-md: 2.5rem; }',
   });
-  const opened = await boxes(page);
-  await attach('shared-md-44', opened);
+  const restored = await boxes(page);
+  await attach('shared-v1-md', restored);
   for (const name of shared)
-    expect(opened[`${name}-md`]?.minHeight, name).toBe('44px');
-  await open.evaluate((node) => (node as Element).remove());
+    expect(restored[`${name}-md`]?.minHeight, name).toBe('40px');
+  await restore.evaluate((node) => (node as Element).remove());
 
   const raise = await page.addStyleTag({ content: raisedTokens });
   const raised = await boxes(page);
@@ -193,7 +193,7 @@ test('[icon-button.control-size] IconButton is square at every size', async ({
   await attach('icon', standard);
   for (const [size, side] of [
     ['sm', 32],
-    ['md', 40],
+    ['md', 44],
     ['lg', 48],
   ] as const) {
     expect(standard[`icon-${size}`]?.width).toBe(side);
@@ -202,8 +202,8 @@ test('[icon-button.control-size] IconButton is square at every size', async ({
   // Text enlargement scales both axes together.
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
   const large = await boxes(page);
-  expect(large['icon-md']?.width).toBe(80);
-  expect(large['icon-md']?.height).toBe(80);
+  expect(large['icon-md']?.width).toBe(88);
+  expect(large['icon-md']?.height).toBe(88);
 });
 
 test('[button.width-fill] fill takes the container and wraps; hug and Lism widths stay', async ({
@@ -230,7 +230,7 @@ test('[button.width-fill] fill takes the container and wraps; hug and Lism width
   expect(await horizontalOverflow(page)).not.toEqual([]);
 });
 
-test('[field.control-size] Field.Control follows controlSize and keeps its width', async ({
+test('[field.control-size] Field.Control follows controlSize and the container width', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
@@ -238,7 +238,7 @@ test('[field.control-size] Field.Control follows controlSize and keeps its width
   await attach('controls', measured);
   for (const [size, minimum, fontSize, paddingBlock, paddingInline] of [
     ['sm', 32, '14px', '4px', '8px'],
-    ['md', 40, '16px', '8px', '12px'],
+    ['md', 44, '16px', '8px', '12px'],
     ['lg', 48, '18px', '10px', '14px'],
   ] as const) {
     const control = measured[`control-${size}`];

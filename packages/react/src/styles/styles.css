@@ -37,7 +37,7 @@
     --ui-radius-control: 0.375rem;
     /* Minimum control sizes. Components apply a 24px floor where they use them. */
     --ui-control-min-sm: 2rem;
-    --ui-control-min-md: 2.5rem;
+    --ui-control-min-md: 2.75rem;
     --ui-control-min-lg: 3rem;
     --ui-shadow-popup: 0 0.5rem 1.5rem rgb(0 0 0 / 0.2);
     --ui-focus-ring: 0 0 0 3px
@@ -175,22 +175,23 @@
     overflow-wrap: anywhere;
   }
 
-  /* Square target: the width comes from the token that sets the minimum height. */
+  /* Square target: both axes come from the same control token. */
   .ui-button--square {
-    inline-size: var(--ui-button-square-size);
+    inline-size: var(--_ui-button-square-size);
+    block-size: var(--_ui-button-square-size);
     padding: 0;
   }
 
   .ui-button--square.ui-button--sm {
-    --ui-button-square-size: max(24px, var(--ui-control-min-sm));
+    --_ui-button-square-size: max(24px, var(--ui-control-min-sm));
   }
 
   .ui-button--square.ui-button--md {
-    --ui-button-square-size: max(24px, var(--ui-control-min-md));
+    --_ui-button-square-size: max(24px, var(--ui-control-min-md));
   }
 
   .ui-button--square.ui-button--lg {
-    --ui-button-square-size: max(24px, var(--ui-control-min-lg));
+    --_ui-button-square-size: max(24px, var(--ui-control-min-lg));
   }
 
   /* The icon is decorative; the name comes from the button's aria-label. */
@@ -371,12 +372,18 @@
     border: 1px solid var(--ui-color-border);
     border-radius: var(--ui-radius-control);
     color: var(--ui-color-text);
+    box-sizing: border-box;
     font: inherit;
     min-height: max(24px, var(--ui-control-min-md));
     /* Lets the Field grid track, or a flex row, shrink below the input's
-       intrinsic width. Width stays `auto`, so consumer widths still apply. */
+       intrinsic width. */
     min-inline-size: 0;
     padding: 0.5rem 0.75rem;
+  }
+
+  /* Take the container width; checkbox and radio keep their own. */
+  .ui-field__control:not([type="checkbox"], [type="radio"]) {
+    inline-size: 100%;
   }
 
   /* Same text and padding as the Input step of the same name. */
@@ -4387,7 +4394,6 @@
 
   .ui-carousel__controls .ui-button {
     min-inline-size: 24px;
-    min-block-size: 24px;
   }
 
   .ui-carousel__controls .ui-button[data-disabled] {

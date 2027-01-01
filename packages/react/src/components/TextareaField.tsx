@@ -59,11 +59,6 @@ export type TextareaFieldProps = WithLismProps<
        */
       errorMessage?: string;
       /**
-       * @deprecated Use `errorMessage`, which wins when both are passed. It
-       * will be removed in v2.
-       */
-      error?: string;
-      /**
        * Called with the new text whenever the value changes.
        */
       onValueChange?: ComponentPropsWithoutRef<
@@ -146,8 +141,7 @@ export const TextareaField = withLism(
       style,
       label,
       description,
-      error,
-      errorMessage = error,
+      errorMessage,
       size = 'md',
       rows = 3,
       name,

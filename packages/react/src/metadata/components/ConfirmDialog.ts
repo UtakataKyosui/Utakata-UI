@@ -90,10 +90,6 @@ export const confirmDialogManifest = {
       type: 'string | ((error: unknown) => string); required failure message',
       default: undefined,
     },
-    errorMessage: {
-      type: 'string | ((error: unknown) => string); deprecated, use confirmErrorMessage; removed in v2',
-      default: undefined,
-    },
     trigger: {
       type: 'ReactElement; required unless open is controlled',
       default: undefined,

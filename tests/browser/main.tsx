@@ -2508,11 +2508,7 @@ createRoot(root).render(
   ) : new URLSearchParams(location.search).has('control-sizing') ? (
     <ControlSizingFixture />
   ) : new URLSearchParams(location.search).has('v2-reference') ? (
-    <V2ReferenceFixture
-      candidate={
-        new URLSearchParams(location.search).get('v2-reference') === 'candidate'
-      }
-    />
+    <V2ReferenceFixture />
   ) : new URLSearchParams(location.search).has('carousel') ? (
     <CarouselPage />
   ) : new URLSearchParams(location.search).has('focus-contrast') ? (

@@ -62,10 +62,6 @@ export const spinnerManifest = {
       type: 'boolean; true hides the Spinner and rejects tabIndex and contentEditable',
       default: false,
     },
-    decorative: {
-      type: 'boolean; deprecated, use isDecorative; removed in v2',
-      default: false,
-    },
   },
   sizes: ['sm', 'md', 'lg'],
   composition:

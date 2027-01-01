@@ -18,7 +18,7 @@ const icon = (
   </svg>
 );
 
-// Geometry fixture for the sizing contract; one narrow column.
+// Geometry fixture for the v2 sizing contract; one narrow column.
 export function ControlSizingFixture() {
   return (
     <main className="control-sizing">

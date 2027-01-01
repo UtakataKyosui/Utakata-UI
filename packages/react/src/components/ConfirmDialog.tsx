@@ -50,75 +50,52 @@ export type ConfirmDialogOpenProps =
     };
 
 /**
- * The text of a failed confirmation of {@link ConfirmDialog}. One of the two
- * names is required; `confirmErrorMessage` wins when both are passed.
- */
-export type ConfirmDialogErrorProps =
-  // The current name is listed last so that a missing message reports it.
-  | {
-      /**
-       * @deprecated Use `confirmErrorMessage`, which takes the same value. It
-       * will be removed in v2.
-       */
-      errorMessage: string | ((error: unknown) => string);
-      confirmErrorMessage?: undefined;
-    }
-  | {
-      /**
-       * Message shown in an alert inside the dialog when `onConfirm` fails.
-       * Pass a function to build the text from the thrown value.
-       */
-      confirmErrorMessage: string | ((error: unknown) => string);
-      /**
-       * @deprecated Use `confirmErrorMessage`, which takes the same value. It
-       * will be removed in v2.
-       */
-      errorMessage?: string | ((error: unknown) => string);
-    };
-
-/**
  * Props for {@link ConfirmDialog}. The title, the consequence, both action
  * labels and the confirming handler are required; the dialog builds its own
  * title, description and actions, so `children` and naming ARIA attributes
  * are rejected.
  */
-export type ConfirmDialogProps = ConfirmDialogOpenProps &
-  ConfirmDialogErrorProps & {
-    /** The question that names the dialog, for example "Delete report.pdf?". */
-    title: string;
-    /** The consequence of confirming, for example "This cannot be undone.". */
-    description: string;
-    /** Text of the confirming button, for example "Delete". */
-    confirmLabel: string;
-    /** Text of the cancel button. It receives the initial focus. */
-    cancelLabel: string;
-    /**
-     * Text of the confirming button while `onConfirm` is pending, for example
-     * "Deleting…". Without it the button keeps `confirmLabel`.
-     */
-    pendingLabel?: string;
-    /**
-     * Runs the confirmed action. Return a Promise for asynchronous work: the
-     * dialog stays open and blocks a second confirmation until it settles,
-     * closes when it resolves, and stays open with `confirmErrorMessage` when it
-     * rejects. A synchronous throw is treated as a failure too.
-     */
-    // biome-ignore lint/suspicious/noConfusingVoidType: the handler returns nothing or a Promise.
-    onConfirm: () => void | Promise<unknown>;
-    /**
-     * Visual style of the confirming button. Use `destructive` for actions
-     * that delete or discard data.
-     * @defaultValue 'solid'
-     */
-    variant?: 'solid' | 'destructive';
-    /** Extra class names appended to the popup. */
-    className?: string;
-    // Optional `never` members also reject these when props arrive through a spread.
-    children?: never;
-    'aria-label'?: never;
-    'aria-labelledby'?: never;
-    'aria-describedby'?: never;
-  };
+export type ConfirmDialogProps = ConfirmDialogOpenProps & {
+  /** The question that names the dialog, for example "Delete report.pdf?". */
+  title: string;
+  /** The consequence of confirming, for example "This cannot be undone.". */
+  description: string;
+  /** Text of the confirming button, for example "Delete". */
+  confirmLabel: string;
+  /** Text of the cancel button. It receives the initial focus. */
+  cancelLabel: string;
+  /**
+   * Text of the confirming button while `onConfirm` is pending, for example
+   * "Deleting…". Without it the button keeps `confirmLabel`.
+   */
+  pendingLabel?: string;
+  /**
+   * Runs the confirmed action. Return a Promise for asynchronous work: the
+   * dialog stays open and blocks a second confirmation until it settles,
+   * closes when it resolves, and stays open with `confirmErrorMessage` when it
+   * rejects. A synchronous throw is treated as a failure too.
+   */
+  // biome-ignore lint/suspicious/noConfusingVoidType: the handler returns nothing or a Promise.
+  onConfirm: () => void | Promise<unknown>;
+  /**
+   * Message shown in an alert inside the dialog when `onConfirm` fails. Pass a
+   * function to build the text from the thrown value.
+   */
+  confirmErrorMessage: string | ((error: unknown) => string);
+  /**
+   * Visual style of the confirming button. Use `destructive` for actions
+   * that delete or discard data.
+   * @defaultValue 'solid'
+   */
+  variant?: 'solid' | 'destructive';
+  /** Extra class names appended to the popup. */
+  className?: string;
+  // Optional `never` members also reject these when props arrive through a spread.
+  children?: never;
+  'aria-label'?: never;
+  'aria-labelledby'?: never;
+  'aria-describedby'?: never;
+};
 
 function isThenable(value: unknown): value is PromiseLike<unknown> {
   return (
@@ -127,8 +104,6 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
     typeof (value as { then?: unknown }).then === 'function'
   );
 }
-
-type ErrorText = string | ((error: unknown) => string);
 
 type Outcome = { failed: false } | { failed: true; reason: unknown };
 
@@ -182,7 +157,7 @@ function useOpenState(
  */
 function useConfirmation(
   onConfirm: ConfirmDialogProps['onConfirm'],
-  confirmErrorMessage: ErrorText,
+  confirmErrorMessage: ConfirmDialogProps['confirmErrorMessage'],
   pendingRef: { current: boolean },
   close: () => void,
 ) {
@@ -234,7 +209,6 @@ function useConfirmDialog(
     | 'onOpenChange'
     | 'onConfirm'
     | 'confirmErrorMessage'
-    | 'errorMessage'
   >,
 ) {
   const blocked = useRef(false);
@@ -249,8 +223,7 @@ function useConfirmDialog(
   const cancel = () => changeOpen(false);
   const { pending, error, setError, confirm } = useConfirmation(
     props.onConfirm,
-    // The types require one of the two names.
-    (props.confirmErrorMessage ?? props.errorMessage) as ErrorText,
+    props.confirmErrorMessage,
     blocked,
     cancel,
   );

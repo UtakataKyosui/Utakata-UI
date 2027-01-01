@@ -126,14 +126,10 @@ export const sidebarManifest = {
       default: '閉じる',
     },
     isCurrent: { type: 'boolean (Sidebar.MenuButton)', default: false },
-    current: {
-      type: 'boolean; deprecated, use isCurrent; removed in v2',
-      default: false,
-    },
   },
   defaults: { open: true, mobileOpen: false, mobileBreakpoint: 768 },
   composition:
-    'Wrap the page layout in Sidebar.Provider. Place Sidebar.Trigger (in the page header, outside the collapsible sidebar) and Sidebar.Root, named for example "Main", beside your main content. Inside Root use Header, Content with Groups (GroupLabel then Menu > MenuItem > MenuButton) and Footer. Mark the link to the current page with isCurrent. Use the --ui-sidebar-width custom property for the wide width. useSidebar() returns open, setOpen, isMobile and expanded for custom controls. Provide your own main landmark and skip link; collapsible groups compose with Collapsible. The sidebar is not an icon rail, has no resize handle and no keyboard shortcut.',
+    'Wrap the page layout in Sidebar.Provider. Place Sidebar.Trigger (in the page header, outside the collapsible sidebar) and Sidebar.Root, named for example "Main", beside your main content. Inside Root use Header, Content with Groups (GroupLabel then Menu > MenuItem > MenuButton) and Footer. Mark the link to the current page with current. Use the --ui-sidebar-width custom property for the wide width. useSidebar() returns open, setOpen, isMobile and expanded for custom controls. Provide your own main landmark and skip link; collapsible groups compose with Collapsible. The sidebar is not an icon rail, has no resize handle and no keyboard shortcut.',
   avoid: [
     'Do not use the sidebar for menus of actions; use DropdownMenu or Menubar.',
     'Do not omit the sidebar name or the trigger name, and do not change the trigger label with its state; aria-expanded exposes it.',

@@ -7,8 +7,6 @@ import { type WithLismProps, withLism } from './lism.js';
 export type SpinnerAccessibilityProps =
   | {
       isDecorative?: false;
-      /** @deprecated Use `isDecorative`. It will be removed in v2. */
-      decorative?: false;
       /**
        * Visually hidden status text. Must not be empty. The default
        * "読み込み中" is Japanese; on a page in another language, pass the text
@@ -20,23 +18,13 @@ export type SpinnerAccessibilityProps =
       tabIndex?: number;
       contentEditable?: ComponentPropsWithoutRef<'span'>['contentEditable'];
     }
-  | ((
-      | {
-          /** Hides the Spinner; visible text nearby must state the progress. */
-          isDecorative: true;
-          /** @deprecated Use `isDecorative`. It will be removed in v2. */
-          decorative?: boolean;
-        }
-      | {
-          isDecorative?: undefined;
-          /** @deprecated Use `isDecorative`. It will be removed in v2. */
-          decorative: true;
-        }
-    ) & {
+  | {
+      /** Hides the Spinner; visible text nearby must state the progress. */
+      isDecorative: true;
       label?: never;
       tabIndex?: never;
       contentEditable?: never;
-    });
+    };
 
 /** Spinner props. The component owns its graphic and status semantics. */
 export type SpinnerProps = WithLismProps<
@@ -74,8 +62,7 @@ export const Spinner = withLism(
     {
       className,
       size = 'md',
-      decorative = false,
-      isDecorative = decorative,
+      isDecorative = false,
       label = '読み込み中',
       tabIndex,
       contentEditable,

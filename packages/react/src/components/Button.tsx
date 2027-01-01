@@ -16,8 +16,6 @@ import { type WithLismProps, withLism } from './lism.js';
  * @remarks
  * `isIconOnly` requires a name source (`aria-label` or `aria-labelledby`) because
  * there is no visible text. `isSquare` is available only together with `isIconOnly`.
- * The deprecated `iconOnly` and `square` have the same requirements; when both
- * names are passed, `isSquare` wins over `square`.
  * The types check only that a name prop is present; whether the text is
  * meaningful, and whether a `aria-labelledby` id exists, are not verified
  * (development diagnostics warn about missing name sources and dangling references).
@@ -25,33 +23,16 @@ import { type WithLismProps, withLism } from './lism.js';
 export type ButtonAccessibilityProps =
   | {
       isIconOnly?: false;
-      /** @deprecated Use `isIconOnly`. It will be removed in v2. */
-      iconOnly?: false;
       /** Square targets are available only with `isIconOnly` (which requires a name). */
       isSquare?: never;
-      /** @deprecated Use `isSquare`. It will be removed in v2. */
-      square?: never;
     }
-  | ((
-      | {
-          /** The button shows only an icon, so a name source is required. */
-          isIconOnly: true;
-          /** @deprecated Use `isIconOnly`. It will be removed in v2. */
-          iconOnly?: boolean;
-        }
-      | {
-          isIconOnly?: undefined;
-          /** @deprecated Use `isIconOnly`. It will be removed in v2. */
-          iconOnly: true;
-        }
-    ) & {
+  | ({
+      isIconOnly: true;
       /**
        * Render a square target sized by `size` from `--ui-control-min-*`
-       * (standard CSS: sm 32px, md 40px, lg 48px; never below 24px).
+       * (standard CSS: sm 32px, md 44px, lg 48px; never below 24px).
        */
       isSquare?: boolean;
-      /** @deprecated Use `isSquare`. It will be removed in v2. */
-      square?: boolean;
     } & ({ 'aria-label': string } | { 'aria-labelledby': string }));
 
 /**
@@ -77,8 +58,6 @@ export type ButtonWidthProps =
        */
       width?: ButtonWidth | undefined;
       isSquare?: false;
-      /** @deprecated Use `isSquare`. It will be removed in v2. */
-      square?: false;
       // Optional `never` members also reject these when props arrive through a spread.
       w?: never;
       'min-w'?: never;
@@ -136,10 +115,8 @@ export const Button = withLism(
       className,
       size = 'md',
       variant = 'solid',
-      isIconOnly: _isIconOnly,
-      iconOnly: _iconOnly,
-      square,
-      isSquare = square,
+      isIconOnly: _iconOnly,
+      isSquare,
       width,
       ...props
     },

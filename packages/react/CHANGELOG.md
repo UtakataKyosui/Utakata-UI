@@ -2,13 +2,42 @@
 
 `@utakata-ui/react` の利用者に影響する変更を、公開した版ごとに記録します。1.1.0 以前の変更は記録していません。
 
+## 2.0.0
+
+### 更新時に確認すること
+
+互換性のない変更があります。手順は[移行ガイド](https://utakata-ui.dev/migration-v2)にまとめています。
+
+次の Props の古い名前を削除しました（1.3.0 で非推奨にした名前です）。値と動作は同じですが、古い名前は使えません。1.3.0 で新しい名前に置き換えていれば、この変更で直す箇所はありません。JavaScript や spread では型エラーにならないことがあるため、検索して置き換えてください。
+
+- `TextField`・`TextareaField`：`error` → `errorMessage`
+- `ConfirmDialog`：`errorMessage` → `confirmErrorMessage`
+- `Pagination.Link`：`active` → `isCurrent`
+- `Sidebar.MenuButton`：`current` → `isCurrent`
+- `Button`・`InputGroup.Button`・`Sidebar.Trigger`・`Toggle`・`ToggleGroup.Item`：`iconOnly` → `isIconOnly`
+- `Button`・`InputGroup.Button`・`Sidebar.Trigger`：`square` → `isSquare`（`Toggle`・`ToggleGroup.Item` の `square` は以前から効果がなかったため、型でも受け付けなくしました。削除してください）
+- `Separator`・`Spinner`：`decorative` → `isDecorative`
+
+寸法と幅も一部変わります。
+
+- `IconButton` と正方形の `Button` の `md` が 40×40 から 44×44 CSS px になります。
+- `Button`・`LinkButton`・`ActionButton`・`Field.Control` の `md` の最小高さが 40 から 44 CSS px になります。標準の行高では、文字のあるボタンと入力欄の実際の高さは変わりません。`:root { --ui-control-min-md: 2.5rem; }` で元の最小寸法に戻せます。
+- `Field.Control`（チェックボックスとラジオを除く）が、配置先の幅いっぱいに広がります。`Field.Root` の外や、横並びの行に置いた画面を確認してください。
+- 公開文書にない CSS 変数 `--ui-button-square-size` の上書きは効かなくなります。`--ui-control-min-*` を使ってください。
+
+`@utakata-ui/react/manifest` の Props 名も、上の新しい名前に変わります。
+
+1.3.0 で追加した型 `ConfirmDialogErrorProps` は、古い名前との両立のためのものだったので削除しました。`ConfirmDialogProps` を使ってください。
+
+`Button` の `width`、`Field.Control` の `controlSize`、`--ui-control-min-*` は 1.3.0 で追加したものです。2.0.0 では `--ui-control-min-md` の既定が `2.75rem` になります。
+
 ## 1.3.0
 
 v2 への移行期間の版です。1.2 のコードはそのまま動き、標準の見た目も変わりません。
 
 ### 非推奨
 
-次の Props に新しい名前を加えました。古い名前も同じように動きますが、v2 で削除します。両方を渡すと新しい名前の値を使います。手順は [v2 に備える](https://utakata-ui.dev/prepare-v2) にまとめています。
+次の Props に新しい名前を加えました。古い名前も同じように動きますが、v2 で削除します。両方を渡すと新しい名前の値を使います。手順は [移行ガイド](https://utakata-ui.dev/migration-v2#renamed-props) にまとめています。
 
 - `TextField`・`TextareaField`：`error` → `errorMessage`
 - `ConfirmDialog`：`errorMessage` → `confirmErrorMessage`

@@ -65,10 +65,6 @@ export const textFieldManifest = {
       type: 'string; a non-blank message marks the input invalid',
       default: undefined,
     },
-    error: {
-      type: 'string; deprecated, use errorMessage; removed in v2',
-      default: undefined,
-    },
     type: {
       type: 'text | email | password | search | tel | url',
       default: 'text',

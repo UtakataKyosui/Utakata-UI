@@ -1,13 +1,11 @@
 import { expect, test } from '@playwright/test';
-import type { ComponentProps } from 'react';
 import { horizontalOverflow } from './overflow.js';
-import type { candidateControls } from './v2-candidate-controls.js';
 
-test('the CSS candidate uses the available width and preserves control targets', async ({
+test('the reference screen uses the available width and preserves control targets', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('/?v2-reference=candidate');
+  await page.goto('/?v2-reference');
   const search = page.getByRole('region', { name: 'メンバーの検索と編集' });
   const row = search.getByRole('listitem').first();
   const icon = row.getByRole('button');
@@ -52,12 +50,12 @@ test('the CSS candidate uses the available width and preserves control targets',
     .toEqual((await name.boundingBox())?.x);
 });
 
-test('the candidate survives text enlargement, Portal and forced colors', async ({
+test('the sized controls survive text enlargement, Portal and forced colors', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.emulateMedia({ forcedColors: 'active' });
-  await page.goto('/?v2-reference=candidate');
+  await page.goto('/?v2-reference');
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
   const trigger = page.getByRole('button', { name: 'Akari を編集' });
   await trigger.press('Enter');
@@ -76,7 +74,7 @@ test('the candidate survives text enlargement, Portal and forced colors', async 
 
 test('long names wrap in a right-to-left result row', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('/?v2-reference=candidate');
+  await page.goto('/?v2-reference');
   await page
     .locator('main')
     .evaluate((element) => element.setAttribute('dir', 'rtl'));
@@ -90,23 +88,3 @@ test('long names wrap in a right-to-left result row', async ({ page }) => {
   ).toBeFocused();
   expect(await horizontalOverflow(page)).toEqual([]);
 });
-
-type ButtonProps = ComponentProps<typeof candidateControls.Button>;
-type IconProps = ComponentProps<typeof candidateControls.IconButton>;
-type ControlProps = ComponentProps<typeof candidateControls.Control>;
-
-const button: ButtonProps = { size: 'sm', width: 'fill' };
-const icon: IconProps = { label: 'Edit member', icon: '✎', size: 'md' };
-const control: ControlProps = { controlSize: 'lg', defaultValue: 'Akari' };
-void [button, icon, control];
-
-// @ts-expect-error A numeric width is outside the candidate Button contract.
-const numericWidth: ButtonProps = { width: 320 };
-const legacyWidth = { w: '20rem' };
-// @ts-expect-error A spread cannot reintroduce an arbitrary Lism width.
-const conflictingWidth: ButtonProps = { ...legacyWidth, width: 'fill' };
-// @ts-expect-error An icon-only action requires an accessible label.
-const unnamedIcon: IconProps = { icon: '✎' };
-// @ts-expect-error The candidate exposes controlSize for semantic sizing.
-const fieldHtmlSize: ControlProps = { size: 30 };
-void [numericWidth, conflictingWidth, unnamedIcon, fieldHtmlSize];

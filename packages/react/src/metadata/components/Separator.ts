@@ -39,10 +39,6 @@ export const separatorManifest = {
       type: 'boolean; false exposes role="separator"',
       default: true,
     },
-    decorative: {
-      type: 'boolean; deprecated, use isDecorative; removed in v2',
-      default: true,
-    },
   },
   orientations: ['horizontal', 'vertical'],
   composition:

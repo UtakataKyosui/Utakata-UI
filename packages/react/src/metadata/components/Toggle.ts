@@ -79,10 +79,6 @@ export const toggleManifest = {
       type: 'boolean; true requires aria-label or aria-labelledby',
       default: false,
     },
-    iconOnly: {
-      type: 'boolean; deprecated, use isIconOnly; removed in v2',
-      default: false,
-    },
   },
   variants: ['outline', 'ghost'],
   sizes: ['sm', 'md', 'lg'],

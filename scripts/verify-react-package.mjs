@@ -10,7 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { verifyV2Candidate } from './verify-v2-candidate.mjs';
+import { verifyV2Sizing } from './verify-v2-sizing.mjs';
 
 const archive = resolve(process.argv[2]);
 const directory = mkdtempSync(join(tmpdir(), 'utakata-consumer-'));
@@ -1745,25 +1745,6 @@ function Wrapper(props: ButtonProps) { return <Button {...props} />; }
 export const wrappedValid = <Wrapper isIconOnly aria-label="Save" />;
 // @ts-expect-error Wrappers must preserve the required name contract.
 export const wrappedInvalid = <Wrapper isIconOnly />;
-// The names used up to 1.2 stay in the shipped declarations until v2.
-export const oldIcon = <Button iconOnly square aria-label="Save" />;
-// @ts-expect-error The old name also requires a name source.
-export const oldUnnamedIcon = <Button iconOnly />;
-// @ts-expect-error The old square also requires an icon-only button.
-export const oldSquareText = <Button square>Add</Button>;
-export const oldToggle: ToggleProps = { iconOnly: true, square: true, 'aria-label': 'Bold' };
-export const oldPage: PaginationLinkProps = { href: '?page=2', active: true };
-export const oldSidebarLink: SidebarMenuButtonProps = { href: '/', current: true };
-export const oldTextField: TextFieldProps = { label: 'Email', error: 'Enter an address.' };
-export const oldTextareaField: TextareaFieldProps = { label: 'Message', error: 'Write more.' };
-export const oldSeparator = <Separator decorative={false} />;
-export const oldSpinner = <Spinner decorative />;
-// @ts-expect-error A decorative spinner has no label under the old name either.
-export const oldLabelledSpinner = <Spinner decorative label="Saving" />;
-export const oldConfirm: ConfirmDialogProps = { trigger: <Button>Open</Button>, title: 't', description: 'd', confirmLabel: 'c', cancelLabel: 'x', errorMessage: 'e', onConfirm: () => {} };
-export const wideButton: ButtonProps = { width: 'fill' };
-// @ts-expect-error width cannot be combined with a Lism width.
-export const wideButtonWithW: ButtonProps = { width: 'fill', w: '10rem' };
 export const squareNamed = <Button isIconOnly isSquare size="lg" aria-label="Add" />;
 export const squareReferenced = <Button isIconOnly isSquare aria-labelledby="add-label" />;
 export const squareProps: ButtonProps = { isIconOnly: true, isSquare: true, 'aria-label': 'Add' };
@@ -2073,7 +2054,6 @@ assert.ok(componentManifest.components.Button.verificationStates.includes('disab
 assert.match(renderToStaticMarkup(createElement(Button, null, 'Save')), /Save/);
 assert.match(renderToStaticMarkup(createElement(Button, { isIconOnly: true, isSquare: true, 'aria-label': 'Add' }, '+')), /ui-button--square/);
 assert.doesNotMatch(renderToStaticMarkup(createElement(Button, { isIconOnly: true, isSquare: true, 'aria-label': 'Add' }, '+')), /issquare=/i);
-assert.equal(renderToStaticMarkup(createElement(Button, { iconOnly: true, square: true, 'aria-label': 'Add' }, '+')), renderToStaticMarkup(createElement(Button, { isIconOnly: true, isSquare: true, 'aria-label': 'Add' }, '+')));
 const carousel = renderToStaticMarkup(createElement(Carousel, {
   slides: [{ id: 'one', content: 'First slide' }, { id: 'two', content: 'Second slide' }],
   labels: { name: 'Featured articles', roleDescription: 'carousel', viewport: 'Slides', previous: 'Previous', next: 'Next', position: (current, total) => current + ' of ' + total },
@@ -2169,7 +2149,7 @@ export default {
   verifySubpathTypes();
   run(process.execPath, ['subpaths.mjs']);
   verifyHookOnlyBuild();
-  verifyV2Candidate({ directory, run });
+  verifyV2Sizing({ directory, run });
   // The published peer range includes React 18. Check the same full positive /
   // negative declaration fixture, SSR and production build against both major
   // versions, using exact versions rather than a floating latest type package.
@@ -2205,7 +2185,7 @@ export default {
   verifySubpathTypes();
   run(process.execPath, ['subpaths.mjs']);
   verifyHookOnlyBuild();
-  verifyV2Candidate({ directory, run });
+  verifyV2Sizing({ directory, run });
   console.log(
     'Packed declarations / SSR / CSS / manifest / components and hooks subpaths / Vite verified: TypeScript 5.9.3; React 18.3.1 + types 18.3.31; React 19.3.1 + types 19.3.0.',
   );

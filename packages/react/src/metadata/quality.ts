@@ -148,7 +148,7 @@ export const qualityRules = {
     {
       id: 'field.control-size',
       requirement:
-        'Field.Control follows controlSize, keeps the native size attribute and stays at least 24 CSS px high.',
+        'Field.Control follows controlSize, takes the container width without overflow (except checkbox and radio), keeps the native size attribute and stays at least 24 CSS px high.',
       verification: 'browser',
       severity: 'error',
       remediation:

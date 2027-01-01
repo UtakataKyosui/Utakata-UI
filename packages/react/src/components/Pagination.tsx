@@ -47,11 +47,6 @@ export type PaginationLinkProps = WithLismProps<
     href: string;
     /** The current page; renders aria-current="page". */
     isCurrent?: boolean;
-    /**
-     * @deprecated Use `isCurrent`, which wins when both are passed. It will be
-     * removed in v2.
-     */
-    active?: boolean;
   }
 >;
 
@@ -136,7 +131,7 @@ const Item = withLism(
 /** Anchor to a page; `isCurrent` marks the current page with `aria-current="page"`. */
 const Link = withLism(
   forwardRef<HTMLAnchorElement, PaginationLinkProps>(function PaginationLink(
-    { className, active = false, isCurrent = active, ...props },
+    { className, isCurrent = false, ...props },
     ref,
   ) {
     return (

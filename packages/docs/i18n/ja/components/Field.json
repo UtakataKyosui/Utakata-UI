@@ -9,8 +9,8 @@
   "1fecd4379bba": "Base UI の `FieldErrorProps`",
   "20a7b0512205": "コントロールがラベルと説明に関連付けられています。",
   "95db5a2ddc1e": "`Field.Root` の中で Label・Control・Description を組み合わせてください。",
-  "9057fb2f3ec5": "`Field.Root` に `Field.Label`、`Field.Control`、必要に応じて `Description` や `Error` を置きます。`controlSize` は同じ段階の `Input` と文字・余白を揃え、幅は変えません。ネイティブの `size` 属性は HTML 属性のままです。",
+  "3d745e7f126e": "`Field.Root` に `Field.Label`、`Field.Control`、必要に応じて `Description` や `Error` を置きます。`Field.Control` はチェックボックスとラジオを除き配置先の幅になり、`controlSize` は同じ段階の `Input` と文字・余白を揃えます。ネイティブの `size` 属性は HTML 属性のままです。",
   "53b6a6ef4648": "Base UI の `FieldControlProps` と `controlSize`（`sm | md | lg`、既定 `md`）",
-  "ce613e654755": "`Field.Control` は `controlSize` に従い、ネイティブの `size` 属性を保ち、高さは 24 CSS px 以上です。",
+  "bedacfc18e55": "`Field.Control` は `controlSize` に従い、チェックボックスとラジオを除いて配置先の幅にはみ出さず収まり、ネイティブの `size` 属性を保ち、高さは 24 CSS px 以上です。",
   "27970f0b9cab": "寸法の段階は `controlSize` を使い、固有の幅が必要な場合だけ Lism の `w` か局所 CSS を使ってください。"
 }

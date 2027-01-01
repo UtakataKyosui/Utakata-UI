@@ -14,13 +14,11 @@
   "3935ca6ccc17": "破壊的操作を表示テキストで明示し、色に頼らず、取り消せない操作は確認します（たとえば AlertDialog）。",
   "1218c615779a": "`variant=\"destructive\"` を使う利用側のコンテンツ。",
   "30c67a0688a4": "ラベルと確認内容が理解しやすいかどうかは、機械的には検証できません。",
-  "704d2aeaa0eb": "Button の中に表示テキストを置きます。アイコンだけの場合は `isIconOnly` と `aria-label` または `aria-labelledby` を指定します。正方形のターゲットが必要なときは `isSquare` を追加します（`--ui-control-min-sm` / `-md` / `-lg` により sm は 32px、md は 40px、lg は 48px。xs はありません）。`width=\"hug\"`（既定）は内容に従い、`width=\"fill\"` は配置先の幅になって長い文言を折り返します。`width` を指定すると Lism の寸法 Props は使えません。補助的な操作には `secondary`、危険な操作には `destructive` を使い、結果をテキストで示します。確認（たとえば AlertDialog）は利用側の責任です。`link` は操作をテキスト風に見せるだけで button のままです。画面遷移には、Button ではなく実際のリンク要素（href を持つ anchor）を使います。開発時の診断は、名前の取得元の欠落や、ラベル・説明の参照切れを警告します。",
+  "8d8ee9cf2b0f": "Button の中に表示テキストを置きます。アイコンだけの場合は `isIconOnly` と `aria-label` または `aria-labelledby` を指定します。正方形のターゲットが必要なときは `isSquare` を追加します（`--ui-control-min-sm` / `-md` / `-lg` により sm は 32px、md は 44px、lg は 48px。xs はありません）。`width=\"hug\"`（既定）は内容に従い、`width=\"fill\"` は配置先の幅になって長い文言を折り返します。`width` を指定すると Lism の寸法 Props は使えません。補助的な操作には `secondary`、危険な操作には `destructive` を使い、結果をテキストで示します。確認（たとえば AlertDialog）は利用側の責任です。`link` は操作をテキスト風に見せるだけで button のままです。画面遷移には、Button ではなく実際のリンク要素（href を持つ anchor）を使います。開発時の診断は、名前の取得元の欠落や、ラベル・説明の参照切れを警告します。",
   "39a39bd118e7": "`boolean`。`isIconOnly` と併用する場合のみ指定可能。`width` とは併用できません",
   "addfd32a9d76": "`hug | fill`。指定すると Lism の `w`・`min-w`・`max-w`・`sz`・`min-sz`・`max-sz` は使えません",
   "67b1e59f762c": "Button のサイズは `--ui-control-min-sm` / `-md` / `-lg` に従い、`isSquare` は正方形を保ちます。トークンをどう上書きしても、有効な Button の高さは 24 CSS px 以上です（`isSquare` は 24×24）。",
   "ac99b3fe42ef": "部品のセレクターではなく公開の寸法トークンを上書きし、24px の下限を保ってください。",
   "ea164768fd0c": "`width=\"fill\"` は配置先の幅になり、長い文言を横はみ出しなく折り返します。`width` を省略すると幅の CSS は追加されません。",
-  "07f54989054f": "`width=\"fill\"` か Lism の寸法 Props のどちらかを使い、独自の CSS は 320 CSS px で再確認してください。",
-  "a7f6653e1ede": "`boolean`。非推奨。`isSquare` を使ってください。v2 で削除します",
-  "50bcbc79ee27": "`boolean`。非推奨。`isIconOnly` を使ってください。v2 で削除します"
+  "07f54989054f": "`width=\"fill\"` か Lism の寸法 Props のどちらかを使い、独自の CSS は 320 CSS px で再確認してください。"
 }
