@@ -74,7 +74,11 @@ examples use the same public Props as application code.
    package, reads hover documentation from the packed declarations without
    source aliases, and type-checks `@example` blocks (plus a known-invalid control).
 
-The React build generates `dist/USAGE.md` from the manifest. In an installed
+The inventory covers the package root, `/components` and `/hooks`; a declaration
+re-exported from several entries is listed once.
+
+The React build generates `dist/USAGE.md` from the manifest and
+`metadata/hooks.ts`. In an installed
 package, read `node_modules/@utakata-ui/react/dist/USAGE.md` alongside the
 declarations reached through the package's public exports. Quality CI verifies
 that the packed guide matches the manifest and that the declarations retain

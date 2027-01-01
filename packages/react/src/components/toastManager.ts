@@ -12,5 +12,15 @@ import { Toast as BaseToast } from '@base-ui/react/toast';
  * `@utakata-ui/react/hooks` entry does not import the Toast component parts;
  * the package root, `@utakata-ui/react/hooks` and `Toast.Provider` from
  * `@utakata-ui/react/components` all use the same Base UI context.
+ *
+ * @example
+ * ```tsx
+ * function SaveButton() {
+ *   const manager = useToastManager();
+ *   return (
+ *     <Button onClick={() => manager.add({ title: 'Saved' })}>Save</Button>
+ *   );
+ * }
+ * ```
  */
 export const useToastManager = BaseToast.useToastManager;

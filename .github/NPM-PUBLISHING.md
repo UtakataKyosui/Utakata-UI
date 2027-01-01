@@ -57,8 +57,18 @@ Secret・Trusted Publisher の値は変更していません。
 `npm view @utakata-ui/react@<version> version dist.integrity --prefer-online` で反映を確認します。
 スキャンは通常約5分ですが、15分以上かかる場合もあります（[npmの公式案内](https://github.blog/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/)）。
 
-CLI は **Release CLI** で同じ操作を行います。
-CLI は React の npm 公開を必要としません。
+### CLI の配布
+
+CLI のソースは `packages/cli` にあり、`@utakata-ui/react` の build が `dist/cli` へ同梱します。CLI の変更は **Release React** で公開されます。
+
+`@utakata-ui/cli` は 0.3.1 まで公開済みの旧パッケージです。**Release CLI**（`release-cli.yml`）は残していますが、`packages/cli/package.json` の version を上げない限り公開されません。旧パッケージの扱いは次の案で、実施には管理者の承認が必要です。いずれも未実施です。
+
+1. CLI を同梱した `@utakata-ui/react` を公開する。その版までは `@utakata-ui/cli@0.3.1` を案内する。
+2. 公開した版の一時実行（`npx`・`pnpm dlx`）を npm registry から確認し、テーマ画面がコピーするコマンドを新しい版へ更新する。
+3. `npm deprecate` で `@utakata-ui/cli` の全版に移行先を表示する。インストール済み・版固定の利用は動作し続ける。公開は取り消さない。
+4. deprecate から 6 か月以上経ち、旧パッケージ固有の不具合報告が残っていなければ、`release-cli.yml`、`release-version.mjs` の `cli`、Trusted Publisher を削除し、`packages/cli` を private にする。
+
+転送だけを行う新版は作らない案です。React などの依存が旧利用者に増えるうえ、0.3.1 はそのままで動作するためです。0.3.1 に重大な不具合が見つかった場合だけ、`packages/cli` から修正版を公開します。
 
 ローカルで `npm login` や `npm publish` を実行する必要はありません。
 公開権限の実確認は公開時に行われます。検証モードの成功だけでは認証・公開権限を確認済みにしません。

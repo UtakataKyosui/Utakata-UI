@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { verifyBundledCli } from './verify-bundled-cli.mjs';
 import { verifyV2Sizing } from './verify-v2-sizing.mjs';
 
 const archive = resolve(process.argv[2]);
@@ -599,7 +600,8 @@ function verifyExpectedDiagnostics() {
 // resolve through package exports to the same declarations as the root, with
 // hooks and components kept apart and no internal module exposed.
 const subpathTypesSource = `import { Button, Sidebar, Toast, type ButtonProps } from '@utakata-ui/react/components';
-import { useSidebar, useToastManager } from '@utakata-ui/react/hooks';
+import { type AccessibilityRefTarget, useAccessibilityRef, useSidebar, useToastManager } from '@utakata-ui/react/hooks';
+import { createRef, type ComponentPropsWithoutRef, forwardRef } from 'react';
 import { Button as RootButton, useSidebar as rootUseSidebar, useToastManager as rootUseToastManager } from '@utakata-ui/react';
 // @ts-expect-error Hooks are not exported from the components entry.
 import { useToastManager as hookFromComponents } from '@utakata-ui/react/components';
@@ -609,7 +611,9 @@ import { Button as componentFromHooks } from '@utakata-ui/react/hooks';
 import { componentManifest as manifestFromComponents } from '@utakata-ui/react/components';
 // @ts-expect-error Internal modules are not part of the package exports.
 import { SidebarContext } from '@utakata-ui/react/components/sidebarState';
-void [hookFromComponents, componentFromHooks, manifestFromComponents, SidebarContext];
+// @ts-expect-error useAccessibilityRef is exported from the hooks entry only.
+import { useAccessibilityRef as hookFromRoot } from '@utakata-ui/react';
+void [hookFromComponents, componentFromHooks, manifestFromComponents, SidebarContext, hookFromRoot];
 export const sameButton: typeof RootButton = Button;
 export const sameToastManager: typeof rootUseToastManager = useToastManager;
 export const sameSidebar: typeof rootUseSidebar = useSidebar;
@@ -630,6 +634,31 @@ function UnknownSidebarMember() {
   return useSidebar().collapsed;
 }
 void UnknownSidebarMember;
+const target: AccessibilityRefTarget = { name: 'ColorInput', fix: 'Add a label.', nameFromContent: false };
+const ColorInput = forwardRef<HTMLInputElement, Omit<ComponentPropsWithoutRef<'input'>, 'type'>>(function ColorInput(props, ref) {
+  return <input {...props} ref={useAccessibilityRef(target, ref)} type="color" />;
+});
+export const color = <label>Accent <ColorInput ref={createRef<HTMLInputElement>()} /></label>;
+function CustomRefs() {
+  const withoutRef = useAccessibilityRef<HTMLButtonElement>({ name: 'A', nameFromContent: true });
+  const withCallback = useAccessibilityRef({ name: 'B' }, (element: HTMLButtonElement | null) => void element?.id);
+  const withNull = useAccessibilityRef<HTMLButtonElement>({ name: 'C' }, null);
+  const attach: (element: HTMLButtonElement | null) => void = withCallback;
+  return <><button type="button" ref={withoutRef}>A</button><button type="button" ref={attach}>B</button><button type="button" ref={withNull}>C</button></>;
+}
+void CustomRefs;
+function InvalidTargets() {
+  // @ts-expect-error The component name is required.
+  useAccessibilityRef({ fix: 'Add a label.' });
+  // @ts-expect-error Built-in component names are not a public input.
+  useAccessibilityRef('Button');
+  // @ts-expect-error Unknown options are rejected.
+  useAccessibilityRef({ name: 'A', labelInName: true });
+  // @ts-expect-error The ref must be a ref.
+  useAccessibilityRef({ name: 'A' }, 'legacy-string-ref');
+  return null;
+}
+void InvalidTargets;
 `;
 function verifySubpathTypes() {
   writeFileSync(join(directory, 'subpaths.tsx'), subpathTypesSource);
@@ -654,13 +683,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as root from '@utakata-ui/react';
 import * as components from '@utakata-ui/react/components';
 import * as hooks from '@utakata-ui/react/hooks';
-assert.deepEqual(Object.keys(hooks).sort(), ['useSidebar', 'useToastManager']);
+const rootHooks = ['useSidebar', 'useToastManager'];
+assert.deepEqual(Object.keys(hooks).sort(), ['useAccessibilityRef', ...rootHooks]);
 assert.deepEqual(Object.keys(components).filter((name) => /^use[A-Z]/.test(name)), []);
 for (const [name, value] of Object.entries(components)) assert.equal(value, root[name], name);
-for (const [name, value] of Object.entries(hooks)) assert.equal(value, root[name], name);
+for (const name of rootHooks) assert.equal(hooks[name], root[name], name);
 assert.deepEqual(
   Object.keys(root).sort(),
-  [...Object.keys(components), ...Object.keys(hooks), 'componentManifest', 'evaluateQuality', 'formatQualityReport', 'matchRequest', 'qualityRules'].sort(),
+  [...Object.keys(components), ...rootHooks, 'componentManifest', 'evaluateQuality', 'formatQualityReport', 'matchRequest', 'qualityRules'].sort(),
 );
 function Count() {
   const { toasts } = hooks.useToastManager();
@@ -673,13 +703,18 @@ function SidebarState() {
 }
 assert.match(renderToStaticMarkup(createElement(components.Sidebar.Provider, null, createElement(SidebarState))), /sidebar:open/);
 assert.throws(() => renderToStaticMarkup(createElement(SidebarState)), /Sidebar.Provider/);
+function ColorInput() {
+  return createElement('input', { type: 'color', ref: hooks.useAccessibilityRef({ name: 'ColorInput' }, () => assert.fail('No ref runs on the server')) });
+}
+assert.equal(renderToStaticMarkup(createElement(ColorInput)), '<input type="color"/>');
 `;
 // A hook-only browser build must not bundle component parts. The control
 // build imports a component and must contain the marker, proving that the
 // check can fail.
 function verifyHookOnlyBuild() {
   const marker = /ui-(?:button|sidebar|toast)\b/;
-  const build = (name, source) => {
+  const diagnostics = /No accessible name source was found/;
+  const build = (name, source, mode = 'production') => {
     const app = join(directory, name);
     rmSync(app, { recursive: true, force: true });
     mkdirSync(app, { recursive: true });
@@ -688,38 +723,55 @@ function verifyHookOnlyBuild() {
       '<html lang="en"><head><title>Consumer</title></head><body><div id="root"></div><script type="module" src="./app.tsx"></script></body></html>',
     );
     writeFileSync(join(app, 'app.tsx'), source);
-    run(process.execPath, [
-      'node_modules/vite/bin/vite.js',
-      'build',
-      name,
-      '--config',
-      'vite.config.mjs',
-      '--outDir',
-      join(directory, `${name}-dist`),
-      '--emptyOutDir',
-    ]);
+    execFileSync(
+      process.execPath,
+      [
+        'node_modules/vite/bin/vite.js',
+        'build',
+        name,
+        '--config',
+        'vite.config.mjs',
+        '--outDir',
+        join(directory, `${name}-dist`),
+        '--emptyOutDir',
+      ],
+      {
+        cwd: directory,
+        stdio: 'inherit',
+        env: { ...process.env, NODE_ENV: mode },
+      },
+    );
     const assets = join(directory, `${name}-dist`, 'assets');
     return readdirSync(assets)
       .filter((file) => file.endsWith('.js'))
       .map((file) => readFileSync(join(assets, file), 'utf8'))
       .join('\n');
   };
-  const hooksOnly = build(
-    'hooks-app',
-    `import { createElement } from 'react';
+  const hooksSource = `import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { useSidebar, useToastManager } from '@utakata-ui/react/hooks';
+import { useAccessibilityRef, useSidebar, useToastManager } from '@utakata-ui/react/hooks';
 function Count() {
   const { toasts } = useToastManager();
-  return createElement('output', null, String(toasts.length) + String(typeof useSidebar));
+  const ref = useAccessibilityRef<HTMLOutputElement>({ name: 'Count' });
+  return createElement('output', { ref }, String(toasts.length) + String(typeof useSidebar));
 }
 createRoot(document.getElementById('root')!).render(createElement(Count));
-`,
-  );
+`;
+  const hooksOnly = build('hooks-app', hooksSource);
   assert.doesNotMatch(
     hooksOnly,
     marker,
     'A hook-only import must not bundle component parts',
+  );
+  assert.doesNotMatch(
+    hooksOnly,
+    diagnostics,
+    'A production build must not contain the development diagnostics',
+  );
+  assert.match(
+    build('hooks-development-app', hooksSource, 'development'),
+    diagnostics,
+    'Control: a development build must contain the diagnostics',
   );
   const control = build(
     'components-app',
@@ -834,7 +886,7 @@ try {
   writeFileSync(
     join(directory, 'consumer.tsx'),
     `import { type ComponentProps, createRef } from 'react';
-import { Accordion, ActionButton, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ConfirmDialog, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, LinkButton, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, TextareaField, TextField, TitledDialog, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type ActionButtonProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ConfirmDialogProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type LinkButtonProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaFieldProps, type TextareaProps, type TextFieldProps, type TextFieldType, type TitledDialogProps, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
+import { Accordion, ActionButton, Alert, AlertDialog, Avatar, Badge, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Collapsible, Combobox, Command, ConfirmDialog, ContextMenu, DatePicker, Dialog, DirectionProvider, Drawer, Empty, Field, Frame, getChartSeries, HoverCard, IconButton, Input, InputGroup, InputOTP, Item, Kbd, KbdGroup, LinkButton, matchRequest, Menubar, NativeSelect, NavigationMenu, Pagination, Progress, RadioGroup, readChartTheme, Resizable, ScrollArea, Select, Separator, Sheet, Sidebar, Skeleton, Slider, Spinner, Table, Tabs, Textarea, TextareaField, TextField, TitledDialog, Toast, Toggle, ToggleGroup, Tooltip, type AccordionHeaderProps, type ActionButtonProps, type AlertDialogPopupProps, type BadgeProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type ButtonGroupProps, type ButtonProps, type CalendarDate, type CalendarProps, type CalendarRange, type CarouselLabels, type CarouselProps, type CarouselSlide, type ChartLegendItemProps, type ChartMarkerProps, type ChartPlotProps, type CollapsibleRootProps, type ComboboxRootProps, type CommandRootProps, type ConfirmDialogProps, type ContextMenuPopupProps, type DatePickerProps, type DrawerPopupProps, type DrawerRootProps, type HoverCardRootProps, type HoverCardTriggerProps, type IconButtonProps, type InputGroupAddonProps, type InputGroupButtonProps, type InputOTPRootProps, type InputProps, type ItemButtonProps, type ItemIconProps, type ItemLinkProps, type ItemRootProps, type LinkButtonProps, type MenubarRootProps, type NativeSelectProps, type NavigationMenuLinkProps, type NavigationMenuRootProps, type PaginationDirectionProps, type PaginationLinkProps, type ProgressRootProps, type RadioGroupRootProps, type ResizableGroupProps, type ResizableHandleProps, type ResizablePanelProps, type ScrollAreaProps, type SelectRootProps, type SheetPopupProps, type SidebarMenuButtonProps, type SidebarRootProps, type SidebarTriggerProps, type SkeletonProps, type SpinnerProps, type TableContainerProps, type TabsRootProps, type TextareaFieldProps, type TextareaProps, type TextFieldProps, type TextFieldType, type TitledDialogProps, type ToastCloseProps, type ToggleGroupItemProps, type ToggleGroupRootProps, type ToggleProps, type TooltipPopupProps, type TooltipRootProps } from '@utakata-ui/react';
 import { componentManifest } from '@utakata-ui/react/manifest';
 export const view = <><Button>Save</Button><Field.Root><Field.Label>Email</Field.Label><Field.Control /></Field.Root><Dialog.Root><Dialog.Trigger>Open</Dialog.Trigger></Dialog.Root></>;
 export const manifest = componentManifest;
@@ -1233,6 +1285,15 @@ export const chartLegendBadSeries: ChartLegendItemProps = { series: '7', childre
 export const chartMarkerNoSeries: ChartMarkerProps = {};
 // @ts-expect-error The data disclosure needs visible summary text.
 export const chartDataNoSummary = <Chart.Data><Table.Container aria-label="x" /></Chart.Data>;
+export const chartSeriesStyle: import('@utakata-ui/react').ChartSeriesStyle = getChartSeries('2');
+export const chartSeriesLine = <line stroke={chartSeriesStyle.color} strokeDasharray={chartSeriesStyle.dash} />;
+export const chartCanvasDash = (element: Element): number[] => readChartTheme(element).series['2'].dash;
+// @ts-expect-error Only series 1 to 6 are defined in shipped declarations.
+export const chartSeriesUnknown = () => getChartSeries('7');
+// @ts-expect-error Canvas values need an element to resolve against.
+export const chartThemeNoElement = () => readChartTheme();
+// @ts-expect-error CSS dash references are not canvas dash lengths.
+export const chartCssDash: number[] = chartSeriesStyle.dash;
 export const hrefLink: BreadcrumbLinkProps = { href: '/' };
 export const routerLink: BreadcrumbLinkProps = { render: <a href="/docs">Docs</a> };
 export const breadcrumb = <Breadcrumb.Root><Breadcrumb.List><Breadcrumb.Item><Breadcrumb.Link {...hrefLink}>Home</Breadcrumb.Link></Breadcrumb.Item><Breadcrumb.Separator /><Breadcrumb.Item><Breadcrumb.Page>Docs</Breadcrumb.Page></Breadcrumb.Item></Breadcrumb.List></Breadcrumb.Root>;
@@ -2192,3 +2253,4 @@ export default {
 } finally {
   rmSync(directory, { recursive: true, force: true });
 }
+await verifyBundledCli(archive);

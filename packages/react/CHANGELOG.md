@@ -2,6 +2,20 @@
 
 `@utakata-ui/react` の利用者に影響する変更を、公開した版ごとに記録します。1.1.0 以前の変更は記録していません。
 
+## 未公開
+
+### 更新時に確認すること
+
+- 強制カラーモードでは、`Chart.Root` の内側の `--ui-chart-series-N` がシステム色 `CanvasText` になります。このトークンで描いている系列は 1 色になるため、破線と形で区別できるか確認してください。
+
+### 追加
+
+- `getChartSeries(series)` と `readChartTheme(element)`：`Chart` の系列の色、破線、マーカーの形を、SVG と Canvas の描画へ渡せます。型 `ChartSeriesStyle` と `ChartTheme` も公開しました。
+- `useAccessibilityRef`：独自コントロールの名前の付け忘れを、開発時に警告します。`@utakata-ui/react/hooks` だけから読み込めます。
+- CLI `utakata-ui` を同梱しました。`pnpm exec utakata-ui info`（npm では `npm exec --no -- utakata-ui info`）のように、別パッケージを追加せずに使えます。コマンド、設定形式、終了コードは `@utakata-ui/cli` 0.3.1 と同じです。
+  - CLI の実行には Node.js 22 以降が必要です。コンポーネントの対応環境、依存、公開 import は変わりません。
+  - `@utakata-ui/cli` を依存に追加している場合は、先に削除してください。両方が同じ `utakata-ui` コマンドを提供します。
+
 ## 2.0.0
 
 ### 更新時に確認すること

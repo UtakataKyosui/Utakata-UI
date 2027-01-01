@@ -1,0 +1,109 @@
+---
+title: フック
+description: 公開フック useAccessibilityRef・useSidebar・useToastManager の用途、引数と戻り値、前提、制約
+---
+
+Utakata UI が公開するフックは次の3つです。`@utakata-ui/react/hooks` から読み込みます。フックだけを読み込んだとき、コンポーネントのコードはバンドルに含まれません。
+
+| フック | 用途 | 前提 | `@utakata-ui/react` からの読み込み |
+| --- | --- | --- | --- |
+| [`useAccessibilityRef`](#use-accessibility-ref) | 独自コントロールの名前の付け忘れを開発時に知らせる | なし | できない |
+| [`useSidebar`](#use-sidebar) | サイドバーの開閉状態を読み取り、変更する | `Sidebar.Provider` の内側 | できる |
+| [`useToastManager`](#use-toast-manager) | 通知を追加・更新・終了する | `Toast.Provider` の内側 | できる |
+
+通常の画面では、必要な情報を型で求める[コンポーネント](/components)を先に検討してください。フックを使っただけで、完成した UI のアクセシビリティが保証されるわけではありません。
+
+## `useAccessibilityRef` [#use-accessibility-ref]
+
+Utakata UI にない独自のコントロールを作るときに使います。次の問題を、開発時にブラウザーのコンソールへ警告します。
+
+- 名前の取得元（`label`、`aria-label`、`aria-labelledby`、`title` など）が見つからない
+- `aria-labelledby` または `aria-describedby` が、存在しない要素を参照している
+
+<Component path="use-accessibility-ref" />
+
+```tsx
+import { useAccessibilityRef } from '@utakata-ui/react/hooks';
+import { type ComponentPropsWithoutRef, forwardRef } from 'react';
+
+const ColorInput = forwardRef<
+  HTMLInputElement,
+  Omit<ComponentPropsWithoutRef<'input'>, 'type'>
+>(function ColorInput(props, ref) {
+  const accessibilityRef = useAccessibilityRef(
+    { name: 'ColorInput', fix: 'label を付けるか、aria-label を渡してください。' },
+    ref,
+  );
+  return <input {...props} ref={accessibilityRef} type="color" />;
+});
+```
+
+### 引数と戻り値 [#use-accessibility-ref-api]
+
+| 引数 | 型 | 既定値 | 説明 |
+| --- | --- | --- | --- |
+| `target.name` | `string` | 必須 | 警告に表示する、自作コンポーネントの名前。アクセシブルな名前ではありません |
+| `target.fix` | `string` | ラベルの付け方を示す英語の文 | 名前がないときの直し方。警告の末尾に付きます |
+| `target.nameFromContent` | `boolean` | `false` | ボタンやリンクのように、中のテキストが名前になる場合に `true` にします |
+| `ref` | `Ref<T>` | なし | 同じ要素を受け取る自分の ref。コールバック ref、オブジェクト ref、`null`、`undefined` を渡せます |
+
+戻り値はコールバック ref です。role を持つ要素の `ref` に渡してください。1回の呼び出しにつき、1つの要素に使います。`target` の型は `AccessibilityRefTarget` として読み込めます。
+
+### 動作 [#use-accessibility-ref-behavior]
+
+- `target` はレンダーごとに新しいオブジェクトを渡しても構いません。`target` の各値か `ref` が変わったときだけ、ref を付け直します。
+- コールバック ref が解除用の関数を返す場合、要素が外れたときにその関数を1回だけ呼びます。React 18 でも同じです。返さない場合は `null` で呼びます。
+- 検査は画面への反映後に行い、文書が変わると再び行います。同じ要素の同じ問題は、直るまで1回だけ警告します。
+- コンポーネントが外れると、待機中の検査と監視を止めます。
+- `NODE_ENV` が `production` のときは検査も監視も行わず、ref だけを渡します。サーバーでのレンダリング中は何もしません。
+
+### 制約 [#use-accessibility-ref-limits]
+
+- role、ラベル、キーボード操作は追加しません。ネイティブ要素を基にするか、自分で用意してください。
+- 代表的な名前の取得元を調べるもので、アクセシブルな名前を完全には計算しません。Shadow DOM の中の参照には対応していません。
+- 名前の内容が適切かどうかは判断できません。型検査、axe、実際のブラウザーと支援技術での確認の代わりにはなりません。
+- 警告の文面は、どの版でも変わることがあります。文面に依存した処理は書かないでください。
+
+## `useSidebar` [#use-sidebar]
+
+`Sidebar.Trigger` では足りない独自の操作や表示を作るときに使います。`Sidebar.Provider` の外で呼ぶと例外になります。
+
+```tsx
+import { Button } from '@utakata-ui/react/components';
+import { useSidebar } from '@utakata-ui/react/hooks';
+
+function SidebarStatus() {
+  const { expanded, toggle } = useSidebar();
+  return (
+    <Button aria-expanded={expanded} onClick={toggle}>
+      メニュー
+    </Button>
+  );
+}
+```
+
+- `open` は広い画面での開閉状態、`isMobile` は狭い画面用の表示かどうか、`expanded` は現在の表示での開閉状態です。
+- `setOpen(open)` と `toggle()` で開閉します。
+- 独自のボタンには、名前と開閉状態（`aria-expanded`）を自分で付けてください。`Sidebar.Trigger` はこれらを自動で設定し、画面幅の変化でサイドバー内のフォーカス位置が失われたときのフォーカスの移動先にもなります。
+
+[Sidebar](/components/sidebar) も参照してください。
+
+## `useToastManager` [#use-toast-manager]
+
+`Toast.Provider` の内側で、通知を追加・更新・終了します。Base UI の `Toast.useToastManager` をそのまま公開したもので、独自の引数や戻り値はありません。
+
+```tsx
+import { Button } from '@utakata-ui/react/components';
+import { useToastManager } from '@utakata-ui/react/hooks';
+
+function SaveButton() {
+  const manager = useToastManager();
+  return (
+    <Button onClick={() => manager.add({ title: '保存しました' })}>保存</Button>
+  );
+}
+```
+
+- `toasts` を `Toast.Viewport` の中で `Toast.Root` に対応付けて表示します。全体の構成は [Toast](/components/toast) の動作例を参照してください。
+- `add` は通知の ID を返します。`update(id, …)` で内容を変え、`close(id)` で閉じます。
+- エラーや重要な操作を通知だけで伝えないでください。閉じるまで残す通知には `timeout: 0` を指定します。

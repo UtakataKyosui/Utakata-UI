@@ -27,6 +27,9 @@
   "sideEffects": [
     "*.css"
   ],
+  "bin": {
+    "utakata-ui": "dist/cli/bin/utakata-ui.mjs"
+  },
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -48,7 +51,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node ../../scripts/verify-jsdoc-dist.mjs --write-guide",
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/verify-jsdoc-dist.mjs --write-guide && node ../cli/scripts/bundle.mjs dist/cli",
     "test": "vitest run"
   },
   "dependencies": {

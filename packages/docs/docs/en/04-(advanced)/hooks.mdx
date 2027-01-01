@@ -1,0 +1,109 @@
+---
+title: Hooks
+description: Purpose, arguments, return values, requirements and limits of the public hooks useAccessibilityRef, useSidebar and useToastManager
+---
+
+Utakata UI has three public hooks. Import them from `@utakata-ui/react/hooks`. When you import only hooks, the component code is not bundled.
+
+| Hook | Purpose | Requires | Also in `@utakata-ui/react` |
+| --- | --- | --- | --- |
+| [`useAccessibilityRef`](#use-accessibility-ref) | Warns in development when your own control has no name | Nothing | No |
+| [`useSidebar`](#use-sidebar) | Reads and changes the sidebar state | Inside `Sidebar.Provider` | Yes |
+| [`useToastManager`](#use-toast-manager) | Adds, updates and closes toasts | Inside `Toast.Provider` | Yes |
+
+For ordinary screens, look first for a [component](/en/components), whose types ask for the required information. Using a hook does not make the finished UI accessible by itself.
+
+## `useAccessibilityRef` [#use-accessibility-ref]
+
+Use it when you build a control that Utakata UI does not provide. In development it warns in the browser console when:
+
+- no name source (`label`, `aria-label`, `aria-labelledby`, `title` and so on) is found
+- `aria-labelledby` or `aria-describedby` points to an element that does not exist
+
+<Component path="en/use-accessibility-ref" />
+
+```tsx
+import { useAccessibilityRef } from '@utakata-ui/react/hooks';
+import { type ComponentPropsWithoutRef, forwardRef } from 'react';
+
+const ColorInput = forwardRef<
+  HTMLInputElement,
+  Omit<ComponentPropsWithoutRef<'input'>, 'type'>
+>(function ColorInput(props, ref) {
+  const accessibilityRef = useAccessibilityRef(
+    { name: 'ColorInput', fix: 'Add a label or pass aria-label.' },
+    ref,
+  );
+  return <input {...props} ref={accessibilityRef} type="color" />;
+});
+```
+
+### Arguments and return value [#use-accessibility-ref-api]
+
+| Argument | Type | Default | Description |
+| --- | --- | --- | --- |
+| `target.name` | `string` | Required | Name of your component, shown in the warning. It is not the accessible name |
+| `target.fix` | `string` | A sentence on how to add a label | How to fix a missing name, appended to the warning |
+| `target.nameFromContent` | `boolean` | `false` | Set `true` when the text inside names the control, as in a button or a link |
+| `ref` | `Ref<T>` | None | Your own ref to the same element: a callback ref, an object ref, `null` or `undefined` |
+
+It returns a callback ref. Pass it to the `ref` of the element that carries the role, on one element per call. The type of `target` is exported as `AccessibilityRefTarget`.
+
+### Behavior [#use-accessibility-ref-behavior]
+
+- `target` can be a new object on every render. The ref is attached again only when a value in `target`, or `ref`, changes.
+- If your callback ref returns a cleanup function, it runs once when the element is detached, on React 18 as well. Otherwise the callback is called with `null`.
+- Checks run after the update is committed, and again when the document changes. The same problem on the same element is reported once until it is fixed.
+- When the component unmounts, pending checks and the observer stop.
+- When `NODE_ENV` is `production` nothing is checked or observed, and only the ref is passed on. Nothing runs during server rendering.
+
+### Limits [#use-accessibility-ref-limits]
+
+- It adds no role, label or keyboard behavior. Build on a native element or supply them yourself.
+- It looks for common name sources and does not compute the full accessible name. References inside a shadow root are not supported.
+- It cannot judge whether a name is appropriate. It does not replace type checks, axe, or testing with a real browser and assistive technology.
+- The wording of the warnings may change in any release. Do not depend on it.
+
+## `useSidebar` [#use-sidebar]
+
+Use it for a control or display that `Sidebar.Trigger` does not cover. It throws outside `Sidebar.Provider`.
+
+```tsx
+import { Button } from '@utakata-ui/react/components';
+import { useSidebar } from '@utakata-ui/react/hooks';
+
+function SidebarStatus() {
+  const { expanded, toggle } = useSidebar();
+  return (
+    <Button aria-expanded={expanded} onClick={toggle}>
+      Menu
+    </Button>
+  );
+}
+```
+
+- `open` is the state on wide viewports, `isMobile` tells whether the narrow-viewport version is shown, and `expanded` is the state of the version currently shown.
+- `setOpen(open)` and `toggle()` change the state.
+- Give a custom button its own name and expanded state (`aria-expanded`). `Sidebar.Trigger` sets the state for you, and also receives focus when a viewport change removes the focused part of the sidebar.
+
+See also [Sidebar](/en/components/sidebar).
+
+## `useToastManager` [#use-toast-manager]
+
+Adds, updates and closes toasts inside `Toast.Provider`. It is Base UI's `Toast.useToastManager`, exported unchanged, with no arguments or return values of our own.
+
+```tsx
+import { Button } from '@utakata-ui/react/components';
+import { useToastManager } from '@utakata-ui/react/hooks';
+
+function SaveButton() {
+  const manager = useToastManager();
+  return (
+    <Button onClick={() => manager.add({ title: 'Saved' })}>Save</Button>
+  );
+}
+```
+
+- Map `toasts` to `Toast.Root` inside `Toast.Viewport`. See the example on the [Toast](/en/components/toast) page for the whole composition.
+- `add` returns the ID of the toast. Change it with `update(id, …)` and close it with `close(id)`.
+- Do not report an error or offer an important action only in a toast. Use `timeout: 0` for a toast that must stay until it is closed.

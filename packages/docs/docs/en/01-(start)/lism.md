@@ -84,4 +84,4 @@ If the same grid contains a scrolling area (`min-height: 0`), its row can no lon
 
 ## Copying source [#cli]
 
-`@utakata-ui/cli init` automatically installs Base UI and Lism CSS. It selects the package manager from `packageManager`, then the lockfile, falling back to npm. Select one explicitly with `--package-manager pnpm`. Use `--no-install` to print the command without running it, or `--dry-run` to leave both files and dependencies unchanged. Add the copied CSS import yourself. See [CLI instructions](/en/registry).
+The CLI's `utakata-ui init` automatically installs Base UI and Lism CSS. It selects the package manager from `packageManager`, then the lockfile, falling back to npm. Select one explicitly with `--package-manager pnpm`. Use `--no-install` to print the command without running it, or `--dry-run` to leave both files and dependencies unchanged. Add the copied CSS import yourself. See [CLI instructions](/en/registry).

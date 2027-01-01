@@ -38,6 +38,15 @@ export const chartQualityRules = [
       'Keep the native summary, the --ui-chart-series-N tokens, the forced-colors rules and the --ui-chart-duration override; make custom renderers read the duration token.',
   },
   {
+    id: 'chart.renderer-values',
+    requirement:
+      'In a real browser an SVG using getChartSeries and a canvas using readChartTheme draw each series with the color, dash pattern and marker shape of its legend item in light, dark and forced colors; readChartTheme returns the current colors and a duration of 0 under reduced motion when it is called again after a preference changes, and leaves no element behind.',
+    verification: 'browser',
+    severity: 'error',
+    remediation:
+      'Use the same series number in the plot and legend, call getChartSeries for SVG or readChartTheme for canvas inside Chart.Root, and redraw a canvas when color scheme, forced colors, reduced motion, size or device pixel ratio changes.',
+  },
+  {
     id: 'chart.zoom-assistive',
     requirement:
       'At real 200% browser zoom the chart, legend and data table reflow without loss of information, and screen readers announce the figure name, description, legend items and data table headers; description quality and whether the data table equals the plotted values stay a consumer responsibility.',
@@ -89,11 +98,13 @@ export const chartManifest = {
     '6': 'ring',
   },
   composition:
-    'Chart.Root > Chart.Caption, Chart.Description, Chart.Plot (your SVG, canvas or library output), Chart.Legend > Chart.LegendItem, Chart.Data > Table.Container. No charting library is bundled: draw with inline SVG or any renderer inside Chart.Plot. Series colors come from --ui-chart-series-1..6 and line dash patterns from --ui-chart-dash-1..6 (dark theme and reduced motion are handled by the tokens); animations should use --ui-chart-duration, which is 0s under prefers-reduced-motion. Draw data points with the shape listed in seriesMarkers (1 circle, 2 square, 3 triangle, 4 diamond, 5 cross, 6 ring) so they match the legend; Chart.Marker renders that shape for legends and HTML overlays. Keep interactive controls outside Chart.Plot.',
+    'Chart.Root > Chart.Caption, Chart.Description, Chart.Plot (your SVG, canvas or library output), Chart.Legend > Chart.LegendItem, Chart.Data > Table.Container. No charting library is bundled: draw with inline SVG, a canvas or any renderer inside Chart.Plot. getChartSeries(series) returns the color and dash tokens and the marker name for SVG; readChartTheme(element) resolves them to colors and numbers for a canvas, and must be called again to redraw after the theme or a user preference changes. The application sizes, updates and destroys the renderer. Series colors come from --ui-chart-series-1..6 and line dash patterns from --ui-chart-dash-1..6 (dark theme and reduced motion are handled by the tokens); animations should use --ui-chart-duration, which is 0s under prefers-reduced-motion. Draw data points with the shape listed in seriesMarkers (1 circle, 2 square, 3 triangle, 4 diamond, 5 cross, 6 ring) so they match the legend; Chart.Marker renders that shape for legends and HTML overlays. Keep interactive controls outside Chart.Plot.',
   avoid: [
     'Do not identify series by color alone; use the series number so the shape and dash pattern differ.',
     'Do not put values only in hover tooltips; every value belongs in the Chart.Data table.',
     'Do not put focusable controls inside Chart.Plot; it is exposed as a single image.',
+    'Do not leave the focus or keyboard layer of a charting library enabled inside Chart.Plot.',
+    'Do not pass var() references to a canvas; resolve them with readChartTheme.',
     'Do not omit Chart.Description for charts that show trends; state the main finding as text.',
   ],
   example:

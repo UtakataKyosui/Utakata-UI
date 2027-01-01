@@ -9,7 +9,7 @@ The consumer Skill (`utakata-ui`) is a procedure that lets an AI agent identify 
 ## Scope [#scope]
 
 - It targets `@utakata-ui/react` 1.x. The top of the Skill states this range and the package version it ships with. Ask your agent for the Skill's version: if it differs from the installed version, the agent is reading an old copy. The Skill bundled with 1.2.0 does not state its version.
-- It is for apps that use the npm package. Apps that use only copied source placed with `@utakata-ui/cli` are out of scope. In apps that use both, code that imports copied source follows the local source.
+- It is for apps that use the npm package. Apps that use only copied source placed with the CLI are out of scope. In apps that use both, code that imports copied source follows the local source.
 - The Skill ships inside the `@utakata-ui/react` package. Only the copy that comes from `node_modules` is distributed; installing it separately from GitHub is not supported. Updating the package updates the Skill to the same version.
 - Only the consumer `utakata-ui` Skill is shipped. The repository's development Skills are not included.
 
@@ -47,12 +47,14 @@ Earlier versions of this guide installed the Skill from GitHub with `npx skills`
 - Project: `.claude/skills/utakata-ui`, `.agents/skills/utakata-ui`, `.codex/skills/utakata-ui`
 - Home directory: `~/.claude/skills/utakata-ui`, `~/.agents/skills/utakata-ui`, `~/.codex/skills/utakata-ui`, `~/.config/agents/skills/utakata-ui`
 
-With `@utakata-ui/cli` 0.3.0 or later, `skills clean` searches these places, lists the copies installed from GitHub and removes them after you confirm. It keeps the bundled Skill in `node_modules` and copies without an installer record. Copies in your home directory are removed only with `--global`.
+`skills clean` in the CLI bundled with `@utakata-ui/react` searches these places, lists the copies installed from GitHub and removes them after you confirm. It keeps the bundled Skill in `node_modules` and copies without an installer record. Copies in your home directory are removed only with `--global`. Versions up to 1.2.1 do not include the CLI; use `npx -y @utakata-ui/cli@0.3.1 skills clean` there.
 
 ```sh
-npx -y @utakata-ui/cli@0.3.1 skills clean --dry-run
-npx -y @utakata-ui/cli@0.3.1 skills clean
+pnpm exec utakata-ui skills clean --dry-run
+pnpm exec utakata-ui skills clean
 ```
+
+With npm, replace `pnpm exec` with `npm exec --no --`.
 
 After a copy installed with `npx skills add` is removed, `skills-lock.json` still lists it. Run `npx skills remove utakata-ui` or delete that entry.
 
@@ -70,7 +72,7 @@ If the bundled Skill is not linked afterwards, link it with [pnpm](#pnpm) or as 
 
 The Skill tells agents to read in this order. See [MCP](/en/mcp) for details.
 
-1. Identify the installation mode with `info --json` from `@utakata-ui/cli` when available, or from `package.json`, `utakata.json` and the actual imports.
+1. Identify the installation mode with `info --json` from the bundled CLI when available, or from `package.json`, `utakata.json` and the actual imports.
 2. For the npm package, read the installed manifest and types and the bundled usage guide (`dist/USAGE.md`). For copied source, read the local source. In apps that use both, decide for each import in the screen being changed.
 3. Treat the hosted docs and MCP as supplementary. When they are unreachable or describe another version, do not guess APIs; prefer the types and source in your app.
 

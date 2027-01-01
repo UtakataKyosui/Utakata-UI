@@ -1,4 +1,4 @@
-import { type ForwardedRef, useCallback, useLayoutEffect, useRef } from 'react';
+import { type Ref, useCallback, useLayoutEffect, useRef } from 'react';
 
 // Replaced by consumer bundlers, as with React; no Node typings at runtime.
 declare const process: { env: { NODE_ENV?: string } };
@@ -218,15 +218,21 @@ type Watch = {
 // One development-only observer per document also handles external labels/portals.
 const documents = new WeakMap<Document, Watch>();
 
-function observe(element: HTMLElement, target: DiagnosticTarget) {
+/** Last message per element, so re-attaching a ref does not repeat it. */
+type Reported = { element: HTMLElement; message: string };
+
+function observe(
+  element: HTMLElement,
+  target: DiagnosticTarget,
+  reported: Reported,
+) {
   const doc = element.ownerDocument;
-  let previous = '';
   const check = () => {
     if (!element.isConnected) return;
     const message = diagnose(element, target);
-    if (message && message !== previous)
+    if (message && message !== reported.message)
       console.warn(`[Utakata-UI a11y] ${target.name}: ${message}`);
-    previous = message;
+    reported.message = message;
   };
   let entry = documents.get(doc);
   if (!entry) {
@@ -277,10 +283,11 @@ function observe(element: HTMLElement, target: DiagnosticTarget) {
 
 export function useAccessibilityRef<T extends HTMLElement>(
   component: Component,
-  forwardedRef: ForwardedRef<T>,
+  forwardedRef: Ref<T> | undefined,
 ) {
   const cleanup = useRef<(() => void) | undefined>(undefined);
   const refCleanup = useRef<(() => void) | undefined>(undefined);
+  const reported = useRef<Reported | undefined>(undefined);
   return useCallback(
     (element: T | null) => {
       cleanup.current?.();
@@ -295,8 +302,15 @@ export function useAccessibilityRef<T extends HTMLElement>(
             typeof result === 'function' ? (result as () => void) : undefined;
         }
       } else if (forwardedRef) forwardedRef.current = element;
-      if (element && process.env.NODE_ENV !== 'production')
-        cleanup.current = observe(element, resolveTarget(component));
+      if (element && process.env.NODE_ENV !== 'production') {
+        if (reported.current?.element !== element)
+          reported.current = { element, message: '' };
+        cleanup.current = observe(
+          element,
+          resolveTarget(component),
+          reported.current,
+        );
+      }
     },
     [component, forwardedRef],
   );
