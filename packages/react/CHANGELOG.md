@@ -8,7 +8,7 @@
 
 互換性のない変更があります。手順は[移行ガイド](https://utakata-ui.dev/migration-v2)にまとめています。
 
-次の Props を改名しました。値と動作は同じですが、古い名前は使えません。JavaScript や spread では型エラーにならないことがあるため、検索して置き換えてください。
+次の Props の古い名前を削除しました（1.3.0 で非推奨にした名前です）。値と動作は同じですが、古い名前は使えません。1.3.0 で新しい名前に置き換えていれば、この変更で直す箇所はありません。JavaScript や spread では型エラーにならないことがあるため、検索して置き換えてください。
 
 - `TextField`・`TextareaField`：`error` → `errorMessage`
 - `ConfirmDialog`：`errorMessage` → `confirmErrorMessage`
@@ -27,11 +27,33 @@
 
 `@utakata-ui/react/manifest` の Props 名も、上の新しい名前に変わります。
 
+1.3.0 で追加した型 `ConfirmDialogErrorProps` は、古い名前との両立のためのものだったので削除しました。`ConfirmDialogProps` を使ってください。
+
+`Button` の `width`、`Field.Control` の `controlSize`、`--ui-control-min-*` は 1.3.0 で追加したものです。2.0.0 では `--ui-control-min-md` の既定が `2.75rem` になります。
+
+## 1.3.0
+
+v2 への移行期間の版です。1.2 のコードはそのまま動き、標準の見た目も変わりません。
+
+### 非推奨
+
+次の Props に新しい名前を加えました。古い名前も同じように動きますが、v2 で削除します。両方を渡すと新しい名前の値を使います。手順は [移行ガイド](https://utakata-ui.dev/migration-v2#renamed-props) にまとめています。
+
+- `TextField`・`TextareaField`：`error` → `errorMessage`
+- `ConfirmDialog`：`errorMessage` → `confirmErrorMessage`
+- `Pagination.Link`：`active` → `isCurrent`
+- `Sidebar.MenuButton`：`current` → `isCurrent`
+- `Button`・`InputGroup.Button`・`Sidebar.Trigger`・`Toggle`・`ToggleGroup.Item`：`iconOnly` → `isIconOnly`
+- `Button`・`InputGroup.Button`・`Sidebar.Trigger`：`square` → `isSquare`
+- `Separator`・`Spinner`：`decorative` → `isDecorative`
+- `Toggle`・`ToggleGroup.Item` の `square` は、以前から効果がありません。新しい名前はないので、削除してください。
+
 ### 追加
 
 - `Button` の `width`：`hug`（既定）は内容に合わせ、`fill` は配置先の幅に広がって長い文言を折り返します。`width` と Lism の幅の指定は併用できません。
 - `Field.Control` の `controlSize`：`sm`・`md`（既定）・`lg`。HTML の数値 `size` もそのまま使えます。
-- CSS 変数 `--ui-control-min-sm`・`--ui-control-min-md`・`--ui-control-min-lg`：操作部品の最小寸法をまとめて変えられます。どんな値でも、有効な操作領域は 24×24 CSS px を下回りません。
+- CSS 変数 `--ui-control-min-sm`・`--ui-control-min-md`・`--ui-control-min-lg`：`Button` 系と `Field.Control` の最小寸法をまとめて変えられます。24 CSS px を下回りません。
+- 型 `ButtonWidthProps`・`ButtonWidth`・`FieldControlProps`・`FieldControlSize`・`ConfirmDialogErrorProps`。
 
 ## 1.2.1
 

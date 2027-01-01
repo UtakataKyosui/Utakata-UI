@@ -4,7 +4,9 @@ title: Migrating from v1 to v2.0
 description: Renamed Props, changes to control sizing, how to update, and what to check again
 ---
 
-v2.0 renames some Props so that the name alone tells what to pass. It also adds APIs that express control sizes by intent and changes some rendered sizes. No public Props that had an effect are removed. There is no compatibility layer, runtime deprecation warning or deprecation period.
+v2.0 renames some Props so that the name alone tells what to pass. It also adds APIs that express control sizes by intent and changes some rendered sizes. No public Props that had an effect are removed. There is no runtime deprecation warning.
+
+The new names of the renamed Props and the sizing APIs (`width`, `controlSize`, `--ui-control-min-*`) are already available in 1.3.0. If you switched to the new names in 1.3.0, only the size changes are left to check for v2.0.
 
 This page describes v2.0. The npm `2.0.0` steps can be run after `2.0.0` is published; check the published versions with `npm view @utakata-ui/react versions`.
 
