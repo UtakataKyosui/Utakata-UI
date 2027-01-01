@@ -10,7 +10,7 @@ export default function SidebarExample() {
             <Sidebar.GroupLabel>Project</Sidebar.GroupLabel>
             <Sidebar.Menu>
               <Sidebar.MenuItem>
-                <Sidebar.MenuButton href="#overview" current>
+                <Sidebar.MenuButton href="#overview" isCurrent>
                   Overview
                 </Sidebar.MenuButton>
               </Sidebar.MenuItem>

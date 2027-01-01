@@ -90,13 +90,25 @@ const manifest = {
           type: 'sm | md | lg',
           default: 'md',
         },
-        iconOnly: {
+        isIconOnly: {
           type: 'boolean; true requires aria-label or aria-labelledby',
           default: false,
         },
-        square: {
-          type: 'boolean; allowed only with iconOnly',
+        isSquare: {
+          type: 'boolean; allowed only with isIconOnly, not with width',
           default: false,
+        },
+        iconOnly: {
+          type: 'boolean; deprecated, use isIconOnly; removed in v2',
+          default: false,
+        },
+        square: {
+          type: 'boolean; deprecated, use isSquare; removed in v2',
+          default: false,
+        },
+        width: {
+          type: 'hug | fill; excludes the Lism w, min-w, max-w, sz, min-sz and max-sz props',
+          default: 'hug',
         },
         disabled: {
           type: 'boolean',
@@ -112,8 +124,9 @@ const manifest = {
         'link',
       ],
       sizes: ['sm', 'md', 'lg'],
+      widths: ['hug', 'fill'],
       composition:
-        "Place visible text inside Button. For icon-only content use iconOnly with aria-label or aria-labelledby; add square for an equal-width target (sm 32px, md 40px, lg 48px; there is no xs). Use secondary for supporting actions and destructive for dangerous actions, with the consequence stated in text; confirmation (for example AlertDialog) is the consumer's responsibility. link styles an action as text but stays a button; for navigation use a real link element (an anchor with href), not a Button. Development diagnostics warn about missing name sources and dangling label/description references.",
+        'Place visible text inside Button. For icon-only content use isIconOnly with aria-label or aria-labelledby; add isSquare for an equal-width target (sm 32px, md 40px, lg 48px from --ui-control-min-sm/md/lg; there is no xs). width="hug" (default) follows the content; width="fill" takes the container width and wraps long text, and excludes the Lism sizing props. Use secondary for supporting actions and destructive for dangerous actions, with the consequence stated in text; confirmation (for example AlertDialog) is the consumer\'s responsibility. link styles an action as text but stays a button; for navigation use a real link element (an anchor with href), not a Button. Development diagnostics warn about missing name sources and dangling label/description references.',
       avoid: [
         'Do not replace an action button with a non-semantic element.',
         'Do not use destructive for navigation or rely on its color alone; state the action in text.',
@@ -122,7 +135,7 @@ const manifest = {
       ],
       example: '<Button variant="solid" size="md">Save</Button>',
       accessibility:
-        'Retains Base UI native button semantics, disabled behavior, and keyboard support. iconOnly requires an explicit name source at typecheck time; empty or unresolved names need runtime and axe checks.',
+        'Retains Base UI native button semantics, disabled behavior, and keyboard support. isIconOnly requires an explicit name source at typecheck time; empty or unresolved names need runtime and axe checks.',
     },
     Field: {
       qualityRules: qualityRules.Field,
@@ -131,13 +144,19 @@ const manifest = {
       partProps: {
         Root: 'Base UI FieldRootProps',
         Label: 'Base UI FieldLabelProps',
-        Control: 'Base UI FieldControlProps',
+        Control:
+          'Base UI FieldControlProps and controlSize (sm | md | lg, default md)',
         Description: 'Base UI FieldDescriptionProps',
         Error: 'Base UI FieldErrorProps',
       },
-      defaults: { disabled: false, validationMode: 'onSubmit' },
+      defaults: {
+        disabled: false,
+        validationMode: 'onSubmit',
+        controlSize: 'md',
+      },
+      controlSizes: ['sm', 'md', 'lg'],
       composition:
-        'Field.Root contains Field.Label, Field.Control, and optional Description or Error parts.',
+        'Field.Root contains Field.Label, Field.Control, and optional Description or Error parts. controlSize matches the text and padding of the Input step and does not change the width; the native size attribute stays an HTML attribute.',
       avoid: [
         'Do not use placeholder text as the only label.',
         'Do not omit Field.Label when composing a control.',
@@ -264,6 +283,12 @@ export type ButtonVariant =
 /** Size names accepted by Button's `size` prop; derived from the manifest. */
 export type ButtonSize =
   (typeof componentManifest.components.Button.sizes)[number];
+/** Width intents accepted by Button's `width` prop; derived from the manifest. */
+export type ButtonWidth =
+  (typeof componentManifest.components.Button.widths)[number];
+/** Size names accepted by Field.Control's `controlSize`; derived from the manifest. */
+export type FieldControlSize =
+  (typeof componentManifest.components.Field.controlSizes)[number];
 /** Sizes accepted by Kbd's `size` prop; derived from the manifest. */
 export type KbdSize = (typeof componentManifest.components.Kbd.sizes)[number];
 /** Directions accepted by Separator's `orientation` prop; derived from the manifest. */

@@ -387,13 +387,18 @@ const MenuItem = withLism(
 
 /**
  * A destination or action in the menu. Pass `href`, or a `render` element such
- * as a router link or `<button />`. `current` marks the current location with
+ * as a router link or `<button />`. `isCurrent` marks the current location with
  * `aria-current="page"`; visible text is its accessible name.
  */
 export type SidebarMenuButtonProps = WithLismProps<
   Omit<ComponentPropsWithoutRef<'a'>, 'className' | 'aria-current'> & {
     className?: string;
     /** Marks the link to the current page; sets `aria-current="page"`. */
+    isCurrent?: boolean;
+    /**
+     * @deprecated Use `isCurrent`, which wins when both are passed. It will be
+     * removed in v2.
+     */
     current?: boolean;
     'aria-current'?: never;
   } & (
@@ -402,18 +407,21 @@ export type SidebarMenuButtonProps = WithLismProps<
     )
 >;
 
-/** Link or action element for a destination; use `current` for the current page. */
+/** Link or action element for a destination; use `isCurrent` for the current page. */
 const MenuButton = withLism(
   forwardRef<HTMLAnchorElement, SidebarMenuButtonProps>(
-    function SidebarMenuButton({ className, render, current, ...props }, ref) {
+    function SidebarMenuButton(
+      { className, render, current, isCurrent = current, ...props },
+      ref,
+    ) {
       return useRender({
         defaultTagName: 'a',
         render,
         ref,
         props: {
           ...props,
-          'aria-current': current ? 'page' : undefined,
-          'data-current': current ? '' : undefined,
+          'aria-current': isCurrent ? 'page' : undefined,
+          'data-current': isCurrent ? '' : undefined,
           className: withClassName('ui-sidebar__menu-button', className),
         },
       });
@@ -430,7 +438,7 @@ const MenuButton = withLism(
  * Root is a `nav` landmark that must be named by `aria-label` or
  * `aria-labelledby`. Collapsing hides it from the accessibility tree and Tab
  * order; the Trigger keeps a constant name and exposes `aria-expanded`. Mark
- * only the current page link with `current`. Use `useSidebar` for state.
+ * only the current page link with `isCurrent`. Use `useSidebar` for state.
  * Dialog focus and dismissal on narrow viewports come from Sheet; its close
  * control reads Root's `closeLabel`, so translate that for other languages.
  * If you persist the open state, apply it before the first paint.
@@ -439,12 +447,12 @@ const MenuButton = withLism(
  * @example
  * ```tsx
  * <Sidebar.Provider>
- *   <Sidebar.Trigger aria-label="Toggle sidebar" iconOnly>☰</Sidebar.Trigger>
+ *   <Sidebar.Trigger aria-label="Toggle sidebar" isIconOnly>☰</Sidebar.Trigger>
  *   <Sidebar.Root aria-label="Main">
  *     <Sidebar.Content>
  *       <Sidebar.Menu>
  *         <Sidebar.MenuItem>
- *           <Sidebar.MenuButton href="/" current>Home</Sidebar.MenuButton>
+ *           <Sidebar.MenuButton href="/" isCurrent>Home</Sidebar.MenuButton>
  *         </Sidebar.MenuItem>
  *       </Sidebar.Menu>
  *     </Sidebar.Content>

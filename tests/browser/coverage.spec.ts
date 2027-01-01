@@ -22,9 +22,16 @@ test('[coverage.public-configurations] every registered public axis is rendered,
         (values as readonly (string | number)[]).map((value) =>
           axis === 'headingLevels'
             ? `${selector} h${value}`
-            : axis === 'orientations'
-              ? `${selector}[data-orientation="${value}"]`
-              : `${selector}${entry.selector}--${value}`,
+            : // hug adds no class: it is the default without a fill class.
+              axis === 'widths'
+              ? value === 'hug'
+                ? `${selector}:not(${entry.selector}--fill)`
+                : `${selector}${entry.selector}--${value}`
+              : axis === 'controlSizes'
+                ? `${selector} ${entry.selector}__control--${value}`
+                : axis === 'orientations'
+                  ? `${selector}[data-orientation="${value}"]`
+                  : `${selector}${entry.selector}--${value}`,
         ),
       );
     }

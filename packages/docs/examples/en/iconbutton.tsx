@@ -27,6 +27,7 @@ export default function IconButtonExample() {
         onClick={() => setSaved((value) => value + 1)}
       />
       <IconButton icon={<SaveIcon />} label="Save (small)" size="sm" />
+      <IconButton icon={<SaveIcon />} label="Save (large)" size="lg" />
       <IconButton icon={<SaveIcon />} label="Save (disabled)" disabled />
       <p role="status">Saved: {saved}</p>
     </Flex>

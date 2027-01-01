@@ -4,7 +4,7 @@
 
 ## What Changes
 
-- 公開 export `ActionButton` と `ActionButtonProps` を追加する。文字列の `label` を必須にし、見える文字とアクセシブルな名前を兼ねる。`startIcon`・`endIcon` は `aria-hidden` で包む。`children`・`aria-label`・`aria-labelledby`・`iconOnly`・`square` を型で拒否する。
+- 公開 export `ActionButton` と `ActionButtonProps` を追加する。文字列の `label` を必須にし、見える文字とアクセシブルな名前を兼ねる。`startIcon`・`endIcon` は `aria-hidden` で包む。`children`・`aria-label`・`aria-labelledby`・`isIconOnly`・`isSquare` を型で拒否する。
 - 公開 export `TitledDialog`、`TitledDialogProps`、`TitledDialogOpenProps` を追加する。文字列の `title`、本文の `children`、`closeLabel` と、`trigger` または制御された `open`/`onOpenChange` を必須にし、`aria-label`・`aria-labelledby`・`aria-describedby`・`role` を型で拒否する。
 - manifest・品質ルール・ブラウザー検証・日英ドキュメント・公開ガイド・Skill・配布型の検証を更新する。削除確認のレシピを `ConfirmDialog` に揃える。
 

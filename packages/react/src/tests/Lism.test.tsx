@@ -22,7 +22,7 @@ const styled: ButtonProps = {
   children: 'Save',
 };
 // @ts-expect-error Lism props do not relax icon-only names.
-const unnamed: ButtonProps = { iconOnly: true, p: '1rem' };
+const unnamed: ButtonProps = { isIconOnly: true, p: '1rem' };
 // @ts-expect-error Component size retains its public enum.
 const wrongSize: ButtonProps = { size: 20, p: '1rem' };
 // @ts-expect-error Style props do not bypass the ref used for diagnostics.

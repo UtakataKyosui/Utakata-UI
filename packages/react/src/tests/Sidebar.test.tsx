@@ -32,12 +32,12 @@ const unsafeProps = { closeLabel: 'Close' };
 // @ts-expect-error spreads cannot bypass the required name.
 const spreadUnnamed = <Sidebar.Root {...unsafeProps} />;
 // @ts-expect-error an icon-only trigger needs a name source.
-const iconTrigger = <Sidebar.Trigger iconOnly />;
-const namedTrigger = <Sidebar.Trigger iconOnly aria-label="Menu" />;
+const iconTrigger = <Sidebar.Trigger isIconOnly />;
+const namedTrigger = <Sidebar.Trigger isIconOnly aria-label="Menu" />;
 // @ts-expect-error a link needs href or render.
 const noDestination = <Sidebar.MenuButton>Home</Sidebar.MenuButton>;
 const routed = <Sidebar.MenuButton render={<button type="button" />} />;
-// @ts-expect-error aria-current is set through `current`.
+// @ts-expect-error aria-current is set through `isCurrent`.
 const manualCurrent = <Sidebar.MenuButton href="/" aria-current="page" />;
 const stateClass: ComponentProps<typeof Sidebar.Menu> = {
   // @ts-expect-error className is a string.
@@ -152,7 +152,7 @@ describe('Sidebar', () => {
   it('throws a clear error outside the provider', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() =>
-      render(<Sidebar.Trigger aria-label="Menu" iconOnly />),
+      render(<Sidebar.Trigger aria-label="Menu" isIconOnly />),
     ).toThrow(/Sidebar.Provider/);
   });
 
@@ -163,7 +163,11 @@ describe('Sidebar', () => {
     );
     render(
       <Sidebar.Provider>
-        <Sidebar.Trigger aria-label="Menu" iconOnly onClick={onClick as never}>
+        <Sidebar.Trigger
+          aria-label="Menu"
+          isIconOnly
+          onClick={onClick as never}
+        >
           M
         </Sidebar.Trigger>
         <Sidebar.Root aria-label="Main" />
@@ -226,7 +230,7 @@ describe('Sidebar', () => {
     render(
       <Sidebar.Provider>
         {/* @ts-expect-error the type requires a name; this checks the runtime diagnostic. */}
-        <Sidebar.Trigger iconOnly>
+        <Sidebar.Trigger isIconOnly>
           <svg aria-hidden="true" />
         </Sidebar.Trigger>
       </Sidebar.Provider>,

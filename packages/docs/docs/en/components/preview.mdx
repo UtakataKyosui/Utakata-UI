@@ -68,7 +68,7 @@ Single keys and key combinations. Name a combination for screen readers with `ar
 
 See [Separator](/en/components/separator) for detailed usage and the API.
 
-Horizontal and vertical separators. By default they are decorative and hidden from assistive technology; use `decorative={false}` for a meaningful separator.
+Horizontal and vertical separators. By default they are decorative and hidden from assistive technology; use `isDecorative={false}` for a meaningful separator.
 
 `Separator` is not interactive. `tabIndex` and `contentEditable`, which would make it focusable, are rejected by the types. Use a dedicated component for resizing.
 
@@ -94,7 +94,7 @@ Shows the shape of loading content. Skeleton itself is not announced; the parent
 
 See [Spinner](/en/components/spinner) for detailed usage and the API.
 
-Three sizes, and `decorative` use inside a button. On its own it conveys progress with `role="status"` and a visually hidden label.
+Three sizes, and `isDecorative` use inside a button. On its own it conveys progress with `role="status"` and a visually hidden label.
 
 <Component path="en/spinner" />
 
@@ -172,7 +172,7 @@ Navigation showing the hierarchy up to the current location. The default name is
 
 See [Pagination](/en/components/pagination) for detailed usage and the API.
 
-Moves between pages with ordinary links. The current page is marked with `active`; on the first page "Previous" is disabled and removed from the Tab order.
+Moves between pages with ordinary links. The current page is marked with `isCurrent`; on the first page "Previous" is disabled and removed from the Tab order.
 
 <Component path="en/pagination" />
 
@@ -188,7 +188,7 @@ Site navigation made of links and panels of more links. Name `NavigationMenu.Roo
 
 See [Sidebar](/en/components/sidebar) for detailed usage and the API.
 
-A navigation sidebar exposed as a named landmark with links to destinations. On wide viewports `Sidebar.Trigger` (a button with `aria-expanded` and `aria-controls`) collapses and expands it, and collapsed links leave the Tab order and assistive technology. On narrow viewports (below 768px by default) it becomes a Sheet that opens from the left as a modal; a visible close button, Escape and a press on the backdrop close it and return focus to the trigger. When a viewport change removes the focused element, focus moves to the trigger. Mark the link to the current page with `current`; it is also shown with bold text and a bar. Persisted open state, link destinations, routing, the main landmark and a skip link are your responsibility. An icon-only rail, resizing and a keyboard shortcut are not provided.
+A navigation sidebar exposed as a named landmark with links to destinations. On wide viewports `Sidebar.Trigger` (a button with `aria-expanded` and `aria-controls`) collapses and expands it, and collapsed links leave the Tab order and assistive technology. On narrow viewports (below 768px by default) it becomes a Sheet that opens from the left as a modal; a visible close button, Escape and a press on the backdrop close it and return focus to the trigger. When a viewport change removes the focused element, focus moves to the trigger. Mark the link to the current page with `isCurrent`; it is also shown with bold text and a bar. Persisted open state, link destinations, routing, the main landmark and a skip link are your responsibility. An icon-only rail, resizing and a keyboard shortcut are not provided.
 
 <Component path="en/sidebar" />
 
@@ -214,7 +214,7 @@ Each size and state of the built-in theme is verified in real browsers. Check cu
 
 See [TextField](/en/components/textfield) for detailed usage and the API.
 
-A labeled single-line input. Always pass the visible label as the `label` string. The `description` help and the `error` message are linked to the input automatically, and a non-blank `error` marks the value invalid. The types reject `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid` and passing both `value` and `defaultValue`. Types cannot check the wording, so write errors that explain how to fix the value. Use `Field` with `Input` or `Textarea` for multi-line text or a custom label layout.
+A labeled single-line input. Always pass the visible label as the `label` string. The `description` help and the `errorMessage` message are linked to the input automatically, and a non-blank `errorMessage` marks the value invalid. The types reject `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid` and passing both `value` and `defaultValue`. Types cannot check the wording, so write errors that explain how to fix the value. Use `Field` with `Input` or `Textarea` for multi-line text or a custom label layout.
 
 <Component path="en/textfield" />
 
@@ -222,7 +222,7 @@ A labeled single-line input. Always pass the visible label as the `label` string
 
 See [TextareaField](/en/components/textareafield) for detailed usage and the API.
 
-A labeled multi-line input. Always pass the visible label as the `label` string. The `description` help and the `error` message are linked to the textarea automatically, and a non-blank `error` marks the value invalid. Line breaks stay in the value. The types reject `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid` and passing both `value` and `defaultValue`. State a `maxLength` limit in visible text such as `description` too. Use `TextField` for single-line text, and `Field` with `Textarea` for a custom label layout.
+A labeled multi-line input. Always pass the visible label as the `label` string. The `description` help and the `errorMessage` message are linked to the textarea automatically, and a non-blank `errorMessage` marks the value invalid. Line breaks stay in the value. The types reject `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid` and passing both `value` and `defaultValue`. State a `maxLength` limit in visible text such as `description` too. Use `TextField` for single-line text, and `Field` with `Textarea` for a custom label layout.
 
 <Component path="en/textareafield" />
 
@@ -325,7 +325,7 @@ Move between tabs with the arrow keys, Home and End, and switch with Enter or Sp
 
 See [Toggle](/en/components/toggle) for detailed usage and the API.
 
-A button that shows its pressed state with `aria-pressed` and fill and border. Icon-only toggles require `iconOnly` and `aria-label`.
+A button that shows its pressed state with `aria-pressed` and fill and border. Icon-only toggles require `isIconOnly` and `aria-label`.
 
 <Component path="en/toggle" />
 
@@ -389,7 +389,7 @@ Confirms important actions such as deletion. Opening it focuses Cancel, and clic
 
 See [ConfirmDialog](/en/components/confirmdialog) for detailed usage and the API.
 
-A dialog built on AlertDialog that confirms actions such as deletion. Always pass `title` (the question), `description` (what confirming does), `cancelLabel`, `confirmLabel`, `onConfirm` and `errorMessage`; the component builds the title, description and buttons. Opening it focuses Cancel, and opening, Cancel and Escape never call `onConfirm`. When `onConfirm` returns a Promise, the confirm button is disabled until it settles (focus stays on it) to prevent a second run, and the dialog closes and returns focus to the original button only when it succeeds. On failure it stays open, announces `errorMessage` and lets you confirm again. Types cannot check that the wording is meaningful, so name the action and its consequence.
+A dialog built on AlertDialog that confirms actions such as deletion. Always pass `title` (the question), `description` (what confirming does), `cancelLabel`, `confirmLabel`, `onConfirm` and `confirmErrorMessage`; the component builds the title, description and buttons. Opening it focuses Cancel, and opening, Cancel and Escape never call `onConfirm`. When `onConfirm` returns a Promise, the confirm button is disabled until it settles (focus stays on it) to prevent a second run, and the dialog closes and returns focus to the original button only when it succeeds. On failure it stays open, announces `confirmErrorMessage` and lets you confirm again. Types cannot check that the wording is meaningful, so name the action and its consequence.
 
 <Component path="en/confirmdialog" />
 

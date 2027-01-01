@@ -44,7 +44,7 @@ async function verifyHTTP(cwd, registry, version) {
         join(cwd, 'http/components/components/Button.tsx'),
         'utf8',
       ),
-      /iconOnly: true/,
+      /isIconOnly: true/,
     );
   } finally {
     server.closeAllConnections();
@@ -228,7 +228,7 @@ try {
       join(cwd, 'src/components/utakata/components/Button.tsx'),
       'utf8',
     ),
-    /iconOnly: true/,
+    /isIconOnly: true/,
   );
   assert.match(
     await readFile(

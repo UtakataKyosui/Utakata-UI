@@ -2,12 +2,12 @@
 
 name: utakata-ui
 description: Build accessible React interfaces using the verified Utakata-UI components, manifest, and composition rules.
-metadata: { version: "1.2.1" }
+metadata: { version: "1.3.0" }
 ---
 
 # Utakata-UI implementation guide
 
-This copy ships with `@utakata-ui/react` 1.2.1 and applies to 1.x. When asked which copy you read, answer with that version. This Skill gives the decision procedure; the installed package and the published docs hold the version-specific API. If the installed major version is not 1, do not rely on the notes below without checking the installed types and manifest. The Skill is distributed only inside the npm package, at `node_modules/@utakata-ui/react/skills/utakata-ui/`. If the version above differs from the installed package version, you are reading a stale copy: say so and read the bundled one. Applications that contain only copied source, without the npm package, are out of scope.
+This copy ships with `@utakata-ui/react` 1.3.0 and applies to 1.x. When asked which copy you read, answer with that version. This Skill gives the decision procedure; the installed package and the published docs hold the version-specific API. If the installed major version is not 1, do not rely on the notes below without checking the installed types and manifest. The Skill is distributed only inside the npm package, at `node_modules/@utakata-ui/react/skills/utakata-ui/`. If the version above differs from the installed package version, you are reading a stale copy: say so and read the bundled one. Applications that contain only copied source, without the npm package, are out of scope.
 
 ## Decide what to read first
 
@@ -16,6 +16,10 @@ This copy ships with `@utakata-ui/react` 1.2.1 and applies to 1.x. When asked wh
 3. Use the published docs and MCP as supplementary references. For the official site and its MCP, read [the documentation build version](https://utakata-ui.dev/version.json). Confirm that `name` is `@utakata-ui/react` and compare `version` with the resolved installed package version. For a different docs or MCP deployment, use the version published by that same deployment. If either version is unavailable or the copied source has unknown provenance, report the match as unknown. If versions differ or the match is unknown, verify any example against the local types, manifest or copied source before using it. Use `get_page` for `/en/components/<slug>` (Japanese: `/components/<slug>`) and `search_docs` to find a component. If the docs or MCP cannot be reached, continue with local references.
 4. Do not invent props, exports or components. Use only what the installed package exports or the copied source defines. Do not add redundant ARIA attributes or a second state/focus system.
 5. Run the application's own type-check, build and test scripts (look them up in its `package.json`; do not assume the library's own development scripts exist there). Report real-browser, screen reader and theme checks you did not perform as unverified.
+
+## Prop names in transition
+
+Version 1.3 renames some Props and keeps the old names as `@deprecated` aliases until v2. In new code use the names not marked deprecated in the installed types; when the installed version is older than 1.3, use the names its types have. Rename existing usages only when the user asks, following [the guide](https://utakata-ui.dev/en/prepare-v2): `errorMessage` is the new name on `TextField` but the old one on `ConfirmDialog`.
 
 ## Set up and style
 

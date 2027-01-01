@@ -8,5 +8,7 @@ export default defineMeta({
     'theming',
     'dark-mode',
     'label-typography-direction',
+    'sizing',
+    'prepare-v2',
   ],
 });

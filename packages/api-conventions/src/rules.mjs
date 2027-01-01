@@ -143,4 +143,10 @@ export const exceptions = [
       'Panel sizes are uncontrolled by design. The only layout prop is the unrelated one inherited from Lism.',
     decision: '.ael/api-conventions.k',
   },
+  {
+    key: 'Field.Control.controlSize|alias|size',
+    reason:
+      'The native numeric size attribute keeps the name "size", so the size scale needs another name here.',
+    decision: 'design/v2/adoption-adr.md',
+  },
 ];

@@ -45,6 +45,7 @@ export { Breadcrumb } from './components/Breadcrumb.js';
 export type {
   ButtonAccessibilityProps,
   ButtonProps,
+  ButtonWidthProps,
 } from './components/Button.js';
 export { Button } from './components/Button.js';
 export type { ButtonGroupProps } from './components/ButtonGroup.js';
@@ -108,6 +109,7 @@ export type {
 } from './components/Command.js';
 export { Command } from './components/Command.js';
 export type {
+  ConfirmDialogErrorProps,
   ConfirmDialogOpenProps,
   ConfirmDialogProps,
 } from './components/ConfirmDialog.js';
@@ -130,6 +132,7 @@ export type {
   EmptyTitleProps,
 } from './components/Empty.js';
 export { Empty } from './components/Empty.js';
+export type { FieldControlProps } from './components/Field.js';
 export { Field } from './components/Field.js';
 export type {
   HoverCardRootProps,
@@ -312,6 +315,8 @@ export type { ToggleGroupOrientation } from './metadata/components/ToggleGroup.j
 export type {
   ButtonSize,
   ButtonVariant,
+  ButtonWidth,
+  FieldControlSize,
   KbdSize,
   SeparatorOrientation,
 } from './metadata/manifest.js';

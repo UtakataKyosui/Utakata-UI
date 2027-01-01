@@ -15,6 +15,10 @@ export const crossBrowserRuleIds = [
   'theme.text-spacing',
   'theme.interaction-contrast',
   'theme.reduced-motion',
+  'button.control-size',
+  'button.width-fill',
+  'field.control-size',
+  'icon-button.control-size',
 ];
 
 const projects = ['firefox', 'webkit'].flatMap((browserName) =>
@@ -28,6 +32,7 @@ export default defineConfig({
   ...base,
   testIgnore: [],
   testMatch: [
+    '**/control-sizing.spec.ts',
     '**/cross-browser.spec.ts',
     '**/effect-recipes.spec.ts',
     '**/layout.spec.ts',

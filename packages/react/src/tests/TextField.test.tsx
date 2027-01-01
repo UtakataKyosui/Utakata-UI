@@ -22,7 +22,7 @@ const full: TextFieldProps = {
   name: 'email',
   autoComplete: 'email',
   description: <>Used for receipts.</>,
-  error: 'Enter an address.',
+  errorMessage: 'Enter an address.',
   required: true,
   size: 'lg',
   w: '100%',
@@ -49,7 +49,7 @@ const describedBy: TextFieldProps = {
   // @ts-expect-error The description and error are linked internally.
   'aria-describedby': 'x',
 };
-// @ts-expect-error The invalid state comes from `error`.
+// @ts-expect-error The invalid state comes from `errorMessage`.
 const ariaInvalid: TextFieldProps = { label: 'Email', 'aria-invalid': true };
 // @ts-expect-error TextField renders no children.
 const withChildren: TextFieldProps = { label: 'Email', children: 'x' };
@@ -102,7 +102,7 @@ describe('TextField', () => {
       expect.arrayContaining([
         'label',
         'description',
-        'error',
+        'errorMessage',
         'type',
         'value',
         'defaultValue',
