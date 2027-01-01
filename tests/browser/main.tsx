@@ -2492,8 +2492,20 @@ const EffectRecipes = lazy(() =>
     default: EffectRecipesFixture,
   })),
 );
+const usageRecipe = new URLSearchParams(location.search).get('usage-recipe');
+const UsageRecipe = lazy(() =>
+  import('./usage-recipes-fixture.js').then(({ UsageRecipeFixture }) => ({
+    default: UsageRecipeFixture,
+  })),
+);
 createRoot(root).render(
-  effectSaveReaderLocale === 'en' || effectSaveReaderLocale === 'ja' ? (
+  usageRecipe ? (
+    <StrictMode>
+      <Suspense>
+        <UsageRecipe name={usageRecipe} />
+      </Suspense>
+    </StrictMode>
+  ) : effectSaveReaderLocale === 'en' || effectSaveReaderLocale === 'ja' ? (
     <StrictMode>
       <Suspense>
         <EffectSaveReader locale={effectSaveReaderLocale} />

@@ -8,11 +8,16 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import {
   connectMcp,
+  DeliveryError,
   defaultOutput,
+  evaluateRecipeSearch,
+  expectedRoutes,
   fetchMarkdown,
   packReact,
   readPackedRelease,
+  recipeQueries,
   remoteOrigin,
+  requireSearchHits,
   startDeliveryServer,
   verifyDeliveryRoutes,
   verifyPublishedRelease,
@@ -74,6 +79,43 @@ test('the served build delivers the packed release on every route for every comp
   assert.equal(result.version, release.version);
   assert.equal(result.markdownPages, count);
   assert.equal(result.mcpPages, count);
+  assert.equal(result.searches.length, recipeQueries.length);
+});
+
+test('every query names a recipe published on the page it expects', () => {
+  for (const { query, locale, recipe, route } of recipeQueries) {
+    const pages = expectedRoutes({ locale, recipe });
+    assert.ok(route ? pages.includes(route) : pages.length, query);
+  }
+  assert.equal(recipeQueries.filter(({ route }) => route).length, 6);
+});
+
+test('search misses are recorded for every query, and required ones fail', async () => {
+  const [required, second] = recipeQueries;
+  const measured = recipeQueries.find(({ route }) => !route);
+  const search = async (query) => {
+    if (query !== second.query) throw new DeliveryError('search-no-hit', query);
+    return [{ route: '/components' }, { route: second.route }];
+  };
+  const evaluation = await evaluateRecipeSearch({ search }, [
+    required,
+    measured,
+    second,
+  ]);
+  assert.deepEqual(
+    evaluation.map(({ recipe, rank, results }) => ({ recipe, rank, results })),
+    [
+      { recipe: required.recipe, rank: 0, results: [] },
+      { recipe: measured.recipe, rank: 0, results: [] },
+      {
+        recipe: second.recipe,
+        rank: 2,
+        results: ['/components', second.route],
+      },
+    ],
+  );
+  assert.throws(() => requireSearchHits(evaluation), { code: 'search-no-hit' });
+  assert.doesNotThrow(() => requireSearchHits(evaluation.slice(1)));
 });
 
 test('a version that differs from the packed archive is detected', async () => {

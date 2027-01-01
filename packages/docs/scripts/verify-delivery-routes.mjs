@@ -18,6 +18,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { recipes } from './recipes.mjs';
 import { slugOf } from './reference-model.mjs';
 import { verifyPage } from './verify-agent-markdown.mjs';
 
@@ -673,48 +674,185 @@ async function verifyMcpPage(mcp, page, release, published) {
 }
 
 /**
- * Multi-word recipe queries, in both locales, that must find their component
- * page in the top five `search_docs` results. English queries guard against
- * the all-tokens pass a Japanese-default index ran for Latin text too.
+ * Fixed task queries in both locales. A query with a `route` is required: that
+ * page must be in the top five `search_docs` results. The others are measured
+ * against every page that publishes `recipe` and only recorded, because some
+ * still miss; do not reword a query to make it pass. English queries also guard
+ * against the all-tokens pass a Japanese-default index ran for Latin text.
  */
 export const recipeQueries = [
   {
     query: 'アイコンだけの保存ボタン',
     locale: 'ja',
+    recipe: 'icon-only-save',
     route: '/components/iconbutton',
   },
-  { query: '入力エラーを表示', locale: 'ja', route: '/components/field' },
+  {
+    query: '入力エラーを表示',
+    locale: 'ja',
+    recipe: 'field-validation-errors',
+    route: '/components/field',
+  },
   {
     query: '削除する前に確認',
     locale: 'ja',
+    recipe: 'confirm-before-delete',
     route: '/components/confirmdialog',
   },
   {
     query: 'icon-only save button',
     locale: 'en',
+    recipe: 'icon-only-save',
     route: '/en/components/iconbutton',
   },
   {
     query: 'show form validation errors',
     locale: 'en',
+    recipe: 'field-validation-errors',
     route: '/en/components/field',
   },
   {
     query: 'confirm before deleting',
     locale: 'en',
+    recipe: 'confirm-before-delete',
     route: '/en/components/confirmdialog',
+  },
+  {
+    query: '設定フォームの検証と再送信',
+    locale: 'ja',
+    recipe: 'settings-form',
+  },
+  {
+    query: 'settings form validation and retry',
+    locale: 'en',
+    recipe: 'settings-form',
+  },
+  { query: '一覧を絞り込む', locale: 'ja', recipe: 'compact-filter-bar' },
+  {
+    query: 'filter a list by keyword and status',
+    locale: 'en',
+    recipe: 'compact-filter-bar',
+  },
+  { query: '選択肢から必ず1つ選ぶ', locale: 'ja', recipe: 'required-choice' },
+  {
+    query: 'require one choice from options',
+    locale: 'en',
+    recipe: 'required-choice',
+  },
+  { query: 'すべて選択', locale: 'ja', recipe: 'select-all-items' },
+  { query: 'select all items', locale: 'en', recipe: 'select-all-items' },
+  {
+    query: '切り替えたらすぐに保存',
+    locale: 'ja',
+    recipe: 'switch-saves-immediately',
+  },
+  {
+    query: 'save a setting immediately when switched',
+    locale: 'en',
+    recipe: 'switch-saves-immediately',
+  },
+  { query: '並べ替え順を選ぶ', locale: 'ja', recipe: 'select-sort-order' },
+  { query: 'choose sort order', locale: 'en', recipe: 'select-sort-order' },
+  { query: '候補を検索して選ぶ', locale: 'ja', recipe: 'search-and-choose' },
+  {
+    query: 'search options and choose one',
+    locale: 'en',
+    recipe: 'search-and-choose',
+  },
+  {
+    query: '読み込み中と0件の表示',
+    locale: 'ja',
+    recipe: 'loading-empty-error',
+  },
+  {
+    query: 'show loading and empty states',
+    locale: 'en',
+    recipe: 'loading-empty-error',
+  },
+  { query: '直前の操作を元に戻す', locale: 'ja', recipe: 'undo-notification' },
+  {
+    query: 'undo an action from a notification',
+    locale: 'en',
+    recipe: 'undo-notification',
+  },
+  {
+    query: 'ページ移動はリンクかボタンか',
+    locale: 'ja',
+    recipe: 'link-or-button',
+  },
+  {
+    query: 'link that looks like a button',
+    locale: 'en',
+    recipe: 'link-or-button',
+  },
+  {
+    query: 'メニューの操作を確認してから実行',
+    locale: 'ja',
+    recipe: 'menu-item-with-confirm',
+  },
+  {
+    query: 'confirm an action from a menu',
+    locale: 'en',
+    recipe: 'menu-item-with-confirm',
+  },
+  {
+    query: '保存していない変更を破棄する前に',
+    locale: 'ja',
+    recipe: 'unsaved-changes-dialog',
+  },
+  {
+    query: 'warn before discarding unsaved changes',
+    locale: 'en',
+    recipe: 'unsaved-changes-dialog',
   },
 ];
 
-async function verifyRecipeSearch(mcp, queries) {
-  for (const { query, locale, route } of queries) {
-    const results = await mcp.search(query, { locale, limit: 5 });
-    if (!results.some((result) => result.route === route))
-      throw new DeliveryError(
-        'search-no-hit',
-        `search_docs "${query}" (${locale}) does not return ${route} in the top 5: ${results.map((result) => result.route).join(', ')}.`,
-      );
+/** The pages that answer a query, in its locale. */
+export function expectedRoutes({ locale, recipe: id, route }) {
+  if (route) return [route];
+  const prefix = locale === 'en' ? '/en' : '';
+  return recipes
+    .find((recipe) => recipe.id === id)
+    .components.map((name) => `${prefix}/components/${slugOf(name)}`);
+}
+
+/**
+ * Runs every query and records its top five results; a miss does not stop the
+ * rest. `rank` is the position of the first expected page, or 0 for a miss.
+ */
+export async function evaluateRecipeSearch(mcp, queries = recipeQueries) {
+  const evaluation = [];
+  for (const expected of queries) {
+    const { query, locale, recipe, route } = expected;
+    let results = [];
+    try {
+      const found = await mcp.search(query, { locale, limit: 5 });
+      results = found.map((result) => result.route);
+    } catch (error) {
+      // An empty result is a miss to record, not a reason to stop.
+      if (error.code !== 'search-no-hit') throw error;
+    }
+    const routes = expectedRoutes(expected);
+    const rank = results.findIndex((result) => routes.includes(result)) + 1;
+    const required = Boolean(route);
+    evaluation.push({ query, locale, recipe, required, routes, rank, results });
   }
+  return evaluation;
+}
+
+/** Fails with every required query whose page is outside the top five. */
+export function requireSearchHits(evaluation) {
+  const missed = evaluation.filter(({ required, rank }) => required && !rank);
+  if (missed.length)
+    throw new DeliveryError(
+      'search-no-hit',
+      missed
+        .map(
+          ({ query, locale, routes, results }) =>
+            `search_docs "${query}" (${locale}) does not return ${routes.join(' or ')} in the top 5: ${results.join(', ')}.`,
+        )
+        .join(' '),
+    );
 }
 
 /**
@@ -741,12 +879,21 @@ export async function verifyDeliveryRoutes(
   for (const page of targets)
     await verifyMcpPage(mcp, page, release, published);
   // Only for the full check: a partial run (`components`) may omit these pages.
-  if (components.length === Object.keys(release.manifest.components).length)
-    await verifyRecipeSearch(mcp, recipeQueries);
+  const searches =
+    components.length === Object.keys(release.manifest.components).length
+      ? await evaluateRecipeSearch(mcp)
+      : [];
+  // Log before judging, so a run with misses still records every result.
+  if (searches.length)
+    console.log(
+      `Recipe search for ${release.name}@${published.version} (commit ${published.commit}), ${searches.filter(({ rank }) => rank).length} of ${searches.length} queries hit:\n${searches.map((search) => JSON.stringify(search)).join('\n')}`,
+    );
+  requireSearchHits(searches);
   return {
     ...published,
     markdownPages: targets.length,
     mcpPages: targets.length,
+    searches,
   };
 }
 

@@ -45,6 +45,11 @@ const rules = [
   [/^packages\/docs\/.*\.[jt]sx?$/, ['types', 'fallow']],
   [/^packages\/docs\/.*\.tsx$/, ['markup']],
   [/^packages\/docs\/recipes\/effect\//, ['browser']],
+  // Usage examples also run in Chromium and in the packed consumer.
+  [
+    /^packages\/docs\/examples\/(?:en\/)?recipes\//,
+    ['browser', 'tests', 'react'],
+  ],
   [
     /^tests\/(browser|screen-reader)\/|^playwright(?:\.(?:cross-browser|screen-reader))?\.config\.ts$|^scripts\/required-browser-checks\.mjs$/,
     ['browser', 'types', 'fallow'],
@@ -53,7 +58,7 @@ const rules = [
   // Vitest covers the speech helpers (speech.unit.ts).
   [/^tests\/screen-reader\//, ['tests']],
   [
-    /^scripts\/verify-(?:react-package|v2-candidate)\.mjs$/,
+    /^scripts\/verify-(?:react-package|packed-recipes|v2-candidate)\.mjs$/,
     ['react', 'fallow'],
   ],
   // The packed-package check also compiles and runs the v2 candidate.

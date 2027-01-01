@@ -360,6 +360,22 @@ test('v2 candidate fixtures also rerun the packed package verification', () => {
   assert.equal(selectScope(['tests/browser/layout-fixture.tsx']).react, false);
 });
 
+test('usage examples also run in the browser, unit and packed package checks', () => {
+  for (const file of [
+    'packages/docs/examples/recipes/settings-form.tsx',
+    'packages/docs/examples/en/recipes/settings-form.tsx',
+  ]) {
+    const scope = selectScope([file]);
+    for (const flag of ['docs', 'markup', 'types', 'browser', 'tests', 'react'])
+      assert.equal(scope[flag], true, `${file}: ${flag}`);
+  }
+  assert.equal(selectScope(['scripts/verify-packed-recipes.mjs']).react, true);
+  assert.equal(
+    selectScope(['packages/docs/examples/button.tsx']).browser,
+    false,
+  );
+});
+
 test('new browser JSX fixtures retain static markup validation', () => {
   const scope = selectScope(['tests/browser/layout-fixture.tsx']);
   assert.equal(scope.markup, true);

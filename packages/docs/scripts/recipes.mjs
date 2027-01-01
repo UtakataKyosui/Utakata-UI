@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 
 // Usage examples ("recipes") published on component pages. The executable TSX
 // under examples/recipes (ja) and examples/en/recipes (en) is the single source
@@ -377,8 +377,314 @@ export const recipes = [
     },
   },
   {
+    id: 'settings-form',
+    components: ['TextField', 'TextareaField', 'Alert'],
+    title: {
+      ja: '設定フォームの入力を検証して保存する',
+      en: 'Validate and save a settings form',
+    },
+    description: {
+      ja: '複数の欄を検証して最初のエラーへ移動し、送信中・成功・失敗を知らせ、失敗しても入力を残して再送信できる設定フォームの例です。',
+      en: 'A settings form that checks several fields, moves to the first error, reports saving, success and failure, and keeps the input so a failed save can be sent again.',
+    },
+    responsibilities: {
+      ja: [
+        'ラベル・説明・エラーを持つ 1 行の入力欄なら `TextField` を使うと、関連付けを自分で書かずに済みます。ラベルや入力部品を独自に組み立てる場合は `Field` を使います。',
+        '検証ルール、エラー文言、保存処理、認可、サーバー側の検証はアプリが用意します。この例のモックは 1 回目の保存に失敗します。',
+        '入力欄のエラーは `error` で欄に関連付け、フォーム全体の結果は `Alert.Feedback` で知らせます。`Alert.Feedback` は送信前から描画しておきます。',
+        '保存中は入力欄を `readOnly` にしています。`disabled` にするとフォーカスが失われることがあります。',
+      ],
+      en: [
+        'For a one-line input with a label, help and error, `TextField` makes the associations for you. Use `Field` when the label or control needs custom markup.',
+        'Your app provides validation rules, error text, saving, authorization and server-side validation. The mock here fails on the first save.',
+        'Tie field errors to the field with `error`, and report the result of the whole form with `Alert.Feedback`. Keep `Alert.Feedback` rendered before submitting.',
+        'Fields are `readOnly` while saving. Making them `disabled` can lose focus.',
+      ],
+    },
+  },
+  {
+    id: 'compact-filter-bar',
+    components: ['Input', 'NativeSelect'],
+    title: {
+      ja: '一覧を絞り込む入力欄を1行に並べる',
+      en: 'Lay out a compact filter bar',
+    },
+    description: {
+      ja: '検索語と状態を小さいサイズの入力欄・選択欄・ボタンにそろえて並べ、狭い画面では折り返す例です。',
+      en: 'Line up a keyword input, a status select and a button at the small size, wrapping on narrow screens.',
+    },
+    responsibilities: {
+      ja: [
+        '同じ行の `Input`・`NativeSelect`・`Button` には同じ `size` を指定します。通常のフォームは既定の `md` のままにします。',
+        '小さくしても可視ラベルは残します。プレースホルダーはラベルの代わりになりません。',
+        '選択肢が少なく、OS 標準の選択画面でよい場合は `NativeSelect` を使います。選択肢の見た目を合わせたい場合は `Select`、検索が必要な場合は `Combobox` を使います。',
+        '絞り込みの実行と、件数などの結果の通知はアプリが担当します。',
+      ],
+      en: [
+        'Give `Input`, `NativeSelect` and `Button` in one row the same `size`. Keep the default `md` for ordinary forms.',
+        'Keep visible labels even when compact. A placeholder is not a label.',
+        'Use `NativeSelect` when the platform picker is good enough. Use `Select` to style the options and `Combobox` when people need to search them.',
+        'Your app runs the filter and announces results such as the number of items.',
+      ],
+    },
+  },
+  {
+    id: 'required-choice',
+    components: ['RadioGroup'],
+    title: {
+      ja: '選択肢から必ず1つ選んでもらう',
+      en: 'Require one choice from a few options',
+    },
+    description: {
+      ja: '選択肢を見比べて1つ選んでもらい、未選択のまま進もうとしたときにエラーを表示して選択肢へ戻る例です。',
+      en: 'Let people compare a few options and pick one, and show an error and return to the options when nothing is chosen.',
+    },
+    responsibilities: {
+      ja: [
+        '選択肢が少なく、違いを見比べて選ぶときに `RadioGroup` を使います。多い場合は `Select`、複数選べる場合は `Checkbox` を使います。',
+        'グループの名前は見える文章を `aria-labelledby` で指します。`Field.Root` と `Field.Label` で囲むと各選択肢の名前が失われます。',
+        'エラーは `aria-invalid` と `aria-describedby` でグループに関連付けます。文言と表示の判断はアプリが担当します。',
+        '最初から選んでおくのは、多くの人に適した安全な選択肢がある場合だけにします。',
+      ],
+      en: [
+        'Use `RadioGroup` for a few options people compare. Use `Select` for longer lists and `Checkbox` when several can be chosen.',
+        'Name the group by pointing `aria-labelledby` at visible text. Wrapping it in `Field.Root` with `Field.Label` loses each option’s own name.',
+        'Tie the error to the group with `aria-invalid` and `aria-describedby`. Your app decides the text and when to show it.',
+        'Preselect an option only when one is safe and right for most people.',
+      ],
+    },
+  },
+  {
+    id: 'select-all-items',
+    components: ['Checkbox'],
+    title: {
+      ja: '一覧の項目をまとめて選択する',
+      en: 'Select all items in a list',
+    },
+    description: {
+      ja: '「すべて選択」と各項目の選択を連動させ、一部だけ選ばれた状態も示す例です。',
+      en: 'Keep “Select all” in step with each item and show when only some are selected.',
+    },
+    responsibilities: {
+      ja: [
+        '「すべて選択」の `indeterminate` は表示だけの状態です。`checked` と `indeterminate` は、選択中の項目からアプリが計算します。',
+        '項目のグループには `fieldset` と `legend` で名前を付けます。',
+        'フォームで送信する場合、`name` を付けるのは各項目だけにし、「すべて選択」には付けません。',
+        '選んだらすぐに設定が変わる操作には `Checkbox` ではなく `Switch` を使います。',
+      ],
+      en: [
+        '`indeterminate` on “Select all” is display state. Your app computes `checked` and `indeterminate` from the selected items.',
+        'Name the group of items with `fieldset` and `legend`.',
+        'When submitting a form, set `name` on the items only, not on “Select all”.',
+        'For a setting that changes at once, use `Switch` instead of `Checkbox`.',
+      ],
+    },
+  },
+  {
+    id: 'switch-saves-immediately',
+    components: ['Switch'],
+    title: {
+      ja: '切り替えた設定をすぐに保存する',
+      en: 'Save a setting as soon as it is switched',
+    },
+    description: {
+      ja: '切り替えと同時に保存し、保存できなかったときは元の値へ戻して知らせる例です。',
+      en: 'Save as soon as the setting is switched, and restore the old value with a message when saving fails.',
+    },
+    responsibilities: {
+      ja: [
+        '`Switch` は切り替えた時点で反映される設定に使います。保存ボタンで確定する選択には `Checkbox` を使います。',
+        'ラベルは「オン」「オフ」で書き換えず、何の設定かを示す文言のままにします。',
+        '保存処理、認可、失敗時の文言はアプリが用意します。この例のモックは 1 回目の保存に失敗します。',
+        '保存できなかったときは表示を実際の値へ戻し、`Alert.Feedback` などの文章でも知らせます。',
+      ],
+      en: [
+        'Use `Switch` for settings that apply at once. Use `Checkbox` for choices confirmed with a save button.',
+        'Keep the label naming the setting; do not change it to “On” or “Off”.',
+        'Your app provides saving, authorization and failure wording. The mock here fails on the first save.',
+        'When saving fails, restore the real value and say so in text, for example with `Alert.Feedback`.',
+      ],
+    },
+  },
+  {
+    id: 'select-sort-order',
+    components: ['Select'],
+    title: { ja: '一覧の並べ替え順を選ぶ', en: 'Choose how a list is sorted' },
+    description: {
+      ja: '決まった選択肢から並べ替え順を1つ選び、選んだ値をアプリの状態で管理して一覧へ反映する例です。',
+      en: 'Pick a sort order from fixed options, keep the value in app state and apply it to the list.',
+    },
+    responsibilities: {
+      ja: [
+        '`Select` は、検索の要らない決まった選択肢から1つ選ぶときに使います。検索が必要なら `Combobox`、OS 標準の選択画面でよければ `NativeSelect` を使います。',
+        '`Select.Label` で選択欄に名前を付けます。選択中の値は名前の代わりになりません。',
+        '`items` に値と表示名の組を渡すと、開く前から選択中の表示名が出ます。',
+        '選んだだけでページ移動や送信をしないでください。その場で変えるのは、この例の並べ替えのように予想できる範囲にします。',
+      ],
+      en: [
+        'Use `Select` to pick one of a fixed set without searching. Use `Combobox` when people need to search and `NativeSelect` when the platform picker is good enough.',
+        'Name the control with `Select.Label`. The selected value is not a name.',
+        'Pass value and label pairs as `items` so the selected label shows before the list opens.',
+        'Do not navigate or submit just because a value was chosen. Keep immediate changes predictable, like the sorting here.',
+      ],
+    },
+  },
+  {
+    id: 'search-and-choose',
+    components: ['Combobox'],
+    title: { ja: '候補を検索して1つ選ぶ', en: 'Search options and choose one' },
+    description: {
+      ja: '入力した文字で候補を絞り込み、該当なしを知らせ、候補を選ばずに進もうとしたときにエラーを表示する例です。',
+      en: 'Filter options by typing, say when nothing matches, and show an error when no option was chosen.',
+    },
+    responsibilities: {
+      ja: [
+        '`Combobox` は候補が多く、名前で探せるときに使います。候補が少なければ `Select` か `RadioGroup` を使います。',
+        '入力しただけの文字は選択された値ではありません。`value` で選択中の項目を管理し、未選択の扱いをアプリが決めます。',
+        '該当なしの文言は `Combobox.Empty` に書き、次に何をすればよいかを示します。`Combobox.Empty` は条件で外さず、常に描画します。',
+        '候補の用意、翻訳、サーバー側の検証はアプリが担当します。',
+      ],
+      en: [
+        'Use `Combobox` when there are many options people can find by name. Use `Select` or `RadioGroup` for a few.',
+        'Typed text is not a chosen value. Track the chosen item with `value` and decide what happens when nothing is chosen.',
+        'Write the no-results text in `Combobox.Empty` and say what to try next. Always render `Combobox.Empty`; do not remove it conditionally.',
+        'Your app supplies the options, translation and server-side validation.',
+      ],
+    },
+  },
+  {
+    id: 'loading-empty-error',
+    components: ['Skeleton', 'Empty', 'Alert'],
+    title: {
+      ja: '読み込み中・0件・失敗を表示し分ける',
+      en: 'Show loading, empty and failed states',
+    },
+    description: {
+      ja: '一覧の読み込み中、取得の失敗と再試行、該当が 0 件のときの案内を、それぞれ別の表示にする例です。',
+      en: 'Give a list separate displays for loading, a failure with a retry, and no results.',
+    },
+    responsibilities: {
+      ja: [
+        '配置が分かっている内容の読み込みには `Skeleton`、配置が決まらない処理には `Spinner` を使います。',
+        '`Skeleton` は支援技術に伝わりません。`role="status"` の文章で読み込み中と結果を知らせ、読み込む範囲に `aria-busy` を付けます。',
+        '0 件と失敗を区別します。0 件は `Empty` で次の操作を示し、失敗は `Alert.Feedback` で原因と再試行を示します。',
+        '取得処理、タイムアウト、古い応答の破棄はアプリが担当します。この例のモックは 1 回目に失敗し、2 回目は 0 件を返します。',
+      ],
+      en: [
+        'Use `Skeleton` when the layout of the content is known, and `Spinner` for work without a known layout.',
+        '`Skeleton` is hidden from assistive technology. Announce loading and the result in a `role="status"` text and set `aria-busy` on the loading region.',
+        'Keep “nothing found” and “failed” apart: use `Empty` with a next step for no results, and `Alert.Feedback` with a way to retry for failures.',
+        'Your app handles the request, timeouts and stale responses. The mock here fails first, then finds nothing.',
+      ],
+    },
+  },
+  {
+    id: 'undo-notification',
+    components: ['Toast'],
+    title: {
+      ja: '通知から直前の操作を元に戻す',
+      en: 'Undo an action from a notification',
+    },
+    description: {
+      ja: '操作の完了を通知で知らせ、通知の「元に戻す」と画面内のボタンの両方から取り消せる例です。',
+      en: 'Report a finished action in a notification and let people undo it from the notification or from the page.',
+    },
+    responsibilities: {
+      ja: [
+        '操作を含む通知は `timeout: 0` にして、自動では閉じないようにします。',
+        '通知を閉じた後も取り消せるよう、同じ操作を画面にも残します。',
+        '取り消せる操作なら、事前の確認より通知と取り消しが向いています。元に戻せない操作は `ConfirmDialog` で先に確認します。',
+        '`Toast.Provider` と `Toast.Viewport` はアプリに 1 つだけ置きます。入力エラーは通知ではなく入力欄に表示します。',
+      ],
+      en: [
+        'Set `timeout: 0` on a notification with an action so it does not close by itself.',
+        'Keep the same action on the page so it is available after the notification is closed.',
+        'For actions that can be undone, a notification with undo works better than asking first. For actions that cannot, ask first with `ConfirmDialog`.',
+        'Place one `Toast.Provider` and one `Toast.Viewport` per app. Show input errors at the field, not in a notification.',
+      ],
+    },
+  },
+  {
+    id: 'link-or-button',
+    components: ['LinkButton', 'Button'],
+    title: {
+      ja: 'リンクとボタンを使い分ける',
+      en: 'Choose between a link and a button',
+    },
+    description: {
+      ja: '別の場所へ移動する操作はボタンの見た目のリンクにし、画面内で実行する操作はボタンにする例です。',
+      en: 'Use a link that looks like a button to go somewhere, and a button to do something on the page.',
+    },
+    responsibilities: {
+      ja: [
+        '押すと URL が変わる、または別のページが開くなら `LinkButton`、それ以外は `Button` を使います。',
+        '`LinkButton` に無効状態はありません。移動できないときは、リンクを出さずに理由を文章で示します。',
+        '新しいタブで開くときは、そのことをリンクの文言に書きます。',
+        'リンク先の URL と、ルーターを使った画面遷移はアプリが用意します。',
+      ],
+      en: [
+        'If activating it changes the URL or opens another page, use `LinkButton`; otherwise use `Button`.',
+        '`LinkButton` has no disabled state. When people cannot go there, leave the link out and explain why in text.',
+        'When a link opens in a new tab, say so in its text.',
+        'Your app provides the URLs and any client-side routing.',
+      ],
+    },
+  },
+  {
+    id: 'menu-item-with-confirm',
+    components: ['DropdownMenu', 'ConfirmDialog'],
+    title: {
+      ja: 'メニューから選んだ操作を確認してから実行する',
+      en: 'Confirm an action chosen from a menu',
+    },
+    description: {
+      ja: '操作メニューの項目を選んだら確認ダイアログを開き、キャンセルした後はメニューのボタンへ戻る例です。',
+      en: 'Open a confirmation dialog from an item in an actions menu, and return to the menu button after cancelling.',
+    },
+    responsibilities: {
+      ja: [
+        '確認ダイアログはメニューの外に置き、`open` と `onOpenChange` で開閉します。メニューの項目は閉じると画面から消えます。',
+        '続けて確認が入る項目は、文言の末尾に「…」を付けるなどして区別します。',
+        '権限の確認、削除処理、失敗時の文言はアプリが用意します。',
+        '削除によってメニューのボタン自体が消える場合は、閉じた後のフォーカス先をアプリが決めます。',
+      ],
+      en: [
+        'Place the dialog outside the menu and control it with `open` and `onOpenChange`. Menu items are removed when the menu closes.',
+        'Mark items that ask for confirmation, for example with “…” at the end.',
+        'Your app provides authorization, the delete request and failure wording.',
+        'If deleting removes the menu button itself, your app decides where focus goes after closing.',
+      ],
+    },
+  },
+  {
+    id: 'unsaved-changes-dialog',
+    components: ['AlertDialog'],
+    title: {
+      ja: '保存していない変更があるときに確認する',
+      en: 'Warn about unsaved changes',
+    },
+    description: {
+      ja: '編集を終えるときに保存していない変更があれば、続ける・保存する・破棄するの 3 つから選んでもらう例です。',
+      en: 'When people finish editing with unsaved changes, let them keep editing, save, or discard.',
+    },
+    responsibilities: {
+      ja: [
+        '選択肢が「実行」と「キャンセル」だけなら `ConfirmDialog` を使います。3 つ以上の選択肢や独自の配置が必要なときに `AlertDialog` を組み立てます。',
+        '何も失わない操作を先頭に置き、最初のフォーカスを受け取らせます。Escape で閉じたときも編集を続けます。',
+        'ボタンの文言は「はい」「いいえ」ではなく、「変更を破棄」のように結果を書きます。',
+        'タブを閉じる操作やブラウザーの「戻る」はこの例では扱いません。必要ならアプリが `beforeunload` やルーターの機能で対応します。',
+      ],
+      en: [
+        'With only a confirm and a cancel action, use `ConfirmDialog`. Compose `AlertDialog` when you need three choices or a custom layout.',
+        'Put the choice that loses nothing first so it gets the initial focus. Escape also keeps editing.',
+        'Label buttons with the outcome, such as “Discard changes”, not “Yes” or “No”.',
+        'Closing the tab and the browser’s Back button are not covered. If needed, your app handles them with `beforeunload` or its router.',
+      ],
+    },
+  },
+  {
     id: 'confirm-before-delete',
-    components: ['ConfirmDialog'],
+    components: ['ConfirmDialog', 'AlertDialog'],
     title: { ja: '削除する前に確認する', en: 'Confirm before deleting' },
     description: {
       ja: '削除の前に ConfirmDialog で確認し、処理中の二重実行を防ぎ、失敗したときは開いたまま再試行できる例です。',
@@ -401,165 +707,6 @@ export const recipes = [
   },
 ];
 
-// Which components have examples. Everything else is listed as pending so the
-// table stays complete; the unit test fails when a component is in neither.
-export const pendingComponents = [
-  'Accordion',
-  'ActionButton',
-  'Alert',
-  'AlertDialog',
-  'Avatar',
-  'Badge',
-  'Breadcrumb',
-  'ButtonGroup',
-  'Calendar',
-  'Card',
-  'Carousel',
-  'Chart',
-  'Checkbox',
-  'Collapsible',
-  'Combobox',
-  'Command',
-  'ContextMenu',
-  'DatePicker',
-  'Drawer',
-  'DropdownMenu',
-  'Empty',
-  'HoverCard',
-  'InputGroup',
-  'InputOTP',
-  'Item',
-  'Kbd',
-  'LinkButton',
-  'Menubar',
-  'NativeSelect',
-  'NavigationMenu',
-  'Pagination',
-  'Popover',
-  'Progress',
-  'RadioGroup',
-  'Resizable',
-  'Select',
-  'Separator',
-  'Sheet',
-  'Sidebar',
-  'Skeleton',
-  'Slider',
-  'Switch',
-  'Table',
-  'Tabs',
-  'TextField',
-  'TextareaField',
-  'TitledDialog',
-  'Toast',
-  'Toggle',
-  'ToggleGroup',
-];
-
-// Usage-example coverage table for components that have recipes. Each aspect
-// lists the recipe ids that cover it, `{ na: reason }` when it does not apply,
-// or 'pending' when examples are still to be written. Components without any
-// recipe are listed in pendingComponents; the audit keeps both lists complete.
-export const coverageAspects = [
-  'basic', // the minimal everyday use
-  'variants', // public variant / size choices
-  'states', // disabled, loading, error and similar states
-  'control', // controlled / uncontrolled use
-  'composition', // combined with other components
-  'naming', // accessible name, label and description
-];
-
-const noOpenState = (name) => ({
-  na: `${name} has no open or value state to control.`,
-});
-
-export const coverage = {
-  Button: {
-    basic: ['button-basic'],
-    variants: ['button-variants-sizes'],
-    states: ['button-disabled-reason', 'button-pending'],
-    control: noOpenState('Button'),
-    composition: ['button-pending', 'button-with-tooltip', 'icon-only-save'],
-    naming: ['button-basic', 'icon-only-save', 'button-with-tooltip'],
-  },
-  IconButton: {
-    basic: ['icon-only-save'],
-    variants: 'pending',
-    states: ['icon-only-save'],
-    control: noOpenState('IconButton'),
-    composition: 'pending',
-    naming: ['icon-only-save'],
-  },
-  Spinner: {
-    basic: 'pending',
-    variants: 'pending',
-    states: 'pending',
-    control: noOpenState('Spinner'),
-    composition: ['button-pending'],
-    naming: 'pending',
-  },
-  Tooltip: {
-    basic: ['button-with-tooltip'],
-    variants: { na: 'Tooltip has no public variant or size.' },
-    states: 'pending',
-    control: 'pending',
-    composition: ['button-with-tooltip'],
-    naming: ['button-with-tooltip'],
-  },
-  Field: {
-    basic: ['field-label-description'],
-    variants: { na: 'Field has no variant or size; its controls do.' },
-    states: [
-      'field-required',
-      'field-disabled-readonly',
-      'field-validation-errors',
-    ],
-    control: ['field-label-description', 'field-validation-errors'],
-    composition: ['field-validation-errors'],
-    naming: ['field-label-description'],
-  },
-  Input: {
-    basic: ['field-label-description'],
-    variants: 'pending',
-    states: ['field-required', 'field-disabled-readonly'],
-    control: ['field-label-description'],
-    composition: ['field-required'],
-    naming: ['field-label-description'],
-  },
-  Textarea: {
-    basic: ['field-label-description'],
-    variants: 'pending',
-    states: ['field-disabled-readonly'],
-    control: ['field-label-description'],
-    composition: 'pending',
-    naming: ['field-label-description'],
-  },
-  Dialog: {
-    basic: ['dialog-basic'],
-    variants: { na: 'Dialog has no public variant or size.' },
-    states: ['dialog-form'],
-    control: ['dialog-controlled', 'dialog-form', 'dialog-focus-return'],
-    composition: ['dialog-form', 'dialog-long-content'],
-    naming: ['dialog-basic'],
-  },
-  ScrollArea: {
-    basic: 'pending',
-    variants: 'pending',
-    states: { na: 'ScrollArea has no disabled, loading or error state.' },
-    control: { na: 'ScrollArea has no open or value state to control.' },
-    composition: ['dialog-long-content'],
-    naming: ['dialog-long-content'],
-  },
-  ConfirmDialog: {
-    basic: ['confirm-before-delete'],
-    variants: 'pending',
-    states: ['confirm-before-delete'],
-    control: ['confirm-before-delete'],
-    composition: ['confirm-before-delete'],
-    naming: ['confirm-before-delete'],
-  },
-};
-
 export const recipeFile = (locale, id) =>
   new URL(
     locale === 'ja'
@@ -573,6 +720,17 @@ export const recipePath = (locale, id) =>
 
 export const recipesFor = (name) =>
   recipes.filter((recipe) => recipe.components.includes(name));
+
+/** TSX files under examples/recipes that no recipe publishes. */
+export async function unregisteredRecipeFiles(list = recipes) {
+  const ids = new Set(list.map((recipe) => recipe.id));
+  const found = [];
+  for (const locale of ['ja', 'en'])
+    for (const file of await readdir(new URL('.', recipeFile(locale, 'any'))))
+      if (!ids.has(file.replace(/\.tsx$/, '')))
+        found.push(`${recipePath(locale, file)} is not registered`);
+  return found;
+}
 
 /** Reads each recipe's executable source. Missing or empty files are errors. */
 export async function loadRecipeCode(locales = ['ja', 'en']) {
@@ -589,93 +747,4 @@ export async function loadRecipeCode(locales = ['ja', 'en']) {
       code[`${locale}/${recipe.id}`] = text;
     }
   return code;
-}
-
-function auditRecipeEntries(list, componentNames) {
-  const problems = [];
-  const ids = new Set();
-  for (const recipe of list) {
-    if (ids.has(recipe.id)) problems.push(`duplicate recipe id ${recipe.id}`);
-    ids.add(recipe.id);
-    for (const name of recipe.components)
-      if (!componentNames.includes(name))
-        problems.push(`${recipe.id}: unknown component ${name}`);
-    problems.push(...auditRecipeText(recipe));
-  }
-  return problems;
-}
-
-function auditRecipeText(recipe) {
-  const problems = [];
-  for (const locale of ['ja', 'en']) {
-    if (!recipe.title[locale]) problems.push(`${recipe.id}: ${locale} title`);
-    if (!recipe.description[locale])
-      problems.push(`${recipe.id}: ${locale} description`);
-    if (!recipe.responsibilities[locale]?.length)
-      problems.push(`${recipe.id}: ${locale} responsibilities`);
-  }
-  return problems;
-}
-
-function auditCoverage(list, pendingList, componentNames) {
-  const problems = [];
-  const covered = new Set(list.flatMap((recipe) => recipe.components));
-  for (const name of componentNames) {
-    const pending = pendingList.includes(name);
-    if (covered.has(name) && pending)
-      problems.push(`${name} has recipes but is still listed as pending`);
-    if (!covered.has(name) && !pending)
-      problems.push(`${name} is in neither recipes nor pendingComponents`);
-  }
-  for (const name of pendingList)
-    if (!componentNames.includes(name))
-      problems.push(`pendingComponents lists unknown ${name}`);
-  return problems;
-}
-
-function auditAspect(name, aspect, value, list) {
-  if (value === 'pending') return [];
-  if (value && typeof value === 'object' && !Array.isArray(value))
-    return typeof value.na === 'string' && value.na.trim()
-      ? []
-      : [`${name}.${aspect}: not-applicable needs a reason`];
-  if (!Array.isArray(value) || !value.length)
-    return [`${name}.${aspect}: list recipe ids, { na }, or 'pending'`];
-  return value.flatMap((id) => {
-    const recipe = list.find((entry) => entry.id === id);
-    if (!recipe) return [`${name}.${aspect}: unknown recipe ${id}`];
-    return recipe.components.includes(name)
-      ? []
-      : [`${name}.${aspect}: ${id} is not published for ${name}`];
-  });
-}
-
-// Every component with recipes has a complete coverage row, and every row
-// belongs to a component with recipes.
-function auditCoverageTable(list, table) {
-  const problems = [];
-  const covered = new Set(list.flatMap((recipe) => recipe.components));
-  for (const name of covered)
-    if (!table[name]) problems.push(`${name} has recipes but no coverage row`);
-  for (const [name, row] of Object.entries(table)) {
-    if (!covered.has(name))
-      problems.push(`coverage row ${name} has no recipes`);
-    for (const key of Object.keys(row))
-      if (!coverageAspects.includes(key))
-        problems.push(`${name}: unknown coverage aspect ${key}`);
-    for (const aspect of coverageAspects)
-      problems.push(...auditAspect(name, aspect, row[aspect], list));
-  }
-  return problems;
-}
-
-export function auditRecipes(
-  componentNames,
-  { list = recipes, pending = pendingComponents, table = coverage } = {},
-) {
-  return [
-    ...auditRecipeEntries(list, componentNames),
-    ...auditCoverage(list, pending, componentNames),
-    ...auditCoverageTable(list, table),
-  ];
 }
